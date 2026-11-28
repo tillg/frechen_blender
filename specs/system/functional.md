@@ -1,7 +1,7 @@
 ---
 title: "Functional: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-11-27
+edited: 2026-11-28
 ---
 
 # Functional: Frechenlehen house model
