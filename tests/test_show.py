@@ -91,11 +91,11 @@ def test_stage_only_on_the_house_page():
 
 def test_kueche_page(capsys):
     """The Küche sub-model page (kueche.html) is a --page like the other sub-models."""
-    assert show.main(["Kueche_Herd", "--page", "kueche", "--print"]) == 0
+    assert show.main(["Kueche_Kueche", "--page", "kueche", "--print"]) == 0
     link = capsys.readouterr().out.strip()
     assert link.startswith("http://localhost:5377/kueche.html?cam=") and link.endswith("&look=full")
     cam, at = (tuple(map(float, q.split("=")[1].split(","))) for q in link.split("?")[1].split("&")[:2])
-    assert cam[1] < at[1] and cam[0] == at[0]      # from the open south, not through the east wall (SE)
+    assert cam[1] > at[1] and cam[0] == at[0]      # from the open north (#65: the L's walls are west and south)
 
 
 def test_gaeste_wc_page(capsys):
@@ -150,6 +150,6 @@ def test_schrankbett_page(capsys):
 def test_speis_objects_are_shown_in_erdgeschoss(bp):
     """One EG layout since #34: the Speis / Essen built-ins (former variant Alternativ, #5) are shown in
     the entry Erdgeschoss (cut eg); there is no entry eg_alt any more."""
-    names = ["EG_Speis_Rueckwand"]                                     # (#61: cabinet C and saloon leaves gone)
+    names = ["EG_Speistuer"]                                           # (#61: cabinet C and saloon leaves gone; #65: B's back)
     assert show.view(bp, show.bbox(bp, names))[3] == "eg"
     assert show.view(bp, show.bbox(bp, ["EG_Speis"]))[3] == "eg"                                  # prefixes

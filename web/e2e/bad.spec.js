@@ -46,24 +46,25 @@ test('the sliding leaf rolls (#61: one): every 4 s to its other end of travel', 
   expect(rolled[0].dx).toBeCloseTo(-0.979, 3);                                       // node moved by the core's slide
 });
 
-test('in the house the leaf rolls too: in Eingerichtet, drawn while it moves; not in the Rundgang', async ({ page }) => {
+test('in the house the leaves roll too (Bad and Speis, #65): in Eingerichtet, drawn while they move; not in the Rundgang', async ({ page }) => {
   await page.goto('/?cam=3.9,10.4,1.7&at=1.2,9.9,0.9&p=4&cut=eg');                 // bedroom, the niche ahead
   await page.waitForFunction(() => window.__fl?.ready === true);
   const at = () => page.evaluate(() => window.__fl.slides());
-  expect(Object.keys(await at()).sort()).toEqual(['EG_Schiebetuer']);
+  expect(Object.keys(await at()).sort()).toEqual(['EG_Schiebetuer', 'EG_Speistuer']);
   await page.waitForFunction(() => Object.values(window.__fl.slides()).some((s) => s.pos > 0 && s.pos < 0.5), null, { timeout: 9000, polling: 16 });
   const d0 = await page.evaluate(() => window.__fl.draws);
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.__fl.draws)).toBeGreaterThan(d0 + 3);   // drawn while rolling
   await page.waitForFunction(() => Object.values(window.__fl.slides()).some((s) => s.pos === 1), null, { timeout: 9000 });
-  expect(Object.values(await at()).find((s) => s.pos === 1).dx).toBeCloseTo(-0.979, 3);
+  const [name, rolled] = Object.entries(await at()).find(([, s]) => s.pos === 1);
+  expect(rolled.dx).toBeCloseTo({ EG_Schiebetuer: -0.979, EG_Speistuer: 0.8 }[name], 3);   // the core's slide
   await page.evaluate(() => window.__fl.setProgress(3));                            // Gebaut: as built
   await page.waitForTimeout(100);
-  expect(Object.values(await at()).map((s) => s.pos)).toEqual([0]);
+  expect(Object.values(await at()).map((s) => s.pos)).toEqual([0, 0]);
   await choose(page, 'Modell', 'Ganzes Haus');                      // the routes are listed there
   await choose(page, 'Standpunkt', 'Um und durch das Haus');        // Eingerichtet again,
   await page.waitForTimeout(5000);                                                  // but the tour sees them
-  expect(Object.values(await at()).map((s) => s.pos)).toEqual([0]);             // as built
+  expect(Object.values(await at()).map((s) => s.pos)).toEqual([0, 0]);          // as built
 });
 
 test('the house links to the Bad page and back', async ({ page }) => {
