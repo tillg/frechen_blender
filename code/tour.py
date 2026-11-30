@@ -1,6 +1,6 @@
 """The walkthrough route ("Rundgang"): orbit around the house, in through the east entrance and
 the Windfang round the sofa to the Stube's seating corner (slow turn, pause at the sofa and Ofen) -> Essen, end of the table
-(turn, pause) -> Küche: look down the Speis aisle, out through the Küche door -> Großeltern: into their Bad (look at basin and west window,
+(turn, pause), the Küche in the corner (pause) -> through the Speistür down the Speis aisle, out through the Küche door -> Großeltern: into their Bad (look at basin and west window,
 then into WC and shower, pausing at each), then turn at the wall beside the balcony door -> along the Flur to the back door (turn, pause) -> Bibliothek, back corner (turn, pause at the
 piano) -> stairs -> OG: peeks into the first room on the right and the Waschküche -> Schlafen SE,
 back corner (turn, pause at the Kamin), into its Bad to the showers' glass (turn round, pause) and out ->
@@ -50,12 +50,13 @@ ROUTE = [
               (11.4, 6.10), (11.75, 5.2), (13.1, 4.9), (13.55, 3.6), (13.1, 2.2)], EYE, WALK),  # Stube: round the sofa
     turn((10.0, 5.2), L), ("hold", PAUSE),                                # the sofa and the Ofen
     turn((8.8, 1.74), L),                                                 # passage to the Essen
-    ("path", [(13.1, 2.2), (11.2, 1.9), (9.6, 2.3), (8.3, 2.75), (3.9, 2.75), (3.8, 1.6)], EYE, WALK),   # end of the table, clear of
-                                                                          # cabinet C on the west wall too
-    turn((8.0, 3.3), L), ("hold", PAUSE),                                 # passage to the Stube + Küche
-    ("path", [(3.8, 1.6), (3.8, 2.72), (5.0, 2.7), (5.95, 2.72), (6.05, 3.6), (5.95, 4.79)], EYE, WALK),
-    turn((3.0, 4.79)),                                                    # down the Speis aisle
-    ("path", [(5.95, 4.79), (6.55, 4.6), (6.55, 6.9), (5.3, 7.25), (4.87, 8.0),   # Küche door to the Flur
+    ("path", [(13.1, 2.2), (11.2, 1.9), (9.6, 2.3), (8.3, 2.75), (5.0, 2.75), (4.9, 1.6)], EYE, WALK),   # end of the table,
+                                                                          # by the Küche (#65)
+    turn((8.0, 3.3), L), ("hold", PAUSE),                                 # passage to the Stube, the Bauernschrank
+    turn((2.8, 1.0, 0.9)), ("hold", PAUSE),                               # the Küche in the corner (#65)
+    ("path", [(4.9, 1.6), (4.5, 2.6), (4.006, 2.9)], EYE, WALK),
+    turn((4.006, 5.8, 1.2)),                                              # through the Speistür down the aisle
+    ("path", [(4.006, 2.9), (5.9, 3.3), (6.55, 4.6), (6.55, 6.9), (5.3, 7.25), (4.87, 8.0),   # Küche door to the Flur
               (4.87, 9.25), (3.45, 9.8), (2.5, 10.55), (1.2, 10.6)], EYE, WALK),   # Großeltern: into their Bad
     turn((0.3, 12.0, 1.3)), ("hold", PAUSE),                              # basin and west window (#63)
     turn((0.79, 8.9, 0.6), L), ("hold", PAUSE),                           # WC and shower in the niche
@@ -110,10 +111,12 @@ STUBE_KUECHE = [
     ("path", [(14.0, 7.2), (11.4, 7.2), (11.4, 6.10), (11.75, 5.2), (13.1, 4.9), (13.55, 3.6), (13.1, 2.2)],
      EYE, WALK),                                                          # Windfang, into the Stube round the sofa
     turn((10.0, 5.2), L), ("hold", PAUSE),                                # the sofa and the Ofen
-    ("path", [(13.1, 2.2), (11.2, 1.9), (9.6, 2.3), (8.3, 2.75), (5.95, 2.72), (6.05, 3.6), (5.95, 4.79)],
-     EYE, WALK),                                                          # past the table into the Küche
-    turn((3.0, 4.79)), ("hold", PAUSE),                                   # down the Speis aisle
-    ("path", [(5.95, 4.79), (6.55, 4.6), (6.55, 6.9), (11.0, 6.9), (12.0, 7.2), (14.0, 7.2)], EYE, WALK),
+    ("path", [(13.1, 2.2), (11.2, 1.9), (9.6, 2.3), (8.3, 2.75), (5.0, 2.75), (4.9, 1.6)], EYE, WALK),   # past the
+                                                                          # table to the Küche (#65)
+    turn((2.8, 1.0, 0.9)), ("hold", PAUSE),                               # the Küche in the corner
+    ("path", [(4.9, 1.6), (4.5, 2.6), (4.006, 2.9)], EYE, WALK),
+    turn((4.006, 5.8, 1.2)), ("hold", PAUSE),                             # through the Speistür down the aisle
+    ("path", [(4.006, 2.9), (5.9, 3.3), (6.55, 4.6), (6.55, 6.9), (11.0, 6.9), (12.0, 7.2), (14.0, 7.2)], EYE, WALK),
     turn((11.4, 7.2, EYE)),                                               # Küche door, along the Flur, back
 ]
 
@@ -132,8 +135,8 @@ SPOTS = [
     ("Von oben", "Übersicht", ("eg", "og"), (7.44, 6.4, 38), (7.44, 6.7, 0), 28),
     ("Schräg von Südosten", "Übersicht", ("eg", "og"), (24, -10, 17), (7.44, 6.44, 1.0), 28),
     ("Stube", "Erdgeschoss", ("haus", "eg"), (12.6, 0.75, EYE), (10.0, 5.0, 1.0), SEE),
-    ("Küche", "Erdgeschoss", ("haus", "eg"), (6.2, 3.3, EYE), (8.5, 4.8, 1.1), SEE),   # past the hood (#26)
-    ("Speis", "Erdgeschoss", ("haus", "eg"), (5.95, 4.79, EYE), (3.0, 4.79, 1.2), SEE),
+    ("Küche", "Erdgeschoss", ("haus", "eg"), (5.3, 2.75, EYE), (3.0, 0.8, 0.9), SEE),   # onto the L (#65)
+    ("Speis", "Erdgeschoss", ("haus", "eg"), (4.006, 2.9, EYE), (4.006, 5.8, 1.2), SEE),   # through its door (#65)
     ("Bibliothek - Ecke hinten rechts", "Erdgeschoss", ("haus", "eg"), (13.7, 12.05, EYE), (9.2, 9.4, 1.0), SEE),  # behind the desk
     ("Bibliothek - Klavierspieler", "Erdgeschoss", ("haus", "eg"), (8.12, 11.94, 1.25), (9.12, 10.21, 0.32), SEE),  # on the piano bench, over the keys
     ("Oma & Opa", "Erdgeschoss", ("haus", "eg"), (5.7, 9.45, EYE), (2.8, 11.9, 1.0), SEE),

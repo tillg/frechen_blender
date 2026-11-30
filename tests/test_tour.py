@@ -188,18 +188,18 @@ def test_routes_and_spots_clear_the_oberlicht():
 
 
 def test_routes_and_spots_clear_the_kueche():
-    """Issue #26: every camera key of every route and every Standpunkt keeps 0.25 m from the Wamsler with its pipe up
-    to 1.80 m and from the Küche's cabinets (the Standpunkt moved west of the Halbinsel); the hood over the cooktop
-    is gone (#61), so nothing of the Küche reaches over the worktops but the Wamsler's pipe."""
+    """Issue #26, #65: every camera key of every route and every Standpunkt keeps 0.25 m from the Küche's cabinets (the
+    L in the Essen's SW corner) and the Besenschrank; nothing of the Küche reaches over the worktops."""
     bp = house_core.build()
     boxes = []
-    for o in ("Herd", "Kueche"):
+    for o in ("Kueche", "Moebel"):
         g = bp.geo[("EG", "EG_" + o)]
         for first, n in bp.parts[("EG", "EG_" + o)]:
             vs = [g["v"][i] for f in g["f"][first:first + n] for i in f]
             lo, hi = [min(p[k] for p in vs) for k in range(3)], [max(p[k] for p in vs) for k in range(3)]
-            boxes.append((lo, hi))
-    assert len(boxes) > 10 and max(hi[2] for lo, hi in boxes) > 1.80
+            if o == "Kueche" or 5.4 < lo[0] and hi[0] < 6.1 and 5.2 < lo[1] and hi[1] < 5.85:   # the Besenschrank
+                boxes.append((lo, hi))
+    assert len(boxes) > 10
     gap = lambda p: min(math.dist(p, [min(max(p[k], lo[k]), hi[k]) for k in range(3)]) for lo, hi in boxes)
     for name, route in tour.ROUTES:
         for f in tour.build_tour(route):
@@ -358,7 +358,7 @@ def test_routes_and_spots_clear_the_wandlampen():
         else:
             l, h = lamps[j]
             lamps[j] = ([min(a, b) for a, b in zip(l, lo)], [max(a, b) for a, b in zip(h, hi)])
-    assert len(lamps) == 29 + 35 - 5                                      # OG (#33: 3 fewer, #32: 1, 2026-11-25: Flur mirror's 2); EG incl. the Ofen bed (#34: 11, 12 gone; #61: 31, 33, 34)
+    assert len(lamps) == 29 + 35 - 6                                      # OG (#33: 3 fewer, #32: 1, 2026-11-25: Flur mirror's 2); EG incl. the Ofen bed (#34: 11, 12 gone; #61: 31, 33, 34; #65: 13)
     gap = lambda p: min(math.dist(p, [min(max(p[k], lo[k]), hi[k]) for k in range(3)]) for lo, hi in lamps)
     for name, route in tour.ROUTES:
         for f in tour.build_tour(route):
@@ -368,13 +368,12 @@ def test_routes_and_spots_clear_the_wandlampen():
 
 
 def test_routes_clear_the_speis_and_essen_furniture():
-    """Every camera key of every route keeps 0.25 m from the Speis / Essen furnishings (#5, #34, #61): B's back, the
-    Essen's Bauernschrank on its west wall and the Speis door open flat in the Küche, as from everything else."""
+    """Every camera key of every route keeps 0.25 m from the Speis / Essen furnishings (#5, #34, #61, #65): the
+    Essen's Bauernschrank and the Speistür's sliding leaf, as from everything else."""
     bp = house_core.build()
     boxes = []
-    for o, keep in (("EG_Speis_Rueckwand", lambda lo, hi: True),
-                    ("EG_Moebel", lambda lo, hi: lo[0] > 2.7 and hi[0] < 3.5 and lo[1] < 2.8),          # Bauernschrank
-                    ("EG_Innentueren", lambda lo, hi: 5.2 < lo[0] and hi[0] < 5.7 and 3.3 < lo[1] and hi[1] < 5.3)):
+    for o, keep in (("EG_Speistuer", lambda lo, hi: True),
+                    ("EG_Moebel", lambda lo, hi: lo[0] > 7.8 and hi[0] < 8.6 and 3.0 < lo[1] and hi[1] < 5.4)):   # Bauernschrank
         g = bp.geo[("EG", o)]
         for first, n in bp.parts[("EG", o)]:
             vs = [g["v"][i] for f in g["f"][first:first + n] for i in f]

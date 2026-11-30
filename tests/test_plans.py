@@ -13,7 +13,7 @@ BP = house_core.build()
 
 def test_every_opened_leaf_has_a_door_record():
     """panel_door, entrance_door and back_door record every hinged leaf (LEAVES also holds the
-    Bad's two sliding leaves; the Speis's went with the default layout, #34)."""
+    sliding leaves: the Bad's and the Speis's, #65)."""
     bp = house_core.build()                     # LEAVES is module state: other tests rebuild it
     doors, leaves = bp.doors, list(house_core.LEAVES)
     for c in ("EG", "OG"):

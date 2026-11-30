@@ -120,12 +120,12 @@ def test_garden_extras(glb):
     assert len(ex["garden"]["no_grass"]) == len(lay.no_grass) and len(ex["garden"]["windrose"]) == 5
     assert len(ex["garden"]["shrubs"]) == len(lay.shrubs)
     assert ex["garden"]["DENSITY"] == house_core.DENSITY and ex["garden"]["FAR_DENS"] == house_core.FAR_DENS
-    assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 59 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer
+    assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 58 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer, #65: 1
     assert ex["ROOM_LIGHT_H"] == house_core.ROOM_LIGHT_H
     assert ex["outside_lights"] == [list(p) for p in BP.outside_lights] and len(ex["outside_lights"]) == 8
     assert "lamp_lights" not in ex                                        # no always-on lamps (#22)
     import fire                                                           # the fire component's layout
-    assert len(ex["fires"]) == len(BP.fires) == 6 and ex["fires"][0]["tongues"] == fire.tongues(BP.fires[0]["w"], BP.fires[0]["h"], seed=0)
+    assert len(ex["fires"]) == len(BP.fires) == 5 and ex["fires"][0]["tongues"] == fire.tongues(BP.fires[0]["w"], BP.fires[0]["h"], seed=0)   # #65: the Wamsler gone
     assert all(set(f) >= {"base", "u", "w", "h", "d", "tongues"} for f in ex["fires"])
     assert ex["fire"]["profile"] == [list(p) for p in fire.profile()] and ex["fire"]["core"] == list(fire.CORE)
     assert ex["fire"]["outer"] == house_core.MAT_DEF["Feuer"] | {"rgba": list(house_core.MAT_DEF["Feuer"]["rgba"])}
@@ -232,17 +232,17 @@ def test_bad_export(tmp_path):
 
 
 def test_kueche_export(tmp_path):
-    """--kueche: the Küche sub-model with its dimension lines and the Wamsler's fire, no Rundgang."""
+    """--kueche: the Küche sub-model with its dimension lines, no Rundgang, no fire (the Wamsler is gone, #65)."""
     out = tmp_path / "kueche.glb"
     subprocess.run([sys.executable, str(ROOT / "code" / "export_gltf.py"), str(out), "--kueche"], check=True)
     data = out.read_bytes()
     jlen = struct.unpack_from("<I", data, 12)[0]
     g = json.loads(data[20:20 + jlen])
-    assert {n["name"] for n in g["nodes"]} == {"Kueche_Kueche", "Kueche_Herd", "Kueche_Waende"}
+    assert {n["name"] for n in g["nodes"]} == {"Kueche_Kueche"}
     bp = house_core.build_kueche()
     house_core.build()
     ex = g["scenes"][0]["extras"]
-    assert len(ex["dims"]) == len(bp.dims) and "tour" not in ex and len(ex["fires"]) == 1
+    assert len(ex["dims"]) == len(bp.dims) and "tour" not in ex and not ex.get("fires")
 
 
 def test_gaeste_wc_export(tmp_path):

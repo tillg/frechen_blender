@@ -1,19 +1,24 @@
-// Küche sub-model (kueche.html): the kitchen of house_core.build_kueche() (code/kueche.py) with its
-// worktop rows, Wamsler cooker, hood and Besenschrank, drawn by submodel.js. Model origin: the
-// kitchen's inner NW corner; the room spans x 0..3.067, y -2.82..0 (south is -y).
+// Küche sub-model (kueche.html): the kitchen of house_core.build_kueche() (code/kueche.py, #65): an L in the
+// Essen's SW corner, the Westzeile along the Heizraum wall (cooktop, oven) and the Südzeile along the terrace wall
+// (dishwasher, the sink under the window), drawn by submodel.js. Model origin: the room's inner SW corner; the L
+// spans x 0..2.40, y 0..2.60.
 import { startSubmodel } from './submodel.js';
+
+const WIN = [1.059, 1.958, 1.03, 2.0];                             // the south window: x from, to, sill, head
 
 await startSubmodel({
   glb: 'kueche.glb',
   views: {
-    iso: ['Schräg', [-1.6, -5.6, 3.8], [1.6, -1.3, 0.9]],        // from the open south-west (Essen), above
-    top: ['Von oben', [1.53, -1.4, 8.0], [1.53, -1.399, 0.0]],     // plan, north at the top
-    zeile: ['Spülzeile', [1.5, -4.6, 1.6], [1.5, 0.0, 1.0]],        // from the room onto the Spülzeile at the north wall
+    iso: ['Schräg', [4.6, 4.4, 3.6], [1.1, 1.1, 0.8]],               // from the open north-east (Essen), above
+    top: ['Von oben', [1.3, 1.4, 8.0], [1.3, 1.401, 0.0]],           // plan, north at the top
+    zeile: ['Südzeile', [1.5, 3.9, 1.6], [1.5, 0.0, 1.0]],           // from the room onto the Südzeile and its window
   },
-  colors: { Kueche_Kueche: 0x8a5a2b, Kueche_Herd: 0x2b5f8e, Kueche_Waende: 0x8a8a8a },
-  walls: [[2.72, 2.4, [0, -1.36, 1.2], Math.PI / 2], [3.067, 2.4, [1.5335, 0, 1.2], 0],   // west, north,
-          [2.82, 2.4, [3.067, -1.41, 1.2], Math.PI / 2]],                                  // east
-  grid: [1.53, -1.4],
-  sun: [[4.5, -5.0, 5.0], [1.5, -1.4, 0.5]],
+  colors: { Kueche_Kueche: 0x8a5a2b },
+  walls: [[3.2, 2.4, [0, 1.6, 1.2], Math.PI / 2],                    // west (Heizraum)
+          [WIN[0], 2.4, [WIN[0] / 2, 0, 1.2], 0], [2.9 - WIN[1], 2.4, [(2.9 + WIN[1]) / 2, 0, 1.2], 0],   // south
+          [WIN[1] - WIN[0], WIN[2], [(WIN[0] + WIN[1]) / 2, 0, WIN[2] / 2], 0],                            // (terrace),
+          [WIN[1] - WIN[0], 2.4 - WIN[3], [(WIN[0] + WIN[1]) / 2, 0, (2.4 + WIN[3]) / 2], 0]],           // the window
+  grid: [1.3, 1.4],
+  sun: [[5.0, 4.0, 5.0], [1.2, 1.2, 0.5]],
   hook: '__kueche',
 });

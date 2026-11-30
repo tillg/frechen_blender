@@ -15,12 +15,12 @@ test('Küche page draws the kitchen with the core dimensions, without errors', a
   await page.goto('/kueche.html');
   await page.waitForFunction(() => window.__kueche?.ready === true);
   expect(await page.evaluate(() => window.__kueche.edges)).toBeGreaterThan(50);
-  expect(DIMS.length).toBe(8);                                     // kueche.py draws eight
+  expect(DIMS.length).toBe(5);                                     // kueche.py draws five (#65)
   await expect(page.locator('.dim')).toHaveCount(DIMS.length);
-  for (const t of ['Spülzeile 150.5', 'Ostzeile 60', 'Herd 80', 'Besenschrank 51', '55 tief', 'Abzug ab 180', 'Halbinsel 198.5', 'Abzug 30 tief (angenommen)']) {
+  for (const t of ['Westzeile 260', 'Südzeile 240', 'Arbeitsplatte 62', 'Kochfeld 77', 'Fenster 90']) {
     await expect(page.locator('.dim', { hasText: t })).toBeVisible();
   }
-  for (const [view, look] of [['Schräg', 'Drahtmodell'], ['Von oben', 'Masse'], ['Spülzeile', 'Gerendert']]) {
+  for (const [view, look] of [['Schräg', 'Drahtmodell'], ['Von oben', 'Masse'], ['Südzeile', 'Gerendert']]) {
     await choose(page, 'Standpunkt', view);
     await choose(page, 'Darstellung', look);
     await page.waitForTimeout(600);

@@ -41,9 +41,11 @@ BEREICHE = [
         foto("2026-09-24 input/shape_door_into_stuben.jpeg", "Tiefe Rundbogennische – der Durchgang vom Flur in die Stube"),
     ]},
     {"key": "kueche", "title": "Küche & Essen", "room": ("Küche", "EG"), "at": (6.6, 3.0, 1.6), "fotos": [
+        foto("2026-11-30 input/kueche_optionen.png", "Abgestimmte Zeichnung: Küche ins Eck Heizraum/Terrasse, Speis mit Schiebetür (#65)"),
+        foto("2026-11-30 input/kueche_skizze.png", "Handskizze: Küchenzeile ins Eck, Esstisch Richtung Stube (#65)"),
         foto("2026-11-10 input/kueche_mallnitz.png", "Küche in Mallnitz – weiße Rahmenfronten, schwarze Arbeitsplatte"),
-        foto("2026-11-05 input/wamsler.jpeg", "Wamsler-Holzherd"),
-        foto("2026-11-09 input/speis_kueche_v6.png", "Abgestimmte Zeichnung Speis & Küche (v6)"),
+        foto("2026-11-05 input/wamsler.jpeg", "Wamsler-Holzherd (entfällt mit der neuen Küche, #65)"),
+        foto("2026-11-09 input/speis_kueche_v6.png", "Frühere Zeichnung Speis & Küche (v6, bis #65)"),
         foto("2026-11-05 input/tisch-briol.png", "Wirtshaustisch im Briol – der Esstisch"),
         foto("2026-09-24 input/table_shape.png", "Tische mit Bockgestell – die Form des Esstischs"),
         foto("2026-11-05 input/stuhl.png", "Brettstuhl mit Herz – die Stühle am Esstisch"),
