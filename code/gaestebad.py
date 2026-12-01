@@ -43,7 +43,7 @@ MW, MH, MF, MZ = 0.80, 0.85, 0.10, 1.17      # mirror: outer width x height, fra
 
 
 def cm(a, b):
-    return "%d" % round(abs(b - a) * 100)
+    return "%g" % round(abs(b - a) * 100, 1)
 
 
 def waende(c, dx, dy):

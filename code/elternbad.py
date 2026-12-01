@@ -43,7 +43,7 @@ CLAD, ST = 2.0, 0.012                        # shower walls: limestone to 2.0 (a
 
 
 def cm(a, b):
-    return "%d" % round(abs(b - a) * 100)
+    return "%g" % round(abs(b - a) * 100, 1)
 
 
 def waende(c, dx, dy):

@@ -17,8 +17,8 @@ test('Gäste-WC page draws the Duschbad (#61) and the shoe rack with the core di
   expect(await page.evaluate(() => window.__gaeste_wc.edges)).toBeGreaterThan(50);
   expect(DIMS.length).toBeGreaterThan(10);
   await expect(page.locator('.dim')).toHaveCount(DIMS.length);
-  for (const t of ['Raumbreite 205', 'Raumtiefe 130', 'Dusche 90', 'Glas 75', 'Einstieg 55', 'Tür 76', 'HWB 40', 'Spiegel 40 × 60',
-                   'Schuhregal 80', '33 tief']) {
+  for (const t of ['Raumbreite 204.8', 'Raumtiefe 129.9', 'Dusche 90', 'Glas 75', 'Einstieg 54.9', 'Tür 76', 'HWB 40', 'Spiegel 40 × 60',
+                   'Schuhregal 79.8', '33 tief']) {
     await expect(page.locator('.dim', { hasText: t })).toBeVisible();
   }
   for (const [view, look] of [['Schräg', 'Drahtmodell'], ['Von oben', 'Masse'], ['Vom Flur', 'Gerendert']]) {
