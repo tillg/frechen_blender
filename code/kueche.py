@@ -73,7 +73,7 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
                 r = rng.random()
                 hc.lbox(c, o, "Eisen", P, a, b, f, f + s * 0.02, zo + 0.0015, zb - 0.09, r)
                 hc.lbox(c, o, "Stahl", P, a, b, f, f + s * 0.02, zb - 0.09 + 0.003, zb, r)
-                hc.lbox(c, o, "Stahl", P, a + 0.05, b - 0.05, f - s * 0.012, f - s * 0.028, zb - 0.14, zb - 0.12, r)
+                hc.lbox(c, o, "Stahl", P, a + 0.05, b - 0.05, f + s * 0.001, f - s * 0.016, zb - 0.14, zb - 0.12, r)
             elif kind == "filler":                                   # a plain strip
                 hc.lbox(c, o, "Front", P, a - 0.003, b + 0.003, f, f + s * 0.02, za, zb, rng.random())
             else:                                                    # a door: the dishwasher's, the sink's, the

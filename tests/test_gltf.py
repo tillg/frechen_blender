@@ -258,7 +258,7 @@ def test_kueche_export(tmp_path):
     data = out.read_bytes()
     jlen = struct.unpack_from("<I", data, 12)[0]
     g = json.loads(data[20:20 + jlen])
-    assert {n["name"] for n in g["nodes"]} == {"Kueche_Kueche"}
+    assert {n["name"] for n in g["nodes"]} == {"Kueche_Kueche", "Kueche_Wandlampen"}
     bp = house_core.build_kueche()
     house_core.build()
     ex = g["scenes"][0]["extras"]
@@ -274,7 +274,8 @@ def test_gaeste_wc_export(tmp_path):
     g = json.loads(data[20:20 + jlen])
     assert {n["name"] for n in g["nodes"]} == {"GaesteWC_Waende", "GaesteWC_Innentueren", "GaesteWC_Sanitaer", "GaesteWC_Spiegel",
                                               "GaesteWC_Fliesen", "GaesteWC_Schuhregal", "GaesteWC_Kleidung", "GaesteWC_WC_Tuer",
-                                              "GaesteWC_Windfangtuer", "GaesteWC_Hintertuer", "GaesteWC_Fenster_Tueren"}
+                                              "GaesteWC_Windfangtuer", "GaesteWC_Hintertuer", "GaesteWC_Fenster_Tueren",
+                                              "GaesteWC_Wandlampen"}
     assert not any("slide" in n["extras"] for n in g["nodes"])
     swing = {n["name"]: round(n["extras"]["swing"], 6) for n in g["nodes"] if "swing" in n["extras"]}   # radians about glTF y
     assert swing == {"GaesteWC_Hintertuer": round(math.pi / 2, 6), "GaesteWC_WC_Tuer": round(math.pi / 2, 6),
@@ -354,7 +355,7 @@ def test_regal_export(tmp_path):
     jlen = struct.unpack_from("<I", data, 12)[0]
     g = json.loads(data[20:20 + jlen])
     assert {n["name"] for n in g["nodes"]} == {"Regal_Moebel", "Regal_Waende", "Regal_Fenster_Tueren",
-                                              "Regal_Innentueren", "Regal_Laeden", "Regal_Buerotuer"}
+                                              "Regal_Innentueren", "Regal_Laeden", "Regal_Buerotuer", "Regal_Laeden_Querbretter"}
     assert not any("slide" in n["extras"] for n in g["nodes"])
     swing = {n["name"]: round(n["extras"]["swing"], 6) for n in g["nodes"] if "swing" in n["extras"]}
     assert swing == {"Regal_Buerotuer": round(math.pi / 2, 6)}

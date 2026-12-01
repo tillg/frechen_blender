@@ -1868,6 +1868,15 @@ def build_wandlampen():
         wandlampe("EG", wx, wy, fx, fy, h)
 
 
+def wandlampen_der(lampen, coll, origin, rect):
+    """The Wandlampen of a house list (WANDLAMPEN_OG / _EG) that a sub-model page shows (#99), into collection coll
+    with the house point origin (x, y) at the page's (0, 0), at the heights of the list (the page's floor is z 0).
+    rect (x0, x1, y0, y1) keeps the lamps whose spot 5 cm off the wall lies inside."""
+    for wx, wy, fx, fy, *h in lampen:
+        if rect[0] < wx + 0.05 * fx < rect[1] and rect[2] < wy + 0.05 * fy < rect[3]:
+            wandlampe(coll, wx - origin[0], wy - origin[1], fx, fy, h[0] if h else WANDLAMPE_H)
+
+
 def build_terrace():
     """After terrasse_and_outside_lamps.jpeg: granite slabs of mixed size in rows along the
     wall, a pebble strip against the wall, soil beds for the bushes (garden.py plants them).
@@ -2526,11 +2535,12 @@ ROOM_LIGHT_H = 2.1          # light height above its floor
 
 
 # ---------------------------------------------------------------- shutter cross boards
-def build_cross_boards():
+def build_cross_boards(colls=("EG", "OG")):
     """Two white boards across every shutter (one shutter = one Part of *_Laeden), on both
     faces because the outer side is not recorded per shutter. Each board keeps its shutter's
-    rnd, so no random draw is needed and nothing built before shifts."""
-    for c in ("EG", "OG"):
+    rnd, so no random draw is needed and nothing built before shifts. The house: EG and OG;
+    the sub-model pages with shutters (Regal, Elternbad) call it for their collection (#99)."""
+    for c in colls:
         key = (c, c + "_Laeden")
         g = GEO.get(key)
         if not g:
@@ -2548,7 +2558,7 @@ def build_cross_boards():
                 else:
                     boxes = [(x0, x1, a, b) for a, b in ((y0 - 0.012, y0), (y1, y1 + 0.012))]
                 for bx0, bx1, by0, by1 in boxes:          # per storey, so a cutaway can hide the OG
-                    o = "Laeden_Querbretter" if c == "EG" else "OG_Laeden_Querbretter"
+                    o = "Laeden_Querbretter" if c == "EG" else c + "_Laeden_Querbretter"
                     box(c, o, "Rahmen", bx0, bx1, by0, by1, bz0, bz1, r)
 
 
@@ -2860,8 +2870,9 @@ def build_kueche():
     LEAVES.clear(); DOORS.clear()
     random.seed(22)
     dims = kueche.kueche_neu()
+    wandlampen_der(WANDLAMPEN_EG, "Kueche", kueche.KUECHE_AT, (kueche.KUECHE_AT[0], kueche.SUED_END, 0.415, TROCKENWAND[2]))
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), {}, MAT_DEF, PAINT,
-                     [], None, set(), dims, fires=list(FIRES))
+                     [], None, set(), dims, fires=list(FIRES), wall_lights=list(WALL_LIGHTS))
 
 
 def build_bad():
@@ -2871,6 +2882,7 @@ def build_bad():
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = bad.bad_neu()
+    wandlampen_der(WANDLAMPEN_EG, "Bad", bad.BAD_AT, BAD_EG)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), {}, MAT_DEF, PAINT,
                      [], None, set(), dims, slide=dict(SLIDE), wall_lights=list(WALL_LIGHTS))
 
@@ -2879,11 +2891,12 @@ def build_gaeste_wc():
     """The Duschbad sub-model alone (web/gaeste_wc.html, #61): WC, basin, shower, the back hall's doors and shoe
     rack at the origin (the room's inner SW corner), plus its dimension lines."""
     GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
-    LEAVES.clear(); SWING.clear(); DOORS.clear()
+    LEAVES.clear(); SWING.clear(); DOORS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = gaeste_wc.gaeste_wc_neu()
+    wandlampen_der(WANDLAMPEN_EG, "GaesteWC", gaeste_wc.WC_AT, GAESTE_WC_EG)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
-                     [], None, set(), dims, swing=dict(SWING))
+                     [], None, set(), dims, swing=dict(SWING), wall_lights=list(WALL_LIGHTS))
 
 
 def build_regal():
@@ -2894,6 +2907,7 @@ def build_regal():
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear()
     random.seed(22)
     dims = regal.regal_neu(walls=True)
+    build_cross_boards(("Regal",))
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, set(), dims, swing=dict(SWING))
 
@@ -2916,6 +2930,7 @@ def build_elternbad():
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = elternbad.elternbad_neu(walls=True)
+    build_cross_boards(("Elternbad",))
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, set(), dims, wall_lights=list(WALL_LIGHTS))
 
@@ -2925,7 +2940,9 @@ def build_schrankbett():
     of the west and north wall at the origin (the Yoga room's inner NW corner), plus its dimension lines."""
     GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); LIFT.clear(); CRANK.clear(); FOLD.clear()
+    WALL_LIGHTS.clear()
     random.seed(22)
     dims = schrankbett.schrankbett_neu(walls=True)
+    wandlampen_der(WANDLAMPEN_OG, "Schrankbett", schrankbett.SCHRANKBETT_AT, schrankbett.WAENDE)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
-                     [], None, set(), dims, crank=dict(CRANK), fold=dict(FOLD))
+                     [], None, set(), dims, crank=dict(CRANK), fold=dict(FOLD), wall_lights=list(WALL_LIGHTS))
