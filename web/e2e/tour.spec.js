@@ -214,3 +214,17 @@ for (const height of [720, 600]) {
     await expect(page.getByRole('button', { name: 'Standpunkt', exact: true })).toHaveText(/Durch die Stube/);
   });
 }
+
+// issue #103: choosing a plan sheet during a route ends the route and shows the sheet
+test('a plan sheet chosen during a route ends it', async ({ page }) => {
+  await open(page);
+  await choose(page, 'Standpunkt', 'Um und durch das Haus');
+  expect(await tourState(page)).toBe('playing');
+  await choose(page, 'Darstellung', 'Grundriss OG');
+  expect(await tourState(page)).toBe('off');
+  await expect(page.locator('.fl-tour')).toBeHidden();
+  await expect(page.locator('.fl-plan')).toBeVisible();
+  await choose(page, 'Darstellung', 'Eingerichtet');
+  await expect(page.locator('.fl-plan')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Standpunkt', exact: true })).not.toHaveText(/Um und durch/);
+});

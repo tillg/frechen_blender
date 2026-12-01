@@ -266,7 +266,7 @@ const ui = createUI({
   getProgress: () => progress,
   setProgress,
   getPlan: () => plan,
-  setPlan,
+  setPlan: (k) => { if (k) tour.leave(); setPlan(k); },   // a plan sheet ends a route (as a Standpunkt or Modell does)
   setCutaway,
   onModel: switchModel,
   onSpot: (v) => (v.startsWith('route:') ? tour.enter(Number(v.slice(6))) : goSpot(v.slice(5))),
