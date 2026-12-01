@@ -35,7 +35,7 @@ edited: 2026-12-01
   - glazed Windfang double door; the door to the back Windfang glazed the same way (one leaf,
     hinged north, opened 90° into the back hall, so it lies along the back hall's north wall)
   - Stube niche with a segmental arch
-  - Wandlampen (brass gooseneck, opal bell) in every room of both storeys but the Speis, each centred
+  - Wandlampen (brass gooseneck, opal bell) in every room of both storeys but the Speis (the annex's Elektroraum and Heizung too, #87: one each on the south / north wall), each centred
     in a free wall span; in the EG as agreed on `input/2026-11-14 input/lampen_eg_v1.svg` (also over the
     Ofen bed, the Duschbad's mirror and the Bad Großeltern's mirror), the Küche U's: four on the drywall and four on the Heizraum wall evenly over the run (the inner two 13 cm beside
     the cooktop, not over it), two beside the south window, three on the Stube wall between the Stube passage and the Abzug; the Flur's two over the Garderobe's hat shelf at 2.20
