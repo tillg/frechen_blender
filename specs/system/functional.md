@@ -107,7 +107,7 @@ edited: 2026-12-01
     the east wall, hinged east, standing open at 90° into the Bad). On the front wall's north face a Waschbecken
     einzeln 60 × 47 under a mirror 80 × 85 in an 8 cm wooden frame with two Wandlampen; on the north wall a pine
     Schrank 60 × 60 × 2.00 (one door with two raised panels) in the NW corner and a pine Kommode 100 × 45 × 0.85
-    (three drawers) centred under the north window (sill 1.00); in the west wall a big window (1.485 wide, sill
+    (three drawers) under the north window (sill 1.00), 2.35 cm west of its centre so it stands 5 mm clear of the shaft (#74); in the west wall a big window (1.485 wide, sill
     0.75, up to the ceiling, larch cladding trims); floor:
     limestone in the whole niche and a strip along the west wall, oak elsewhere, part of the sub-model. The
     bedroom wall ends at the niche's front wall. Schrank and Kommode are furniture (stage Eingerichtet)

@@ -36,7 +36,9 @@ WESTFENSTER = (10.285, 10.285 + 1.485, 0.75)  # the west window (house y, sill; 
 BX, BW, BD = 0.50, 0.60, 0.47                # Waschbecken einzeln on the front wall's north face: axis (x), width, depth
 MW, MH, MF, MZ = 0.80, 0.85, 0.08, 1.17      # its mirror: outer width x height, frame width, bottom (as the Gästebad's)
 SW, SD, SH = 0.60, 0.60, 2.00                # Schrank in the NW corner: width (x), depth, height
-KX, KW, KD, KH = (FENSTER[0] + FENSTER[1]) / 2 - BAD_AT[0], 1.00, 0.45, 0.85   # Kommode under the north window
+SCHACHT_X = 2.04                             # the shaft's west face (house x; build_eg): the Kommode stays 5 mm clear of it
+KW, KD, KH = 1.00, 0.45, 0.85                # Kommode under the north window (#74: centred on it, but shifted west off the shaft)
+KX = min((FENSTER[0] + FENSTER[1]) / 2, SCHACHT_X - 0.005 - KW / 2) - BAD_AT[0]   # its axis (x)
 CLAD, ST = 2.0, 0.012                        # shower's limestone cladding height, slab face
 OLD_DRAWS = 10                               # global draws of bad_neu till #63 (burnt: later parts keep their rnd)
 
