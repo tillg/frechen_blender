@@ -1,7 +1,7 @@
 ---
 title: "Architecture: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-11-28
+edited: 2026-12-01
 ---
 
 # Architecture: Frechenlehen house model
@@ -127,19 +127,24 @@ flowchart LR
   and from its own `random.Random(7)` (`floor()`: limestone in the niche and a strip along the west wall, oak, a `Fuge` base in
   `_Boden`, laid with `tiles(…, rng)`); the house leaves the room (`BAD_EG`) out of the EG's
   `floor_cover()`. The outer walls and the shortened bedroom wall (ending at `BAD_AT[1] + NICHE`) stay in `build_eg()`.
-- **Küche.** `code/kueche.py` the same way: `kueche_neu(c, x0, y0)` builds Spülzeile, Ostzeile,
-  Halbinsel with the cooktop (`KOCHFELD`) and its Muldenlüfter (a downdraft vent between the burners, in `_Kueche`; no hood), the Wamsler
-  (`ofen.wamsler(..., shaft)`, its pipe from its left up to 1.95 and north into the Abzug with a rosette, #26b), Besenschrank and the
-  Abzug (`c + "_Waende"`) straight into collection `c` with the room's inner NW corner at
-  (x0, y0) (`EG` at `KUECHE_AT`, or `Kueche` at the origin, so the sub-model lies at y ≤ 0).
-  Positions are written in house coordinates (those of `input/2026-11-09 input/speis_kueche_v6.svg`)
-  and shifted; own `random.Random(14)`. The room's walls, the kitchen door and the Speis
-  (`speis()`: shelves A/B, own `random.Random(9)`; `speis_essen()`, own `random.Random(25)`:
-  `EG_Speis_Rueckwand` (B's back, vertical spruce boards), the drywall `TROCKENWAND` behind it on the Essen side
-  (two plastered boxes in `EG_Waende`, from the Essen's west wall to the Küche wall's end, 1 mm off B's back) and
-  the Essen's Bauernschrank (`BAUERNSCHRANK_EG`: `bauernschrank(…, ax="y", W=2.10, H=2.25)` in the middle of the west
-  wall, furniture in `EG_Moebel`) stay in `house_core`. The Speis/Küche wall ends at B; the opening over the aisle
-  holds a panel door from `build_eg()` (`interior()` entry `(a, b, 1, "a")`, hinged south, open flat into the Küche).
+- **Küche.** `code/kueche.py` the same way: `kueche_neu(c, x0, y0)` builds the L in the Essen's SW corner after
+  `input/2026-11-30 input/kueche_optionen.svg` (generator beside it; hand sketch `kueche_skizze.png`) straight into
+  collection `c` with the room's inner SW corner (Heizraum wall × terrace wall) at (x0, y0) (`EG` at `KUECHE_AT`
+  (2.772, 0.415), or `Kueche` at the origin, so the sub-model lies at x, y ≥ 0): fronts 60 from the walls (`XF`, `YF`),
+  granite 62; the Westzeile to `WEST_END` (drawers, the cooktop `KOCHFELD` with its Muldenlüfter, a downdraft vent
+  between the burners, in `_Kueche`; no hood; a built-under oven) and the Südzeile to `SUED_END` (blind corner,
+  dishwasher, the sink centred under the south window `FENSTER`, drawers); no wall cabinets. Positions are written in
+  house coordinates and shifted; own `random.Random(14)`. The old kitchen in the NE is gone with the Wamsler
+  (`ofen.wamsler` removed, no fire in `FIRES` for it); `house_core` keeps its Besenschrank (`besenschrank()`, `BESEN`,
+  furniture in `EG_Moebel`) and the Abzug (`ABZUG`, `EG_Waende`). The room's walls, the kitchen door and the Speis stay
+  in `house_core`: `speis()` (own `random.Random(9)`: the shelves `SPEIS_REGALE` left and right of a middle aisle, from
+  the south wall to the Flur wall, stocked by `vorrat()`), `speis_essen()` (own `random.Random(25)`: the drywall
+  `TROCKENWAND` as the Speis's south wall, plastered boxes in `EG_Waende` with the opening `SPEISTUER` (80, centred on
+  the aisle) and its lintel; the sliding leaf `EG_Speistuer` via `speistuer()`: `six_panel_leaf`, `sliding_pulls`, a rail,
+  built open west of the opening, recorded in `LEAVES`, its travel in `SLIDE`, animated in the viewer like the Bad's;
+  and the Bauernschrank `BAUERNSCHRANK_EG`: `bauernschrank(…, ax="y", W=2.10, H=2.25, face=-1)` on the Stube wall,
+  centred between the Stube passage and the Abzug's y, facing west, furniture in `EG_Moebel`). The Speis/Küche wall is
+  closed (`interior()` without a door).
 - **Duschbad (sub-model Gäste-WC).** `code/gaeste_wc.py` the same way: `gaeste_wc_neu(c, x0, y0)` builds the
   Duschbad by the back hall (one room, the north wall at `YN`/`YF`) into collection `c` with the room's inner SW
   corner at (x0, y0) (`EG` at `WC_AT`, or `GaesteWC` at the origin), after
@@ -284,8 +289,9 @@ flowchart LR
   to `WALL_LIGHTS` (50 cm out from the wall, 5 cm under the rosette; cleared in every `build*()`).
   `build_wandlampen()` (from `build_sanitary()`) builds `WANDLAMPEN_OG` and `WANDLAMPEN_EG` (wall
   point, facing, height; the EG list after `input/2026-11-14 input/lampen_eg_v1.svg`, drawn from
-  it by `lampen_eg_svg.py`, without its lamps 11, 12 on the Essen west wall, where the Bauernschrank stands;
-  13, 14 hang on the drywall `TROCKENWAND` behind B; 18, 19 over the Garderobe's hat shelf; the Duschbad's 32, 35) into `OG_Wandlampen` and `EG_Wandlampen`. Over mirrors: `bad.py` (#63), `gaestebad.py`, `elternbad.py`, the Waschküche's in `WANDLAMPEN_OG`;
+  it by `lampen_eg_svg.py`, without its lamps 11, 12 and 13 (13 would hang in the Speistür's opening); 8 hangs on the
+  Stube wall between the Stube passage and the Bauernschrank, 14 on the middle of the drywall `TROCKENWAND` east of the
+  Speistür, 7 on the Flur wall of the old Küche stays; 18, 19 over the Garderobe's hat shelf; the Duschbad's 32, 35) into `OG_Wandlampen` and `EG_Wandlampen`. Over mirrors: `bad.py` (#63), `gaestebad.py`, `elternbad.py`, the Waschküche's in `WANDLAMPEN_OG`;
   over the Ofen bed: `ofen.py` (its light moved with the Ofen by `ofen_im_haus()`). "Wandlampen" in `PLAN["skip_words"]`
   keeps them off the Grundriss (the Ansichten show them through openings).
 - **Randomness.** `build()` clears every registry and seeds `random` with 22, so builds are
@@ -297,7 +303,7 @@ flowchart LR
 `build()` returns the **Blueprint**: `geo`, `parts`, `smooth`, `pivot`, `mat_def`, `paint`,
 `room_lights`, `wall_lights`, `garden`, `furniture` (objects shown only in the viewer stage "Eingerichtet"),
 `dims` (sub-models only), `turn` (`TURN`: object → yaw in degrees about its pivot), `slide`
-(`SLIDE`: object → (dx, dy, dz) to its other end of travel; the Bad's two sliding leaves, one
+(`SLIDE`: object → (dx, dy, dz) to its other end of travel; the Bad's sliding leaf and the Speistür, one
 object each; glTF node `extras.slide`), `swing` (`SWING`: object → degrees about its pivot from
 as built to its other state; the back hall's three door leaves; glTF node `extras.swing` in
 radians about y), `lift` (`LIFT`: object → metres straight up to its other state; glTF
@@ -627,7 +633,7 @@ flowchart LR
     sphere × 1.15 fits the vertical field of view (28° house, 35° sub-model). A box within
     `EDGE` = 0.2 m of the footprint `W_OUT × D_OUT` or beyond it is outside: nearest facade, 20° up,
     `cut=all`. Otherwise inside: SE diagonal, 55° up, `cut=eg` below `Z_EG_TOP`, `noroof` below
-    `Z_OG_TOP`, else `all`, by the box centre. Sub-model (`bp.garden is None`): SE, 30° up (Küche: S, its open side; Gäste-WC: N, from the back hall; Schrank im Büro: W, from the room; Schrankbett: S, from the room; Gästebad and Bad Nadine & Till: `top`, since their four walls stand full height; `FACING`).
+    `Z_OG_TOP`, else `all`, by the box centre. Sub-model (`bp.garden is None`): SE, 30° up (Küche: N, its open side; Gäste-WC: N, from the back hall; Schrank im Büro: W, from the room; Schrankbett: S, from the room; Gästebad and Bad Nadine & Till: `top`, since their four walls stand full height; `FACING`).
     `side` (`--from`) picks n/e/s/w (or `top`, 85° up from the south). `p = 4` unless `--p`
     (house only).
   - `url()` writes the viewer's format (`+n.toFixed(3)`, ties away from zero); `server_is_ours()`
@@ -654,6 +660,7 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 | Stages change by **crossfade** | Construction build-up | Smaller scope; build-up is a later candidate. |
 | A sub-model may bring **its own walls** (`bad.py`: niche front wall, lintel; `gaeste_wc.py`: the Duschbad's north wall) | Walls in `build_eg()`, only fixtures in the module | The sub-model page must show them; one place describes the room (ADR-001-XEWL). Outer walls stay in `build_eg()`. |
 | Speis shelves and drywall are **built-ins** (`EG_Speis`, `EG_Waende`, stage Gebaut); the Essen's and the OG's Bauernschränke are **furniture** (`EG_Moebel`, Eingerichtet) | All built-ins | The shelves and the drywall are floor-to-ceiling joinery of the house like the kitchen; a freestanding wooden cupboard is movable. |
+| The Speistür is a **sliding leaf in `SLIDE`**, the Besenschrank is **furniture** in `house_core`, the Abzug a wall in `EG_Waende` | A static leaf; both stay in `kueche.py` | `LEAVES` without a door record must be a slide (`test_every_opened_leaf_has_a_door_record`); the Besenschrank belongs to the furnishing and the Abzug is a wall of the old Küche, far from the new L. |
 | One **navigation panel** (`toolbar.js`: Modell, Darstellung, Standpunkt, Reset) on every page | Per-page buttons; a link per sub-model | The same controls at the same place everywhere; one page list in one place. |
 | Routes are a **group inside the Standpunkt drop-down** | A 4th "Routen" drop-down | Three drop-downs everywhere. |
 | The **cutaway is the house entries** of the Modell drop-down (Ganzes Haus `all`, Erdgeschoss `eg`, 1. Stock `noroof`) | Separate cut buttons | Today's `cut=` values stay, so `show.py`, `shot.js` and every URL stay valid. |
