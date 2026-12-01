@@ -1280,6 +1280,7 @@ def build_stairs():
         xe = ST_X0 - (i - 1) * ST_RUN                     # riser position of step i
         box(c, o, "Stufe", xe - ST_RUN, xe + 0.03, ys1, ST_Y1, i * ST_RISE - 0.04, i * ST_RISE)
         box(c, o, "Stufe", xe - 0.02, xe, ys1, ST_Y1, (i - 1) * ST_RISE, i * ST_RISE - 0.04)
+    r15 = GEO[(c, o)]["r"][-1]                            # rnd of the last riser, for the 15th (#106)
     xt = ST_X0 - (ST_N - 1) * ST_RUN                      # top: OG floor edge
     STAIRS.append(dict(storeys=("EG", "OG"), lo=(xt, ST_Y0), hi=(ST_X0, ST_Y1),
                        risers=[ST_X0 - k * ST_RUN for k in range(ST_N)], y=(ST_Y0 + ST_Y1) / 2,
@@ -1289,6 +1290,8 @@ def build_stairs():
     for ya, yb in ((ys0, ys1), (ST_Y1, 8.57)):            # open side / wall side (up to the wall)
         sweep(c, o, "Kiefer", P, [((x, bot(x)), (x, stair_line(x) + 0.10)) for x in (xt, xk, ST_X0 + 0.04)],
               ya, yb)
+    # 15th riser up to the OG floor (#106), 2 mm off the slab edge, no new draw
+    box(c, o, "Stufe", STAIR_HOLE[0] + 0.002, xt, ys1, ST_Y1, (ST_N - 1) * ST_RISE, Z_OG, r15)
     # balusters, handrail, newel
     yb, hr = (ys0 + ys1) / 2, 0.90                        # handrail height above the nosing line
     n = int((ST_X0 - 0.25 - xt) / 0.13)

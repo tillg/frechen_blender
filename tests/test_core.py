@@ -3062,3 +3062,13 @@ def test_oven_handle_bar_touches_the_oven_door_and_the_desk_rods_reach_the_legs(
             assert b[0][1] >= desk.LEG_X[1] + 0.01 - 1e-6                   # and the east leg's
     finally:
         house_core.build()
+
+
+def test_stair_has_15_risers_the_top_one_closing_up_to_the_og_floor():
+    """#106: the stair built 14 risers; the top tread (z 2.52) was followed by the bare grey OG slab edge."""
+    parts = list(part_list(("EG", "EG_Treppe")))
+    risers = [p for p in parts if p[0] == "Stufe" and p[2][0] - p[1][0] < 0.03 and p[2][1] - p[1][1] > 0.8]
+    assert len(risers) == house_core.ST_N
+    top = min(risers, key=lambda p: p[1][0])
+    assert abs(top[1][2] - 14 * house_core.ST_RISE) < 1e-6 and abs(top[2][2] - house_core.Z_OG) < 1e-6
+    assert abs(top[2][0] - house_core.STAIR_HOLE[0] - 0.02) < 1e-6 and top[1][0] >= house_core.STAIR_HOLE[0]
