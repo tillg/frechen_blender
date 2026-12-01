@@ -26,6 +26,7 @@ import random
 import house_core as hc
 
 SCHRANKBETT_AT = (0.31, 12.485)              # house: the Yoga room's inner NW corner (west wall x north wall)
+WAENDE = (SCHRANKBETT_AT[0], 2.60, 10.94, SCHRANKBETT_AT[1])   # house: the room's part the page's wall pieces face, x0 x1 y0 y1
 CEIL, FL = 2.20, 0.012                       # room height, floor finish
 TOP = CEIL - 0.003                           # top of the case
 D, YB, BT = 0.45, 0.005, 0.012               # case front (= the bed's underside folded up), back 5 mm off the wall, back panel
@@ -48,8 +49,8 @@ def cm(a, b):
 def waende(c, dx, dy):
     """The sub-model's pieces of the west wall (plain: from the window's north jamb, 10.94, 5 cm before the
     case) and the north wall; in the house build_og() builds them whole."""
-    hc.wall(c, 0.0 + dx, 0.31 + dx, 10.94 + dy, 12.485 + dy, 0.0, CEIL, out=-1)
-    hc.wall(c, 0.0 + dx, 2.60 + dx, 12.485 + dy, hc.D_OUT + dy, 0.0, CEIL, out=+1)
+    hc.wall(c, 0.0 + dx, 0.31 + dx, WAENDE[2] + dy, 12.485 + dy, 0.0, CEIL, out=-1)
+    hc.wall(c, 0.0 + dx, WAENDE[1] + dx, 12.485 + dy, hc.D_OUT + dy, 0.0, CEIL, out=+1)
 
 
 def schrankbett_neu(c="Schrankbett", x0=0.0, y0=0.0, z=0.0, walls=False):

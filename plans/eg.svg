@@ -601,7 +601,7 @@
 <path class="fe" d="M272.44 65.84L275.34 65.84L275.34 65.44L272.44 65.44Z"/>
 <path class="fe" d="M206.06 190.56L210.95 190.56L210.95 190.16L206.06 190.16Z"/>
 <path class="fe" d="M211.95 190.56L216.84 190.56L216.84 190.16L211.95 190.16Z"/>
-<path class="fe" d="M172.62 167.75L172.78 167.75L172.78 162.81L172.62 162.81Z"/>
+<path class="fe" d="M172.49 167.75L172.66 167.75L172.66 162.81L172.49 162.81Z"/>
 <path class="fe" d="M145.12 135.89L144.57 135.89L144.57 135.99L145.12 135.99Z"/>
 <path class="fe" d="M154.47 104.08L153.92 104.08L153.92 104.17L154.47 104.17Z"/>
 <path class="f" d="M138.78 89.59L138.78 88.29L138.53 88.29L138.53 89.59Z"/>
@@ -4026,7 +4026,7 @@
 <text x="293.00" y="264.00" font-size="5.00" text-anchor="start" font-weight="bold">Frechenlehen</text>
 <text x="293.00" y="274.00" font-size="4.50" text-anchor="start">Grundriss EG</text>
 <text x="293.00" y="283.50" font-size="3.50" text-anchor="start">M 1:100</text>
-<text x="353.00" y="283.50" font-size="2.50" text-anchor="start">Modellstand 35fe90b5d42a</text>
+<text x="353.00" y="283.50" font-size="2.50" text-anchor="start">Modellstand cd689b7fdc82</text>
 <g id="scale" stroke="#000" stroke-width="0.18"><rect x="290.00" y="251.00" width="10.00" height="1.50" fill="#000"/><rect x="300.00" y="251.00" width="10.00" height="1.50" fill="#fff"/><rect x="310.00" y="251.00" width="10.00" height="1.50" fill="#000"/><rect x="320.00" y="251.00" width="10.00" height="1.50" fill="#fff"/><rect x="330.00" y="251.00" width="10.00" height="1.50" fill="#000"/></g><text x="290.00" y="249.80" font-size="2.00" text-anchor="middle">0</text><text x="300.00" y="249.80" font-size="2.00" text-anchor="middle">1</text><text x="310.00" y="249.80" font-size="2.00" text-anchor="middle">2</text><text x="320.00" y="249.80" font-size="2.00" text-anchor="middle">3</text><text x="330.00" y="249.80" font-size="2.00" text-anchor="middle">4</text><text x="340.00" y="249.80" font-size="2.00" text-anchor="middle">5</text><text x="342.50" y="252.40" font-size="2.00" text-anchor="start">m</text>
 <g id="north" stroke="#000" stroke-width="0.25"><circle cx="395.00" cy="32.00" r="7" fill="none"/><path d="M395.00 25.00L397.50 36.00L395.00 34.00L392.50 36.00Z" fill="#000"/></g><text x="395.00" y="23.50" font-size="3.50" text-anchor="middle" font-weight="bold">N</text>
 </svg>

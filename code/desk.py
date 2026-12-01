@@ -88,9 +88,10 @@ def gestell(c, x0, y0, z, rng):
                    z + LEG_H, z + GEAR_TOP, r)
         hc.box(c, o, "Eisen", xa + 0.01, xa + LEG_T - 0.01, yc - 0.06, yc + 0.06, z + LEG_H, z + 0.58, r)
     xi, xe = x0 + LEG_X[0] + LEG_T, x0 + LEG_X[1]
+    xr = xi - 0.014, xe + 0.014                                                     # the rods end inside the housings
     hc.prism_x(c, o, "Eisen", xi, xe, [(y, z + h) for y, h in ring(yc, 0.25, 0.04)], rng.random())   # foot tube
     for dy in (-0.03, 0.03):                                                                          # drive rods
-        hc.prism_x(c, o, "Eisen", xi, xe, [(y, z + h) for y, h in ring(yc + dy, 0.55, 0.01, 8)], rng.random())
+        hc.prism_x(c, o, "Eisen", *xr, [(y, z + h) for y, h in ring(yc + dy, 0.55, 0.01, 8)], rng.random())
 
 
 def platte(c, x0, y0, z, rng):

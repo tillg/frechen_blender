@@ -273,7 +273,8 @@ flowchart LR
   the painted kitchen and Speis cabinet fronts, built by `mallnitz_front()` in the core).
 - **Shutter cross boards** (`build_cross_boards()`) are computed from the shutter Parts, per
   storey (`Laeden_Querbretter`, `OG_Laeden_Querbretter`). Each board keeps its shutter's
-  `rnd`.
+  `rnd`. `build_cross_boards(colls)` takes the collections (house: EG, OG); the Regal and
+  Elternbad pages call it for theirs (`Regal_Laeden_Querbretter`, `Elternbad_Laeden_Querbretter`, #99).
 - **Garden layout** (`garden_layout()`): ground, no-grass rectangles computed from `GEO`,
   windrose rectangles, density field, the grass clump and the shrub placements.
 - **Room lights.** `ROOM_LIGHTS` (x, y, floor z) plus `ROOM_LIGHT_H`, the light height above
@@ -286,7 +287,10 @@ flowchart LR
   it by `lampen_eg_svg.py`, without its lamps 8, 11, 12, 13 and 14, whose places the Küche U's 13 lamps take: 4 on the drywall `TROCKENWAND`
   and 4 on the Heizraum wall evenly over the run (the inner two 13 cm beside `KOCHFELD`), 2 beside the south window, 3 evenly on the
   Stube wall between the Stube passage and the Abzug; 7 on the Flur wall of the old Küche stays; 18, 19 over the Garderobe's hat shelf; the Duschbad's 32, 35) into `OG_Wandlampen` and `EG_Wandlampen`. Over mirrors: `bad.py` (its own two; 29 is gone), `gaestebad.py`, `elternbad.py`, the Waschküche's in `WANDLAMPEN_OG`;
-  over the Ofen bed: `ofen.py` (its light moved with the Ofen by `ofen_im_haus()`). "Wandlampen" in `PLAN["skip_words"]`
+  over the Ofen bed: `ofen.py` (its light moved with the Ofen by `ofen_im_haus()`). The sub-model pages show the lamps of
+  their room from the same lists (#99): `wandlampen_der(list, coll, origin, rect)` builds those whose spot lies in `rect`,
+  shifted by the page's origin (Küche: the 10 of the U on its walls, without the 3 on the Stube wall; Bad: the cistern's;
+  Gäste-WC: 32, 35; Schrankbett: the Yoga room's north wall lamp; the page's `wall_lights` carry their lights). "Wandlampen" in `PLAN["skip_words"]`
   keeps them off the Grundriss (the Ansichten show them through openings).
 - **Randomness.** `build()` clears every registry and seeds `random` with 22, so builds are
   repeatable and both backends get the same `rnd` values. The clump uses

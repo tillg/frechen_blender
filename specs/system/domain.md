@@ -39,7 +39,7 @@ the team uses them:
 | **Model state** | A short hash of everything the plan sheets are drawn from, printed instead of a date so the output stays deterministic. |
 | **Putz** | Plaster, the white facade (RAL 9010). |
 | **Laden / Läden** | Window shutters, blue RAL 5014. |
-| **Cross boards** (Querbretter) | The two white boards across every shutter, per storey (`Laeden_Querbretter`, `OG_Laeden_Querbretter`). |
+| **Cross boards** (Querbretter) | The two white boards across every shutter, per storey (`Laeden_Querbretter`, `OG_Laeden_Querbretter`); the Regal and Elternbad pages have their own. |
 | **Lärche / Lärchenschalung** | Larch wood / the larch board cladding of the west side, the east gable and the annex. |
 | **Windfang** | Entrance lobby behind the east front door, with a glazed double door. |
 | **Stube** | Living room with the **Ofenbett**: a plastered triangular stove in the NW corner (legs 1.00 along the Flur and west wall, glass front 1.41 on the hypotenuse facing the room) with a straight bed (70 × 190) above it and an **Ofenbank** (stove bench). The plans still label it "Kachelofen". |

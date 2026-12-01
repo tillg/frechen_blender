@@ -349,7 +349,7 @@ def test_regal_submodel():
     assert r.REGAL_AT == (14.575, 8.876) and bp.garden is None
     assert {c for c, _ in bp.geo} == {"Regal"}
     assert {n for _, n in bp.geo} == {"Regal_Moebel", "Regal_Waende", "Regal_Fenster_Tueren", "Regal_Innentueren",
-                                      "Regal_Laeden", "Regal_Buerotuer"}
+                                      "Regal_Laeden", "Regal_Buerotuer", "Regal_Laeden_Querbretter"}
     # the leaf is an object of its own, hinged at the east jamb's lining, swinging 90 deg to shut
     x0, y0 = r.REGAL_AT
     assert bp.swing == {"Regal_Buerotuer": 90.0}
@@ -1779,8 +1779,9 @@ def test_bad_submodel():
     assert min(lo[1] for m, lo, hi in mir) >= 1.42 - 1e-6
     lamps = sorted(_rosettes(bp, ("Bad", "Bad_Wandlampen")))
     assert [(round(x, 3), round(y, 3), round(z, 3), f) for (x, y), z, f in lamps] == \
-        [(0.3, 1.42, house_core.WANDLAMPE_SPIEGEL_H, (0, 1)), (0.7, 1.42, house_core.WANDLAMPE_SPIEGEL_H, (0, 1))]
-    assert len(bp.wall_lights) == 2
+        [(0.3, 1.42, house_core.WANDLAMPE_SPIEGEL_H, (0, 1)), (0.7, 1.42, house_core.WANDLAMPE_SPIEGEL_H, (0, 1)),
+         (bad.TX + 0.0, 0.0, house_core.WANDLAMPE_H, (0, 1))]                       # + over the cistern (#99)
+    assert len(bp.wall_lights) == 3                                          # the two over the mirror + the cistern's (#99)
     # north wall: the Schrank 60 x 60, 2.00 high in the NW corner, the Kommode 100 x 45, 85 high centred under the north
     # window (house x 1.109 .. 2.008, sill 1.00); both clear of the west window and of each other
     mob = list(_parts(bp, ("Bad", "Bad_Moebel")))
@@ -2216,7 +2217,7 @@ def test_kueche_submodel():
     house_core.build()                                                    # restore the registries
     x0, y0 = kueche.KUECHE_AT
     assert {c for c, _ in sub.geo} == {"Kueche"} and sub.garden is None and not sub.fires
-    assert {n for _, n in sub.geo} == {"Kueche_Kueche"}
+    assert {n for _, n in sub.geo} == {"Kueche_Kueche", "Kueche_Wandlampen"}                # the U's lamps (#99)
     assert all(0.0 <= x <= 2.41 and 0.0 <= y <= 3.225 for g in sub.geo.values() for x, y, z in g["v"])
     assert _solids(sub, ("Kueche", "Kueche_Kueche"), x0, y0) == _solids(BP, ("EG", "EG_Kueche"))
     assert {t for _, _, t in sub.dims} == {"Westzeile 322.5", "Südzeile 240", "Nordzeile 240", "Innen 180 × 202.5",
@@ -2369,7 +2370,8 @@ def test_gaeste_wc_submodel():
     assert {c for c, _ in bp.geo} == {"GaesteWC"}
     assert {n for _, n in bp.geo} == {"GaesteWC_Waende", "GaesteWC_Innentueren", "GaesteWC_Sanitaer", "GaesteWC_Spiegel",
                                       "GaesteWC_Fliesen", "GaesteWC_Schuhregal", "GaesteWC_Kleidung", "GaesteWC_WC_Tuer",
-                                      "GaesteWC_Windfangtuer", "GaesteWC_Hintertuer", "GaesteWC_Fenster_Tueren"}
+                                      "GaesteWC_Windfangtuer", "GaesteWC_Hintertuer", "GaesteWC_Fenster_Tueren",
+                                      "GaesteWC_Wandlampen"}                                    # #99
     x0, y0 = g.WC_AT
     cm = lambda a, b: round(abs(b - a) * 100)
     K = lambda n: ("GaesteWC", "GaesteWC_" + n)
@@ -2991,3 +2993,72 @@ def test_slabs_are_one_solid_without_seams():
             assert abs(area - want) < 1e-6, (key, area, want)
         else:
             assert 0 < area < want, key                 # inset by 20 cm
+
+
+# ---------------------------------------------------------------- sub-model pages vs the house (#99)
+def _part_boxes(bp, key):
+    g = bp.geo[key]
+    out = []
+    for first, n in bp.parts[key]:
+        pts = [g["v"][i] for f in g["f"][first:first + n] for i in f]
+        out.append(tuple((min(p[k] for p in pts), max(p[k] for p in pts)) for k in range(3)))
+    return out
+
+
+def test_submodel_pages_build_the_wandlampen_of_their_room():
+    """#99: the Wandlampen of a room are on its sub-model page (same data as the house, shifted by the page's
+    origin): the Küche's 10 of the U (the 3 on the Stube wall have no wall there), the Bad's cistern lamp,
+    the Gäste-WC's mirror and cistern lamps, the Schrankbett's Yoga lamp. The check is against the house's own lamp lights."""
+    import bad, gaeste_wc as g, kueche, schrankbett as sb
+    z_og = house_core.Z_OG
+    pages = {
+        "build_kueche": ((*kueche.KUECHE_AT, 0), (kueche.KUECHE_AT[0], kueche.SUED_END, 0.415, house_core.TROCKENWAND[2]), 0.0, 10),
+        "build_bad": ((*bad.BAD_AT, 0), house_core.BAD_EG, 0.0, 3),
+        "build_gaeste_wc": ((*g.WC_AT, 0), house_core.GAESTE_WC_EG, 0.0, 2),
+        "build_schrankbett": ((*sb.SCHRANKBETT_AT, z_og), (0.31, 2.60, 10.94, 12.485), z_og, 1),
+    }
+    try:
+        for b, (origin, (xa, xb, ya, yb), zlo, n) in pages.items():
+            want = sorted(tuple(round(c - o, 3) for c, o in zip(p, origin)) for p in BP.wall_lights
+                          if xa < p[0] < xb and ya < p[1] < yb and zlo <= p[2] < zlo + 2.4)
+            page = getattr(house_core, b)()
+            got = sorted(tuple(round(c, 3) for c in p) for p in page.wall_lights)
+            assert len(want) == n, (b, len(want))
+            assert got == want, b
+    finally:
+        house_core.build()
+
+
+def test_submodel_pages_with_shutters_have_their_cross_boards():
+    """#99: the white cross boards across the shutters are on the Regal and Elternbad pages as in the house:
+    four boards per shutter (two heights, both faces)."""
+    try:
+        for b, c in (("build_regal", "Regal"), ("build_elternbad", "Elternbad")):
+            bp = getattr(house_core, b)()
+            n = len(bp.parts[(c, c + "_Laeden")])
+            assert n and len(bp.parts.get((c, c + "_Laeden_Querbretter"), ())) == 4 * n, b
+    finally:
+        house_core.build()
+
+
+def test_oven_handle_bar_touches_the_oven_door_and_the_desk_rods_reach_the_legs():
+    """#99: the Küche's oven handle bar stood 1.2 cm off the door (no bracket), the desk's drive rods ended
+    1 cm short of the legs' housings."""
+    import kueche, desk
+    try:
+        bp = house_core.build_kueche()
+        boxes = _part_boxes(bp, ("Kueche", "Kueche_Kueche"))
+        zb = kueche.ZC - 0.005
+        bars = [b for b in boxes if abs(b[2][0] - (zb - 0.14)) < 1e-6 and abs(b[2][1] - (zb - 0.12)) < 1e-6]
+        doors = [b for b in boxes if abs(b[2][1] - (zb - 0.09)) < 1e-6 and abs(b[0][1] - (kueche.XF - kueche.KUECHE_AT[0])) < 1e-6]
+        assert len(bars) == 1 and doors, (bars, doors)
+        assert any(bars[0][0][0] <= d[0][1] + 1e-6 for d in doors)       # reaches the door's front face
+        bp = house_core.build_desk()
+        rods = [b for b in _part_boxes(bp, ("Desk", "Desk_Moebel")) if abs(b[2][0] + b[2][1] - 1.10) < 1e-6
+                and abs(b[1][1] - b[1][0] - 0.02) < 1e-6]
+        assert len(rods) == 2
+        for b in rods:
+            assert b[0][0] <= desk.LEG_X[0] + desk.LEG_T - 0.01 + 1e-6      # into the west leg's housing
+            assert b[0][1] >= desk.LEG_X[1] + 0.01 - 1e-6                   # and the east leg's
+    finally:
+        house_core.build()
