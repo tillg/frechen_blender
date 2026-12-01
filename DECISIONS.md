@@ -70,6 +70,7 @@ Choices made while nobody was there to ask are logged here
   - [20:40 — #80 picked up from the left session: its uncommitted work committed as is, four film-rotation tests removed with the feature](#run-2026-12-01-1752-10)
   - [20:50 — #86: oak outside the niche in the current model; plan version 2026-12-01 re-frozen afterwards (user: "Yes pls")](#run-2026-12-01-1752-11)
   - [20:55 — Render and publish the Rundgang film at the end of the run with `just film`, on the user's request](#run-2026-12-01-1752-12)
+  - [22:55 — Retro: two CLAUDE.md pitfalls (merging a PR stack, deleting branches); the film rendered again after the late fixes](#run-2026-12-01-1752-13)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -718,3 +719,13 @@ Choices made while nobody was there to ask are logged here
 - **Why:** an explicit request of the user; the rule guarded against the old force-pushing recipe, which #80 removed.
 - **Alternatives:** none asked for.
 - **Consequences:** `tmp/film_web/` (old frames) is emptied by the capture; the README's film link changes on `main`.
+
+## 22:55 — Retro: two CLAUDE.md pitfalls (merging a PR stack, deleting branches); the film rendered again after the late fixes {#run-2026-12-01-1752-13}
+
+- **Status:** open
+- **Context:** `/autonomous` step 4. What went wrong in the run: (1) `gh pr merge --delete-branch` on a stacked PR closed the next PRs (#77, #82) — #84 carried their content; (2) `git branch | grep issue/ | xargs git branch -D` also deleted `issue/44-…` and `issue/48-…` of an older run (restored from their SHAs; the other deleted tips were equal to commits on `main`); (3) decision times written from memory instead of `date` (corrected); (4) a `tg ask` was killed by a parallel `tg listen -w 0` (the skill now uses `tg send`); (5) the dev server died once during a full check (restarted; not reproduced); (6) the film rendered at 21:48 predated the fixes #94–#97.
+- **Question:** which mechanical fix per item?
+- **Decision:** (1) and (2) as pitfall lines in `CLAUDE.md` (no runtime surface for a test); (3) take every time from `date`; (4) already fixed in the `/work` skill by the user; (5) watch, file if it repeats; (6) `just film` again from `dd59fd0`.
+- **Why:** the cheapest durable pointer where a test can't reach.
+- **Alternatives:** a `gh` wrapper script for stack merges (more than the two uses justify).
+- **Consequences:** none for the model.

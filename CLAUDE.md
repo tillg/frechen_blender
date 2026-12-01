@@ -77,6 +77,8 @@ Tests:
   - To map world coordinates to plan pixels, use the page transform in `build_references()` (1:100, 28.3465 pt/m).
 - **Render look.** EEVEE with the AgX view transform washes out strong emission and bright saturated colours. Keep emission strengths low (the stove fire uses 1.2).
 - **Waiting for a background check.** `until ! pgrep -f "check.sh full"; do sleep 5; done` matches its own shell and never ends: wait on the PID, or write `pgrep -f "[c]heck.sh full"`.
+- **Merging a stack of PRs.** `gh pr merge --delete-branch` on a PR whose branch is the base of the next PR closes that next PR (GitHub retargets only after the deletion settles, and a closed PR can't be reopened onto a deleted base). Merge bottom-up without `--delete-branch`, `gh pr edit <next> --base main`, merge it, then delete the branches.
+- **Deleting branches.** Name each branch (`git branch -D issue/85-…`); never pipe `git branch | grep … | xargs git branch -D`, which also takes old branches of other runs.
 
 ## Claude config: everything comes from this repo
 
