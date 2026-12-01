@@ -1,7 +1,7 @@
 // The one toolbar of every page (house and sub-models), top right: three drop-downs, Modell /
 // Darstellung / Standpunkt, then the light switch Tag | Abend (house only; the current one pressed, so it
 // reads as the state, not as the action; an empty slot of its width elsewhere,
-// so the drop-downs sit at the same place on every page), the on/off switches (viewstate.js FLAGS: Maße; Aus | An,
+// so the drop-downs sit at the same place on every page), the on/off switches (viewstate.js FLAGS: Maße, Fotos; Aus | An,
 // the same) and Reset. The drop-downs are our own (button +
 // listbox) so they always open below the box; a native macOS <select> opens over the chosen entry,
 // i.e. upwards when that entry is far down the list.

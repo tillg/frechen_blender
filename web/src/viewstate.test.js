@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cleanView, FLAGS, flagQuery, hasView, initialQuery, remove, storageKey, write } from './viewstate.js';
+import { cleanView, FLAGS, flagQuery, flagValue, hasView, initialQuery, remove, storageKey, write } from './viewstate.js';
 
 describe('viewstate (the saved view per model entry)', () => {
   beforeEach(() => localStorage.clear());
@@ -91,5 +91,37 @@ describe('on/off switches (FLAGS: Maße = dim, issue #68)', () => {
     write(localStorage, key, '?cam=1,2,3&at=0,0,0&p=3&cut=all&dim=1');
     expect(initialQuery('', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&p=3&cut=all&dim=1');
     expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&p=3&cut=all&dim=1&hires=on');
+  });
+});
+
+describe('on/off switches with a default (Fotos = fotos, issue #69)', () => {
+  beforeEach(() => localStorage.clear());
+  const key = storageKey('index', 'haus');
+
+  it('Fotos is listed after Maße, on by default; Maße stays off by default', () => {
+    expect(FLAGS.map(([k, c, d]) => [k, c, d ?? false])).toEqual([['dim', 'Maße', false], ['fotos', 'Fotos', true]]);
+  });
+
+  it('flagQuery writes a flag only where it differs from its default: fotos=0, never fotos=1', () => {
+    expect(flagQuery({ dim: false, fotos: true })).toBe('');
+    expect(flagQuery({ dim: false, fotos: false })).toBe('&fotos=0');
+    expect(flagQuery({ dim: true, fotos: false })).toBe('&dim=1&fotos=0');
+    expect(flagQuery({ dim: true })).toBe('&dim=1');                   // a flag the file lacks is not in the object
+  });
+
+  it('flagValue reads the URL value, else the default', () => {
+    const q = (s) => new URLSearchParams(s);
+    expect(flagValue(q(''), 'fotos')).toBe(true);
+    expect(flagValue(q('fotos=0'), 'fotos')).toBe(false);
+    expect(flagValue(q('fotos=1'), 'fotos')).toBe(true);
+    expect(flagValue(q(''), 'dim')).toBe(false);
+    expect(flagValue(q('dim=1'), 'dim')).toBe(true);
+  });
+
+  it('fotos=0 is a view key and survives a stored view', () => {
+    expect(hasView('?fotos=0')).toBe(true);
+    expect(cleanView('?fotos=2')).toBe('');
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&p=3&cut=all&fotos=0');
+    expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&p=3&cut=all&fotos=0&hires=on');
   });
 });

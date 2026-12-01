@@ -1753,7 +1753,8 @@ def test_bad_submodel():
     schrank, kommode = [p for p in body if p[2][0] < 0.7], [p for p in body if p[1][0] > 0.7]
     assert len(schrank) + len(kommode) == len(body) and len(mob) == len(body) + 1 + 6   # knobs: 1 + 3 x 2
     assert box(schrank) == ([0.0, round(D - 0.60, 3), 0.0], [0.6, D, 2.0])
-    km = (1.109 + 2.008) / 2 - 0.31
+    km = bad.KX                                                           # #74: centred under the window, shifted 2.35 cm west off the shaft
+    assert abs(km - (1.109 + 2.008) / 2 + 0.31 + 0.0235) < 1e-9
     assert box(kommode) == ([round(km - 0.50, 3), round(D - 0.45, 3), 0.0], [round(km + 0.50, 3), D, 0.85])
     wy = [y - 8.656 for y in bad.WESTFENSTER[:2]]
     assert round(wy[1] - wy[0], 3) == 1.485 and abs(bad.WESTFENSTER[0] - 10.285) < 1e-9   # 75 %, south edge kept
@@ -2817,3 +2818,19 @@ def test_og_bauernschraenke_in_place_of_the_wardrobes():
         _clear(sch, walls, name)
     assert not [p for p in part_list(("OG", "OG_Moebel")) if p[0] == "FichteZ" and 2.70 < p[1][0] and p[2][0] < 3.40
                 and 3.4 < p[1][1] and p[2][1] < 6.1]                                    # the built-in wardrobe gone
+
+
+def test_bad_grosseltern_furniture_clear_of_the_walls():
+    """#74: the Kommode stood 1.8 cm in the shaft. No Part of the Bad Großeltern's furniture (Schrank, Kommode)
+    intersects a wall Part of the EG (1 mm tolerance), in the house as built."""
+    def boxes(key):
+        g = BP.geo[key]
+        return [part_bbox(g, a, n) for a, n in BP.parts[key]]
+    walls = boxes(("EG", "EG_Waende"))
+    tol, bad_room = 0.001, (0.31, 2.358, 8.656, 12.473)
+    mob = [b for b in boxes(("EG", "EG_Moebel")) if bad_room[0] <= b[0][0] and b[1][0] <= bad_room[1]
+           and bad_room[2] <= b[0][1] and b[1][1] <= bad_room[3]]
+    assert len(mob) >= 20                                                 # Schrank and Kommode found
+    for lo, hi in mob:
+        for wlo, whi in walls:
+            assert any(hi[k] <= wlo[k] + tol or lo[k] >= whi[k] - tol for k in range(3)), (lo, hi, wlo, whi)

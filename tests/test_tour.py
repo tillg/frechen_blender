@@ -452,3 +452,24 @@ def test_routes_and_spots_clear_the_buerostuhl():
             assert gap(f[:3]) >= 0.25, (name, f[:3])
     for s in tour.SPOTS:
         assert gap(s[3]) >= 0.25, s[0]
+
+
+def test_route_never_looks_into_a_wandlampe_from_close_by():
+    """#76: at 2:06 the Rundgang turned on the spot 28 cm from a Wandlampe on the Bad Großeltern's north wall and
+    looked straight into it. No camera key of any route is within 0.6 m of a lamp part while that part lies within
+    30 deg of the view direction (horizontally)."""
+    bp = house_core.build()
+    lamps = []
+    for key, g in bp.geo.items():
+        if "Wandlampen" in key[1]:
+            for first, n in bp.parts[key]:
+                vs = [g["v"][i] for f in g["f"][first:first + n] for i in f]
+                lamps.append(([min(p[k] for p in vs) for k in range(3)], [max(p[k] for p in vs) for k in range(3)]))
+    assert len(lamps) > 100
+    for name, route in tour.ROUTES:
+        for i, f in enumerate(tour.build_tour(route)):
+            for lo, hi in lamps:
+                if math.dist(f[:3], [min(max(f[k], lo[k]), hi[k]) for k in range(3)]) >= 0.6:
+                    continue
+                to = math.atan2((lo[1] + hi[1]) / 2 - f[1], (lo[0] + hi[0]) / 2 - f[0])
+                assert abs(math.remainder(to - f[3], 2 * math.pi)) > math.radians(30), (name, i, f[:4])

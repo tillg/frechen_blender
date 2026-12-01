@@ -107,7 +107,7 @@ edited: 2026-12-01
     the east wall, hinged east, standing open at 90° into the Bad). On the front wall's north face a Waschbecken
     einzeln 60 × 47 under a mirror 80 × 85 in an 8 cm wooden frame with two Wandlampen; on the north wall a pine
     Schrank 60 × 60 × 2.00 (one door with two raised panels) in the NW corner and a pine Kommode 100 × 45 × 0.85
-    (three drawers) centred under the north window (sill 1.00); in the west wall a big window (1.485 wide, sill
+    (three drawers) under the north window (sill 1.00), 2.35 cm west of its centre so it stands 5 mm clear of the shaft (#74); in the west wall a big window (1.485 wide, sill
     0.75, up to the ceiling, larch cladding trims); floor:
     limestone in the whole niche and a strip along the west wall, oak elsewhere, part of the sub-model. The
     bedroom wall ends at the niche's front wall. Schrank and Kommode are furniture (stage Eingerichtet)
@@ -239,7 +239,7 @@ change; the same model always gives byte-identical files.
   name and its net area computed from the model (Musikraum and Büro are one room, "Bibliothek";
   the Bad Großeltern's niche (WC with shower) is "WC Großeltern"). Dimension chains on all four sides in the
   architect's style (ticks, cm below 1 m, superscript 5 for half centimetres): openings, walls
-  and rooms, overall.
+  and rooms, overall; on the EG's south side two more chains for the annex (its width, overall length including it).
 - **Ansicht Nord / Ost / Süd / West:** hidden-line elevation of the facade (walls, windows,
   shutters, cladding, roof, balconies, annex, terrace, lamps), grey ground band, level marks
   ±0,00, OK FFB OG, eaves and ridge, and the overall width.
@@ -371,6 +371,8 @@ Blender backend. What the scripts make:
   15 m; never when a wall object lies between camera and anchor, in a route, with `?hires=on` or on a
   plan sheet. A click opens the Bereich's page in a new tab (in the home-screen app in the same
   window, inside its offline store).
+  The toolbar switch "Fotos" (Aus | An, beside Maße; on by default, `fotos=0` in the URL only when
+  off, global like Maße; disabled in a plan version without anchors) hides all markers.
 - Local: `cd web && npm install && npm run dev` (one server, port 5377). The `.glb` is regenerated
   from the core first, and again whenever a `code/*.py` file is saved; then open pages reload at
   the same view.
