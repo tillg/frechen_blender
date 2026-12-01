@@ -1,6 +1,6 @@
 import { Quaternion, Vector3 } from 'three/webgpu';
 
-// The sliding leaves of a sub-model (node extras.slide, the Bad's niche in code/bad.py): every
+// The sliding leaves of a sub-model (node extras.slide; the Bad's niche till #66, older plan versions): every
 // PERIOD s one leaf, picked at random, rolls to its other end of travel in ROLL s (eased in and
 // out); on its next turn it rolls back. The doors by the back hall (node extras.swing,
 // code/gaeste_wc.py) the same way: every DOOR_PERIOD s one swings to its other state in DOOR_SWING s.

@@ -120,7 +120,7 @@ def test_garden_extras(glb):
     assert len(ex["garden"]["no_grass"]) == len(lay.no_grass) and len(ex["garden"]["windrose"]) == 5
     assert len(ex["garden"]["shrubs"]) == len(lay.shrubs)
     assert ex["garden"]["DENSITY"] == house_core.DENSITY and ex["garden"]["FAR_DENS"] == house_core.FAR_DENS
-    assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 58 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer, #65: 1
+    assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 70 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer, #65: 1, #66: 12 more
     assert ex["ROOM_LIGHT_H"] == house_core.ROOM_LIGHT_H
     assert ex["outside_lights"] == [list(p) for p in BP.outside_lights] and len(ex["outside_lights"]) == 8
     assert "lamp_lights" not in ex                                        # no always-on lamps (#22)
@@ -214,7 +214,8 @@ def test_desk_export(tmp_path):
 
 
 def test_bad_export(tmp_path):
-    """--bad: the Bad Großeltern sub-model with its dimension lines, no Rundgang."""
+    """--bad: the Bad Großeltern sub-model with its dimension lines and its two Wandlampen, no Rundgang; no sliding
+    leaf since #66."""
     out = tmp_path / "bad.glb"
     subprocess.run([sys.executable, str(ROOT / "code" / "export_gltf.py"), str(out), "--bad"], check=True)
     data = out.read_bytes()
@@ -222,9 +223,8 @@ def test_bad_export(tmp_path):
     g = json.loads(data[20:20 + jlen])
     names = {n["name"] for n in g["nodes"]}
     assert {"Bad_Waende", "Bad_Innentueren", "Bad_Sanitaer", "Bad_Fliesen", "Bad_Spiegel", "Bad_Bodenbelag",
-            "Bad_Boden", "Bad_Schiebetuer"} == names
-    slide = {n["name"]: n["extras"]["slide"] for n in g["nodes"] if "slide" in n["extras"]}   # glTF (x, z, -y)
-    assert {k: [round(c, 3) + 0.0 for c in v] for k, v in slide.items()} == {"Bad_Schiebetuer": [-0.979, 0.0, 0.0]}
+            "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel"} == names
+    assert not [n for n in g["nodes"] if "slide" in n["extras"]]
     bp = house_core.build_bad()
     house_core.build()
     ex = g["scenes"][0]["extras"]
