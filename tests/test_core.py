@@ -3072,3 +3072,16 @@ def test_stair_has_15_risers_the_top_one_closing_up_to_the_og_floor():
     top = min(risers, key=lambda p: p[1][0])
     assert abs(top[1][2] - 14 * house_core.ST_RISE) < 1e-6 and abs(top[2][2] - house_core.Z_OG) < 1e-6
     assert abs(top[2][0] - house_core.STAIR_HOLE[0] - 0.02) < 1e-6 and top[1][0] >= house_core.STAIR_HOLE[0]
+
+
+def test_stair_stringers_end_at_the_og_floor_and_the_wall_side_one_under_the_slab():
+    """#107: both stringers were swept 10 cm above the nosing line: 2.80 at the hole edge, 10 cm over the OG
+    floor (2.70), and the wall-side one (y 8.45 .. 8.57) ran through the OG slab."""
+    str_ = [p for p in part_list(("EG", "EG_Treppe")) if p[0] == "Kiefer"]
+    open_side = [p for p in str_ if abs(p[1][1] - house_core.ST_Y0) < 1e-6]
+    wall_side = [p for p in str_ if abs(p[1][1] - house_core.ST_Y1) < 1e-6]
+    assert len(open_side) == 1 and len(wall_side) == 1
+    assert open_side[0][2][2] <= house_core.Z_OG + 1e-3
+    slab = [p for p in part_list(("OG", "OG_Decke_EG"))][0]
+    assert wall_side[0][2][2] <= slab[1][2] + 1e-9           # ends under the slab (its y strip lies outside the hole)
+    assert wall_side[0][1][1] >= house_core.STAIR_HOLE[3] - 1e-9

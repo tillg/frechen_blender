@@ -1287,9 +1287,12 @@ def build_stairs():
                        rise=ST_RISE, run=ST_RUN))
     xk = ST_X0 - (0.32 - ST_RISE) * ST_RUN / ST_RISE      # stringer bottom meets the floor
     bot = lambda x: max(stair_line(x) - 0.32, 0.0)
-    for ya, yb in ((ys0, ys1), (ST_Y1, 8.57)):            # open side / wall side (up to the wall)
-        sweep(c, o, "Kiefer", P, [((x, bot(x)), (x, stair_line(x) + 0.10)) for x in (xt, xk, ST_X0 + 0.04)],
-              ya, yb)
+    # open side / wall side (up to the wall); the open one ends at the OG floor, the wall one, which lies
+    # under the slab strip, 2 mm below the slab (#107)
+    for ya, yb, zc in ((ys0, ys1, Z_OG), (ST_Y1, 8.57, Z_EG_TOP - 0.002)):
+        xc = xt + (stair_line(xt) + 0.10 - zc) * ST_RUN / ST_RISE      # nosing line + 10 cm reaches the cut
+        sweep(c, o, "Kiefer", P, [((x, bot(x)), (x, min(stair_line(x) + 0.10, zc)))
+                                  for x in (xt, xc, xk, ST_X0 + 0.04)], ya, yb)
     # 15th riser up to the OG floor (#106), 2 mm off the slab edge, no new draw
     box(c, o, "Stufe", STAIR_HOLE[0] + 0.002, xt, ys1, ST_Y1, (ST_N - 1) * ST_RISE, Z_OG, r15)
     # balusters, handrail, newel
@@ -1297,7 +1300,7 @@ def build_stairs():
     n = int((ST_X0 - 0.25 - xt) / 0.13)
     for k in range(n + 1):
         x = ST_X0 - 0.25 - (ST_X0 - 0.25 - xt) * k / n
-        baluster(c, g, x, yb, stair_line(x) + 0.10, stair_line(x) + hr - 0.04)
+        baluster(c, g, x, yb, min(stair_line(x) + 0.10, Z_OG), stair_line(x) + hr - 0.04)
     column(c, g, "Kiefer", P, xt, ST_X0 + 0.02, lambda x: stair_line(x) + hr - 0.04,
            lambda x: stair_line(x) + hr + 0.02, yb - 0.03, yb + 0.03)
     np_top = stair_line(ST_X0) + hr + 0.12
