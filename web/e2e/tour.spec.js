@@ -189,3 +189,28 @@ test('choosing a Standpunkt ends the route and keeps that Standpunkt', async ({ 
   expect(dist(await cam(page), [13.7, 12.05, 1.6])).toBeLessThan(0.01);
   await expect(page.getByRole('button', { name: 'Standpunkt', exact: true })).toHaveText('Bibliothek - Ecke hinten rechts');
 });
+
+// issue #102: an open Standpunkt list stays above the Rundgang bar and scrolls when too long
+for (const height of [720, 600]) {
+  test(`Standpunkt list during a route is clickable at 1280x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height });
+    await open(page);
+    await choose(page, 'Standpunkt', 'Um und durch das Haus');
+    expect(await tourState(page)).toBe('playing');
+    await page.getByRole('button', { name: 'Standpunkt', exact: true }).click();
+    const options = page.getByRole('option');
+    const n = await options.count();
+    for (let i = 0; i < n; i++) {
+      await options.nth(i).scrollIntoViewIfNeeded();
+      const hit = await options.nth(i).evaluate((li) => {
+        const r = li.getBoundingClientRect();
+        const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return li === e || li.contains(e);
+      });
+      expect(hit, `option ${i}`).toBe(true);
+    }
+    await page.getByRole('option', { name: 'Durch die Stube & Küche', exact: true }).click();
+    expect(await page.evaluate(() => window.__fl.tour.route)).toBeDefined();
+    await expect(page.getByRole('button', { name: 'Standpunkt', exact: true })).toHaveText(/Durch die Stube/);
+  });
+}
