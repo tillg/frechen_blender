@@ -471,7 +471,8 @@ sequenceDiagram
 - **`markers.js`** (Vorlagen). One `<a target="_blank">` per anchored Bereich of
   `scene.extras.vorlagen`, placed by a CSS transform at its projected anchor; `update(camera, state)`
   runs right before each `renderer.render` (so after every view change, resize, cutaway or stage
-  switch), `hide()` when a plan sheet opens. `markerVisible()` (pure, Vitest) decides by storey,
+  switch), `hide()` when a plan sheet opens. It is the `fotos` entry of `main.js`' `features` table (switch via `viewstate.js` `FLAGS`, default on;
+  `flagQuery` writes only values that differ from the default; `update` gets `on`). `markerVisible()` (pure, Vitest) decides by storey,
   distance, cutaway, route, `hires` and plan; then one `Raycaster` ray from the camera to the anchor
   against the visible `vorlagen_walls` objects hides it behind a wall. `vorlagen.js` +
   `vorlagen-data.js` render `vorlagen.html` from `public/vorlagen.json` (index or `?b=<key>`).

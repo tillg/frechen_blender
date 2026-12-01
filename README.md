@@ -91,7 +91,7 @@ hinterlegt; von Hand gesetzt, merkt sich jeder Hauseintrag die Tageszeit mit sei
 der Flur, reicht bis zur nächsten Wand; im Kern `Blueprint.room_dims`, gemessen auf der Höhe der Raumflächen der Planblätter); die
 Linien liegen auch über Möbeln lesbar, folgen dem Schnitt (OG-Maße weg, wenn das OG weggeschnitten ist), schauen nicht durch Wände,
 Fenster und Dach, und fehlen im Rundgang, im Film (`hires=on`) und auf den Planblättern; in älteren Planversionen, die sie noch nicht
-kennen, ist der Schalter ausgegraut; und **Reset**.
+kennen, ist der Schalter ausgegraut; **Fotos** (nur Haus): ein zweiter Schalter „Aus | An“ neben Maße für die Bild-Links („Fotos: Küche & Essen“ …) über dem Haus – an ist der Standard, aus nimmt sie alle weg, wo sie beim Betrachten im Weg sind (`fotos=0` in der URL, nur wenn aus; gilt wie Maße für alle Hauseinträge; in Rundgang, Film und auf Planblättern gibt es die Links ohnehin nicht); und **Reset**.
 
 - **Modell:** Ganzes Haus, Erdgeschoss (ohne Dach und 1. Stock), 1. Stock (ohne Dach) – ein Strich –
   die Teilmodelle nach Geschoss: unter „Erdgeschoss“ Ofen, Schreibtisch, Bad Oma & Opa, Küche, Gäste-WC, Schrank im Büro,

@@ -371,6 +371,8 @@ Blender backend. What the scripts make:
   15 m; never when a wall object lies between camera and anchor, in a route, with `?hires=on` or on a
   plan sheet. A click opens the Bereich's page in a new tab (in the home-screen app in the same
   window, inside its offline store).
+  The toolbar switch "Fotos" (Aus | An, beside Maße; on by default, `fotos=0` in the URL only when
+  off, global like Maße; disabled in a plan version without anchors) hides all markers.
 - Local: `cd web && npm install && npm run dev` (one server, port 5377). The `.glb` is regenerated
   from the core first, and again whenever a `code/*.py` file is saved; then open pages reload at
   the same view.

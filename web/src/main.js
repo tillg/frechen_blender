@@ -14,7 +14,7 @@ import { createRoomDims } from './roomdims.js';
 import { liftingNodes, slidingNodes, swingingNodes } from './slides.js';
 import { createTour, drawDue, LOOK } from './tour.js';
 import { createUI } from './ui.js';
-import { cleanView, FLAGS, flagQuery, hasView, initialQuery, read, remove, safeStorage, storageKey, write } from './viewstate.js';
+import { cleanView, FLAGS, flagQuery, flagValue, hasView, initialQuery, read, remove, safeStorage, storageKey, write } from './viewstate.js';
 import { dataBase, loadVersions, pick, versionHref } from './versions.js';
 import './offline.js';
 
@@ -91,14 +91,16 @@ const lifts = liftingNodes(bp.objects);
 const liftBoxes = lifts.nodes.map((n) => n.obj.updateMatrixWorld(true) || new THREE.Box3().setFromObject(n.obj)
   .union(new THREE.Box3().setFromObject(n.obj).translate(new THREE.Vector3(0, n.lift, 0))));
 scene.add(bp.root, ink.group, garden.group, fire.group);
-const markers = createMarkers(bp, yup);                   // the Vorlagen links in the rooms (code/vorlagen.py)
 // the on/off switches (viewstate.js FLAGS), each with what it shows: { available (does the file have it: an
 // old plan version has no room_dims, Maße is disabled), update(camera, state), hide() }. Their state is kept in
 // the view like the light; an unavailable one stays off, so it never reaches the URL.
-const features = { dim: createRoomDims(bp, yup, scene, swings.nodes.map((n) => n.obj)) };   // Maße: the room dimensions (code/house_core.py room_dims)
-const flags = Object.fromEntries(FLAGS.map(([k]) => [k, false]));
+const features = {
+  dim: createRoomDims(bp, yup, scene, swings.nodes.map((n) => n.obj)),   // Maße: the room dimensions (code/house_core.py room_dims)
+  fotos: createMarkers(bp, yup),                                          // Fotos: the Vorlagen links in the rooms (code/vorlagen.py)
+};
+const flags = Object.fromEntries(FLAGS.filter(([k]) => features[k].available).map(([k, , d = false]) => [k, d]));   // only the available ones: flagQuery leaves the others out
 const flagApi = Object.fromEntries(FLAGS.map(([k]) => [k, {
-  get: () => flags[k], enabled: () => features[k].available,
+  get: () => flags[k] ?? false, enabled: () => features[k].available,
   set: (on) => { flags[k] = on; dirty = true; saveView(); },
 }]));
 
@@ -206,7 +208,7 @@ function applyView(q) {                                             // camera an
   if (q.has('sun')) { sun = Number(q.get('sun')); lights.setDusk(sun); }   // after the stage, which resets it
 }
 applyView(query);
-for (const [k] of FLAGS) flags[k] = query.get(k) === '1' && features[k].available;           // the switches are global: read at the start only, not per entry (switchModel)
+for (const [k] of FLAGS) if (features[k].available) flags[k] = flagValue(query, k);           // the switches are global: read at the start only, not per entry (switchModel)
 controls.addEventListener('change', () => {
   dirty = true;
   const routing = tour.state !== 'off' || String(ui.spot.value).startsWith('route:');   // also while a route starts
@@ -243,7 +245,7 @@ const planView = createPlanView(DATA);
 let plan = null;
 function setPlan(k) {
   plan = k;
-  if (k) { planView.show(k); markers.hide(); Object.values(features).forEach((f) => f.hide()); } else planView.hide();
+  if (k) { planView.show(k); Object.values(features).forEach((f) => f.hide()); } else planView.hide();
   dirty = true;
   saveView();
 }
@@ -337,9 +339,8 @@ renderer.setAnimationLoop((now) => {
   lastDraw = now;
   fire.tick(now / 1000);
   lights.update(p, inside);                                         // fast mode, dusk: the pool to the nearest sites
-  markers.update(camera, { touring, hires, plan, cut, camInside: inside });   // hidden in a route and the film capture
   const motion = !!(rolling || swinging || lifting);                  // a leaf moves: a line of sight may change
-  for (const [k, f] of Object.entries(features)) f.update(camera, { on: flags[k], touring, hires, plan, cut, stage: stageAt(progress), motion });   // the switches: hidden like the markers
+  for (const [k, f] of Object.entries(features)) f.update(camera, { on: !!flags[k], touring, hires, plan, cut, camInside: inside, stage: stageAt(progress), motion });   // the switches: hidden in a route and the film capture
   renderer.render(scene, camera);
   draws++;
 });

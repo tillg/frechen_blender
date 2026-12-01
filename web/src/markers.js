@@ -33,7 +33,8 @@ export function blocked(ray, objects, eye, pos) {
 const ICON = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 11.5l3-3.5 2.2 2.4 1.6-1.6 2.2 2.7z" fill="currentColor"/><circle cx="11" cy="5.6" r="1.2" fill="currentColor"/></svg>';
 
 // bp: the loaded blueprint; yup: model -> three.js coords. Returns update(camera, state) (call where
-// a frame is drawn) and hide() (a plan sheet covers the 3D view).
+// a frame is drawn; state as markerVisible's plus `on`, the switch Fotos) and hide() (a plan sheet covers the 3D
+// view); available: the file has anchors (an old plan version may not).
 export function createMarkers(bp, yup) {
   const ex = bp.extras;
   const walls = (ex.vorlagen_walls ?? []).map((n) => bp.byName[n]).filter(Boolean);
@@ -57,12 +58,12 @@ export function createMarkers(bp, yup) {
     camera.updateMatrixWorld();
     for (const m of markers) {
       v.copy(m.pos).project(camera);
-      const show = markerVisible(m.at, cam, st) && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1
+      const show = s.on && markerVisible(m.at, cam, st) && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1
         && !hidden(m, eye);
       m.el.hidden = !show;
       if (show) m.el.style.transform = `translate(${((v.x + 1) / 2) * window.innerWidth}px, ${((1 - v.y) / 2) * window.innerHeight}px) translate(-50%, -50%)`;
     }
   }
   const hide = () => markers.forEach((m) => { m.el.hidden = true; });
-  return { update, hide };
+  return { available: markers.length > 0, update, hide };
 }
