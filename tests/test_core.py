@@ -2885,3 +2885,61 @@ def test_bad_grosseltern_furniture_clear_of_the_walls():
     for lo, hi in mob:
         for wlo, whi in walls:
             assert any(hi[k] <= wlo[k] + tol or lo[k] >= whi[k] - tol for k in range(3)), (lo, hi, wlo, whi)
+
+
+def _hull(pts):
+    """Convex hull (counter-clockwise) of 2D points."""
+    pts = sorted(set(pts))
+    cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    out = []
+    for seq in (pts, pts[::-1]):
+        h = []
+        for p in seq:
+            while len(h) >= 2 and cross(h[-2], h[-1], p) <= 1e-12:
+                h.pop()
+            h.append(p)
+        out += h[:-1]
+    return out
+
+
+def _overlap_area(a, b):
+    """Area of the intersection of two convex counter-clockwise polygons (Sutherland-Hodgman)."""
+    poly = a
+    for (x1, y1), (x2, y2) in zip(b, b[1:] + b[:1]):
+        side = lambda p: (x2 - x1) * (p[1] - y1) - (y2 - y1) * (p[0] - x1)
+        new = []
+        for p, q in zip(poly, poly[1:] + poly[:1]):
+            sp, sq = side(p), side(q)
+            if sp >= 0:
+                new.append(p)
+            if (sp >= 0) != (sq >= 0):
+                t = sp / (sp - sq)
+                new.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+        poly = new
+        if not poly:
+            return 0
+    return abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(poly, poly[1:] + poly[:1]))) / 2
+
+
+@pytest.mark.parametrize("obj", ["Verschalung_West", "Verschalung_Ost"])
+def test_cladding_trims_with_a_common_face_plane_dont_overlap(obj):
+    """#94: the gable window's sill/jamb trims and the OG windows' head/jamb trims lay in one plane (x = -0.045) with
+    different rnd and overlapped: z-fighting. No two Parts of the cladding that stand on the same side of the wall,
+    share an outer or inner face plane and have different rnd overlap by more than 1 cm2 in that plane."""
+    g = BP.geo[("Dach", obj)]
+    ps = []
+    for first, n in BP.parts[("Dach", obj)]:
+        vs = [g["v"][i] for f in g["f"][first:first + n] for i in f]
+        ps.append(([min(p[k] for p in vs) for k in range(3)], [max(p[k] for p in vs) for k in range(3)], g["r"][first],
+                   _hull([(p[1], p[2]) for p in vs])))
+    bad = []
+    for i, (lo, hi, r, h) in enumerate(ps):
+        for lo2, hi2, r2, h2 in ps[i + 1:]:
+            if r == r2 or min(hi[0], hi2[0]) - max(lo[0], lo2[0]) < 1e-6:      # same rnd / only touching in depth
+                continue
+            if not (abs(lo[0] - lo2[0]) < 1e-6 or abs(hi[0] - hi2[0]) < 1e-6):
+                continue
+            area = _overlap_area(h, h2) if len(h) > 2 and len(h2) > 2 else 0
+            if area > 1e-4:
+                bad.append((lo, hi, lo2, hi2, round(area, 4)))
+    assert not bad, bad

@@ -1387,10 +1387,19 @@ def build_cladding():
             if abs(gx - face) < 0.03:
                 holes.append((ya, yb, const(zw), (lambda u, w=woff: roof_top(u) - w), False))
                 r = random.random()
+                # where an OG window's trims (u a-0.09 .. b+0.09 up to head + 0.09) reach into the gable window's
+                # sill and jamb trims, those stand in the same plane: the gable trims stop at the OG trims' top (#94)
+                blocks = [(op["a"] - 0.09, op["b"] + 0.09, op["head"] + 0.09) for op in ops
+                          if op["head"] + 0.09 > zw - 0.09 and max(op["sill"] - 0.09, zb) < zw]
                 for ua, ub in ((ya - 0.09, ya), (yb, yb + 0.09)):
-                    column(c, o, M, P, ua, ub, const(zw - 0.09),
+                    zlo = max([zw - 0.09] + [zt for a, b, zt in blocks if a < ub and ua < b])
+                    column(c, o, M, P, ua, ub, const(zlo),
                            lambda u, w=woff: roof_top(u) - w + 0.09, *tt(T, T + 0.02), r)
-                lbox(c, o, M, P, ya - 0.09, yb + 0.09, *tt(T, T + 0.02), zw - 0.09, zw, r)
+                segs = [(ya - 0.09, yb + 0.09)]
+                for a, b, zt in blocks:
+                    segs = [q for s0, s1 in segs for q in ((s0, min(s1, a)), (max(s0, b), s1)) if q[0] < q[1] - 1e-6]
+                for s0, s1 in segs:
+                    lbox(c, o, M, P, s0, s1, *tt(T, T + 0.02), zw - 0.09, zw, r)
                 column(c, o, M, P, ya, yb, lambda u, w=woff: roof_top(u) - w,
                        lambda u, w=woff: roof_top(u) - w + 0.09, *tt(T, T + 0.02), r)
                 n = round((yb - ya) / bw)                  # the boards run on over the glass as
