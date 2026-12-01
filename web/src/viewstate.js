@@ -2,7 +2,13 @@
 // kept in localStorage under frechenlehen:<page>:<entry>. A URL that carries a view wins (shared
 // links, show.py, the reload after a core change); otherwise the stored view applies, plus the URL's
 // other keys (hires=on). Storage may be missing or throw (private window): then nothing is stored.
-const VIEW_KEYS = ['cam', 'at', 'p', 'cut', 'look', 'fov', 'sun'];
+// the house page's on/off switches: URL key, caption (toolbar.js) and default (omitted = off). The URL
+// carries a switch only where it differs from its default (`dim=1`, `fotos=0`). A further switch is one
+// more entry here and one entry in main.js' `features` (what it shows: {available, update, hide}); the
+// toolbar and the URL follow from this list.
+export const FLAGS = [['dim', 'Maße'], ['fotos', 'Fotos', true]];
+export const flagValue = (q, key) => (q.has(key) ? q.get(key) === '1' : FLAGS.find(([k]) => k === key)[2] ?? false);
+const VIEW_KEYS = ['cam', 'at', 'p', 'cut', 'look', 'fov', 'sun', ...FLAGS.map(([k]) => k)];
 
 export const storageKey = (page, entry) => `frechenlehen:${page}:${entry}`;
 
@@ -37,6 +43,7 @@ const VALID = {
   p: (v) => v !== '' && Number.isFinite(Number(v)),
   fov: (v) => v !== '' && Number(v) >= 10 && Number(v) <= 90,
   sun: (v) => v === '0' || v === '1',                              // Tag / Abend set by hand
+  ...Object.fromEntries(FLAGS.map(([k]) => [k, (v) => v === '0' || v === '1'])),
 };
 // raw pairs, not URLSearchParams.toString(): that would escape the commas of cam=x,y,z
 const pairs = (search) => (search ?? '').replace(/^\?/, '').split('&').filter(Boolean);
@@ -49,6 +56,10 @@ export const cleanView = (search) => {
   const kept = pairs(search).filter(ok);
   return kept.length ? `?${kept.join('&')}` : '';
 };
+
+// the view's flag pairs, `&key=1|0` for each switch that differs from its default (flags: {key: boolean};
+// a switch the file lacks is not in it)
+export const flagQuery = (flags) => FLAGS.filter(([k, , d = false]) => k in flags && flags[k] !== d).map(([k]) => `&${k}=${flags[k] ? 1 : 0}`).join('');
 
 // the query the page starts from: the URL's view, else the stored one with the URL's other keys
 export function initialQuery(search, storage, key) {

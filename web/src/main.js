@@ -10,10 +10,11 @@ import { createLighting } from './lighting.js';
 import { makeMaterials, roomEnvironment, setReflections, updateStage } from './materials.js';
 import { weights, stageAt } from './stages.js';
 import { createMarkers } from './markers.js';
+import { createRoomDims } from './roomdims.js';
 import { liftingNodes, slidingNodes, swingingNodes } from './slides.js';
 import { createTour, drawDue, LOOK } from './tour.js';
 import { createUI } from './ui.js';
-import { cleanView, hasView, initialQuery, read, remove, safeStorage, storageKey, write } from './viewstate.js';
+import { cleanView, FLAGS, flagQuery, flagValue, hasView, initialQuery, read, remove, safeStorage, storageKey, write } from './viewstate.js';
 import { dataBase, loadVersions, pick, versionHref } from './versions.js';
 import './offline.js';
 
@@ -90,7 +91,18 @@ const lifts = liftingNodes(bp.objects);
 const liftBoxes = lifts.nodes.map((n) => n.obj.updateMatrixWorld(true) || new THREE.Box3().setFromObject(n.obj)
   .union(new THREE.Box3().setFromObject(n.obj).translate(new THREE.Vector3(0, n.lift, 0))));
 scene.add(bp.root, ink.group, garden.group, fire.group);
-const markers = createMarkers(bp, yup);                   // the Vorlagen links in the rooms (code/vorlagen.py)
+// the on/off switches (viewstate.js FLAGS), each with what it shows: { available (does the file have it: an
+// old plan version has no room_dims, Maße is disabled), update(camera, state), hide() }. Their state is kept in
+// the view like the light; an unavailable one stays off, so it never reaches the URL.
+const features = {
+  dim: createRoomDims(bp, yup, scene, swings.nodes.map((n) => n.obj)),   // Maße: the room dimensions (code/house_core.py room_dims)
+  fotos: createMarkers(bp, yup),                                          // Fotos: the Vorlagen links in the rooms (code/vorlagen.py)
+};
+const flags = Object.fromEntries(FLAGS.filter(([k]) => features[k].available).map(([k, , d = false]) => [k, d]));   // only the available ones: flagQuery leaves the others out
+const flagApi = Object.fromEntries(FLAGS.map(([k]) => [k, {
+  get: () => flags[k] ?? false, enabled: () => features[k].available,
+  set: (on) => { flags[k] = on; dirty = true; saveView(); },
+}]));
 
 let progress = 0, cut = 'all', sun = null;               // sun: null = follow the stage, else forced dusk 0/1
 // drawn on demand: a frame only when something changed (dirty), a fire in view flickers, or the tour runs
@@ -155,7 +167,7 @@ function flushView() {
   clearTimeout(saveTimer);
   saveTimer = 0;
   const view = `?cam=${zup(camera.position)}&at=${zup(controls.target)}&p=${+progress.toFixed(3)}&cut=${cut}`
-    + (viewFov !== FOV ? `&fov=${viewFov}` : '') + (sun !== null ? `&sun=${sun}` : '');   // sun: Tag/Abend set by hand
+    + (viewFov !== FOV ? `&fov=${viewFov}` : '') + (sun !== null ? `&sun=${sun}` : '') + flagQuery(flags);   // sun: Tag/Abend set by hand
   // the entry's default (Reset) is kept as no saved view and a bare URL
   const std = standard(model), home = view === `?cam=${std.cam}&at=${std.at}&p=0&cut=${cutOf(model)}`;
   const extra = [plan && `plan=${plan}`, hires && 'hires=on', version && `v=${version.id}`].filter(Boolean);
@@ -196,6 +208,7 @@ function applyView(q) {                                             // camera an
   if (q.has('sun')) { sun = Number(q.get('sun')); lights.setDusk(sun); }   // after the stage, which resets it
 }
 applyView(query);
+for (const [k] of FLAGS) if (features[k].available) flags[k] = flagValue(query, k);           // the switches are global: read at the start only, not per entry (switchModel)
 controls.addEventListener('change', () => {
   dirty = true;
   const routing = tour.state !== 'off' || String(ui.spot.value).startsWith('route:');   // also while a route starts
@@ -232,7 +245,7 @@ const planView = createPlanView(DATA);
 let plan = null;
 function setPlan(k) {
   plan = k;
-  if (k) { planView.show(k); markers.hide(); } else planView.hide();
+  if (k) { planView.show(k); Object.values(features).forEach((f) => f.hide()); } else planView.hide();
   dirty = true;
   saveView();
 }
@@ -259,6 +272,7 @@ const ui = createUI({
   onSpot: (v) => (v.startsWith('route:') ? tour.enter(Number(v.slice(6))) : goSpot(v.slice(5))),
   onReset: () => { setPlan(null); setProgress(0); ui.refresh(); goSpot(standard(model).name); },
   isDusk,
+  flags: flagApi,
   toggleSun: () => { sun = isDusk() ? 0 : 1; lights.setDusk(sun); dirty = true; saveView(); },
   versions: VERSIONS,
   version,
@@ -325,7 +339,8 @@ renderer.setAnimationLoop((now) => {
   lastDraw = now;
   fire.tick(now / 1000);
   lights.update(p, inside);                                         // fast mode, dusk: the pool to the nearest sites
-  markers.update(camera, { touring, hires, plan, cut, camInside: inside });   // hidden in a route and the film capture
+  const motion = !!(rolling || swinging || lifting);                  // a leaf moves: a line of sight may change
+  for (const [k, f] of Object.entries(features)) f.update(camera, { on: !!flags[k], touring, hires, plan, cut, camInside: inside, stage: stageAt(progress), motion });   // the switches: hidden in a route and the film capture
   renderer.render(scene, camera);
   draws++;
 });
@@ -351,6 +366,11 @@ if (import.meta.env.MODE !== 'production') {
     slides: slides.state,                                                       // sliding leaves (none since #66)
     doors: swings.state,                                                        // the doors by the back hall
     lift: lifts.state,                                                          // the Büro desk (code/desk.py)
+    dimsCost: (n = 60) => {                                                     // ms per placement search of the room dimensions
+      const t = performance.now();
+      for (let i = 0; i < n; i++) { camera.position.x += 0.01; features.dim.update(camera, { on: true, touring: false, hires: false, plan: null, cut, stage: stageAt(progress), motion: false }); }
+      return (performance.now() - t) / n;
+    },
     setProgress,
     setCutaway,
     visible: (name) => bp.byName[name].visible,

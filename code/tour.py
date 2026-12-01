@@ -62,9 +62,9 @@ ROUTE = [
     turn((0.5, 12.2, 1.1)), ("hold", PAUSE),                              # Schrank, Kommode, west window (#66)
     ("path", [(1.6, 11.2), (1.83, 10.55)], EYE, WALK),                    # to the niche door
     turn((1.78, 8.9, 0.6), L), ("hold", PAUSE),                           # through it: WC and shower (#66)
-    ("path", [(1.83, 10.55), (1.9, 11.3), (2.9, 11.4), (3.3, 12.0)], EYE, WALK),   # left of the balcony door
+    ("path", [(1.83, 10.55), (1.9, 11.3), (2.9, 11.4), (3.3, 11.55)], EYE, WALK),   # left of the balcony door (#76: clear of the north wall's lamp)
     turn((4.87, 8.75), L),                                                # round to the door
-    ("path", [(3.3, 12.0), (3.45, 10.0), (4.87, 9.2), (4.87, 8.0), (3.0, 7.95), (0.95, 7.92)],
+    ("path", [(3.3, 11.55), (3.45, 10.0), (4.87, 9.2), (4.87, 8.0), (3.0, 7.95), (0.95, 7.92)],
      EYE, WALK),                                                          # right, to the back door
     turn((14.0, 7.92), L), ("hold", PAUSE),                               # straight down the Flur
     ("path", [(0.95, 7.92), (2.5, 7.95), (4.5, 7.9), (7.0, 7.8), (7.8, 8.3), (7.85, 9.6), (9.2, 9.95),

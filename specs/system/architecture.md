@@ -121,7 +121,7 @@ flowchart LR
 - **Bad Großeltern.** `code/bad.py` the same way: `bad_neu(c, x0, y0)` builds the bathroom into
   collection `c` with the room's inner SW corner at (x0, y0) (`EG` at `BAD_AT`, or `Bad` at the
   origin), after `input/2026-11-08 input/grosseltern_v4.svg`, variant B of `input/2026-11-28 input/bad_grosseltern_optionen.svg` and, since #66, `input/2026-12-01 input/bad_grosseltern_v3.svg`: its own wall, the niche's 12 cm front wall (`NICHE` 1.42 to its north face, 1.30 clear), an `house_core.interior()` wall over the room's width closed but for the door `DA`..`DB` (86, 10 cm jamb to the east wall, hinged east, open 90° north, `flat=False`; in `LEAVES` and `DOORS`); no sliding leaf. The niche is one room: the walk-in shower 90 × 130 in the west (`XS`, no tray, limestone via `house_core.limestone()` to `CLAD` round the WC window `WCF`, which stays free; head on the south wall; glass `GL` 75 from the south wall on its east side), east of it the toilet (`TX`) + WC tiles (`toilet()`, `wainscot()`, south and east wall). On the front wall's north face the Waschbecken einzeln 60 × 47 at `BX`
-  (`waschbecken(…, rng=random.Random(rng.random()))`: one draw from its stream) under a wood-framed mirror 80 × 85 (`MW`, `MH`, `MF`, `MZ`) with two `wandlampe()` at `WANDLAMPE_SPIEGEL_H`; on the north wall `schrank()` 60 × 60 × 2.00 in the NW corner and `kommode()` 100 × 45 × 0.85 under the north window (pine, object `<c>_Moebel`, furniture). `FENSTER` (the north window, defined here and used by `build_eg()`) and `WESTFENSTER` (the 148.5 wide west window, house y 10.285 .. 11.77, sill 0.75 to the ceiling, with larch cladding trims; built by `build_eg()`) are taken from here. Own `random.Random(5)`; the global stream is set back and the former bathroom's draws burnt (`OLD_DRAWS`, `hc.restream()`). Its floor too, last
+  (`waschbecken(…, rng=random.Random(rng.random()))`: one draw from its stream) under a wood-framed mirror 80 × 85 (`MW`, `MH`, `MF`, `MZ`) with two `wandlampe()` at `WANDLAMPE_SPIEGEL_H`; on the north wall `schrank()` 60 × 60 × 2.00 in the NW corner and `kommode()` 100 × 45 × 0.85 under the north window (axis `KX`: its centre, but 5 mm west of the shaft `SCHACHT_X`, #74) (pine, object `<c>_Moebel`, furniture). `FENSTER` (the north window, defined here and used by `build_eg()`) and `WESTFENSTER` (the 148.5 wide west window, house y 10.285 .. 11.77, sill 0.75 to the ceiling, with larch cladding trims; built by `build_eg()`) are taken from here. Own `random.Random(5)`; the global stream is set back and the former bathroom's draws burnt (`OLD_DRAWS`, `hc.restream()`). Its floor too, last
   and from its own `random.Random(7)` (`floor()`: limestone in the niche and a strip along the west wall, oak, none under the front wall but in its door, a `Fuge` base in
   `_Boden`, laid with `tiles(…, rng)`); the house leaves the room (`BAD_EG`) out of the EG's
   `floor_cover()`. The outer walls and the shortened bedroom wall (ending at `BAD_AT[1] + NICHE`) stay in `build_eg()`.
@@ -371,7 +371,7 @@ and writes `eg.svg`, `og.svg` (Grundrisse) and `nord.svg`, `ost.svg`, `sued.svg`
   "15 STG 18.0/25.5". Room labels from `PLAN_ROOMS` with the net area of the region round the
   anchor in a section just below the ceiling (`ROOM_CUT`, openings closed by their lintels).
   Dimension chains on all four sides scanned from the section (openings, walls and rooms,
-  overall; rounded cumulatively so they sum up). Elevations: level marks (±0,00, OK FFB OG,
+  overall; rounded cumulatively so they sum up; the EG's south side has two more, `annex_chains()`: the annex's width and the overall length including it, #78). Elevations: level marks (±0,00, OK FFB OG,
   eaves, ridge) and the overall width.
 - **Sheet.** A3 landscape, `viewBox="0 0 420 297"` in mm (1 m = 10 mm), frame, the heading
   "Frechenlehen" top left (Georgia, set like the viewer's title), title block with
@@ -472,7 +472,8 @@ sequenceDiagram
 - **`markers.js`** (Vorlagen). One `<a target="_blank">` per anchored Bereich of
   `scene.extras.vorlagen`, placed by a CSS transform at its projected anchor; `update(camera, state)`
   runs right before each `renderer.render` (so after every view change, resize, cutaway or stage
-  switch), `hide()` when a plan sheet opens. `markerVisible()` (pure, Vitest) decides by storey,
+  switch), `hide()` when a plan sheet opens. It is the `fotos` entry of `main.js`' `features` table (switch via `viewstate.js` `FLAGS`, default on;
+  `flagQuery` writes only values that differ from the default; `update` gets `on`). `markerVisible()` (pure, Vitest) decides by storey,
   distance, cutaway, route, `hires` and plan; then one `Raycaster` ray from the camera to the anchor
   against the visible `vorlagen_walls` objects hides it behind a wall. `vorlagen.js` +
   `vorlagen-data.js` render `vorlagen.html` from `public/vorlagen.json` (index or `?b=<key>`).

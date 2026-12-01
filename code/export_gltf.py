@@ -199,6 +199,9 @@ def export(path, bp=None):
         })
     if bp.dims:
         extras["dims"] = jsonable(bp.dims)
+    if bp.room_dims:                                         # the house's room dimensions (web/src/roomdims.js, #68)
+        extras["room_dims"] = jsonable(bp.room_dims)
+        extras["room_dims_occluders"] = house_core.room_dim_occluders(bp.geo)   # what hides them (roomdims.js)
     if bp.fires:                                             # the fire component (code/fire.py, fire.js)
         md = bp.mat_def
         extras["fires"] = [{**jsonable_dict(f), "tongues": fire.tongues(f["w"], f["h"], seed=i)}
