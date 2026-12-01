@@ -264,7 +264,7 @@ const ui = createUI({
   model,
   spots: spotItems(model),
   getProgress: () => progress,
-  setProgress,
+  setProgress: (p) => { if (tour.state !== 'off') userStage = true; setProgress(p); },   // chosen by the user: kept at Beenden
   getPlan: () => plan,
   setPlan: (k) => { if (k) tour.leave(); setPlan(k); },   // a plan sheet ends a route (as a Standpunkt or Modell does)
   setCutaway,
@@ -281,20 +281,21 @@ const ui = createUI({
 showSpot();
 if (urlPlan) { setPlan(urlPlan); ui.refresh(); }
 // Rundgang (a route's camera keys): furnished, whole house, entrance door open; at its end the
-// Darstellung it started from comes back, unless it was changed during the route
-let routeFrom = 4;
+// Darstellung it started from comes back, unless the user chose another one during the route
+let routeFrom = 4, userStage = false;
 const tour = createTour({
   camera, controls, routes: ROUTES, door: bp.byName.EG_Haustuer,
   onStart: (i) => {
     setPlan(null);
     routeFrom = progress;
+    userStage = false;
     setProgress(4);
     if (model !== 'haus') { model = 'haus'; ui.spot.setItems(spotItems('haus')); ui.setModel('haus'); }
     ui.refresh();
     ui.spot.set(`route:${i}`);
   },
   onEnd: () => {
-    if (progress === 4 && routeFrom !== 4) { setProgress(routeFrom); ui.refresh(); }
+    if (!userStage && progress === 4 && routeFrom !== 4) { setProgress(routeFrom); ui.refresh(); }
     showSpot();
   },
 });

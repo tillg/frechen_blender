@@ -228,3 +228,27 @@ test('a plan sheet chosen during a route ends it', async ({ page }) => {
   await expect(page.locator('.fl-plan')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Standpunkt', exact: true })).not.toHaveText(/Um und durch/);
 });
+
+// issue #104: a Darstellung the user chose during a route stays at Beenden; untouched, the old one returns
+const progress = (page) => page.evaluate(() => window.__fl.progress);
+test('Beenden keeps a Darstellung chosen during the route', async ({ page }) => {
+  await open(page);
+  await choose(page, 'Darstellung', 'Gebaut');
+  const built = await progress(page);
+  await choose(page, 'Standpunkt', 'Um und durch das Haus');
+  await choose(page, 'Darstellung', 'Skizze');                   // choosing the current one (Eingerichtet) would be a no-op
+  await choose(page, 'Darstellung', 'Eingerichtet');
+  await page.getByRole('button', { name: 'Beenden' }).click();
+  expect(await progress(page)).toBe(4);
+  expect(built).not.toBe(4);
+});
+
+test('Beenden restores the Darstellung when it was not touched', async ({ page }) => {
+  await open(page);
+  await choose(page, 'Darstellung', 'Gebaut');
+  const built = await progress(page);
+  await choose(page, 'Standpunkt', 'Um und durch das Haus');
+  expect(await progress(page)).toBe(4);
+  await page.getByRole('button', { name: 'Beenden' }).click();
+  expect(await progress(page)).toBe(built);
+});
