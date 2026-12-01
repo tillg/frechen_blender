@@ -239,7 +239,7 @@ change; the same model always gives byte-identical files.
   name and its net area computed from the model (Musikraum and Büro are one room, "Bibliothek";
   the Bad Großeltern's niche (WC with shower) is "WC Großeltern"). Dimension chains on all four sides in the
   architect's style (ticks, cm below 1 m, superscript 5 for half centimetres): openings, walls
-  and rooms, overall.
+  and rooms, overall; on the EG's south side two more chains for the annex (its width, overall length including it).
 - **Ansicht Nord / Ost / Süd / West:** hidden-line elevation of the facade (walls, windows,
   shutters, cladding, roof, balconies, annex, terrace, lamps), grey ground band, level marks
   ±0,00, OK FFB OG, eaves and ridge, and the overall width.

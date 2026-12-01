@@ -491,11 +491,23 @@ def chains(bp, st, sec):
     return out
 
 
+def annex_chains(st):
+    """Two more chains on the EG's south side, outside the house's three (#78): the annex (house_core.ANNEX, in the
+    EG only) from its west face to the main house's west wall and the main house's width, then the overall length
+    including it. Positions in m, half centimetres: {side: [width, overall]}."""
+    if st != "EG":
+        return {}
+    a0, a1 = house_core.ANNEX[:2]
+    ends = [half_cm(a0), half_cm(house_core.W_OUT)]
+    return {"S": [[ends[0], 0.0, half_cm(a1), ends[1]], ends]}
+
+
 def dim_chains(bp, st, sec, T, box):
     """Draw the chains outside the drawing's bounding box (model m): ticks, length above the line."""
     out = ['<g id="dims" stroke="#000" stroke-width="0.13" fill="none">']
     txt = []
-    for side, cs in chains(bp, st, sec).items():
+    cs_all = {side: cs + annex_chains(st).get(side, []) for side, cs in chains(bp, st, sec).items()}
+    for side, cs in cs_all.items():
         ax, sgn = SIDES[side]
         base = {"N": box[3], "S": box[2], "E": box[1], "W": box[0]}[side]
         for i, ch in enumerate(cs):

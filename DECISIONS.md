@@ -64,6 +64,9 @@ Choices made while nobody was there to ask are logged here
   - [18:45 — #68: one generic on/off switch list (`FLAGS`) for "Maße" and later switches; global, not per Standpunkt; off by default](#run-2026-12-01-1752-4)
   - [18:45 — #68: lines 3 cm over the floor, drawn twice (depth-tested + faint on top), labels hidden by a ray test, cm without unit](#run-2026-12-01-1752-5)
   - [19:28 — #54: lower bound `> 3` after the user's Telegram answer; the one-line test change checked by its spec file and the quick check, not the full check](#run-2026-12-01-1752-6)
+  - [19:50 — Bugs #74, #76, #78: three stacked tweak branches, one full check on the top branch](#run-2026-12-01-1752-7)
+  - [19:50 — #73 closed as intended after the user's Telegram answer "1)"; not counted as a bug](#run-2026-12-01-1752-8)
+  - [20:18 — Merge the whole stack to `main` on the user's request, without `/spec:archive` of #68](#run-2026-12-01-1752-9)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -647,3 +650,35 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the change only loosens one bound in one spec; the full check of `main` was green at 17:55 today; a full run would block the next issue's work on the shared dev server for 12 minutes.
 - **Alternatives:** full check (no extra information for this diff).
 - **Consequences:** the next full check on a branch built on top of `main` covers it again.
+
+## 19:50 — Bugs #74, #76, #78: three stacked tweak branches, one full check on the top branch {#run-2026-12-01-1752-7}
+
+- **Status:** open
+- **Overrides:** `/work` step 2 — run `check.sh full` per issue before its PR.
+- **Context:** three small, independent bug fixes found by the run's bug hunt (#74 Kommode in the shaft, #76 Rundgang looks into a lamp, #78 annex not dimensioned on the EG sheet); each is a tweak with its own test.
+- **Question:** a 12-minute full check per branch, or one for the stack?
+- **Decision:** branches `issue/74-…` → `issue/76-…` → `issue/78-…` stacked on #77; per branch the fix's own test and `check.sh quick`; one `check.sh full` on the top branch, which contains all three.
+- **Why:** the top branch tests the union of the three; red there is bisected by the per-branch commits; saves ~25 minutes of shared dev-server time.
+- **Alternatives:** a full check per branch (3 × 12 min, no extra information unless the fixes interact).
+- **Consequences:** a red on the top branch is traced to its commit before any PR is opened.
+
+## 19:50 — #73 closed as intended after the user's Telegram answer "1)"; not counted as a bug {#run-2026-12-01-1752-8}
+
+- **Status:** open
+- **Context:** #73 (basin in front of the Bad Großeltern's west window) asked "1. Keep it as it is?" / "2. If not, what moves?"; the only question open on Telegram; the reply was "1)".
+- **Question:** how to read "1)"?
+- **Decision:** as "option 1: keep it"; the answer copied into #73, which is closed as not planned; it does not count toward the run's 20 bugs.
+- **Why:** the reply names the first option, whose recommendation was "yes, keep it".
+- **Alternatives:** read it as "question 1 first" and wait (would block on an answer already given).
+- **Consequences:** if the user meant otherwise, reopen #73.
+
+## 20:18 — Merge the whole stack to `main` on the user's request, without `/spec:archive` of #68 {#run-2026-12-01-1752-9}
+
+- **Status:** open
+- **Overrides:** `CLAUDE.md` › GitHub issues — `[done]` comes after `/spec:archive` on the branch, then the merge.
+- **Context:** the user wrote in the terminal: "and when u r donme with all, merge all to main, commit, push. And send me a message with the new video on YT". `/spec:archive` blocks on the review of the change's `open` decisions (AskUserQuestion), which the user was not there to answer.
+- **Question:** archive #68 first, or merge without it?
+- **Decision:** merge the PRs in stack order (#72, #71, #77, then #74, #76, #78) with `gh pr merge --merge --delete-branch`; leave `specs/changes/68-bemassung/` in place (status `applied`, with `review.md`) for the user's `/spec:archive`; issues get `[done]`.
+- **Why:** the user asked for the merge now; the archive's decision gate needs the user.
+- **Alternatives:** archive with the decisions left `open` (the archive skill says: unattended, don't archive).
+- **Consequences:** `specs/system/` does not yet describe #68's switch beyond what the tweak of #69 wrote; run `/spec:archive 68-bemassung` to fold it in.
