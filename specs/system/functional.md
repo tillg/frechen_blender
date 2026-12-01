@@ -21,7 +21,7 @@ edited: 2026-12-01
   - windows with larch frames and glazing bars; on the room side of every sash a satin-metal turn handle
     after klinke-fenster.webp (pointed rose, lever hanging down), at the sash's mid height
   - blue shutters with white cross boards
-  - larch terrace doors; tall west windows (OG Yoga, Bad; EG Bad Großeltern, #63): wall below up to a 0.75 m sill, glazed up to the ceiling
+  - larch terrace doors; tall west windows (OG Yoga, Bad; EG Bad Großeltern): wall below up to a 0.75 m sill, glazed up to the ceiling
     (the Yoga room's two merged into one twice as wide, 1.98, on 2026-11-25)
   - larch cladding of the whole west side and the east gable, cut around the openings; spaced
     slats over the gable windows
@@ -29,7 +29,7 @@ edited: 2026-12-01
   - outside lamps
 - **Interior:**
   - panelled interior doors (opened; flat ones 7.5 cm off the wall), every door with handles: black
-    levers on both faces of hinged leaves, flush pulls on sliding leaves, a room-side handle on each
+    levers on both faces of hinged leaves, a room-side handle on each
     french / terrace door leaf: the satin-metal lever after klinke-balkontüre.webp (oval rose, ribbed neck,
     long flat lever hanging down), at 1.05
   - glazed Windfang double door; the door to the back Windfang glazed the same way (one leaf,
@@ -37,8 +37,8 @@ edited: 2026-12-01
   - Stube niche with a segmental arch
   - Wandlampen (brass gooseneck, opal bell) in every room of both storeys but the Speis, each centred
     in a free wall span; in the EG as agreed on `input/2026-11-14 input/lampen_eg_v1.svg` (also over the
-    Ofen bed, the Duschbad's mirror and the Bad Großeltern's mirror), the Essen's on the Stube wall between the Stube passage and the
-    Bauernschrank and on the drywall east of the Speistür (none in the door opening); the Flur's two over the Garderobe's hat shelf at 2.20
+    Ofen bed, the Duschbad's mirror and the Bad Großeltern's mirror), the Küche U's: four on the drywall and four on the Heizraum wall evenly over the run (the inner two 13 cm beside
+    the cooktop, not over it), two beside the south window, three on the Stube wall between the Stube passage and the Abzug; the Flur's two over the Garderobe's hat shelf at 2.20
   - open stair with turned railing, also around the OG stairwell
   - floors: limestone in the EG corridor (running through the door to the back Windfang, no
     threshold), the Bäder (the Gästebad with its WC, shower and tub, the Bad Nadine & Till with its two showers) and
@@ -51,28 +51,27 @@ edited: 2026-12-01
     fire behind glass), three times, each in a room corner 10 cm off both walls and turned 45° to
     face the room: Bibliothek (Flur wall × wall stub), Oma & Opa (north wall × the 14 cm stub north
     of the Bad opening), Schlafen SE in the OG (Bad wall × WC wall)
-  - Küche after `input/2026-11-30 input/kueche_optionen.svg` and the hand sketch `kueche_skizze.png` (also a
-    sub-model page): an L in the Essen's SW corner (Heizraum wall × terrace wall), fronts 60 cm from the walls,
-    granite top 62 deep. The Westzeile along the Heizraum wall (2.60 long): drawers, the induction cooktop 77
-    with a Muldenlüfter (downdraft vent) in its middle between the burners over drawers, a built-under oven (black
-    glass door, steel handle bar and control strip) at its north end. The Südzeile along the terrace wall (2.40
-    long): a blind corner, the dishwasher, the steel sink and tap centred under the south window (90 wide), drawers.
-    No wall cabinets, no hood; all cabinets in the style of `input/2026-11-10 input/kueche_mallnitz.png` (frame
+  - Küche after `input/2026-11-30 input/kueche_optionen.svg`, the hand sketch `kueche_skizze.png` and
+    `input/2026-12-01 input/kueche_u_v2.svg` (also a sub-model page): a U in the Essen's SW corner (Heizraum wall ×
+    terrace wall), fronts 60 cm from the walls, granite top 62 deep. The Westzeile along the Heizraum wall to the
+    Speis's drywall: drawers, the induction cooktop 77 with a Muldenlüfter (downdraft vent) in its middle between
+    the burners over drawers, a built-under oven (black glass door, steel handle bar and control strip), a filler and
+    the blind corner behind the Nordzeile. The Südzeile along the terrace wall (2.40 long): a blind corner, the
+    dishwasher, the steel sink and tap centred under the south window (90 wide), drawers. The Nordzeile along the
+    drywall (2.40 long): three 60 base cabinets as placeholders. No wall cabinets, no hood; all cabinets in the style
+    of `input/2026-11-10 input/kueche_mallnitz.png` (frame
     fronts with a recessed panel, a chrome cup pull on every drawer and door), painted RAL 5014 Taubenblau. The
     old kitchen in the NE (Spülzeile, Halbinsel, Ostzeile, the Wamsler wood cooker with its fire and pipe) is gone,
     the area stays empty; the door to the Flur stays where it really is (clear 81 cm, hinged west, opened 90°
     into the room) with the Besenschrank 51 × 55 × 2.20 m behind it (furniture) and the Abzug (the Kaminschacht,
     plastered flue box in the NE corner from 1.80 m, depth assumed)
-  - Speis, entered from the Essen through a sliding door (Speistür, opening 80 cm centred in its south wall, a
-    six-panel leaf 82 cm on the Essen side that opens to the left, seen from the Küche, i.e. west; in the viewer
-    it rolls to its other end now and then, like the Bad's): the south wall is a thin plastered drywall (9 cm)
-    from the Essen's west wall to the Küche wall with the lintel over the opening; from the door a middle aisle
-    runs north to the Flur wall with an open shelf 60 cm deep on each side (along the Heizraum wall and the
-    Küche wall), all to the ceiling; the shelves spruce, stocked for illustration (food cartons,
-    flour, jars of tomato sauce and pickles, cans, now and then a grey plastic crate with a lid); the wall to
-    the Küche is closed. On the wall to the Stube, centred between the Stube passage and the north end (the Abzug's y), a big
-    wooden Bauernschrank (2.10 × 2.25, like the OG Flur's) facing west
-  - dining table after tisch-briol.png, one table 2.00 m long, towards the Stube: board top, legs splayed on a flat
+  - Speis, entered from the old Küche through a panel door (Speistür, opening 90 cm in the Küche wall over the
+    aisle, hinged south, open flat into the old Küche): the south wall to the Essen is a closed thin plastered
+    drywall (9 cm) from the Essen's west wall to the Küche wall; from the Flur wall an open shelf 60 cm deep (A),
+    the aisle (92 cm) and an open shelf 60 cm deep (B) on the drywall, both along x from the Heizraum wall to the
+    Küche wall and to the ceiling; the shelves spruce, stocked for illustration (food cartons,
+    flour, jars of tomato sauce and pickles, cans, now and then a grey plastic crate with a lid)
+  - dining table after tisch-briol.png, one table 2.00 m long, towards the Stube, on the Küche U's axis and 20 cm further east: board top, legs splayed on a flat
     foot frame with corner blocks; 8 chairs (3 per long side, one at each end)
   - Büro desk in the Bibliothek between the two north french doors: a 190 × 100 × 4 cm solid
     cherry top (Kirschbaum) on the cast-iron crank frame of `input/2026-11-12 input/schreibtischgestell.jpg`
@@ -98,20 +97,20 @@ edited: 2026-12-01
   - every sub-model page with a bath, toilet or shower (Bad Großeltern, Gäste-WC, Gästebad, Bad Nadine &
     Till) dimensions the room's width (west–east, "Raumbreite") and depth (south–north, "Raumtiefe") from
     wall face to wall face (2026-11-25)
-  - Bad Großeltern after `input/2026-11-08 input/grosseltern_v4.svg` and, since #63, variant B of
-    `input/2026-11-28 input/bad_grosseltern_optionen.svg` (also a sub-model page), open to the bedroom:
-    on the north wall in the NW corner a Waschbecken einzeln 60 × 47 (axis 0.40 from the west wall, west
-    of the north window, which stays, sill 1.00) under a mirror 60 × 85 in an 8 cm wooden frame, a
-    Wandlampe over it; in the west wall a big window (1.98 wide, sill 0.75, up to the ceiling, like the OG's
-    west windows, larch cladding trims, centred between the niche front wall and the north wall); in the
-    south a niche 1.30 m clear, one room like the Duschbad: the WC in the west behind an opening (102.4)
-    under a lintel, east of it a walk-in shower 90 × 130 (no tray, the limestone floor runs through; limestone on its
-    walls to 2.0, head on the east wall), a glass pane 75 from the south wall on its west side, the entry
-    55; one sliding door, built open in front of the 12 cm front wall, rolls over the opening; floor:
-    limestone in the whole niche and a strip along the west wall, oak elsewhere, part of the sub-model.
-    The bedroom wall ends at the niche's front wall. The sliding door shows how it works: every 4 s it
-    rolls to the other end of its track in 2 s, on the sub-model page and in the house in stage
-    Eingerichtet; the Rundgang sees it as built (open)
+  - Bad Großeltern after `input/2026-11-08 input/grosseltern_v4.svg`, variant B of
+    `input/2026-11-28 input/bad_grosseltern_optionen.svg` and `input/2026-12-01 input/bad_grosseltern_v3.svg`
+    (also a sub-model page), open to the bedroom: in the south a niche 1.30 m clear behind a closed 12 cm front
+    wall, one room like the Duschbad: a walk-in shower 90 × 130 in the west (no tray, the limestone floor runs
+    through; limestone on its walls to 2.0, the WC window in the west wall left free, head on the south wall), a
+    glass pane 75 from the south wall on its east side, the entry 55; east of it the toilet (Taubenblau tiles on the
+    south and east wall, a Wandlampe over its cistern). The front wall has one hinged door (opening 86, 10 cm from
+    the east wall, hinged east, standing open at 90° into the Bad). On the front wall's north face a Waschbecken
+    einzeln 60 × 47 under a mirror 80 × 85 in an 8 cm wooden frame with two Wandlampen; on the north wall a pine
+    Schrank 60 × 60 × 2.00 (one door with two raised panels) in the NW corner and a pine Kommode 100 × 45 × 0.85
+    (three drawers) centred under the north window (sill 1.00); in the west wall a big window (1.485 wide, sill
+    0.75, up to the ceiling, larch cladding trims); floor:
+    limestone in the whole niche and a strip along the west wall, oak elsewhere, part of the sub-model. The
+    bedroom wall ends at the niche's front wall. Schrank and Kommode are furniture (stage Eingerichtet)
   - Duschbad by the back hall (sub-model page Gäste-WC; after `input/2026-11-27 input/hintereingang_optionen.svg`,
     variant B): one room 204.8 × 129.9, in the east a walk-in shower 90 × 130 on the room's limestone floor
     (limestone walls to 2.0, head on the east wall, glass 75 from the south wall, the entry 55 north of
@@ -162,7 +161,7 @@ edited: 2026-12-01
   - Bauernschränke (freestanding, old pine, `bauernschrank()`, furniture): beside the OG Flur's also one
     in Saschi's room on the west wall, in the Schlafzimmer Nadine & Till on the north wall (facing
     south) and, 1.40 wide, in the Bichlach on the east wall north of the balcony door (facing west), each in
-    place of a built-in wardrobe; the Essen's: see Speis
+    place of a built-in wardrobe
   - Bichlach (OG, NE; 2026-11-25): its door in the Flur wall moved towards the stair, the opening 15 cm
     east of the stair hole (11.40 .. 12.28, hinged west, opened 90°); a double bed (two mattresses, 1.86 ×
     2.00) with its head on the west wall and a nightstand either side, clear of the leaf and 90 cm before
@@ -173,7 +172,7 @@ edited: 2026-12-01
   - the five washbasins, all one design after `input/2026-11-12 input/`: a rectangular, bright
     white ceramic Waschbecken (top 85 cm) on a chrome Waschbeckenständer (front legs, rail at
     52 cm, side rails to balls on wall rosettes, bottle trap); einzeln in the Bad Großeltern
-    (60 × 47 under a mirror 60 × 85, #63), in the Duschbad (40 × 28), the OG WC 2,30 (50 × 40) (the OG Flur's went
+    (60 × 47 under a mirror 80 × 85), in the Duschbad (40 × 28), the OG WC 2,30 (50 × 40) (the OG Flur's went
     on 2026-11-25 for the Bauernschrank), the Gästebad and the Bad Nadine & Till (60 × 47 under a mirror 80 × 85 in the
     wooden frame)
   - Gästebad at the end of the OG Flur (NW; also a sub-model page with its four walls and
@@ -264,7 +263,7 @@ Blender backend. What the scripts make:
   (`EYE`, 1.60 m above the floor) are one variable each:
   1. orbit outside, enter at the east door, which swings open
   2. EG: Stube round the sofa to the seating corner (turn, pause at the sofa and Ofen), Essen at the end of the table (turn,
-     pause), Küche: the L in the corner, through the Speistür down the Speis aisle, out through the Küche door, Großeltern: into their Bad (look at the basin and the west window, then into the WC and
+     pause), Küche: into the U (north of the table), through the Speistür down the Speis aisle, out through the Küche door, Großeltern: into their Bad (look at the Schrank, the Kommode and the west window, then through the niche door into the WC and
      the shower in the niche, pause at each), then turn at the wall beside the balcony door,
      back door (turn, pause), Bibliothek back corner (turn, pause at the piano)
   3. up the stairs; OG: peeks into the first room on the right and the Waschküche, Schlafen SE
@@ -443,7 +442,7 @@ sequenceDiagram
 
 The model has no runtime state. In Blender (dormant) the one animated part is the entrance door
 (`EG_Haustuer`), which `film.py` rotates 90° around its pivot during the film. In the viewer,
-the Bad's sliding leaf, the back hall's three doors and the Büro door move on their own clocks (each one at its
+the back hall's three doors and the Büro door move on their own clocks (each one at its
 built or its other state, or on the way); otherwise the state is the model entry (cutaway all / noroof / eg or a sub-model), the Darstellung
 (house progress `p` 0–4), the Standpunkt (or Eigene Ansicht), a forced dusk value from the light
 switch (cleared by any stage change, saved with the entry's view), the saved view per entry, the Rundgang
