@@ -22,3 +22,4 @@ web/public/versionen.json
 web/test-results/
 web/playwright-report/
 .venv/
+*_frechen_rundgang_*.mp4
