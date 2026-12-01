@@ -79,11 +79,11 @@ ROUTE = [
     ("path", [(6.76, 8.72), (6.8, 8.0), (7.5, 7.0), (7.66, 6.3)], OG, WALK),    # Waschküche
     *peek((8.3, 4.5), (5.9, 4.5)),
     ("path", [(7.66, 6.3), (7.9, 6.85), (11.1, 6.85), (11.1, 6.2), (11.2, 5.2), (13.3, 4.6), (13.85, 3.9),
-              (13.85, 1.5), (13.95, 0.9)], OG, WALK),                     # Schlafen SE: past the bed (clear of the
-                                                                          # Wandlampe between the balcony doors), back corner
+              (13.85, 1.5), (13.2, 1.2)], OG, WALK),                      # Schlafen SE: past the bed (clear of the
+                                                                          # Wandlampe between the balcony doors), 1.2 m off the back corner (#96)
     turn((9.12, 3.44), L), ("hold", PAUSE),                               # the Kamin
     turn((8.65, 1.15), L),                                                # the Bad door (south end of the wall, #3)
-    ("path", [(13.95, 0.9), (11.4, 0.9), (10.4, 0.95), (9.3, 1.15), (6.85, 1.15)], OG, WALK),   # clear of the
+    ("path", [(13.2, 1.2), (11.4, 0.9), (10.4, 0.95), (9.3, 1.15), (6.85, 1.15)], OG, WALK),   # clear of the
                                                                           # Wandlampe on the south wall; into the Bad to the showers' glass (#33)
     turn((8.6, 1.15), R), ("hold", PAUSE),                                # right round past WC and basin: back to the glass
     ("path", [(6.85, 1.15), (10.0, 1.15), (10.45, 2.6), (10.6, 3.6), (10.75, 4.6), (11.2, 5.3), (11.1, 6.2), (11.4, 7.3),
@@ -95,9 +95,9 @@ ROUTE = [
     *peek((5.14, 4.5), (3.0, 0.7)),                        # right: past the open leaf
     ("path", [(4.45, 6.3), (4.2, 7.4), (3.4, 8.07), (2.8, 8.07)], OG, WALK),    # the Bad at the end
     *peek((1.5, 6.85), (1.5, 8.3)),
-    ("path", [(2.8, 8.07), (3.66, 8.3), (3.66, 9.2), (5.6, 12.0)], OG, WALK),   # Yoga: back right corner
+    ("path", [(2.8, 8.07), (3.66, 8.3), (3.66, 9.2), (5.2, 11.2)], OG, WALK),   # Yoga: back right, 0.8 m off the corner (#96)
     turn((3.66, 8.9), L),                                                 # round to the door
-    ("path", [(5.6, 12.0), (3.66, 9.2), (3.66, 8.3), (4.2, 7.6), (6.9, 7.6), (7.25, 8.0), (7.62, 8.0)],
+    ("path", [(5.2, 11.2), (3.66, 9.2), (3.66, 8.3), (4.2, 7.6), (6.9, 7.6), (7.25, 8.0), (7.62, 8.0)],
      OG, WALK),
     ("stair", (7.62, 8.0, OG), (11.19, 8.0, EYE), STAIR_SPEED),
     ("path", [(11.19, 8.0), (11.6, 8.0), (11.8, 7.5), (12.3, 7.2), (13.6, 7.10), (14.9, 6.98), (17.0, 6.6),

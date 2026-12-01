@@ -1440,17 +1440,36 @@ STAIR_HOLE = (7.60, 11.25, 7.55, 8.45)
 
 
 def slab(coll, obj, mat, z0, z1, inset=0.0, hole=None):
+    """The slab over FOOT (round `hole`) as ONE closed solid on a grid that its pieces' edges span: top and
+    bottom faces are cells sharing their corner vertices, so there is no side face buried at a seam. Boxes that
+    butt edge to edge left a dark hairline in the raster along the seam on every ceiling (#97). Draws one rnd per
+    former piece, so later parts keep theirs."""
+    rects = []
     for i, (x0, x1, y0, y1) in enumerate(FOOT):
         # the southern rectangle keeps its top edge so both parts join without a seam
         x0, x1, y0, y1 = x0 + inset, x1 - inset, y0 + inset, y1 - (inset if i == 0 else -inset)
         if hole and y0 <= hole[2] and hole[3] <= y1:
             hx0, hx1, hy0, hy1 = hole
-            box(coll, obj, mat, x0, x1, y0, hy0, z0, z1)
-            box(coll, obj, mat, x0, x1, hy1, y1, z0, z1)
-            box(coll, obj, mat, x0, hx0, hy0, hy1, z0, z1)
-            box(coll, obj, mat, hx1, x1, hy0, hy1, z0, z1)
+            rects += [(x0, x1, y0, hy0), (x0, x1, hy1, y1), (x0, hx0, hy0, hy1), (hx1, x1, hy0, hy1)]
         else:
-            box(coll, obj, mat, x0, x1, y0, y1, z0, z1)
+            rects.append((x0, x1, y0, y1))
+    xs = sorted({r[k] for r in rects for k in (0, 1)})
+    ys = sorted({r[k] for r in rects for k in (2, 3)})
+    cell = {(i, j) for i in range(len(xs) - 1) for j in range(len(ys) - 1)
+            if any(r[0] <= xs[i] and xs[i + 1] <= r[1] and r[2] <= ys[j] and ys[j + 1] <= r[3] for r in rects)}
+    nx, ny = len(xs), len(ys)
+    v = [(x, y, z) for z in (z0, z1) for y in ys for x in xs]
+    at = lambda i, j, up: i + j * nx + up * nx * ny
+    f = []
+    for i, j in sorted(cell):
+        f.append([at(i, j, 0), at(i, j + 1, 0), at(i + 1, j + 1, 0), at(i + 1, j, 0)])     # bottom
+        f.append([at(i, j, 1), at(i + 1, j, 1), at(i + 1, j + 1, 1), at(i, j + 1, 1)])     # top
+        for di, dj, a, b in ((0, -1, (i, j), (i + 1, j)), (1, 0, (i + 1, j), (i + 1, j + 1)),
+                             (0, 1, (i + 1, j + 1), (i, j + 1)), (-1, 0, (i, j + 1), (i, j))):
+            if (i + di, j + dj) not in cell:                                                   # the slab's edge
+                f.append([at(*a, 0), at(*b, 0), at(*b, 1), at(*a, 1)])
+    r = [random.random() for _ in rects]
+    add(coll, obj, mat, v, f, r[0])
 
 
 CORRIDOR_EG = [(2.657, 14.575, 6.349, 8.576), (0.31, 2.657, gaeste_wc.YF, 8.506)]   # Flur/Windfang, back hall
