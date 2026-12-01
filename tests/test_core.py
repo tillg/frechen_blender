@@ -2964,3 +2964,30 @@ def test_shutters_stand_in_front_of_the_cladding_and_the_walls():
                     if all(lo[k] < b[k] - 1e-6 and hi[k] > a[k] + 1e-6 for k in range(3)):
                         inside.append((o, [round(v, 3) for v in lo], [round(v, 3) for v in hi]))
     assert not inside, inside
+
+
+def test_slabs_are_one_solid_without_seams():
+    """#97: the slabs were boxes butting edge to edge (the FOOT rectangles at y 5.145, the pieces round the
+    stairwell); the side faces buried at those seams left a dark hairline in the raster along every ceiling.
+    Each slab is now one Part (one closed solid on a shared-vertex grid; before, 2 to 5 boxes),
+    its bottom area the footprint minus the stairwell hole."""
+    foot = house_core.W_OUT * (house_core.D_OUT - 5.145) + (house_core.W_OUT - 2.358) * 5.145
+    hx0, hx1, hy0, hy1 = house_core.STAIR_HOLE
+    for key, inset, hole in ((("EG", "EG_Bodenplatte"), 0, False), (("EG", "EG_Boden"), 0.2, False),
+                             (("OG", "OG_Decke_EG"), 0, True), (("OG", "OG_Boden"), 0.2, True),
+                             (("Dach", "Decke_OG"), 0, False)):
+        first, n = BP.parts[key][0]                     # the slab (the Bad's own floor is a later Part of EG_Boden)
+        assert all(BP.geo[key]["r"][i] == BP.geo[key]["r"][first] for i in range(first, first + n)), key
+        g = BP.geo[key]
+        z0 = min(p[2] for f in g["f"][first:first + n] for p in (g["v"][i] for i in f))
+        area = 0.0
+        for f in g["f"][first:first + n]:
+            ps = [g["v"][i] for i in f]
+            if all(abs(p[2] - z0) < 1e-9 for p in ps):
+                area += abs(sum(ps[k][0] * ps[(k + 1) % len(ps)][1] - ps[(k + 1) % len(ps)][0] * ps[k][1]
+                                for k in range(len(ps)))) / 2
+        want = foot - (hx1 - hx0) * (hy1 - hy0) if hole else foot
+        if not inset:
+            assert abs(area - want) < 1e-6, (key, area, want)
+        else:
+            assert 0 < area < want, key                 # inset by 20 cm
