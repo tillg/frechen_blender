@@ -4821,10 +4821,10 @@
 <path class="fe" d="M284.52 110.73L287.62 110.73L287.62 107.73L284.52 107.73Z"/>
 <path class="fe" d="M253.58 182.63L255.08 182.63L255.08 152.63L253.58 152.63Z"/>
 <path class="fe" d="M285.68 110.73L286.48 110.73L286.48 107.73L285.68 107.73Z"/>
-<path class="fe" d="M162.06 176.59L162.18 176.59L162.18 172.34L162.06 172.34Z"/>
-<path class="fe" d="M162.48 176.59L162.60 176.59L162.60 172.34L162.48 172.34Z"/>
-<path class="fe" d="M162.06 163.03L162.18 163.03L162.18 158.78L162.06 158.78Z"/>
-<path class="fe" d="M162.48 163.03L162.60 163.03L162.60 158.78L162.48 158.78Z"/>
+<path class="fe" d="M161.37 176.59L161.49 176.59L161.49 172.34L161.37 172.34Z"/>
+<path class="fe" d="M161.78 176.59L161.91 176.59L161.91 172.34L161.78 172.34Z"/>
+<path class="fe" d="M161.37 163.03L161.49 163.03L161.49 158.78L161.37 158.78Z"/>
+<path class="fe" d="M161.78 163.03L161.91 163.03L161.91 158.78L161.78 158.78Z"/>
 <path class="fe" d="M178.68 65.78L181.58 65.78L181.58 65.38L178.68 65.38Z"/>
 <path class="fe" d="M182.57 65.78L185.48 65.78L185.48 65.38L182.57 65.38Z"/>
 <path class="fe" d="M209.57 65.78L212.47 65.78L212.47 65.38L209.57 65.38Z"/>
@@ -5509,8 +5509,8 @@
 <path class="c" d="M248.47 63.56L252.88 63.56L252.88 63.27L248.47 63.27Z"/>
 <path class="c" d="M263.43 63.56L267.68 63.56L267.68 63.27L263.43 63.27Z"/>
 <path class="c" d="M276.98 63.56L281.23 63.56L281.23 63.27L276.98 63.27Z"/>
-<path class="c" d="M162.18 176.59L162.48 176.59L162.48 172.34L162.18 172.34Z"/>
-<path class="c" d="M162.18 163.03L162.48 163.03L162.48 158.78L162.18 158.78Z"/>
+<path class="c" d="M161.49 176.59L161.78 176.59L161.78 172.34L161.49 172.34Z"/>
+<path class="c" d="M161.49 163.03L161.78 163.03L161.78 158.78L161.49 158.78Z"/>
 <path class="c" d="M173.03 192.74L177.07 192.74L177.07 192.44L173.03 192.44Z"/>
 <path class="c" d="M185.97 192.74L190.03 192.74L190.03 192.44L185.97 192.44Z"/>
 <path class="c" d="M202.78 192.74L206.97 192.74L206.97 192.44L202.78 192.44Z"/>
@@ -5625,7 +5625,7 @@
 <text x="293.00" y="264.00" font-size="5.00" text-anchor="start" font-weight="bold">Frechenlehen</text>
 <text x="293.00" y="274.00" font-size="4.50" text-anchor="start">Grundriss OG</text>
 <text x="293.00" y="283.50" font-size="3.50" text-anchor="start">M 1:100</text>
-<text x="353.00" y="283.50" font-size="2.50" text-anchor="start">Modellstand 50e572da5ddf</text>
+<text x="353.00" y="283.50" font-size="2.50" text-anchor="start">Modellstand e61e5cbb6043</text>
 <g id="scale" stroke="#000" stroke-width="0.18"><rect x="290.00" y="251.00" width="10.00" height="1.50" fill="#000"/><rect x="300.00" y="251.00" width="10.00" height="1.50" fill="#fff"/><rect x="310.00" y="251.00" width="10.00" height="1.50" fill="#000"/><rect x="320.00" y="251.00" width="10.00" height="1.50" fill="#fff"/><rect x="330.00" y="251.00" width="10.00" height="1.50" fill="#000"/></g><text x="290.00" y="249.80" font-size="2.00" text-anchor="middle">0</text><text x="300.00" y="249.80" font-size="2.00" text-anchor="middle">1</text><text x="310.00" y="249.80" font-size="2.00" text-anchor="middle">2</text><text x="320.00" y="249.80" font-size="2.00" text-anchor="middle">3</text><text x="330.00" y="249.80" font-size="2.00" text-anchor="middle">4</text><text x="340.00" y="249.80" font-size="2.00" text-anchor="middle">5</text><text x="342.50" y="252.40" font-size="2.00" text-anchor="start">m</text>
 <g id="north" stroke="#000" stroke-width="0.25"><circle cx="395.00" cy="32.00" r="7" fill="none"/><path d="M395.00 25.00L397.50 36.00L395.00 34.00L392.50 36.00Z" fill="#000"/></g><text x="395.00" y="23.50" font-size="3.50" text-anchor="middle" font-weight="bold">N</text>
 </svg>

@@ -295,13 +295,14 @@ def boards(coll, obj, mat, P, u0, u1, zb, zt, t0, t1, bw, holes=(), cuts=(), alt
 
 
 # ---------------------------------------------------------------- walls with openings
-def wall(coll, x0, x1, y0, y1, z0, z1, ops=(), out=0, mat="Putz"):
+def wall(coll, x0, x1, y0, y1, z0, z1, ops=(), out=0, mat="Putz", proud=0):
     """Straight wall (axis-aligned box) with openings.
 
     ops: (a, b, sill, head, kind[, shutters]) along the wall's long axis.
     kind: W window, FD french door, GD glazed terrace door (larch, 4x2 panes per leaf), D solid
           door, I opening without fill (filled by a dedicated door builder).
     out: +1 / -1 = side of the thin axis that faces outside (for shutters).
+    proud: how far the shutters stand in front of the outer face (a clad face: boards and trims, #95).
     Windows / french doors after window_from_outside.jpeg: larch frame, one or two sashes,
     each divided by glazing bars (windows 2 panes high, french doors 3).
     """
@@ -371,7 +372,7 @@ def wall(coll, x0, x1, y0, y1, z0, z1, ops=(), out=0, mat="Putz"):
                     H(kind == "FD", u, tm - 0.03 * out, -out, sill + 1.05 if kind == "FD" else (za + zb) / 2)
         if sh and out:
             w = (b - a) / 2
-            ta, tb = (t1, t1 + 0.03) if out > 0 else (t0 - 0.03, t0)
+            ta, tb = (t1 + proud, t1 + proud + 0.03) if out > 0 else (t0 - proud - 0.03, t0 - proud)
             B("Laden", a - w, a - 0.02, ta, tb, sill, head, coll + "_Laeden")
             B("Laden", b + 0.02, b + w, ta, tb, sill, head, coll + "_Laeden")
     B(mat, cur, u1, t0, t1, z0, z1)
@@ -1331,7 +1332,8 @@ def build_og():
         (6.77, 7.76, z0 + 0.75, z1, "W"), (5.72, 6.32, 4.18, 4.78, "W")], out=-1)   # into it (2026-11-25); wall below,
                                                                                     # up to the ceiling (request)
     wall(c, 0.31, 2.71, 5.12, 5.46, z0, z1)
-    wall(c, 2.37, 2.71, 0, 5.12, z0, z1, [(2.03, 2.92, 3.70, 4.70, "W", 1)], out=-1)
+    wall(c, 2.37, 2.71, 0, 5.12, z0, z1, [(2.03, 2.92, 3.70, 4.70, "W", 1)], out=-1,
+         proud=2.37 - 2.358 + 0.025 + 0.02 + 0.012)    # in front of the larch boards and trims (#95), and of the inner cross board
     wall(c, 2.71, W_OUT, 0, 0.40, z0, z1,
          [win(3.85, 4.70), win(*elternbad.FENSTER), fd(9.84, 10.70), win(12.84, 13.70)], out=-1)
     wall(c, 14.575, W_OUT, 6.40, 12.485, z0, z1, [

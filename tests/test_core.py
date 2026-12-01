@@ -2943,3 +2943,24 @@ def test_cladding_trims_with_a_common_face_plane_dont_overlap(obj):
             if area > 1e-4:
                 bad.append((lo, hi, lo2, hi2, round(area, 4)))
     assert not bad, bad
+
+
+def test_shutters_stand_in_front_of_the_cladding_and_the_walls():
+    """#95: the OG window above the annex built its shutters from the wall face (x 2.37) while the larch boards
+    (x 2.329 .. 2.362) are in front of it, so the shutters sat behind the boards. Every shutter Part (EG_Laeden,
+    OG_Laeden and their cross boards) lies outside every cladding Part; the shutters themselves also outside every wall Part of their storey (the cross
+    boards' inner face sits 12 mm in the wall on every plastered face by design, see build_cross_boards)."""
+    def boxes(key):
+        return [(lo, hi) for m, lo, hi in _parts(BP, key)]
+    fixed = boxes(("Dach", "Verschalung_West")) + boxes(("Dach", "Verschalung_Ost"))
+    inside = []
+    for c, objs in (("EG", ("EG_Laeden", "Laeden_Querbretter")), ("OG", ("OG_Laeden", "OG_Laeden_Querbretter"))):
+        walls = boxes((c, c + "_Waende"))
+        for o in objs:
+            wl = walls if o.endswith("Laeden") else []
+            assert BP.parts.get((c, o)), (c, o)
+            for lo, hi in boxes((c, o)):
+                for a, b in fixed + wl:
+                    if all(lo[k] < b[k] - 1e-6 and hi[k] > a[k] + 1e-6 for k in range(3)):
+                        inside.append((o, [round(v, 3) for v in lo], [round(v, 3) for v in hi]))
+    assert not inside, inside
