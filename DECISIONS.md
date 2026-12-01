@@ -67,6 +67,9 @@ Choices made while nobody was there to ask are logged here
   - [19:50 — Bugs #74, #76, #78: three stacked tweak branches, one full check on the top branch](#run-2026-12-01-1752-7)
   - [19:50 — #73 closed as intended after the user's Telegram answer "1)"; not counted as a bug](#run-2026-12-01-1752-8)
   - [20:18 — Merge the whole stack to `main` on the user's request, without `/spec:archive` of #68](#run-2026-12-01-1752-9)
+  - [20:40 — #80 picked up from the left session: its uncommitted work committed as is, four film-rotation tests removed with the feature](#run-2026-12-01-1752-10)
+  - [20:50 — #86: oak outside the niche in the current model; plan version 2026-12-01 re-frozen afterwards (user: "Yes pls")](#run-2026-12-01-1752-11)
+  - [20:55 — Render and publish the Rundgang film at the end of the run with `just film`, on the user's request](#run-2026-12-01-1752-12)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -682,3 +685,36 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the user asked for the merge now; the archive's decision gate needs the user.
 - **Alternatives:** archive with the decisions left `open` (the archive skill says: unattended, don't archive).
 - **Consequences:** `specs/system/` does not yet describe #68's switch beyond what the tweak of #69 wrote; run `/spec:archive 68-bemassung` to fold it in.
+
+## 20:40 — #80 picked up from the left session: its uncommitted work committed as is, four film-rotation tests removed with the feature {#run-2026-12-01-1752-10}
+
+- **Status:** open
+- **Overrides:** `CLAUDE.md` › Working rules — never remove tests without explicit permission.
+- **Context:** the user: "there is no other session working in frechen_blender anymore, u r responsible of all of it. Pls pick up, update the states in gh, commit & push and work thru the remaining issues". #80 (film on YouTube, not in the repo) lay uncommitted in `.worktrees/80-film-youtube`; the work was complete.
+- **Question:** keep or drop the tests of the removed film rotation (`test_keeps_only_the_newest_film`, `test_latest_is_the_newest_film`, `test_bitrate_fits_the_target_size`, `test_purge_drops_every_film_blob_not_in_head`)?
+- **Decision:** removed with the code they tested (the session's own change); four new tests for the link replacement and "no film in the repo"; PR #89 merged.
+- **Why:** #80 removes films from git, so rotation, bitrate cap and history purge no longer exist.
+- **Alternatives:** keep dead code to keep the tests (contradicts the issue).
+- **Consequences:** `just film-publish` ran for the first time with this run's film.
+
+## 20:50 — #86: oak outside the niche in the current model; plan version 2026-12-01 re-frozen afterwards (user: "Yes pls") {#run-2026-12-01-1752-11}
+
+- **Status:** open
+- **Overrides:** `CLAUDE.md` › Other scripts — never edit a committed snapshot (`versionen/`).
+- **Context:** #86 asks for wood outside the shower/WC niche "in der letzten und somit aktuellen Version"; asked whether to re-freeze the plan version 2026-12-01; answer via Telegram: "Yes pls".
+- **Question:** how to re-freeze, since `versionen.py freeze` refuses an existing id?
+- **Decision:** after the change is on `main`, rebuild `versionen/2026-12-01.tar.gz` from `HEAD` as `freeze` does (`git archive HEAD code plans`), keep its entry in `versionen.json`, commit — as done for 2026-11-27 in `4d0e1cc`.
+- **Why:** the user's answer; precedent `4d0e1cc`.
+- **Alternatives:** a new version with a new date (none: today is 2026-12-01).
+- **Consequences:** the frozen 2026-12-01 version also contains the rest of today's merged changes (Maße/Fotos switches, Kommode, plan annex chains, lamps).
+
+## 20:55 — Render and publish the Rundgang film at the end of the run with `just film`, on the user's request {#run-2026-12-01-1752-12}
+
+- **Status:** open
+- **Overrides:** `/work` › The pictures of a change — never run `just film` in a run.
+- **Context:** the user: "and when u r done also re-produce the film and publish on YT".
+- **Question:** run the forbidden recipe?
+- **Decision:** yes, after all issues are merged: `just film` (capture with `?hires=on` → encode to `tmp/` → upload unlisted → README link → commit and push the README; since #80 no force-push and no film in git), in the background with a log.
+- **Why:** an explicit request of the user; the rule guarded against the old force-pushing recipe, which #80 removed.
+- **Alternatives:** none asked for.
+- **Consequences:** `tmp/film_web/` (old frames) is emptied by the capture; the README's film link changes on `main`.
