@@ -370,7 +370,7 @@ and writes `eg.svg`, `og.svg` (Grundrisse) and `nord.svg`, `ost.svg`, `sued.svg`
   "15 STG 18.0/25.5". Room labels from `PLAN_ROOMS` with the net area of the region round the
   anchor in a section just below the ceiling (`ROOM_CUT`, openings closed by their lintels).
   Dimension chains on all four sides scanned from the section (openings, walls and rooms,
-  overall; rounded cumulatively so they sum up). Elevations: level marks (±0,00, OK FFB OG,
+  overall; rounded cumulatively so they sum up; the EG's south side has two more, `annex_chains()`: the annex's width and the overall length including it, #78). Elevations: level marks (±0,00, OK FFB OG,
   eaves, ridge) and the overall width.
 - **Sheet.** A3 landscape, `viewBox="0 0 420 297"` in mm (1 m = 10 mm), frame, the heading
   "Frechenlehen" top left (Georgia, set like the viewer's title), title block with
