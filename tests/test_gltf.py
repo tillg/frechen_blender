@@ -148,6 +148,26 @@ def test_vorlagen_extras(glb):
     assert all(n.endswith(house_core.PLAN["wall_suffix"]) or n in house_core.PLAN["wall_objects"] for n in ex["vorlagen_walls"])
 
 
+def test_room_dims_extras(glb, tmp_path):
+    """Issue #68: the house carries the room dimensions (code/house_core.py room_dims) as plain model
+    coordinates [storey, p0, p1, text]; a sub-model has none."""
+    ex = glb["gltf"]["scenes"][0]["extras"]
+    assert ex["room_dims"] == [[st, list(p), list(q), t] for st, p, q, t in BP.room_dims]
+    assert len(ex["room_dims"]) == 2 * len(house_core.PLAN_ROOMS)
+    occ = ex["room_dims_occluders"]                                       # what hides them, named by the core
+    names = {n["name"] for n in glb["gltf"]["nodes"]}
+    assert occ == house_core.room_dim_occluders(BP.geo) and set(occ) <= names
+    assert {"EG_Waende", "OG_Waende", "EG_Anbau", "OG_Boden", "OG_Decke_EG", "EG_Fenster_Tueren", "OG_Fenster_Tueren",
+            "EG_Haustuer", "Dach"} <= set(occ) and not {"Dach_Sparren", "EG_Moebel"} & set(occ)
+    out = tmp_path / "bad.glb"
+    subprocess.run([sys.executable, str(ROOT / "code" / "export_gltf.py"), str(out), "--bad"], check=True)
+    data = out.read_bytes()
+    jlen = struct.unpack_from("<I", data, 12)[0]
+    sub = json.loads(data[20:20 + jlen])["scenes"][0]["extras"]
+    assert "room_dims" not in sub and "room_dims_occluders" not in sub
+    house_core.build()                                                   # restore the registries
+
+
 def test_smooth_objects_are_marked(glb):
     assert node(glb, "Kiesel")["extras"].get("smooth") and node(glb, "Aussenleuchten")["extras"].get("smooth")
     assert "smooth" not in node(glb, "EG_Waende")["extras"]

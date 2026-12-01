@@ -2539,6 +2539,144 @@ PLAN = dict(wall_suffix="_Waende", wall_objects=("EG_Anbau",), wall_mat="Putz", 
             ground=("Gelaende", "Kiesel", "Kiesstreifen", *BEDS),
             extra_collections=("Balkone",), extra_objects=("Verschalung_West",),
             stair_objects=("EG_Treppe",))   # drawn as the stair symbol (STAIRS), not cut or projected
+
+
+# ---------------------------------------------------------------- the plan sections: what a wall is, what a room sees
+# Shared by the plan sheets (export_plans.py: rooms and areas) and the room dimensions (room_dims, #68), so
+# both see the same walls.
+FLOOR = {"EG": 0.0, "OG": Z_OG}                # the storeys' floor and ceiling heights
+CEIL = {"EG": Z_EG_TOP, "OG": Z_OG_TOP}
+ROOM_CUT = {"EG": 2.19, "OG": 2.15}          # room regions: above every lintel, below the annex ceiling (2.27)
+
+
+def is_wall(plan, obj, mat):
+    """Whether a Part (of object obj, material mat) is a wall of the plan: PLAN's wall objects in the wall material."""
+    return (obj.endswith(plan["wall_suffix"]) or obj in plan["wall_objects"]) and mat == plan["wall_mat"]
+
+
+def plan_objects(plan, furniture, st):
+    """What a Grundriss of storey st shows: the storey and its extras (balconies), without loose furniture,
+    floors and ceilings. Returns a test (collection, object) -> bool."""
+    return lambda c, o: ((c == st or c in plan["extra_collections"] or o in plan["extra_objects"]) and o not in furniture
+                         and o not in plan["stair_objects"] and not any(w in o for w in plan["skip_words"]))
+
+
+def slice_faces(V, F, h):
+    """Segments where the faces F (vertex index lists into V) cross the plane z = h."""
+    segs = []
+    for f in F:
+        pts = []
+        for i in range(len(f)):
+            a, b = V[f[i - 1]], V[f[i]]
+            if (a[2] - h) * (b[2] - h) < 0:
+                s = (h - a[2]) / (b[2] - a[2])
+                pts.append((a[0] + s * (b[0] - a[0]), a[1] + s * (b[1] - a[1])))
+        pts.sort()                                    # along the cut line: a concave face gives pairs
+        segs += [(pts[k], pts[k + 1]) for k in range(0, len(pts) - 1, 2)]
+    return segs
+
+
+def room_parts(geo, parts, plan, furniture, st):
+    """The Parts a room section of storey st can see, in the order of sorted objects: (geo entry, first face,
+    face count, faces, wall?) of every wall and of every other Part reaching the ceiling (a built-in standing
+    where a wall was divides rooms, the Speis cabinet), without frames. On purpose the same Parts as the plan
+    sheets' room regions see, so the extras of a storey (balconies, the west cladding) are in too; they do
+    not reach a room's section."""
+    keep, top = plan_objects(plan, furniture, st), CEIL[st] - 0.01
+    for (c, o) in sorted(geo):
+        if not keep(c, o) or o.endswith(plan["frame_suffix"]):
+            continue
+        g = geo[(c, o)]
+        for first, n in parts[(c, o)]:
+            F = g["f"][first:first + n]
+            wall = is_wall(plan, o, g["m"][first])
+            if wall or max(g["v"][i][2] for f in F for i in f) >= top:
+                yield g, first, n, F, wall
+
+
+# what hides a dimension in the viewer (web/src/roomdims.js): the wall objects, the windows and exterior doors, the
+# OG slab and the EG ceiling, and the roof collection with its gables and cladding (not the open rafters)
+ROOM_DIM_HIDERS = dict(objects=("OG_Boden", "OG_Decke_EG", "EG_Haustuer", "EG_Hintertuer"), collection="Dach",
+                       not_hiding=("Dach_Sparren", "Giebel_Fenster"))
+
+
+def room_dim_occluders(geo):
+    """The names of the objects that hide a room dimension from a viewer outside its room, sorted."""
+    pl, h = PLAN, ROOM_DIM_HIDERS
+    return sorted({o for (c, o) in geo if o.endswith(pl["wall_suffix"]) or o in pl["wall_objects"]
+                   or o.endswith(pl["frame_suffix"]) or o in h["objects"]
+                   or (c == h["collection"] and o not in h["not_hiding"])})
+
+
+def axis_box(n, segs):
+    """The bounding box (x0, x1, y0, y1) of a Part's section segs when the Part is a box (6 faces) whose section
+    has only axis-parallel edges, else None."""
+    if n != 6 or not all(abs(p[0] - q[0]) < 1e-9 or abs(p[1] - q[1]) < 1e-9 for p, q in segs):
+        return None
+    pts = [p for s_ in segs for p in s_]
+    return (min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts))
+
+
+def opening_closures(wall_boxes, h):
+    """The exterior openings reaching beyond the section height h (above sill, under head), closed on the wall's
+    inner face: (ax, a, b, t) per opening, a..b along the wall (ax "x" or "y"), t the inner face across it. The
+    wall is the one of wall_boxes (x0, x1, y0, y1) that the opening starts in. The plan sheets' room regions
+    (export_plans.room_regions) and room_dims both close openings this way."""
+    for o in OPENINGS:
+        if not (o["sill"] < h < o["head"]):
+            continue
+        f = o["face"]
+        for b in wall_boxes:
+            a0, a1 = (b[0], b[1]) if o["ax"] == "x" else (b[2], b[3])   # along the wall
+            t0, t1 = (b[2], b[3]) if o["ax"] == "x" else (b[0], b[1])   # across it
+            if a0 < o["a"] - 0.005 < a1 and t0 - 1e-6 <= f <= t1 + 1e-6:
+                yield o["ax"], o["a"], o["b"], (t1 if abs(t0 - f) < 1e-6 else t0)
+                break
+
+
+def room_dims(geo, parts, furniture):
+    """The dimension lines of every PLAN_ROOMS room (issue #68): one along x (width) and one along y (depth),
+    from wall face to wall face through the room's anchor, as (storey, p0, p1, text) in PLAN_ROOMS order, x then
+    y; p0 / p1 in metres on the floor + 3 cm (above the floor coverings, which end at 1.8 cm), text the length in cm ("%g" of one decimal, as the sub-models').
+    The walls are those the plan sheets' rooms see (room_parts) sliced at the storey's ROOM_CUT: a door is closed
+    by its lintel, a passage open to the ceiling is not (an open Flur runs to the next wall), and an exterior
+    opening reaching higher is closed on the wall's inner face as in export_plans.room_regions. Draws no
+    random number and changes no geometry. A room whose anchor sees no wall on a side raises ValueError, so a
+    model change that opens a room fails the build loudly (decided, #68) instead of dropping a line."""
+    cuts = {}                                      # storey -> segments of the section at its room cut
+    for st in FLOOR:
+        h, section, boxes = FLOOR[st] + ROOM_CUT[st], [], []
+        for g, first, n, F, wall in room_parts(geo, parts, PLAN, furniture, st):
+            segs = slice_faces(g["v"], F, h)
+            section += segs
+            if wall and segs and axis_box(n, segs):
+                boxes.append(axis_box(n, segs))
+        for ax, a, b, t in opening_closures(boxes, h):
+            section.append(((a, t), (b, t)) if ax == "x" else ((t, a), (t, b)))
+        cuts[st] = section
+
+    def distance(section, x, y, ax, sign):
+        """Distance from (x, y) along axis ax (0: x, 1: y) in direction sign (-1 / +1) to the nearest segment, or None."""
+        along, across = (x, y) if ax == 0 else (y, x)
+        nearest = None
+        for p, q in section:
+            c0, c1 = p[1 - ax], q[1 - ax]
+            if (c0 - across) * (c1 - across) < 0:
+                d = (p[ax] + (across - c0) / (c1 - c0) * (q[ax] - p[ax]) - along) * sign
+                if d > 1e-9 and (nearest is None or d < nearest):
+                    nearest = d
+        return nearest
+
+    out = []
+    for name, st, x, y in PLAN_ROOMS:
+        section, z = cuts[st], FLOOR[st] + 0.03
+        west, east, south, north = (distance(section, x, y, 0, -1), distance(section, x, y, 0, 1),
+                                    distance(section, x, y, 1, -1), distance(section, x, y, 1, 1))
+        if None in (west, east, south, north):
+            raise ValueError(f"room_dims: the anchor of {name!r} ({st}, {x}, {y}) sees no wall on every side")
+        out.append((st, (x - west, y, z), (x + east, y, z), "%g" % round((west + east) * 100, 1)))
+        out.append((st, (x, y - south, z), (x, y + north, z), "%g" % round((south + north) * 100, 1)))
+    return out
 WINDROSE_CENTER = (-3.5, -5.0, 0.02)        # compass rose south-west of the house (windrose.py)
 WINDROSE_R = 3.0                            # length of its main points
 WR_LABEL_HALF = 0.6                         # approx. half size of a letter N/O/S/W at R + 0.9
@@ -2639,6 +2777,7 @@ class Blueprint:
     plan_rooms: list = ()   # PLAN_ROOMS: the architect's room names with storey and anchor (plan sheets)
     plan: dict = None  # PLAN: the object classes of the plan sheets
     stairs: list = ()  # STAIRS: the stairs (plan sheets: stair symbol)
+    room_dims: list = ()   # room_dims(): the two dimension lines of every PLAN_ROOMS room (house only; viewer switch Maße, #68)
 
 
 def build():
@@ -2657,7 +2796,8 @@ def build():
                      MAT_DEF, PAINT, ROOM_LIGHTS, garden_layout(), set(FURNITURE),
                      outside_lights=list(OUTSIDE_LIGHTS), fires=list(FIRES),
                      wall_lights=list(WALL_LIGHTS), turn=dict(TURN), slide=dict(SLIDE), swing=dict(SWING), lift=dict(LIFT), crank=dict(CRANK),
-                     fold=dict(FOLD), doors=list(DOORS), plan_rooms=list(PLAN_ROOMS), plan=dict(PLAN), stairs=list(STAIRS))
+                     fold=dict(FOLD), doors=list(DOORS), plan_rooms=list(PLAN_ROOMS), plan=dict(PLAN), stairs=list(STAIRS),
+                     room_dims=room_dims(GEO, PARTS, FURNITURE))
 
 
 def build_ofen():

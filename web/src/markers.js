@@ -21,6 +21,15 @@ export function markerVisible(at, cam, s) {
   return (og ? s.cut === 'noroof' : s.cut === 'eg') && cam[2] > at[2];   // looking down into the open storey
 }
 
+// Is a visible one of `objects` between the eye and the point pos (three.js coords)? ray: a Raycaster.
+// Shared with the room dimensions (roomdims.js).
+export function blocked(ray, objects, eye, pos) {
+  const d = pos.clone().sub(eye), far = d.length();
+  ray.set(eye, d.normalize());
+  ray.far = far - 0.05;
+  return ray.intersectObjects(objects.filter((w) => w.visible), true).length > 0;
+}
+
 const ICON = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 11.5l3-3.5 2.2 2.4 1.6-1.6 2.2 2.7z" fill="currentColor"/><circle cx="11" cy="5.6" r="1.2" fill="currentColor"/></svg>';
 
 // bp: the loaded blueprint; yup: model -> three.js coords. Returns update(camera, state) (call where
@@ -42,12 +51,7 @@ export function createMarkers(bp, yup) {
     document.body.append(a);
     return { at: b.at, pos: yup(b.at), el: a };
   });
-  function hidden(m, eye) {                                          // a visible wall between?
-    const d = m.pos.clone().sub(eye), far = d.length();
-    ray.set(eye, d.normalize());
-    ray.far = far - 0.05;
-    return ray.intersectObjects(walls.filter((w) => w.visible), true).length > 0;
-  }
+  const hidden = (m, eye) => blocked(ray, walls, eye, m.pos);       // a visible wall between?
   function update(camera, s) {
     const eye = camera.position, cam = [eye.x, -eye.z, eye.y], st = { ...s, W_OUT: ex.W_OUT, D_OUT: ex.D_OUT, Z_OG: ex.Z_OG };
     camera.updateMatrixWorld();

@@ -7,6 +7,7 @@ import { uniform } from 'three/tsl';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { loadBlueprint } from './blueprint.js';
+import { DIM_COLOR, dimLabel, dimSegments } from './dimlines.js';
 import { createFire } from './fire.js';
 import { INK } from './ink.js';
 import { makeMaterials, roomEnvironment, setReflections, updateStage } from './materials.js';
@@ -168,16 +169,12 @@ export async function startSubmodel(cfg) {
   }
 
   // dimension lines from the core, with end ticks and a label at the middle
-  const dimMat = new THREE.LineBasicNodeMaterial({ color: 0x5a6f86 });
+  const dimMat = new THREE.LineBasicNodeMaterial({ color: DIM_COLOR });
   const dimPos = [];
   for (const [p0, p1, text] of bp.extras.dims) {
     const a = yup(p0), b = yup(p1);
-    const tick = (a.y === b.y ? new THREE.Vector3(0, 0.04, 0) : new THREE.Vector3(0.03, 0, 0.03));
-    for (const [u, v] of [[a, b], [a.clone().sub(tick), a.clone().add(tick)], [b.clone().sub(tick), b.clone().add(tick)]]) dimPos.push(...u, ...v);
-    const div = document.createElement('div');
-    div.className = 'dim' + (text.includes('angenommen') ? ' assumed' : '');
-    div.textContent = text;
-    const label = new CSS2DObject(div);
+    dimPos.push(...dimSegments(a, b));
+    const label = new CSS2DObject(dimLabel(text));
     label.position.copy(a.clone().add(b).multiplyScalar(0.5));
     scene.add(label);
     if (a.y !== b.y) heights.push(label);
