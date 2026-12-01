@@ -170,6 +170,10 @@ export function createToolbar(cfg) {
   const tools = el('div', { className: 'fl-tools' });
   tools.append(model.field, level.field, spot.field, el('span', { className: 'fl-sep' }), sun, ...flagSlots, reset);
   document.body.append(tools);
+  // narrow screens wrap the toolbar (ui.css); the title box sits below it
+  const place = () => document.documentElement.style.setProperty('--tools-bottom', `${tools.getBoundingClientRect().bottom}px`);
+  new ResizeObserver(place).observe(tools);
+  place();
 
   function refresh() {
     for (const { b, f, on } of flagButtons) {

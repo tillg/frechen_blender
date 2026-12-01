@@ -9,6 +9,13 @@
   font: 13px system-ui, sans-serif; color: #2b2926; }
 .fl-tools { top: 20px; right: 24px; align-items: flex-end; }
 .fl-title, .fl-tools, .fl-bar { z-index: 1; }             /* above the sub-model pages' dimension labels */
+/* narrow screens (phone, iPad portrait; issue #85): the toolbar wraps inside the viewport and the title box
+   sits below it (--tools-bottom, measured by toolbar.js); from 1280 px up the single row at the top right */
+@media (max-width: 1279px) {
+  .fl-tools { left: 12px; right: 12px; top: 12px; flex-wrap: wrap; justify-content: flex-start; }
+  .fl-title { top: calc(var(--tools-bottom, 90px) + 8px); left: 12px; max-width: calc(100vw - 24px - 28px); }
+  .fl-sep { display: none; }
+}
 .fl-bar { bottom: 22px; left: 50%; transform: translateX(-50%); }
 .fl-bar input { width: 240px; accent-color: #2b2926; }
 .fl-tools button, .fl-bar button { font: inherit; color: inherit; background: transparent; border: 1px solid transparent;
