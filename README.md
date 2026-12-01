@@ -1,6 +1,6 @@
 # Frechenlehen – Web-Ansicht und Pläne (Blender ruht)
 
-**[🏠 Das Haus im Browser: tillg.github.io/frechen_blender](https://tillg.github.io/frechen_blender)** · **[▶ Film: Rundgang durchs Haus](https://tillg.github.io/frechen_blender/rundgang.mp4)** (der neueste, läuft direkt im Browser)
+**[🏠 Das Haus im Browser: tillg.github.io/frechen_blender](https://tillg.github.io/frechen_blender)** · **[▶ Film: Rundgang durchs Haus](https://youtu.be/N4cYC72DKwI)** (der neueste, auf YouTube, nicht gelistet)
 
 ![Ansicht von Südosten](docs/images/ansicht_suedost.png)
 ![Ansicht von Nordwesten](docs/images/ansicht_nordwest.png)
@@ -26,8 +26,7 @@ geprüft mit grünem Paritätstest). Wieder einschalten: die sechs Skripte in Bl
 | `plans/` | Pläne für den Architekten, aus dem Modell erzeugt und eingecheckt (siehe Pläne): `eg.svg`, `og.svg`, `nord.svg`, `ost.svg`, `sued.svg`, `west.svg` |
 | `tests/` | Python-Tests (`pytest`); keiner startet Blender (die Blender-Skripte werden nur übersetzt) |
 | `frechenlehen.blend` | das Blender-Modell, eingefroren auf dem Stand von `7805879` (Blender ruht, siehe oben) |
-| `JJJJ-MM-TT_frechen_rundgang_blender.mp4`, `…_threejs.mp4` | Film: Rundgang außen, dann EG und OG (Blender-Render bzw. Web-Ansicht); der neueste `…_threejs.mp4` liegt auch auf GitHub Pages als [`rundgang.mp4`](https://tillg.github.io/frechen_blender/rundgang.mp4) und läuft dort im Browser |
-| `justfile` | `just film`: nimmt den Rundgang der Web-Ansicht Bild für Bild auf (`web/film.mjs`, ca. 26 min, Dev-Server dieses Checkouts auf 5377), kodiert ihn mit 25 fps auf knapp 90 MB, löscht alle Filme außer dem neuen und dem davor – auch aus der Git-Historie von `main` –, committet und pusht mit Force-Push. Einzeln: `film-capture`, `film-encode`, `film-publish`. `just version "Name"` friert den heutigen Stand als Planversion ein (siehe Web-Ansicht › Versionen) |
+| `justfile` | `just film`: nimmt den Rundgang der Web-Ansicht Bild für Bild auf (`web/film.mjs`, ca. 26 min, Dev-Server dieses Checkouts auf 5377), kodiert ihn mit 25 fps nach `tmp/JJJJ-MM-TT_frechen_rundgang_threejs.mp4`, lädt ihn auf YouTube hoch (nicht gelistet, über `~/.claude/skills/youtube/yt`), setzt den Film-Link oben in diesem README auf das neue Video, committet und pusht das README. Filme liegen nicht mehr im Repo (Issue #80); ältere Videos bleiben auf YouTube, bis man sie dort löscht. Einzeln: `film-capture`, `film-encode`, `film-publish` (auch `just film-publish tmp/<datei>.mp4` für einen schon kodierten Film). `just version "Name"` friert den heutigen Stand als Planversion ein (siehe Web-Ansicht › Versionen) |
 | `versionen/` | eingefrorene Planversionen (Issue #59): je Version `JJJJ-MM-TT.tar.gz` (der eingecheckte Stand von `code/` und `plans/` an diesem Tag), Liste mit Datum und Name in `versionen.json` |
 | `docs/images/` | Ansichten für dieses README |
 | `tmp/` | Zwischenstände (Einzelbilder, Testrender, Logs) – kann gelöscht werden |
@@ -61,7 +60,7 @@ geprüft mit grünem Paritätstest). Wieder einschalten: die sechs Skripte in Bl
 | `film.py` | Kamerafahrt nach `tour.py`, Raumlicht der Speis und die Lichter der Wandlampen, geöffnete Haustür; Renderausgabe nach `tmp/film/` |
 | `show.py` | ohne Blender: berechnet aus dem Kern einen Blickpunkt auf die genannten Objekte und öffnet die Web-Ansicht dort im Browser (siehe Tests) |
 | `versionen.py` | Planversionen (ohne Blender, Issue #59): `freeze` legt den eingecheckten Stand von `code/` und `plans/` als `versionen/<Datum>.tar.gz` ab und trägt ihn in `versionen/versionen.json` ein (verweigert bei nicht eingecheckten Änderungen dort; `just version "Name"`); `build` erzeugt daraus je Version das Haus-`.glb` mit dem Exporter **dieses** Stands und kopiert seine Planblätter nach `web/public/v/<Datum>/` (macht `npm run blueprint`; zwischengespeichert in `tmp/versionen/`) |
-| `film_release.py` | für `just film` (ohne Blender): welche alten Filme weg können (es bleibt nur der neueste, auch in der Git-Historie), die Bitrate für knapp 90 MB (GitHub nimmt nur Dateien unter 100 MB), das Entfernen alter Filme aus der Git-Historie und welcher Film der neueste ist (für GitHub Pages) |
+| `film_release.py` | für `just film-publish` (ohne Blender): setzt den Film-Link oben im README auf das neue YouTube-Video |
 
 Ausführen in Blender (ruht, nur zum Wieder-Einschalten): `exec(open("/Users/tgartner/git/frechen_blender/code/<skript>.py").read())`
 Reihenfolge beim Neubau: `build_house` → `fire` → `paint` → `windrose` → `garden` → `film`.

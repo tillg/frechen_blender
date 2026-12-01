@@ -81,8 +81,9 @@ flowchart TB
 | three.js 0.187 | Viewer: `WebGPURenderer` with TSL node materials. It falls back to WebGL2 automatically ([ADR-003-SKGB](../architecture/adr-003-skgb-webgpu-tsl.md)). |
 | Vite 8 | Bundler and dev server for `web/`; vanilla JS, no framework. |
 | pytest · Vitest · Playwright | Python tests, web unit tests, browser e2e (headless Chromium on the real GPU via `--use-angle=metal`, WebGL2 path). pytest runs from a repo-local `.venv` (`requirements-dev.txt`); `pytest.ini` registers the marker `slow` (plan-sheet determinism and currency) with `--strict-markers`. Playwright starts no server of its own: project `dev` tests `/`, project `preview` the build under `/frechen_blender/` (setup project `build` runs `npm run build` first), both on the one dev server on 5377; tests tagged `@eye` are left out unless `@eye` is on the command line. `scripts/check.sh quick\|full` runs and times the two check tiers. |
-| GitHub Actions + Pages | Builds the `.glb`, the plan sheets (`export_plans.py`, so Pages never serves stale `plans/`) and the viewer on push to `main` and publishes `web/dist`, plus the newest film (`film_release.py latest`) as `rundgang.mp4`, so the browser plays it (GitHub's raw files download as `application/octet-stream`). |
+| GitHub Actions + Pages | Builds the `.glb`, the plan sheets (`export_plans.py`, so Pages never serves stale `plans/`) and the viewer on push to `main` and publishes `web/dist`. |
 | ffmpeg | Encodes the film frames to H.264 MP4. |
+| YouTube (`~/.claude/skills/youtube/yt`) | Hosts the Rundgang film, unlisted; the README links the newest upload (`just film-publish`, issue #80). |
 
 ## Components
 
@@ -738,8 +739,7 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 
 - **Source of truth:** the core. The constants and builder calls in `code/house_core.py` are
   the model's data; the backends and the viewer repeat none of them.
-- **Generated, committed:** `frechenlehen.blend` (frozen at `7805879`, Blender dormant), the two newest
-  Rundgang films `YYYY-MM-DD_frechen_rundgang_threejs.mp4` (~88 MB each), `docs/images/*.png`,
+- **Generated, committed:** `frechenlehen.blend` (frozen at `7805879`, Blender dormant), `docs/images/*.png`,
   `plans/*.svg` (must equal a fresh export).
 - **Committed snapshots:** `versionen/<id>.tar.gz` + `versionen/versionen.json` (plan versions, never changed once committed).
 - **Generated, git-ignored:** `web/public/frechenlehen.glb`, `web/public/v/`, `web/public/versionen.json` (`npm run blueprint`, run before

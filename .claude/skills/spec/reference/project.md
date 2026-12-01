@@ -55,7 +55,7 @@ request):
 | Quick tier | `bash scripts/check.sh quick` | Log in `tmp/check-<ts>.log`; warns above 60 s. |
 | Full tier | `bash scripts/check.sh full` | Same log; exits non-zero on any failure. |
 | `@eye` stills | `cd web && npx playwright test --grep @eye` | Pictures for a human; not in the default run. |
-| Viewer film | `just film` (capture of the browser Rundgang, encode, publish) | Long-running: follow `CLAUDE.md` › Working rules. |
+| Viewer film | `just film` (capture of the browser Rundgang, encode to `tmp/`, upload to YouTube, README link) | Long-running: follow `CLAUDE.md` › Working rules. |
 | Rebuild, still, Blender film camera clearance, Blender film render | dormant with the Blender backend | `CLAUDE.md` › Running › Blender backend; route clearance meanwhile only by `tests/test_tour.py`. |
 
 The baseline before the first step of a change is the final check.

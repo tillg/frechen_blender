@@ -3,10 +3,10 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 today := `date +%F`
-film := today + "_frechen_rundgang_threejs.mp4"
+film := "tmp/" + today + "_frechen_rundgang_threejs.mp4"
 frames := "tmp/film_web"
 
-# Capture, encode, keep only this film (older ones also leave the git history), commit, force-push
+# Capture, encode, upload to YouTube (unlisted), point the README's film link at it, commit + push the README
 film: film-capture film-encode film-publish
 
 # Capture the viewer's Rundgang frame by frame (~26 min) on the dev server of this checkout
@@ -30,38 +30,33 @@ film-capture:
     (cd web && node film.mjs) 2>&1 | tee "$log"
     [ -z "$started" ] || kill "$(lsof -tiTCP:5377 -sTCP:LISTEN)"
 
-# Encode the frames: H.264, 25 fps, two-pass at the bitrate that ends near 90 MB (GitHub: < 100 MB)
+# Encode the frames: H.264, 25 fps, constant quality (the film goes to YouTube, not into git)
 film-encode:
     #!/usr/bin/env bash
     set -euo pipefail
     n=$(ls {{frames}}/frame_*.png | wc -l | tr -d ' ')
-    kbps=$(python3 code/film_release.py kbps "$n")
-    echo "$n frames, ${kbps} kbit/s -> {{film}}"
-    in=(-framerate 25 -i {{frames}}/frame_%04d.png -c:v libx264 -preset slow -b:v "${kbps}k" -pix_fmt yuv420p -passlogfile tmp/ffmpeg2pass)
-    ffmpeg -hide_banner -loglevel error -y "${in[@]}" -pass 1 -an -f mp4 /dev/null
-    ffmpeg -hide_banner -loglevel error -y "${in[@]}" -pass 2 -movflags +faststart {{film}}
-    size=$(stat -f %z {{film}})
-    echo "{{film}}: $((size / 1000000)) MB"
-    [ "$size" -lt 99000000 ] || { echo "too big for GitHub"; exit 1; }
+    echo "$n frames -> {{film}}"
+    ffmpeg -hide_banner -loglevel error -y -framerate 25 -i {{frames}}/frame_%04d.png -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart {{film}}
+    echo "{{film}}: $(( $(stat -f %z {{film}}) / 1000000 )) MB"
 
-# Delete all but the newest film (also from main's git history), commit and force-push main
-film-publish:
+# Upload a film (default: today's) to YouTube, unlisted, point the README's film link at it, commit + push the README
+film-publish file=film:
     #!/usr/bin/env bash
     set -euo pipefail
-    [ "$(git branch --show-current)" = main ] || { echo "run on main"; exit 1; }
-    [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "uncommitted changes: commit them first"; exit 1; }
-    git fetch -q origin
-    lease=$(git rev-parse origin/main)
-    git merge-base --is-ancestor "$lease" main || { echo "origin/main has commits main lacks: pull first"; exit 1; }
-    for f in $(python3 code/film_release.py prune .); do
-      if git ls-files --error-unmatch "$f" > /dev/null 2>&1; then git rm -q "$f"; else rm -f "$f"; fi
-    done
-    git add {{film}}
-    git diff --cached --quiet || git commit -q -m "Rundgang film (three.js viewer, hires) of {{today}}; older films removed"
-    python3 code/film_release.py purge main
-    git push --force-with-lease=main:"$lease" origin main
-    git reflog expire --expire=now --all && git gc -q --prune=now
-    echo "films: $(ls *_frechen_rundgang_threejs.mp4 | tr '\n' ' ')  .git: $(du -sh .git | cut -f1)"
+    [ -f "{{file}}" ] || { echo "no film {{file}}: run just film-capture film-encode first"; exit 1; }
+    git diff --quiet HEAD -- README.md || { echo "README.md has uncommitted changes"; exit 1; }
+    date=$(basename "{{file}}" | cut -c1-10)
+    out=$(~/.claude/skills/youtube/yt upload "{{file}}" -t "Frechenlehen – Rundgang $date" -d "Rundgang durchs Haus (Web-Ansicht), $date." -p unlisted)
+    echo "$out"
+    url=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["url"])' <<< "$out")
+    if python3 -c 'import json, sys; sys.exit(0 if json.load(sys.stdin)["locked_private"] else 1)' <<< "$out"; then
+      echo "YouTube made the video private: set it to Unlisted in YouTube Studio (link above), or the README link will not play"
+    fi
+    python3 code/film_release.py link README.md "$url"
+    git add README.md
+    git commit -q -m "Rundgang-Film vom $date auf YouTube: $url"
+    git push -q origin HEAD
+    echo "README film link: $url"
 
 # Freeze today's committed code/ and plans/ as a plan version (issue #59): versionen/<date>.tar.gz + versionen.json
 version name:

@@ -235,7 +235,8 @@ flowchart LR
     W --> S[Show: shot.js → tmp/web/]
     S -->|looks wrong| E
     W --> F[just film: capture the Rundgang]
-    F --> M[ffmpeg → YYYY-MM-DD_frechen_rundgang_threejs.mp4]
+    F --> M[ffmpeg → tmp/YYYY-MM-DD_frechen_rundgang_threejs.mp4]
+    M --> Y[YouTube, unlisted; README film link]
     W -->|push to main| G[GitHub Pages]
 ```
 
@@ -246,7 +247,7 @@ flowchart LR
    compile in a test, and `frechenlehen.blend` stays frozen at `7805879`. Re-enabling:
    `CLAUDE.md` › Running › Blender backend.
 4. **Film.** Bake the route into camera keys (`tour.build_tour()`); the viewer's Rundgang plays
-   them live and `just film` captures and encodes it (the Blender render of the same keys is
+   them live and `just film` captures and encodes it, uploads it to YouTube and links it in the README (the Blender render of the same keys is
    dormant).
 5. **Refresh the README views:** `docs/images/ansicht_*.png`.
 6. **Freeze a plan version** when a planning round is settled: commit, `just version "<name>"`,
