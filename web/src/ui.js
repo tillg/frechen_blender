@@ -22,7 +22,8 @@ const levelItems = (key) => (key === 'haus'
   : STAGE_ITEMS);
 
 // api: { model (entry key), spots (drop-down items), getProgress(), setProgress(p), getPlan(),
-// setPlan(key | null), setCutaway(c), onModel(key), onSpot(value), onReset(), isDusk(), toggleSun(),
+// setPlan(key | null), setCutaway(c), onModel(key), onSpot(value), onReset(), isDusk(), toggleSun(), flags
+// ({<viewstate.js FLAGS key>: {get(), set(on), enabled()}}),
 // versions [{id, name}] (versionen.json), version (the one shown, null = Aktuell), onVersion(id | null) }
 export function createUI(api) {
   const title = el('div', { className: 'fl-title' });
@@ -53,6 +54,7 @@ export function createUI(api) {
     onSpot: api.onSpot,
     onReset: api.onReset,
     sun: { toggle: api.toggleSun, isDusk: api.isDusk, enabled: () => api.getProgress() >= 1.5 },   // light only matters from the Detailmodell on
+    flags: api.flags,
   });
 
   // a house entry: its cutaway, without a reload

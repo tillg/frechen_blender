@@ -1,0 +1,115 @@
+// Issue #68: the switch "Maße" of the house viewer: every room's width and depth on its floor
+// (scene.extras.room_dims, code/house_core.py), in the URL as dim=1; not in the film capture, not
+// through walls or roof; an old plan version has none and the switch is disabled.
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { choose } from './menu.js';
+
+const LIST = JSON.parse(readFileSync(new URL('../public/versionen.json', import.meta.url)));
+// the house's rooms per storey: PLAN_ROOMS of code/house_core.py (13 on the EG, 10 on the OG)
+const EG = 13, OG = 10, ANBAU = 2;      // the Elektroraum and Heizung of the Anbau have no OG above them
+const TOP = 'cam=7.4,6.5,40&at=7.4,6.4,0';        // from straight above, the whole house in view
+const SWITCH = (page) => page.getByRole('group', { name: 'Maße', exact: true });
+const shown = (page) => page.locator('.fl-dim:not([hidden])').count();
+
+async function open(page, query) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`/?${query}`);
+  await page.waitForFunction(() => window.__fl?.ready === true, null, { timeout: 60_000 });
+  return errors;
+}
+
+test('Maße: off by default; on shows two labels per room of the open storeys; the URL carries dim=1', async ({ page }) => {
+  const errors = await open(page, `${TOP}&p=4&cut=eg`);
+  const on = SWITCH(page).getByRole('button', { name: 'An', exact: true }), off = SWITCH(page).getByRole('button', { name: 'Aus', exact: true });
+  await expect(off).toHaveAttribute('aria-pressed', 'true');
+  expect(await shown(page)).toBe(0);
+  expect(page.url()).not.toContain('dim=');
+  await on.click();
+  await expect(on).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => shown(page)).toBe(2 * EG);                   // the OG is cut away
+  await expect(page).toHaveURL(/[?&]dim=1\b/);
+  const texts = await page.locator('.fl-dim:not([hidden])').allTextContents();
+  expect(texts.every((t) => /^\d+(\.\d)?$/.test(t))).toBe(true);        // cm, no unit
+  await page.reload();
+  await page.waitForFunction(() => window.__fl?.ready === true, null, { timeout: 60_000 });
+  await expect(on).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => shown(page)).toBe(2 * EG);
+  await off.click();
+  await expect.poll(() => shown(page)).toBe(0);
+  await expect(page).not.toHaveURL(/dim=/);
+  expect(errors).toEqual([]);
+});
+
+test('Maße follows the cutaway and the stage: the OG from above, every stage', async ({ page }) => {
+  await open(page, `${TOP}&p=0&cut=noroof&dim=1`);                      // Skizze, roof off: the OG and the Anbau are in view
+  await expect.poll(() => shown(page)).toBe(2 * (OG + ANBAU));
+  await page.evaluate(() => window.__fl.setProgress(4));                // Eingerichtet
+  await expect.poll(() => shown(page)).toBe(2 * (OG + ANBAU));
+  await page.evaluate(() => window.__fl.setCutaway('eg'));
+  await expect.poll(() => shown(page)).toBe(2 * EG);
+});
+
+test('Maße: no label floats through the roof or into the film capture', async ({ page }) => {
+  await open(page, `${TOP}&p=3&cut=eg&dim=1`);                          // roof off: the labels show
+  await expect.poll(() => shown(page)).toBe(2 * EG);
+  await page.evaluate(() => window.__fl.setCutaway('all'));             // the roof on: none through it
+  await expect.poll(() => shown(page)).toBe(0);
+  await open(page, `${TOP}&p=3&cut=eg&dim=1`);
+  await expect.poll(() => shown(page)).toBe(2 * EG);
+  await open(page, `${TOP}&p=3&cut=eg&dim=1&hires=on`);                 // film capture: none
+  await page.waitForTimeout(500);
+  expect(await shown(page)).toBe(0);
+});
+
+// per room (PLAN_ROOMS index, EG 0-12, OG 13-22): how many of its two labels are shown
+const perRoom = (page) => page.evaluate(() => {
+  const n = {};
+  for (const e of document.querySelectorAll('.fl-dim:not([hidden])')) n[e.dataset.room] = (n[e.dataset.room] ?? 0) + 1;
+  return n;
+});
+
+test('Maße from the usual oblique top views: every room of the open storey shows a label', async ({ page }) => {
+  await open(page, 'cam=7.4,-8,22&at=7.4,6.4,0&p=4&cut=eg&dim=1');
+  await expect.poll(async () => Object.keys(await perRoom(page)).length).toBe(EG);
+  expect(Object.keys(await perRoom(page)).map(Number).every((r) => r < EG)).toBe(true);
+  await open(page, 'cam=7.4,-8,26&at=7.4,6.4,2.7&p=4&cut=noroof&dim=1');
+  await expect.poll(async () => Object.keys(await perRoom(page)).filter((r) => r >= EG).length).toBe(OG);
+});
+
+test('Maße: seen from outside, over the roof, through a wall or a door glass, no label shows', async ({ page }) => {
+  await open(page, `cam=26,-22,12&at=7.4,6.4,2&p=3&cut=all&dim=1`);     // the south facade with its glazed doors
+  await page.waitForTimeout(500);
+  expect(await shown(page)).toBe(0);
+  await page.evaluate(() => { window.__fl.lookFrom(7.4, 6.5, 40); window.__fl.setCutaway('eg'); });   // control: from above, the roof off
+  await expect.poll(() => shown(page)).toBeGreaterThan(0);
+});
+
+test('Maße is global: changing the Modell entry never flips it', async ({ page }) => {
+  await open(page, `${TOP}&p=3&cut=all&dim=1`);
+  const on = SWITCH(page).getByRole('button', { name: 'An', exact: true }), off = SWITCH(page).getByRole('button', { name: 'Aus', exact: true });
+  await choose(page, 'Modell', 'Erdgeschoss');
+  await page.waitForTimeout(500);                                      // the Ganzes-Haus view (with dim=1) is saved
+  await expect(on).toHaveAttribute('aria-pressed', 'true');
+  await off.click();
+  await page.waitForTimeout(500);
+  await choose(page, 'Modell', 'Ganzes Haus');
+  await expect(off).toHaveAttribute('aria-pressed', 'true');           // not back on from Ganzes Haus's saved view
+  await on.click();
+  await page.waitForTimeout(500);
+  await choose(page, 'Modell', '1. Stock');
+  await expect(on).toHaveAttribute('aria-pressed', 'true');            // and not off from the other's
+});
+
+test('an old plan version has no room dimensions: the switch is disabled, no errors', async ({ page }) => {
+  const old = LIST[LIST.length - 1];
+  const errors = await open(page, `m=haus&v=${old.id}&dim=1&${TOP}&p=3&cut=eg`);
+  await expect(SWITCH(page).getByRole('button')).toHaveCount(2);
+  for (const b of await SWITCH(page).getByRole('button').all()) await expect(b).toBeDisabled();
+  await expect(SWITCH(page).getByRole('button', { name: 'Aus', exact: true })).toHaveAttribute('aria-pressed', 'true');   // not "An" though the URL says dim=1
+  expect(await shown(page)).toBe(0);
+  await page.waitForTimeout(600);                                      // the view is written after 300 ms
+  expect(page.url()).not.toContain('dim=');                            // an unavailable switch stays off: dim=1 is not kept
+  expect(errors).toEqual([]);
+});

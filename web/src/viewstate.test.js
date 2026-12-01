@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { initialQuery, remove, storageKey, write } from './viewstate.js';
+import { cleanView, FLAGS, flagQuery, hasView, initialQuery, remove, storageKey, write } from './viewstate.js';
 
 describe('viewstate (the saved view per model entry)', () => {
   beforeEach(() => localStorage.clear());
@@ -62,5 +62,34 @@ describe('viewstate (the saved view per model entry)', () => {
     expect(() => remove(null, key)).not.toThrow();
     expect(initialQuery('', null, key)).toBe('');
     expect(initialQuery('?look=full', null, key)).toBe('?look=full');
+  });
+});
+
+describe('on/off switches (FLAGS: Maße = dim, issue #68)', () => {
+  beforeEach(() => localStorage.clear());
+  const key = storageKey('index', 'haus');
+
+  it('are listed with their caption; dim is the first', () => {
+    expect(FLAGS[0]).toEqual(['dim', 'Maße']);
+  });
+
+  it('a flag is a view key: a URL with only dim=1 carries a view, and only 0 / 1 are valid', () => {
+    expect(hasView('?dim=1')).toBe(true);
+    expect(cleanView('?dim=1')).toBe('?dim=1');
+    expect(cleanView('?dim=0&p=2')).toBe('?dim=0&p=2');
+    expect(cleanView('?dim=2')).toBe('');
+    expect(cleanView('?dim=on&p=2')).toBe('?p=2');
+  });
+
+  it('flagQuery writes the switches that are on, off ones are left out', () => {
+    expect(flagQuery({ dim: true })).toBe('&dim=1');
+    expect(flagQuery({ dim: false })).toBe('');
+    expect(flagQuery({})).toBe('');
+  });
+
+  it('a stored view brings its flag back, like the light', () => {
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&p=3&cut=all&dim=1');
+    expect(initialQuery('', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&p=3&cut=all&dim=1');
+    expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&p=3&cut=all&dim=1&hires=on');
   });
 });

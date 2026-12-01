@@ -85,7 +85,13 @@ Tag), **Gebaut** (Abend; warmes Licht nur in den Räumen und Außenleuchten, die
 **Navigation** (oben rechts, auf jeder Seite gleich): drei Auswahlfelder, die immer nach unten aufklappen,
 dazu **Licht** (nur Haus, ab Detailmodell): ein Schalter „☀ Tag | ☾ Abend“, die gerade aktive Hälfte ist dunkel
 hinterlegt; von Hand gesetzt, merkt sich jeder Hauseintrag die Tageszeit mit seiner Ansicht (auch in der URL,
-`sun=0|1`), ein Wechsel der Darstellung lässt das Licht wieder der Stufe folgen; und **Reset**.
+`sun=0|1`), ein Wechsel der Darstellung lässt das Licht wieder der Stufe folgen; **Maße** (nur Haus, in jeder Darstellung): ein Schalter
+„Aus | An“ wie der fürs Licht (`dim=1` in der URL, aus ist der Standard; er gilt für alle Hauseinträge, ein Wechsel des Modells ändert ihn nicht) – an, trägt jeder Raum seine Breite (Ost-West) und Tiefe
+(Nord-Süd) in cm als Maßlinie am Boden ab, von Wand zu Wand durch den Namenspunkt des Raums (ein Raum mit offenem Durchgang, etwa
+der Flur, reicht bis zur nächsten Wand; im Kern `Blueprint.room_dims`, gemessen auf der Höhe der Raumflächen der Planblätter); die
+Linien liegen auch über Möbeln lesbar, folgen dem Schnitt (OG-Maße weg, wenn das OG weggeschnitten ist), schauen nicht durch Wände,
+Fenster und Dach, und fehlen im Rundgang, im Film (`hires=on`) und auf den Planblättern; in älteren Planversionen, die sie noch nicht
+kennen, ist der Schalter ausgegraut; und **Reset**.
 
 - **Modell:** Ganzes Haus, Erdgeschoss (ohne Dach und 1. Stock), 1. Stock (ohne Dach) – ein Strich –
   die Teilmodelle nach Geschoss: unter „Erdgeschoss“ Ofen, Schreibtisch, Bad Oma & Opa, Küche, Gäste-WC, Schrank im Büro,

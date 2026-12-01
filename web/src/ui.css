@@ -25,11 +25,20 @@ div.fl-sun { display: flex; flex-direction: column; gap: 2px; }
 .fl-tools .fl-seg button:hover { background: rgba(43,41,38,.08); }
 .fl-tools .fl-seg button[aria-pressed="true"] { background: #2b2926; color: #f3efe6; cursor: default; }
 .fl-tools .fl-seg button:disabled { opacity: .4; }
+/* the on/off switches (Maße): caption above, Aus | An framed like the light's, the current half dark */
+.fl-tools .fl-flag { width: 90px; flex: none; box-sizing: border-box; }   /* an empty slot of it on the sub-models */
+span.fl-flag { align-self: stretch; }
+div.fl-flag { display: flex; flex-direction: column; gap: 2px; }
+.fl-fseg { display: flex; border: 1px solid rgba(43,41,38,.3); border-radius: 6px; overflow: hidden; }
+.fl-tools .fl-fseg button { flex: 1; border: 0; border-radius: 0; padding: 0 6px; height: 24px; }
+.fl-tools .fl-fseg button:hover { background: rgba(43,41,38,.08); }
+.fl-tools .fl-fseg button[aria-pressed="true"] { background: #2b2926; color: #f3efe6; cursor: default; }
+.fl-tools .fl-fseg button:disabled { opacity: .4; }
 .fl-sep { width: 1px; height: 26px; background: rgba(43,41,38,.25); margin: 0 4px; }
 
 /* the drop-downs: caption above, button with the chosen entry, list always below */
 .fl-field { position: relative; display: flex; flex-direction: column; gap: 2px; }
-.fl-field > span, div.fl-sun > span { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .75; padding-left: 2px; }
+.fl-field > span, div.fl-sun > span, div.fl-flag > span { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .75; padding-left: 2px; }
 .fl-tools .fl-dd { width: 150px; text-align: left; padding: 4px 24px 4px 8px; position: relative;
   border-color: rgba(43,41,38,.3); overflow: hidden; text-overflow: ellipsis; }
 .fl-tools .fl-field:nth-child(3) .fl-dd { width: 200px; }                     /* Standpunkt: longer names */
@@ -71,3 +80,8 @@ div.fl-sun { display: flex; flex-direction: column; gap: 2px; }
   position: relative; overflow: hidden; text-overflow: ellipsis; }
 .fl-title .fl-version .fl-dd:hover { border-color: #2b2926; }
 .fl-title.fl-frozen { background: rgba(236, 214, 170, .92); }
+
+/* the room dimensions' numbers over the house (roomdims.js): placed by transform like the Vorlagen markers */
+.fl-dim { position: fixed; left: 0; top: 0; pointer-events: none; font: 12px system-ui, sans-serif; color: #2b2926;
+  padding: 1px 4px; background: rgba(243, 239, 230, .85); border-radius: 3px; white-space: nowrap; }
+.fl-dim[hidden] { display: none; }

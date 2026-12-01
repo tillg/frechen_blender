@@ -23,9 +23,7 @@ S = 10                                        # 1:100: mm on paper per m in the 
 FONT = "Helvetica, Arial, sans-serif"
 TITLE_FONT = "Georgia, 'Times New Roman', serif"   # the sheet heading, set like the viewer's title (web/src/ui.css)
 CUT = {"EG": 1.80, "OG": 1.55}               # Schnitthöhe above the floor: above every sill, below every head
-FLOOR = {"EG": 0.0, "OG": house_core.Z_OG}
-CEIL = {"EG": house_core.Z_EG_TOP, "OG": house_core.Z_OG_TOP}
-ROOM_CUT = {"EG": 2.19, "OG": 2.15}          # room regions: above every lintel, below the annex ceiling (2.27)
+FLOOR, CEIL, ROOM_CUT = house_core.FLOOR, house_core.CEIL, house_core.ROOM_CUT   # shared with the room dimensions (#68)
 SHEETS = (("eg", "Grundriss EG"), ("og", "Grundriss OG"), ("nord", "Ansicht Nord"),
           ("ost", "Ansicht Ost"), ("sued", "Ansicht Süd"), ("west", "Ansicht West"))
 
@@ -65,19 +63,7 @@ def inside(loops, x, y):
     return c
 
 
-def slice_faces(V, F, h):
-    """Segments where the faces F (vertex index lists into V) cross the plane z = h."""
-    segs = []
-    for f in F:
-        pts = []
-        for i in range(len(f)):
-            a, b = V[f[i - 1]], V[f[i]]
-            if (a[2] - h) * (b[2] - h) < 0:
-                s = (h - a[2]) / (b[2] - a[2])
-                pts.append((a[0] + s * (b[0] - a[0]), a[1] + s * (b[1] - a[1])))
-        pts.sort()                                    # along the cut line: a concave face gives pairs
-        segs += [(pts[k], pts[k + 1]) for k in range(0, len(pts) - 1, 2)]
-    return segs
+slice_faces = house_core.slice_faces
 
 
 def loops(segs):
@@ -185,16 +171,13 @@ def boundary(shapes, d=1e-4, G=0.5):
 
 # ---------------------------------------------------------------- Grundriss: the section
 def is_wall(bp, obj, mat):
-    pl = bp.plan
-    return (obj.endswith(pl["wall_suffix"]) or obj in pl["wall_objects"]) and mat == pl["wall_mat"]
+    return house_core.is_wall(bp.plan, obj, mat)
 
 
 def plan_objects(bp, st):
     """What a Grundriss shows: the storey and its extras (balconies), without loose furniture, floors
     and ceilings."""
-    pl = bp.plan
-    return lambda c, o: ((c == st or c in pl["extra_collections"] or o in pl["extra_objects"]) and o not in bp.furniture
-                         and o not in pl["stair_objects"] and not any(w in o for w in pl["skip_words"]))
+    return house_core.plan_objects(bp.plan, bp.furniture, st)
 
 
 def in_leaf(bp, st, pts):
@@ -361,39 +344,20 @@ def room_regions(bp, st):
     was; gaps of 5 mm to the walls are closed). The region is filled exactly on the grid of the unique
     wall coordinates; a built-in touching one region only counts towards its area.
     Returns (regions [dict(area, outside)], {PLAN_ROOMS index: region index})."""
-    h, keep, top = FLOOR[st] + ROOM_CUT[st], plan_objects(bp, st), CEIL[st] - 0.01
+    h = FLOOR[st] + ROOM_CUT[st]
     rects, polys = [], []                                           # (x0, x1, y0, y1, wall?), (loops, bbox, wall?)
-    for (c, o) in sorted(bp.geo):
-        if not keep(c, o) or o.endswith(bp.plan["frame_suffix"]):
+    for g, first, n, F, wall in house_core.room_parts(bp.geo, bp.parts, bp.plan, bp.furniture, st):   # walls and ceiling-high built-ins
+        ss = slice_faces(g["v"], F, h)
+        if not ss:
             continue
-        g = bp.geo[(c, o)]
-        for first, n in bp.parts[(c, o)]:
-            F = g["f"][first:first + n]
-            wall = is_wall(bp, o, g["m"][first])
-            if not wall and max(g["v"][i][2] for f in F for i in f) < top:
-                continue                                            # a built-in below the ceiling
-            ss = slice_faces(g["v"], F, h)
-            if not ss:
-                continue
-            b = bbox([p for s_ in ss for p in s_])
-            if n == 6 and all(abs(p[0] - q[0]) < 1e-9 or abs(p[1] - q[1]) < 1e-9 for p, q in ss):
-                d = 0.0 if wall else 0.005
-                rects.append((b[0] - d, b[1] + d, b[2] - d, b[3] + d, wall))
-            else:
-                polys.append((loops(ss), b, wall))
-    walls = [r for r in rects if r[4]]
-    for o in house_core.OPENINGS:                                   # close the exterior openings on the inner face
-        if not (o["sill"] < h < o["head"]):
-            continue
-        f = o["face"]
-        for r in walls:
-            a0, a1 = (r[0], r[1]) if o["ax"] == "x" else (r[2], r[3])   # along the wall
-            t0, t1 = (r[2], r[3]) if o["ax"] == "x" else (r[0], r[1])   # across it
-            if a0 < o["a"] - 0.005 < a1 and t0 - 1e-6 <= f <= t1 + 1e-6:
-                g_ = t1 if abs(t0 - f) < 1e-6 else t0
-                rects.append((o["a"], o["b"], g_ - 0.002, g_ + 0.002, True) if o["ax"] == "x"
-                             else (g_ - 0.002, g_ + 0.002, o["a"], o["b"], True))
-                break
+        box = house_core.axis_box(n, ss)
+        if box:
+            d = 0.0 if wall else 0.005
+            rects.append((box[0] - d, box[1] + d, box[2] - d, box[3] + d, wall))
+        else:
+            polys.append((loops(ss), bbox([p for s_ in ss for p in s_]), wall))
+    for ax, a, b, t in house_core.opening_closures([r[:4] for r in rects if r[4]], h):   # close the exterior openings on the inner face
+        rects.append((a, b, t - 0.002, t + 0.002, True) if ax == "x" else (t - 0.002, t + 0.002, a, b, True))
     R = lambda v: round(v, 4)
     X0, X1 = house_core.ANNEX[0] - 2, house_core.W_OUT + 2
     XS = sorted({R(v) for r in rects for v in r[:2]} | {R(p[0]) for L, *_ in polys for l in L for p in l} | {X0, X1})

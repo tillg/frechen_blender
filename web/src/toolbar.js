@@ -1,10 +1,12 @@
 // The one toolbar of every page (house and sub-models), top right: three drop-downs, Modell /
 // Darstellung / Standpunkt, then the light switch Tag | Abend (house only; the current one pressed, so it
 // reads as the state, not as the action; an empty slot of its width elsewhere,
-// so the drop-downs sit at the same place on every page) and Reset. The drop-downs are our own (button +
+// so the drop-downs sit at the same place on every page), the on/off switches (viewstate.js FLAGS: Maße; Aus | An,
+// the same) and Reset. The drop-downs are our own (button +
 // listbox) so they always open below the box; a native macOS <select> opens over the chosen entry,
 // i.e. upwards when that entry is far down the list.
 // Relative URLs: they work under the Pages base (/frechen_blender/) too.
+import { FLAGS } from './viewstate.js';
 import './ui.css';
 
 // the model entries: the house entries switch the cutaway in place, the sub-models are pages, listed by storey
@@ -108,7 +110,8 @@ export function dropdown(name, onChoose) {
 
 // cfg: { model (current entry key), levels [{value, label}], spots (items), onModel(key) (house
 // entries, house page only), onLevel(value), onSpot(value), onReset(), sun (house: {toggle(),
-// isDusk(), enabled()}) }. Returns the three drop-downs and refresh() for the sun button.
+// isDusk(), enabled()}), flags (house: {<FLAGS key>: {get(), set(on), enabled()}}) }. Returns the three
+// drop-downs and refresh() for the sun and flag buttons.
 export function createToolbar(cfg) {
   const onHouse = !!cfg.onModel;
   const model = dropdown('Modell', (key) => {
@@ -141,15 +144,38 @@ export function createToolbar(cfg) {
     }
     sun.append(el('span', {}, 'Licht'), seg);
   }
+  // the on/off switches: Aus | An per FLAGS entry (a different class than the light's .fl-seg: that one is
+  // read by its tests); an empty slot on the sub-model pages
+  const flagButtons = [];
+  const flagSlots = FLAGS.map(([key, caption]) => {
+    const f = cfg.flags?.[key], slot = el(f ? 'div' : 'span', { className: 'fl-flag' });
+    if (f) {
+      const seg = el('div', { className: 'fl-fseg' });
+      seg.setAttribute('role', 'group');
+      seg.setAttribute('aria-label', caption);
+      for (const [on, text] of [[false, 'Aus'], [true, 'An']]) {
+        const b = el('button', { type: 'button' }, text);
+        b.onclick = () => { if (f.get() !== on) { f.set(on); refresh(); } };
+        flagButtons.push({ b, f, on });
+        seg.append(b);
+      }
+      slot.append(el('span', {}, caption), seg);
+    }
+    return slot;
+  });
   const reset = el('button', { type: 'button', className: 'fl-reset' }, '↺ Reset');
   reset.title = 'Niedrigste Darstellung, Standard-Standpunkt';
   reset.onclick = () => cfg.onReset();
 
   const tools = el('div', { className: 'fl-tools' });
-  tools.append(model.field, level.field, spot.field, el('span', { className: 'fl-sep' }), sun, reset);
+  tools.append(model.field, level.field, spot.field, el('span', { className: 'fl-sep' }), sun, ...flagSlots, reset);
   document.body.append(tools);
 
   function refresh() {
+    for (const { b, f, on } of flagButtons) {
+      b.setAttribute('aria-pressed', String(f.enabled() ? f.get() === on : !on));   // unavailable: shown as Aus
+      b.disabled = !f.enabled();
+    }
     if (!cfg.sun) return;
     const dusk = cfg.sun.isDusk(), enabled = cfg.sun.enabled();
     for (const b of lightButtons) {
