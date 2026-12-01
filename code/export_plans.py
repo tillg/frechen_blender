@@ -416,16 +416,113 @@ def room_regions(bp, st):
     return regions, anchors
 
 
-def room_labels(bp, st, T):
+def seg_hits_rect(p, q, r):
+    """Does the segment p-q touch the rectangle r = (x0, y0, x1, y1)? (Liang-Barsky)"""
+    t0, t1, dx, dy = 0.0, 1.0, q[0] - p[0], q[1] - p[1]
+    for pp, qq in ((-dx, p[0] - r[0]), (dx, r[2] - p[0]), (-dy, p[1] - r[1]), (dy, r[3] - p[1])):
+        if pp == 0:
+            if qq < 0:
+                return False
+            continue
+        t = qq / pp
+        if pp < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return False
+    return True
+
+
+def label_obstacles(bp, st, T, sec, items):
+    """Everything a room label must keep off, as segments in sheet mm: the wall hatch outlines, the thin
+    cut parts, the symbols below the cut (fixtures, the stair), the door swings (arc and leaf) and the
+    stair symbol. Returns (segments, walls, sectors): the hatched loops as sheet polygons, and each door's
+    quarter disc (centre, radius, closed and open direction on the sheet)."""
+    sg, sectors = [(T(p), T(q)) for p, q in sec["outline"]], []
+    for _, Ls in sec["walls"] + sec["cut"]:
+        sg += [(T(l[k - 1]), T(l[k])) for l in Ls for k in range(len(l))]
+    sg += [(T(p), T(q)) for _, uv, ss in items for p, q in ss]
+    for d in bp.doors:
+        if d["c"] != st:
+            continue
+        h, w = d["hinge"], d["w"]
+        arc = [T((h[0] + w * (d["closed"][0] * math.cos(a) + d["open"][0] * math.sin(a)),
+                  h[1] + w * (d["closed"][1] * math.cos(a) + d["open"][1] * math.sin(a))))
+               for a in (k * math.pi / 20 for k in range(11))]
+        sg += list(zip(arc, arc[1:])) + [(T(h), arc[-1])]
+        sectors.append((T(h), w * S, (d["closed"][0], -d["closed"][1]), (d["open"][0], -d["open"][1])))
+    for s_ in bp.stairs:
+        if st in s_["storeys"]:
+            (x0, y0), (x1, y1) = T(s_["lo"]), T(s_["hi"])
+            sg += [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]
+    walls = [[[T(p) for p in l] for l in Ls] for _, Ls in sec["walls"]]
+    return sg, walls, sectors
+
+
+def room_label_rows(name, area, small=False):
+    """A label as lines (text, size, baseline offset in mm below its anchor): the name (small rooms, or
+    where the normal size finds no free spot: small and wrapped), then the net area."""
+    lines, size = ([name], 2.5) if area >= 2.0 and not small else (name.split(" "), 1.6)
+    return [(ln, size, i * size * 1.15) for i, ln in enumerate(lines)] + \
+           [(fmt_area(area), size * 0.88, len(lines) * size * 1.15 + 0.3)]
+
+
+def row_rect(ln, sz, x, y):
+    w = len(ln) * 0.55 * sz / 2 + 0.4
+    return x - w, y - 0.75 * sz - 0.4, x + w, y + 0.2 * sz + 0.4
+
+
+def label_spot(rows, sx, sy, obstacles):
+    """The spot nearest to the anchor (sx, sy), on a 1 mm grid within 15 mm, where no row of the label
+    touches an obstacle segment, no wall hatch covers a corner of it, and the way from the anchor does
+    not cross a wall edge (so the label stays in its room); None when there is none."""
+    sg, walls, sectors = obstacles
+    near = [s_ for s_ in sg if min(s_[0][0], s_[1][0]) < sx + 30 and max(s_[0][0], s_[1][0]) > sx - 30
+            and min(s_[0][1], s_[1][1]) < sy + 30 and max(s_[0][1], s_[1][1]) > sy - 30]
+    hatch = [(bb, W) for W in walls for bb in [bbox([p for l in W for p in l])]
+             if bb[0] < sx + 30 and bb[1] > sx - 30 and bb[2] < sy + 30 and bb[3] > sy - 30]
+    in_wall = lambda x, y: any(b[0] <= x <= b[1] and b[2] <= y <= b[3] and inside(W, x, y) for b, W in hatch)
+    in_swing = lambda x, y: any(math.hypot(x - c[0], y - c[1]) <= R and (x - c[0]) * a[0] + (y - c[1]) * a[1] >= 0
+                                and (x - c[0]) * b[0] + (y - c[1]) * b[1] >= 0 for c, R, a, b in sectors)
+    edges = [e for _, W in hatch for l in W for e in zip(l, l[1:] + l[:1])]
+
+    def free(x, y):
+        for ln, sz, dy in rows:
+            r = row_rect(ln, sz, x, y + dy)
+            if any(in_wall(cx_, cy_) or in_swing(cx_, cy_) for cx_ in (r[0], r[2]) for cy_ in (r[1], r[3])):
+                return False
+            if any(seg_hits_rect(p, q, r) for p, q in near):
+                return False
+        return not any(ccw_cross((sx, sy), (x, y), p, q) for p, q in edges)
+
+    for _, _, dx, dy in sorted((math.hypot(i, j), i * 31 + j, i, j) for i in range(-15, 16) for j in range(-15, 16)):
+        if math.hypot(dx, dy) <= 15 and free(sx + dx, sy + dy):
+            return sx + dx, sy + dy
+
+
+def ccw_cross(a, b, c, d):
+    """Do the segments a-b and c-d cross?"""
+    o = lambda p, q, r: (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    return o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0
+
+
+def room_labels(bp, st, T, sec, items):
+    """Name and net area of every room, centred on the PLAN_ROOMS anchor, or on the nearest spot to it
+    clear of wall hatch, door swings and symbols (label_spot)."""
     regions, anchors = room_regions(bp, st)
+    obstacles = label_obstacles(bp, st, T, sec, items)
     out = ['<g id="rooms">']
     for k, r in sorted(anchors.items()):
         name, _, x, y = bp.plan_rooms[k]
-        sx, sy = T((x, y))
-        a = regions[r]["area"]
-        lines, size = ([name], 2.5) if a >= 2.0 else (name.split(" "), 1.6)    # small rooms: small, wrapped
-        out += [text(sx, sy + i * size * 1.15, ln, size, "middle") for i, ln in enumerate(lines)]
-        out.append(text(sx, sy + len(lines) * size * 1.15 + 0.3, fmt_area(a), size * 0.88, "middle"))
+        a, spot = regions[r]["area"], None
+        for small in (False, True):
+            rows = room_label_rows(name, a, small)
+            spot = label_spot(rows, *T((x, y)), obstacles)
+            if spot:
+                break
+        sx, sy = spot or T((x, y))
+        out += [text(sx, sy + dy, ln, sz, "middle") for ln, sz, dy in rows]
     return "".join(out) + "</g>"
 
 
@@ -603,7 +700,7 @@ def plan_body(bp, faces, st):
     out.append(f'<path class="o" d="{segs(T, sec["outline"])}"/>')
     out.append(stair_symbols(bp, st, T))
     out.append(door_swings(bp, st, T))
-    out.append(room_labels(bp, st, T))
+    out.append(room_labels(bp, st, T, sec, items))
     out.append(dim_chains(bp, st, sec, T, bbox([p for _, uv, _ in items for p in uv] +
                                                [p for _, L in sec["walls"] + sec["cut"] for l in L for p in l])))
     return "\n".join(out)
@@ -630,8 +727,12 @@ def stair_symbols(bp, st, T):
                    f'L{num(tx - a * ux + w * uy)} {num(ty - a * uy - w * ux)}"/>')
         if st == s["storeys"][0]:
             mx, my = T(((rs[0] + rs[-1]) / 2, (y + y1) / 2))
-            out.append(text(mx, my + 1.0, f'{len(rs)} STG {s["rise"] * 100:.1f}/{s["run"] * 100:.1f}', 2.5, "middle")
-                       .replace("<text ", '<text stroke="none" fill="#000" '))
+            label = f'{len(rs)} STG {s["rise"] * 100:.1f}/{s["run"] * 100:.1f}'
+            ty_ = by - 1.5                                                 # on the upper half of the stair, off the walking line
+            hw = len(label) * 0.55 * 2.5 / 2 + 0.6
+            out.append(f'<rect x="{num(mx - hw)}" y="{num(ty_ - 1.875 - 0.4)}" width="{num(2 * hw)}" height="{num(2.5 + 0.8)}" '
+                       f'fill="#fff" stroke="none"/>')                    # a white box: risers do not cross the text
+            out.append(text(mx, ty_, label, 2.5, "middle").replace("<text ", '<text stroke="none" fill="#000" '))
     return "".join(out) + "</g>"
 
 

@@ -366,6 +366,47 @@ def test_no_room_label_overlaps_a_wall():
                         assert not in_walls(sec, px, py), (st, name, ln)
 
 
+def test_no_room_label_in_the_sheet_touches_a_wall_hatch_or_a_door_swing(sheets):
+    """Issue #79: the labels as written to the sheets (room names and areas: text boxes sampled, width =
+    characters x 0.55 x size, glyphs from 0.75 x size above to 0.2 x size below the baseline) lie on
+    neither the wall hatch nor the quarter disc a door leaf sweeps (the arc and its leaf)."""
+    T = ep.plan_to_sheet()
+    cx, cy = (house_core.ANNEX[0] + house_core.W_OUT) / 2, house_core.D_OUT / 2
+    back = lambda sx, sy: (cx + (sx - 205) / ep.S, cy - (sy - 128) / ep.S)       # sheet mm -> model m
+    for name, st in (("eg", "EG"), ("og", "OG")):
+        root = ET.parse(sheets / f"{name}.svg").getroot()
+        g, = [e for e in root.iter() if e.get("id") == "rooms"]
+        texts = [e for e in g if e.tag.endswith("text")]
+        assert len(texts) >= 2 * len([r for r in BP.plan_rooms if r[1] == st])
+        for e in texts:
+            x, y, sz, s = float(e.get("x")), float(e.get("y")), float(e.get("font-size")), "".join(e.itertext())
+            w = len(s) * 0.55 * sz
+            for i in range(13):
+                for j in range(4):
+                    mx, my = back(x - w / 2 + w * i / 12, y - 0.75 * sz + 0.95 * sz * j / 3)
+                    assert not in_walls(SECTIONS[st], mx, my), (st, s, "wall")
+                    for d in BP.doors:
+                        if d["c"] != st:
+                            continue
+                        rx, ry = mx - d["hinge"][0], my - d["hinge"][1]
+                        a, b = rx * d["closed"][0] + ry * d["closed"][1], rx * d["open"][0] + ry * d["open"][1]
+                        assert not (a >= 0 and b >= 0 and math.hypot(rx, ry) <= d["w"]), (st, s, "door swing")
+
+
+def test_the_stair_text_lies_on_a_white_box_clear_of_the_walking_line(sheets):
+    root = ET.parse(sheets / "eg.svg").getroot()
+    g, = [e for e in root.iter() if e.get("id") == "stairs"]
+    t, = [e for e in g if e.tag.endswith("text")]
+    box, = [e for e in g if e.tag.endswith("rect")]
+    x, y, sz = float(t.get("x")), float(t.get("y")), float(t.get("font-size"))
+    bx, by, bw, bh = (float(box.get(k)) for k in ("x", "y", "width", "height"))
+    assert bx <= x - len("".join(t.itertext())) * 0.55 * sz / 2 and bx + bw >= x + len("".join(t.itertext())) * 0.55 * sz / 2
+    assert by <= y - 0.75 * sz and by + bh >= y + 0.2 * sz and box.get("fill") == "#fff"
+    walk, = [e for e in g if e.get("class") == "walk"]
+    wy = float(re.findall(r"-?\d+(?:\.\d+)?", walk.get("d"))[1])
+    assert not by - 0.2 <= wy <= by + bh + 0.2                                    # the walking line stays visible
+
+
 def test_an_anchor_inside_a_wall_raises_valueerror_naming_the_room():
     import dataclasses
     bp = dataclasses.replace(BP, plan_rooms=[("Testraum", "EG", 5.0, house_core.D_OUT - 0.2)])   # in the north wall
