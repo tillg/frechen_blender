@@ -1987,7 +1987,7 @@ def test_gaestebad_submodel():
     assert len(bp.wall_lights) == 4 and len(bp.parts[("Gaestebad", "Gaestebad_Wandlampen")]) == 4 * 8   # #32: its four lamps,
     for x, y, z in bp.wall_lights:                                                           # where the house has them
         assert any(math.dist((x + x0, y + y0, z + house_core.Z_OG), q) < 1e-6 for q in BP.wall_lights), (x, y, z)
-    for t in ("WC 125", "Dusche 101 × 141", "Glas 88", "Durchgang 53", "Wanne 165 × 75", "Kopfende 74", "Rand 60", "Waschbecken 60",
+    for t in ("WC 125.1", "Dusche 100.9 × 140.5", "Glas 88", "Durchgang 52.5", "Wanne 165 × 75", "Kopfende 74", "Rand 60", "Waschbecken 60",
               "Spiegel 80 × 85", "Tür 81"):
         assert t in labels, (t, labels)
 
@@ -2169,7 +2169,7 @@ def test_elternbad_submodel():
     assert 0.95 * (e.WO - e.WI) * (e.YN - e.YS) < area <= (e.WO - e.WI) * (e.YN - e.YS) + 1e-6    # the whole room
     assert min(lo[0] for m, lo, hi in fl) >= -1e-6 and max(hi[0] for m, lo, hi in fl) <= e.WO - e.WI + 1e-6
     labels = [d[2] for d in bp.dims]
-    for t in ("Duschen 90", "Glas 80", "Durchgang 60", "Waschbecken 60", "Spiegel 80 × 85", "Tür 93", "Fenster 88"):
+    for t in ("Duschen 90", "Glas 79.8", "Durchgang 60", "Waschbecken 60", "Spiegel 80 × 85", "Tür 93", "Fenster 88"):
         assert t in labels, (t, labels)
 
 
@@ -2429,8 +2429,8 @@ def test_gaeste_wc_submodel():
     # everything below the ceiling; dimension lines from the core
     assert all(-1e-9 <= z <= 2.40 + 1e-9 for gg in bp.geo.values() for x, y, z in gg["v"])
     labels = [d[2] for d in bp.dims]
-    for t in ("Raumbreite 205", "Raumtiefe 130", "Dusche 90", "Glas 75", "Einstieg 55", "Tür 76", "HWB 40",
-              "Spiegel 40 × 60", "Schuhregal 80", "33 tief", "200 hoch"):
+    for t in ("Raumbreite 204.8", "Raumtiefe 129.9", "Dusche 90", "Glas 75", "Einstieg 54.9", "Tür 76", "HWB 40",
+              "Spiegel 40 × 60", "Schuhregal 79.8", "33 tief", "200 hoch"):
         assert t in labels, t
 
 
@@ -2706,9 +2706,9 @@ def test_bath_submodels_dimension_room_width_and_depth():
     (south-north, "Raumtiefe"), from wall face to wall face; the Gäste-WC's room is the Duschbad (#61)."""
     import bad, gaeste_wc as g, gaestebad as gb, elternbad as e
     rooms = {"build_bad": (bad.W, bad.D, 1),
-             "build_gaeste_wc": (g.WO - g.WI, g.YN - g.YS, 0),
-             "build_gaestebad": (gb.WO - gb.WI, gb.YN - gb.YS, 0),
-             "build_elternbad": (e.WO - e.WI, e.YN - e.YS, 0)}
+             "build_gaeste_wc": (g.WO - g.WI, g.YN - g.YS, 1),
+             "build_gaestebad": (gb.WO - gb.WI, gb.YN - gb.YS, 1),
+             "build_elternbad": (e.WO - e.WI, e.YN - e.YS, 1)}
     try:
         for b, (w, d, nd) in rooms.items():
             dims = {t.split()[0]: (p, q, t) for p, q, t in getattr(house_core, b)().dims if t.startswith("Raum")}
@@ -2720,6 +2720,21 @@ def test_bath_submodels_dimension_room_width_and_depth():
                 assert p[1 - ax] == pytest.approx(q[1 - ax]) and p[2] == q[2] and 0 <= p[2] <= 2.40, (b, k)
     finally:
         house_core.build()                                                    # restore the registries
+
+
+def test_every_submodel_dimension_text_is_its_length_in_cm_with_one_decimal_as_g():
+    """Issue #88: the dimension texts of the bath sub-models (Bad, Gäste-WC, Gästebad, Elternbad) share one format, "%g" of cm rounded to one decimal
+    (the Duschbad reads 204.8 on its page as in the house's Maße): a text with one number is
+    the length of its dimension line."""
+    import re
+    try:
+        for b in ("build_bad", "build_gaeste_wc", "build_gaestebad", "build_elternbad"):
+            for p, q, t in getattr(house_core, b)().dims:
+                n = re.findall(r"-?\d+(?:\.\d+)?", t)
+                if len(n) == 1:
+                    assert n[0] == "%g" % round(math.dist(p, q) * 100, 1), (b, t)
+    finally:
+        house_core.build()
 
 
 def test_kleiner_schreibtisch_schlafzimmer():

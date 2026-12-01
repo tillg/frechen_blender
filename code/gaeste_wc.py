@@ -34,7 +34,7 @@ OLD_DRAWS = 44                               # global draws of the Gäste-WC + G
 
 
 def cm(a, b):
-    return "%d" % round(abs(b - a) * 100)
+    return "%g" % round(abs(b - a) * 100, 1)
 
 
 def gaeste_wc_neu(c="GaesteWC", x0=0.0, y0=0.0):
