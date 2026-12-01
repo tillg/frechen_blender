@@ -388,7 +388,8 @@ def test_a_sub_model_build_leaves_no_door_records_behind():
 
 
 def test_bad_grosseltern_area_is_its_inner_dimensions_without_the_niche():
-    """bad.py: W x D, the niche (NICHE deep) apart behind its lintel; the shaft in the NE corner."""
+    """bad.py: W x D, the niche (NICHE deep) apart behind its front wall (#66: closed, a door); the shaft in the NE
+    corner."""
     import bad
     regions, anchors = ROOMS["EG"]
     k = next(k for k, r in enumerate(BP.plan_rooms) if r[0] == "Bad Großeltern")

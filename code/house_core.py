@@ -492,13 +492,6 @@ def door_levers(part, LW, z=1.04):
         part(LW - 0.171, LW - 0.049, *d(0.058, 0.07), z - 0.006, z + 0.006, 0.5, "Eisen")   # arm
 
 
-def sliding_pulls(part, LW, z=1.04):
-    """Flush pulls on both faces of a sliding leaf, near both ends (leaf-local as door_levers)."""
-    for w in (0.035, LW - 0.055):
-        for s in (1, -1):
-            part(w, w + 0.02, min(s * 0.02, s * 0.024), max(s * 0.02, s * 0.024), z - 0.09, z + 0.11, 0.5, "Eisen")
-
-
 def uz_prism(coll, obj, mat, X, pts, ta, tb, rnd=None):
     """Extrude an outline (u, z) in a wall's plane from t = ta to tb (X = frame(ax): wall frame -> world)."""
     n = len(pts)
@@ -735,11 +728,11 @@ def build_eg():
     interior(c, 12.003, 14.351, 5.849, 6.349)
     interior(c, 8.557, 9.056, 0.415, 5.849, [(0.54, 2.938)])
     st = random.getstate()
-    interior(c, 5.240, 5.490, 3.73, 5.849)                  # Speis / Küche: closed (#65; its door: speis_essen())
-    restream(st, 1)                                         # the open passage's draw (till #61)
+    interior(c, 5.240, 5.490, 3.73, 5.849, [(*SPEISTUER, 1, "a")])   # Speis / Küche: a panel door (#61, #66), hinged
+    restream(st, 1)                                         # south, open flat into the Küche; the open passage's draw
     speis()
     vorrat()                                                # its shelves stocked (illustration)
-    speis_essen()                                           # drywall, Speistür, the Essen's Bauernschrank (#5, #61, #65)
+    speis_essen()                                           # the drywall (#5, #61, #65, #66)
     interior(c, 9.051, 9.351, 8.876, 9.585)                 # offener Kamin – wall ends
     interior(c, 9.051, 9.351, 12.213, 12.473)
     bad.bad_neu(c, *bad.BAD_AT)                             # Bad Großeltern with its WC / shower niche (#63)
@@ -753,12 +746,13 @@ def build_eg():
                        "Werkstattofen_Grosseltern", random.Random(17))   # Oma & Opa: the same stove in
     # the corner of the north wall and the stub north of the Bad opening, facing the room (issue #4)
     build_stairs()
-    table("EG", 5.755, 7.755, 1.18, 1.91)                   # dining table: one, 2.00 m (request 2026-11-10), 70 cm
-    for x in (6.155, 6.755, 7.355):                         # towards the Stube (#65); 8 chairs: 3 per long side, one at
-        chair("EG", x, 2.12, 0, -1)                         # each end
-        chair("EG", x, 0.97, 0, 1)
-    chair("EG", 5.545, 1.545, 1, 0)
-    chair("EG", 7.965, 1.545, -1, 0)
+    ty = (kueche.YF + kueche.YN) / 2                        # the Küche U's axis (#66)
+    table("EG", 5.955, 7.955, ty - 0.365, ty + 0.365)       # dining table: one, 2.00 m (request 2026-11-10), 70 cm
+    for x in (6.355, 6.955, 7.555):                         # towards the Stube (#65), #66 on the U's axis and 20 cm
+        chair("EG", x, ty + 0.575, 0, -1)                   # further east; 8 chairs: 3 per long side, one at each end
+        chair("EG", x, ty - 0.575, 0, 1)
+    chair("EG", 5.745, ty, 1, 0)
+    chair("EG", 8.165, ty, -1, 0)
     for _ in range(16 + 6):                                 # the draws of the former second table and six
         random.random()                                     # more chairs: later parts keep their rnd
     kueche.kueche_neu("EG", *kueche.KUECHE_AT)               # the L in the Essen's SW corner (#65)
@@ -1126,57 +1120,48 @@ def mallnitz_front(coll, obj, P, a, b, f, s, za, zb, r, grips=()):
 
 
 def speis():
-    """Speis (#65, input/2026-11-30 input/kueche_optionen.svg): from the Speistür in the south wall a middle aisle
-    runs north; left and right of it an open shelf 60 deep (SPEIS_REGALE: along the Heizraum wall and the Küche
-    wall) from the south wall to the Flur wall, to the ceiling, spruce. Own random stream, like the sub-models."""
+    """Speis after the agreed drawing input/2026-11-09 input/speis_kueche_v6.svg and, since #66 (as before #65),
+    input/2026-12-01 input/kueche_u_v2.svg: from the Flur wall south shelf A (60, open), the aisle (91.9) and shelf B
+    (60, open to the aisle) on the drywall (SPEIS_REGALE); both along x from the Heizraum wall to the Küche wall, to the
+    ceiling, spruce; the Speistür (SPEISTUER) in the Küche wall over the aisle. Own random stream, like the
+    sub-models."""
     c, o, rng = "EG", "EG_Speis", random.Random(9)
-    y0, y1, top = 3.732, 5.847, Z_EG_TOP - 0.003
+    x0, x1, top = 2.774, 5.238, Z_EG_TOP - 0.003
 
-    def shelves(xa, xb):                     # uprights at the ends and about every 0.9 m, seven boards
-        n = round((y1 - y0) / 0.9)
+    def shelves(ya, yb):                     # uprights at the ends and about every 0.9 m, seven boards
+        n = round((x1 - x0) / 0.9)
         for k in range(n + 1):
-            va = y0 + (y1 - y0 - 0.02) * k / n
-            box(c, o, "FichteZ", xa, xb, va, va + 0.02, 0.012, top, rng.random())
+            ua = x0 + (x1 - x0 - 0.02) * k / n
+            box(c, o, "FichteZ", ua, ua + 0.02, ya, yb, 0.012, top, rng.random())
         for zb in (0.10, 0.48, 0.86, 1.24, 1.62, 2.00, 2.38):
-            box(c, o, "FichteY", xa + 0.005, xb - 0.005, y0 + 0.002, y1 - 0.002, zb - 0.025, zb, rng.random())
+            box(c, o, "FichteX", x0 + 0.002, x1 - 0.002, ya + 0.005, yb - 0.005, zb - 0.025, zb, rng.random())
 
-    for xa, xb in SPEIS_REGALE:                                               # left, right
-        shelves(xa, xb)
+    for ya, yb in SPEIS_REGALE:                                               # A, B
+        shelves(ya, yb)
 
 
-SPEIS_REGALE = ((2.774, 3.374), (4.638, 5.238))   # #65: the Speis's shelves, x from .. to (west: Heizraum wall, east:
-                                                  # Küche wall), y the room's depth; the aisle between them
-SPEISTUER = (3.606, 4.406, 2.05)                  # #65: the Speistür's opening in the south wall: x from, to (80,
-                                                  # centred on the aisle), head
-SPEIS_LW = 0.82                                   # its sliding leaf: 1 cm over each edge of the opening
+SPEIS_REGALE = ((5.249, 5.847), (3.732, 4.33))    # #66: the Speis's shelves A (Flur wall), B (drywall), y from .. to;
+                                                  # x the room's width; the aisle between them
+SPEISTUER = (4.349, 5.249)                        # #66: the Speistür's opening in the Speis/Küche wall (y, 90), over
+                                                  # the aisle; a panel door hinged south, opened flat into the Küche
 ABZUG = (8.227, 5.55, 1.80)                      # the Abzug (Kaminschacht) in the old Küche's NE corner: x from, y from
                                                  # (depth 30 assumed), underside; plastered to the ceiling
 BESEN = (6.002, 5.297, 2.20)                     # the Besenschrank in the old Küche's NW corner: x to, y from (incl. door),
                                                  # height
-BAUERNSCHRANK_EG = ((2.938 + ABZUG[1]) / 2, 8.555, 2.10, 2.25)   # #61, #65: the Essen's Bauernschrank: centre y (the
-                                                 # wall to the Stube, its passage .. the Abzug), the wall's face, width, height
 TROCKENWAND = (2.772, 5.49, 3.64, 3.73)          # the Speis's south wall (#61, #65): a drywall, x from the Essen's west
                                                  # wall to the Küche wall's end, y 9 thick (to the Küche wall's end)
 
 
 def speis_essen():
-    """The Essen side of the Speis (issue #5; #61; #65): the Speis's south wall, a drywall (TROCKENWAND) from the
-    Essen's west wall to the Küche wall with the Speistür's opening (SPEISTUER) and its sliding leaf (speistuer()); on
-    the wall to the Stube the big wooden Bauernschrank (#61; #65, facing west). Own random stream, no global
-    draw; the draws of the former cabinet C, B's board back and the saloon leaves are burnt, so the drywall keeps its
-    rnd."""
+    """The Essen side of the Speis (issue #5; #61; #65; #66): the Speis's south wall, a closed drywall (TROCKENWAND)
+    from the Essen's west wall to the Küche wall (#66: the Speistür back in the Küche wall, the Bauernschrank gone).
+    Own random stream, no global draw; the draws of the former cabinet C, B's board back and the saloon leaves are
+    burnt, so the drywall keeps its rnd."""
     c, rng = "EG", random.Random(25)
     for _ in range(32 + round((5.238 - 2.774) / 0.20) + 2):     # cabinet C's, B's back's, the saloon leaves' draws
         rng.random()
     xa, xb, ya, yb = TROCKENWAND
-    a, b, head = SPEISTUER
-    r = rng.random()
-    box(c, "EG_Waende", "Putz", xa, a, ya, yb, 0.0, Z_EG_TOP, r)
-    box(c, "EG_Waende", "Putz", a, b, ya, yb, head, Z_EG_TOP, r)                # lintel
-    box(c, "EG_Waende", "Putz", b, xb, ya, yb, 0.0, Z_EG_TOP, r)
-    speistuer(c)
-    ym, xw, w, h = BAUERNSCHRANK_EG
-    bauernschrank(c, ym, xw, 0.0, ax="y", W=w, H=h, face=-1)
+    box(c, "EG_Waende", "Putz", xa, xb, ya, yb, 0.0, Z_EG_TOP, rng.random())
 
 
 def besenschrank(c="EG"):
@@ -1190,39 +1175,15 @@ def besenschrank(c="EG"):
                    [(bx - 0.08, 1.00)])
 
 
-def speistuer(c):
-    """The Speistür (#65): one six-panel sliding leaf (like the Bad's) on a rail on the Essen face of the drywall,
-    built open west of the opening (it opens to the left, seen from the Küche), 1 cm over the opening's west edge;
-    SLIDE rolls it east over the opening. Object <c>_Speistuer; own random stream."""
-    a, b, head = SPEISTUER
-    rng, o, LW, LT, zl = random.Random(65), c + "_Speistuer", SPEIS_LW, 0.04, 0.005
-    LH, face = head - 0.05 - zl - 0.005, TROCKENWAND[2]
-    tc, la = face - 0.01 - LT / 2, a + 0.01 - LW
-    rl = 0.8 + 0.2 * rng.random()
-
-    def part(w0, w1, d0, d1, za, zb, r=rl, m="Innentuer"):
-        box(c, o, m, la + w0, la + w1, tc + d0, tc + d1, zl + za, zl + zb, r)
-
-    six_panel_leaf(part, LW, LH)
-    sliding_pulls(part, LW)
-    SLIDE[o] = (LW - 0.02, 0.0, 0.0)                                   # to 1 cm over each edge of the opening
-    LEAVES.append((c, [(la, tc - LT / 2, zl), (la + LW, tc + LT / 2, zl + LH)]))
-    box(c, c + "_Innentueren", "Metall", la - 0.005, b + 0.015, face - 0.06, face, head - 0.05, head - 0.005,
-        rng.random())                                                  # rail
-
-
 def vorrat():
-    """The Speis's open shelves (#65: left and right of the aisle) stocked, for illustration (request 2026-11-10): rows
-    of food near the aisle side (spaghetti and cereal cartons, flour bags, jars of tomato sauce and of
+    """The Speis's open shelves A and B stocked, for illustration (request 2026-11-10): rows of food
+    near the aisle side (spaghetti and cereal cartons, flour bags, jars of tomato sauce and of
     pickles, cans, stacked two high) and now and then a bigger grey plastic crate with a lid for
     odds and ends (more often on the lowest and the highest board). Bays between the uprights of
-    speis(), six boards each; loose things (FURNITURE), own random stream. Written in (u along the shelf = y,
-    t across it = x)."""
+    speis(), six boards each; loose things (FURNITURE), own random stream."""
     c, o, rng = "EG", "EG_Vorrat", random.Random(23)
-    y0, y1, n = 3.732, 5.847, round((5.847 - 3.732) / 0.9)
-    bays = [(y0 + (y1 - y0 - 0.02) * k / n + 0.025, y0 + (y1 - y0 - 0.02) * (k + 1) / n - 0.005) for k in range(n)]
-    bx = lambda m, ua, ub, ta, tb, za, zb, r: box(c, o, m, ta, tb, ua, ub, za, zb, r)
-    pr = lambda m, pts, za, zb, r: xy_prism(c, o, m, [(t, u) for u, t in pts], za, zb, r)
+    x0, x1, n = 2.774, 5.238, round((5.238 - 2.774) / 0.9)
+    bays = [(x0 + (x1 - x0 - 0.02) * k / n + 0.025, x0 + (x1 - x0 - 0.02) * (k + 1) / n - 0.005) for k in range(n)]
     tops = (0.10, 0.48, 0.86, 1.24, 1.62, 2.00)
     ring = lambda cx, cy, r: [(cx + r * math.cos(2 * math.pi * (i + 0.5) / 12), cy + r * math.sin(2 * math.pi * (i + 0.5) / 12))
                               for i in range(12)]
@@ -1232,7 +1193,7 @@ def vorrat():
              "tomaten": (0.07, 0.07, 0.13, (3, 6)), "gurken": (0.10, 0.10, 0.18, (2, 4)),
              "dosen": (0.074, 0.074, 0.21, (2, 4))}
 
-    def item(kind, u, f, s, z):                      # u: left end along the shelf, f: aisle face, s: inwards
+    def item(kind, u, f, s, z):                      # u: left end along x, f: aisle face, s: inwards
         w, d, h, _ = kinds[kind]
         r = rng.random()
         ya, yb = sorted((f + s * 0.03, f + s * (0.03 + d)))
@@ -1240,23 +1201,24 @@ def vorrat():
         if kind in ("spaghetti", "muesli", "reis", "mehl"):
             m = {"spaghetti": "PackBlau", "muesli": rng.choice(("PackRot", "PackGelb")), "reis": "PackGelb",
                  "mehl": "PackWeiss"}[kind]
-            bx(m, u, u + w, ya, yb, z, z + h, r)
+            box(c, o, m, u, u + w, ya, yb, z, z + h, r)
             if kind != "mehl":                           # a white label on the aisle face, 1 mm proud
                 yl = f + s * 0.03
-                bx("PackWeiss", u + 0.012, u + w - 0.012, yl - s * 0.001, yl + s * 0.002, z + h * 0.45, z + h * 0.7, r)
+                box(c, o, "PackWeiss", u + 0.012, u + w - 0.012, yl - s * 0.001, yl + s * 0.002, z + h * 0.45,
+                    z + h * 0.7, r)
             return
         cx, cy, rad = u + w / 2, (ya + yb) / 2, w / 2 - 0.002
         if kind == "dosen":                              # two cans, one on the other, with a label band
             for k in range(2):
                 zc = z + k * 0.106
-                pr("Metall", ring(cx, cy, rad), zc, zc + 0.105, r)
-                pr(rng.choice(("PackRot", "PackGelb")), ring(cx, cy, rad + 0.001), zc + 0.012, zc + 0.093, r)
+                xy_prism(c, o, "Metall", ring(cx, cy, rad), zc, zc + 0.105, r)
+                xy_prism(c, o, rng.choice(("PackRot", "PackGelb")), ring(cx, cy, rad + 0.001), zc + 0.012, zc + 0.093, r)
             return
         body = "PackRot" if kind == "tomaten" else "Gurken"
-        pr(body, ring(cx, cy, rad), z, z + h - 0.015, r)                             # the jar with its content
-        pr("Metall", ring(cx, cy, rad - 0.004), z + h - 0.015, z + h, r)               # lid
+        xy_prism(c, o, body, ring(cx, cy, rad), z, z + h - 0.015, r)                 # the jar with its content
+        xy_prism(c, o, "Metall", ring(cx, cy, rad - 0.004), z + h - 0.015, z + h, r)   # lid
 
-    for f, s in ((SPEIS_REGALE[0][1], -1), (SPEIS_REGALE[1][0], 1)):   # left (open to the east), right (to the west)
+    for f, s in ((SPEIS_REGALE[0][0], 1), (SPEIS_REGALE[1][1], -1)):   # A (open to the south), B (to the north)
         for zi, z in enumerate(tops):
             for ua, ub in bays:
                 u = ua + rng.uniform(0.0, 0.06)
@@ -1264,8 +1226,9 @@ def vorrat():
                     if rng.random() < (0.4 if zi in (0, 5) else 0.12) and u + 0.40 <= ub:   # a crate with a lid
                         ya, yb = sorted((f + s * 0.03, f + s * 0.33))
                         h, r = rng.uniform(0.20, 0.26), rng.random()
-                        bx("Kiste", u, u + 0.40, ya, yb, z + 0.001, z + 0.001 + h, r)
-                        bx("Kiste", u - 0.004, u + 0.404, ya - 0.004, yb + 0.004, z + 0.001 + h, z + 0.013 + h, r)
+                        box(c, o, "Kiste", u, u + 0.40, ya, yb, z + 0.001, z + 0.001 + h, r)
+                        box(c, o, "Kiste", u - 0.004, u + 0.404, ya - 0.004, yb + 0.004, z + 0.001 + h,
+                            z + 0.013 + h, r)
                         u += 0.41 + rng.uniform(0.01, 0.05)
                         continue
                     if rng.random() < 0.12:                                          # a gap
@@ -1831,11 +1794,19 @@ WANDLAMPEN_EG = [
     (14.351, _mid(0.415, 1.254), -1, 0, WANDLAMPE_H),        # 4 Stube: SE corner, the east pier between the windows
     (9.056, 4.64 - (4.64 - 2.938) / 3, 1, 0, WANDLAMPE_H), # 5 Stube: over the bench, 1/3 from the Ofen to the wall's end
     (7.46, 5.849, 0, -1, WANDLAMPE_H),                     # 7 Küche: over the sink
-    (8.557, _mid(2.938, BAUERNSCHRANK_EG[0] - BAUERNSCHRANK_EG[2] / 2), -1, 0, WANDLAMPE_H),   # 8: Stube passage ..
-                                                                                              # Bauernschrank (#65)
     (_mid(4.73, 6.618), 0.415, 0, 1, WANDLAMPE_H),           # 10 Essen: window .. terrace door
-    (_mid(SPEISTUER[1], TROCKENWAND[1]), TROCKENWAND[2], 0, -1, WANDLAMPE_H),   # 14 Essen: middle of the drywall east of
-                                                                               # the Speistür (#65; 13 gone: in its opening)
+    # the Küche U (#66, input/2026-12-01 input/kueche_u_v2.svg; 8 and 14 gone): evenly over the run, 4 on the drywall
+    # (the Westzeile's wall .. the Nordzeile's end) and 4 on the Heizraum wall (the terrace wall .. the drywall); on the
+    # terrace wall one each side of the window, symmetric (as far off it as the window's east edge from the Südzeile's
+    # end, halved); 3 evenly on the Stube wall between the passage and the Abzug (the Bauernschrank's place till #66)
+    *[(TROCKENWAND[0] + (kueche.SUED_END - TROCKENWAND[0]) * (k + 0.5) / 4, TROCKENWAND[2], 0, -1, WANDLAMPE_H)
+      for k in range(4)],
+    *[(kueche.KUECHE_AT[0], 0.415 + (TROCKENWAND[2] - 0.415) * (k + 0.5) / 4, 1, 0, WANDLAMPE_H) for k in (0, 3)],
+    (kueche.KUECHE_AT[0], kueche.KOCHFELD[2] - 0.13, 1, 0, WANDLAMPE_H),   # the inner two 13 cm beside the cooktop,
+    (kueche.KUECHE_AT[0], kueche.KOCHFELD[3] + 0.13, 1, 0, WANDLAMPE_H),   # not over it (the user, 2026-12-01)
+    (kueche.FENSTER[0] - (kueche.SUED_END - kueche.FENSTER[1]) / 2, 0.415, 0, 1, WANDLAMPE_H),
+    (_mid(kueche.FENSTER[1], kueche.SUED_END), 0.415, 0, 1, WANDLAMPE_H),
+    *[(8.557, 2.938 + (ABZUG[1] - 2.938) * (k + 0.5) / 3, -1, 0, WANDLAMPE_H) for k in range(3)],
     (_mid(11.19, 12.25), 8.576, 0, -1, WANDLAMPE_H),         # 15 Flur: stair's foot .. Windfangtür
     (_mid(5.405, 7.263), 8.576, 0, -1, WANDLAMPE_H),         # 16 Flur: Oma & Opa door .. Bibliothek door
     (_mid(2.657, 4.336), 8.576, 0, -1, WANDLAMPE_H),         # 17 Flur: back Windfang .. Oma & Opa door
@@ -1850,8 +1821,8 @@ WANDLAMPEN_EG = [
     (_mid(7.852, 9.051), 12.473, 0, -1, WANDLAMPE_H),        # 26 Bibliothek: north window .. fireplace stub
     (2.657, _mid(8.876, 9.856), 1, 0, WANDLAMPE_H),          # 27 Oma & Opa: the stub right of the door
     (_mid(2.657, 3.866), 12.473, 0, -1, WANDLAMPE_H),        # 28 Oma & Opa: the stub .. balcony door
-    (bad.BAD_AT[0] + bad.BX, 12.473, 0, -1, WANDLAMPE_SPIEGEL_H),   # 29 Bad: over the mirror (#63; the west wall's window)
-    (0.792, 8.656, 0, 1, WANDLAMPE_H),                     # 30 WC Großeltern: over the cistern
+    (bad.BAD_AT[0] + bad.TX, 8.656, 0, 1, WANDLAMPE_H),    # 30 WC Großeltern: over the cistern (#66: the toilet east;
+                                                           # 29 gone with the basin, its lamps: code/bad.py)
     (0.31, gaeste_wc.BM, 1, 0, WANDLAMPE_SPIEGEL_H),       # 32 Duschbad (#61): over the mirror (33, 34: gone)
     (gaeste_wc.TX, 5.475, 0, 1, WANDLAMPE_H),              # 35 Duschbad: over the cistern
     (0.31, _mid(gaeste_wc.YF, 7.408), 1, 0, WANDLAMPE_H),    # 36 back hall: north wall .. back door
@@ -2723,13 +2694,13 @@ def build_kueche():
 
 def build_bad():
     """The Bad Großeltern sub-model alone (web/bad.html): the room's fixtures, niche and its own
-    walls at the origin (the room's inner SW corner), plus its dimension lines."""
+    wall at the origin (the room's inner SW corner), plus its dimension lines."""
     GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
-    LEAVES.clear(); DOORS.clear()
+    LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = bad.bad_neu()
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), {}, MAT_DEF, PAINT,
-                     [], None, set(), dims, slide=dict(SLIDE))
+                     [], None, set(), dims, slide=dict(SLIDE), wall_lights=list(WALL_LIGHTS))
 
 
 def build_gaeste_wc():

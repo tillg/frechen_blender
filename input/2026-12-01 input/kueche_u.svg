@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="972" height="1298" viewBox="0 0 972 1298">
+<defs><pattern id="hatchw" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="1.5"/></pattern></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g transform="translate(0 34)">
+<text x="10" y="-10" font-size="17" font-weight="bold" font-family="Helvetica, Arial">Küche als U, Speistür wieder Ost, Tisch auf der U-Achse (Bestand rot gestrichelt)</text>
+<rect x="91.0" y="48.1" width="49.7" height="761.9" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="91.0" y="760.2" width="845.0" height="49.8" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="91.0" y="48.1" width="449.0" height="60.0" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="643.2" y="48.1" width="292.8" height="60.0" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="834.8" y="745.2" width="59.9" height="15.0" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="834.8" y="108.1" width="59.9" height="349.3" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="140.6" y="362.4" width="326.2" height="10.8" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="436.8" y="290.4" width="30.0" height="72.0" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="436.8" y="108.1" width="30.0" height="72.0" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="267.7" y="763.8" width="107.9" height="42.6" fill="#cfeefc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="602.2" y="763.8" width="155.9" height="42.6" fill="#cfeefc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="321.6" y="834.0" font-size="10" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Fenster (Brüstung 103)</text>
+<text x="680.4" y="834.0" font-size="10" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Terrassentür</text>
+<rect x="795.2" y="108.1" width="39.4" height="35.9" fill="#eee" fill-opacity="1" stroke="#333" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="814.8" y="128.4" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Abzug</text>
+<rect x="466.8" y="108.1" width="61.4" height="66.2" fill="#5d7a99" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="498.0" y="144.0" font-size="9" text-anchor="middle" fill="#fff" font-weight="normal" font-family="Helvetica, Arial">Besen</text>
+<text x="42.0" y="450.0" font-size="13" text-anchor="middle" fill="#666" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 42.0 450.0)">Heizraum</text>
+<text x="924.0" y="600.0" font-size="13" text-anchor="middle" fill="#666" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 924.0 600.0)">Stube</text>
+<text x="348.0" y="24.0" font-size="13" text-anchor="middle" fill="#666" font-weight="normal" font-family="Helvetica, Arial">Flur</text>
+<text x="516.0" y="870.0" font-size="13" text-anchor="middle" fill="#666" font-weight="normal" font-family="Helvetica, Arial">Terrasse</text>
+<line x1="540.0" y1="108.1" x2="540.0" y2="211.3" stroke="#333" stroke-width="3"/>
+<path d="M643.2,108.1 A103.2,103.2 0 0 1 540.0,211.3" fill="none" stroke="#333" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="594.0" y="78.0" font-size="10" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Küchentür</text>
+<rect x="243.8" y="362.4" width="93.6" height="10.8" fill="url(#hatchw)" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="140.9" y="108.4" width="295.7" height="71.8" fill="#c8a46e" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="288.0" y="150.0" font-size="10" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Regal (Flurwand)</text>
+<rect x="140.9" y="290.4" width="295.7" height="71.8" fill="#c8a46e" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="288.0" y="332.4" font-size="10" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Regal (Trockenwand)</text>
+<text x="240.0" y="230.4" font-size="14" text-anchor="middle" fill="#000" font-weight="bold" font-family="Helvetica, Arial">Speis</text>
+<text x="240.0" y="255.6" font-size="10" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Gang 92 → Tür Ost</text>
+<line x1="396.0" y1="362.2" x2="396.0" y2="290.4" stroke="#c00" stroke-width="1"/><line x1="393.0" y1="365.2" x2="399.0" y2="359.2" stroke="#c00" stroke-width="1"/><line x1="393.0" y1="293.4" x2="399.0" y2="287.4" stroke="#c00" stroke-width="1"/><text x="392.0" y="326.3" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 392.0 326.3)">60</text>
+<line x1="396.0" y1="290.4" x2="396.0" y2="180.1" stroke="#c00" stroke-width="1"/><line x1="393.0" y1="293.4" x2="399.0" y2="287.4" stroke="#c00" stroke-width="1"/><line x1="393.0" y1="183.1" x2="399.0" y2="177.1" stroke="#c00" stroke-width="1"/><text x="392.0" y="235.3" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 392.0 235.3)">92</text>
+<line x1="396.0" y1="180.1" x2="396.0" y2="108.4" stroke="#c00" stroke-width="1"/><line x1="393.0" y1="183.1" x2="399.0" y2="177.1" stroke="#c00" stroke-width="1"/><line x1="393.0" y1="111.4" x2="399.0" y2="105.4" stroke="#c00" stroke-width="1"/><text x="392.0" y="144.2" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 392.0 144.2)">60</text>
+<line x1="475.8" y1="290.4" x2="475.8" y2="400.7" stroke="#1a8a3a" stroke-width="4"/>
+<path d="M466.8,180.1 A110.3,110.3 0 0 1 475.8,400.7" fill="none" stroke="#1a8a3a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="522.0" y="216.0" font-size="11" text-anchor="middle" fill="#1a8a3a" font-weight="bold" font-family="Helvetica, Arial">Speistür 92</text>
+<text x="522.0" y="234.0" font-size="9" text-anchor="middle" fill="#1a8a3a" font-weight="normal" font-family="Helvetica, Arial">wie vor #65</text>
+<rect x="140.6" y="688.2" width="72.0" height="72.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="176.6" y="727.8" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Ecke</text>
+<rect x="140.6" y="616.2" width="72.0" height="72.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="176.6" y="655.8" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 176.6 655.8)">Auszüge</text>
+<rect x="140.6" y="520.2" width="72.0" height="96.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="140.6" y="448.2" width="72.0" height="72.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="176.6" y="487.8" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 176.6 487.8)">Backofen</text>
+<rect x="140.6" y="445.2" width="72.0" height="3.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="140.6" y="373.2" width="72.0" height="72.0" fill="#e8f2e8" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="176.6" y="412.8" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Ecke</text>
+<rect x="212.6" y="688.2" width="73.0" height="72.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="249.1" y="727.8" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">GS 60</text>
+<rect x="285.6" y="688.2" width="72.0" height="72.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="357.6" y="688.2" width="71.0" height="72.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="393.1" y="727.8" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Auszüge</text>
+<rect x="294.1" y="694.8" width="55.2" height="55.2" fill="#c9ced3" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="321.7" y="726.0" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Spüle</text>
+<rect x="148.8" y="522.0" width="55.2" height="92.4" fill="#222" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="176.4" y="567.6" font-size="9" text-anchor="middle" fill="#fff" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 176.4 567.6)">Kochfeld</text>
+<rect x="212.6" y="373.2" width="72.0" height="72.0" fill="#e8f2e8" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="284.6" y="373.2" width="72.0" height="72.0" fill="#e8f2e8" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="356.6" y="373.2" width="72.0" height="72.0" fill="#e8f2e8" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="320.6" y="402.0" font-size="10" text-anchor="middle" fill="#1a8a3a" font-weight="bold" font-family="Helvetica, Arial">neu: 3 × 60</text>
+<text x="320.6" y="423.6" font-size="9" text-anchor="middle" fill="#1a8a3a" font-weight="normal" font-family="Helvetica, Arial">Belegung? ③</text>
+<rect x="140.6" y="373.2" width="72.0" height="387.0" fill="none" fill-opacity="1" stroke="#1a8a3a" stroke-width="2.5"/>
+<rect x="212.6" y="688.2" width="216.0" height="72.0" fill="none" fill-opacity="1" stroke="#1a8a3a" stroke-width="2.5"/>
+<rect x="212.6" y="373.2" width="216.0" height="72.0" fill="none" fill-opacity="1" stroke="#1a8a3a" stroke-width="2.5"/>
+<line x1="212.6" y1="480.0" x2="428.6" y2="480.0" stroke="#c00" stroke-width="1"/><line x1="209.6" y1="483.0" x2="215.6" y2="477.0" stroke="#c00" stroke-width="1"/><line x1="425.6" y1="483.0" x2="431.6" y2="477.0" stroke="#c00" stroke-width="1"/><text x="320.6" y="476.0" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial">innen 180</text>
+<line x1="402.0" y1="688.2" x2="402.0" y2="445.2" stroke="#c00" stroke-width="1"/><line x1="399.0" y1="691.2" x2="405.0" y2="685.2" stroke="#c00" stroke-width="1"/><line x1="399.0" y1="448.2" x2="405.0" y2="442.2" stroke="#c00" stroke-width="1"/><text x="398.0" y="566.7" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 398.0 566.7)">innen 202.5</text>
+<line x1="114.0" y1="760.2" x2="114.0" y2="373.2" stroke="#c00" stroke-width="1"/><line x1="111.0" y1="763.2" x2="117.0" y2="757.2" stroke="#c00" stroke-width="1"/><line x1="111.0" y1="376.2" x2="117.0" y2="370.2" stroke="#c00" stroke-width="1"/><text x="110.0" y="566.7" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 110.0 566.7)"></text>
+<text x="108.0" y="566.4" font-size="10" text-anchor="middle" fill="#c00" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 108.0 566.4)">U 322.5</text>
+<line x1="216.2" y1="448.2" x2="216.2" y2="445.2" stroke="#c00" stroke-width="1"/><line x1="213.2" y1="451.2" x2="219.2" y2="445.2" stroke="#c00" stroke-width="1"/><line x1="213.2" y1="448.2" x2="219.2" y2="442.2" stroke="#c00" stroke-width="1"/><text x="216.2" y="442.7" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial"></text>
+<text x="320.4" y="600.0" font-size="15" text-anchor="middle" fill="#1a8a3a" font-weight="bold" font-family="Helvetica, Arial">Küche (U)</text>
+<line x1="212.6" y1="566.7" x2="816.0" y2="566.7" stroke="#1a8a3a" stroke-width="1" stroke-dasharray="8 4 2 4"/>
+<text x="218.6" y="560.7" font-size="9" text-anchor="start" fill="#1a8a3a" font-weight="normal" font-family="Helvetica, Arial">Achse U</text>
+<rect x="521.4" y="472.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="521.4" y="610.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="593.4" y="472.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="593.4" y="610.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="665.4" y="472.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="665.4" y="610.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="448.2" y="541.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="738.6" y="541.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="498.6" y="522.9" width="240.0" height="87.6" fill="#e9dcc6" fill-opacity="1" stroke="#8a6a45" stroke-width="1.5"/>
+<text x="618.6" y="571.5" font-size="11" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Esstisch 200</text>
+<rect x="140.9" y="108.4" width="72.0" height="253.8" fill="none" fill-opacity="1" stroke="#c00" stroke-width="1" stroke-dasharray="5 4"/>
+<rect x="364.6" y="108.4" width="72.0" height="253.8" fill="none" fill-opacity="1" stroke="#c00" stroke-width="1" stroke-dasharray="5 4"/>
+<line x1="143.5" y1="376.8" x2="241.9" y2="376.8" stroke="#c00" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="288.7" y="352.8" font-size="9" text-anchor="middle" fill="#c00" font-weight="normal" font-family="Helvetica, Arial">Öffnung zu</text>
+<rect x="762.6" y="174.7" width="72.0" height="252.0" fill="none" fill-opacity="1" stroke="#c00" stroke-width="1.2" stroke-dasharray="5 4"/>
+<line x1="762.6" y1="426.7" x2="834.6" y2="174.7" stroke="#c00" stroke-width="1"/>
+<line x1="762.6" y1="174.7" x2="834.6" y2="426.7" stroke="#c00" stroke-width="1"/>
+<text x="753.0" y="301.2" font-size="10" text-anchor="middle" fill="#c00" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 753.0 301.2)">Bauernschrank weg</text>
+<rect x="498.6" y="580.8" width="240.0" height="87.6" fill="none" fill-opacity="1" stroke="#c00" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="744.6" y="675.0" font-size="9" text-anchor="start" fill="#c00" font-weight="normal" font-family="Helvetica, Arial">Tisch bisher</text>
+<line x1="813.6" y1="624.6" x2="813.6" y2="566.7" stroke="#c00" stroke-width="1"/><line x1="810.6" y1="627.6" x2="816.6" y2="621.6" stroke="#c00" stroke-width="1"/><line x1="810.6" y1="569.7" x2="816.6" y2="563.7" stroke="#c00" stroke-width="1"/><text x="809.6" y="595.6" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 809.6 595.6)">+48.2</text>
+<line x1="428.6" y1="486.0" x2="498.6" y2="486.0" stroke="#c00" stroke-width="1"/><line x1="425.6" y1="489.0" x2="431.6" y2="483.0" stroke="#c00" stroke-width="1"/><line x1="495.6" y1="489.0" x2="501.6" y2="483.0" stroke="#c00" stroke-width="1"/><text x="463.6" y="482.0" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial">58.3</text>
+<line x1="428.6" y1="530.7" x2="448.2" y2="530.7" stroke="#c00" stroke-width="1"/><line x1="425.6" y1="533.7" x2="431.6" y2="527.7" stroke="#c00" stroke-width="1"/><line x1="445.2" y1="533.7" x2="451.2" y2="527.7" stroke="#c00" stroke-width="1"/><text x="438.4" y="526.7" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial"></text>
+<text x="438.2" y="521.1" font-size="9" text-anchor="start" fill="#c00" font-weight="normal" font-family="Helvetica, Arial">16.3</text>
+<circle cx="401.8" cy="373.2" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<text x="411.6" y="390.0" font-size="9" text-anchor="start" fill="#c00" font-weight="normal" font-family="Helvetica, Arial">Lampe 14 ④</text>
+<circle cx="834.8" cy="442.1" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<text x="818.4" y="442.1" font-size="9" text-anchor="end" fill="#c00" font-weight="normal" font-family="Helvetica, Arial">Lampe 8 ④</text>
+<circle cx="488.9" cy="760.2" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<text x="636.0" y="258.0" font-size="13" text-anchor="middle" fill="#999" font-weight="normal" font-family="Helvetica, Arial">frei (alte Küche)</text>
+<text x="636.0" y="426.0" font-size="15" text-anchor="middle" fill="#000" font-weight="bold" font-family="Helvetica, Arial">Essen</text>
+<text x="441.0" y="564.3" font-size="13" text-anchor="middle" fill="#c00" font-weight="bold" font-family="Helvetica, Arial">①</text>
+<text x="498.0" y="408.0" font-size="13" text-anchor="middle" fill="#c00" font-weight="bold" font-family="Helvetica, Arial">②</text>
+<text x="962" y="16" font-size="12" text-anchor="end" font-family="Helvetica, Arial">N ↑   1 m = 120 px</text>
+</g>
+<text x="14" y="974" font-size="15" font-weight="bold" fill="#000" font-family="Helvetica, Arial">Umgesetzt aus der Skizze:</text>
+<text x="14" y="996" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">• Speistür wieder in der Ostwand (Öffnung 92, wie vor #65, Anschlag Süd, öffnet nach Osten); die Öffnung in der</text>
+<text x="14" y="1018" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">   Trockenwand und die Schiebetür entfallen. Regale 60 tief entlang Flurwand und Trockenwand, Gang 92 dazwischen.</text>
+<text x="14" y="1040" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">• Küche als U: dritter Schenkel 60 tief entlang der Trockenwand bis 5.17 (wie die Südzeile). Innen 180 × 202.5.</text>
+<text x="14" y="1062" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">• Bauernschrank im Essen weg.</text>
+<text x="14" y="1084" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">• Esstisch mittig auf die U-Achse: 48.2 cm nach Norden, x bleibt.</text>
+<text x="14" y="1106" font-size="15" font-weight="bold" fill="#000" font-family="Helvetica, Arial">Zur Diskussion:</text>
+<text x="14" y="1128" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">① Stirnstuhl West steht 16.3 cm vor den Schenkelenden, Tisch 58.3 cm – direkt in der Öffnung des U.</text>
+<text x="14" y="1150" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">    Stirnstuhl weglassen (7 Plätze), oder Tisch weiter nach Osten (Ost-Stirnstuhl hat noch ~30 bis zur Wand)?</text>
+<text x="14" y="1172" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">② Speistür offen ragt 23 cm über die Ecke der Trockenwand hinaus und streift im Aufschwenken die offene Küchentür (ca. 2 cm);</text>
+<text x="14" y="1194" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">    Anschlag Nord ginge nicht (Besenschrank).</text>
+<text x="14" y="1216" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">③ Was kommt in den neuen Schenkel (3 × 60)? Auszüge, Kühlschrank (fehlt bisher im Modell)? Backofen bleibt</text>
+<text x="14" y="1238" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">    an der Westzeile – bis zur Front des neuen Schenkels bleiben nur 2.5 cm Blende.</text>
+<text x="14" y="1260" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">④ Lampe 14 hängt jetzt über der Arbeitsplatte; Lampe 8 kann ohne Schrank in die Mitte der Ostwand.</text>
+</svg>
