@@ -1826,6 +1826,8 @@ WANDLAMPEN_EG = [
     (0.31, gaeste_wc.BM, 1, 0, WANDLAMPE_SPIEGEL_H),       # 32 Duschbad (#61): over the mirror (33, 34: gone)
     (gaeste_wc.TX, 5.475, 0, 1, WANDLAMPE_H),              # 35 Duschbad: over the cistern
     (0.31, _mid(gaeste_wc.YF, 7.408), 1, 0, WANDLAMPE_H),    # 36 back hall: north wall .. back door
+    (0.5, ANNEX[2] + 0.20, 0, 1, WANDLAMPE_H),             # Heizung (#87): south wall, east of the partition door
+    (0.5, ANNEX[3] - 0.20, 0, -1, WANDLAMPE_H),            # Elektroraum (#87): north wall, east of the partition door
 ]
 
 

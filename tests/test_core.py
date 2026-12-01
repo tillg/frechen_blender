@@ -26,7 +26,7 @@ CODE = Path(__file__).resolve().parent.parent / "code"
 def test_paint_and_room_lights_live_in_the_core():
     ral9010, ral5014 = (241, 236, 225), (99, 125, 150)
     assert house_core.PAINT == {"Putz": ral9010, "Rahmen": ral9010, "Laden": ral5014, "Front": ral5014}
-    assert len(house_core.ROOM_LIGHTS) == 1 and len(BP.wall_lights) == 29 + 41   # OG (#33, #32, 2026-11-25: Flur mirror's 2 gone), EG (#22, #34; #61: 29 Wandlampen + the Ofen bed's; #65: 13 gone; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8 and 14)
+    assert len(house_core.ROOM_LIGHTS) == 1 and len(BP.wall_lights) == 29 + 43   # OG (#33, #32, 2026-11-25: Flur mirror's 2 gone), EG (#22, #34; #61: 29 Wandlampen + the Ofen bed's; #65: 13 gone; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8 and 14; #87: 2 in the annex)
     assert BP.paint == house_core.PAINT and BP.room_lights == house_core.ROOM_LIGHTS
     assert "RAL =" not in (CODE / "paint.py").read_text()
     assert "ROOM_LIGHTS =" not in (CODE / "film.py").read_text()
@@ -1613,6 +1613,7 @@ def test_wandlampen_eg_placements():
                                                                           # 31: gone, #61)
             ((0.31, 6.55), S, e),                                         # 32 Duschbad: over the mirror (#61; 33, 34 gone)
             ((0.85, 5.475), L, n), ((0.31, 7.1655), L, e),                # 35, 36 Duschbad; back hall
+            ((0.5, 0.45), L, n), ((0.5, 4.945), L, s),                    # #87: Heizung, Elektroraum (the annex)
             ] + [((round(2.772 + 2.4 * (k + 0.5) / 4, 4), 3.64), L, s) for k in range(4)] \
               + [((2.772, round(0.415 + 3.225 * (k + 0.5) / 4, 4)), L, e) for k in (0, 3)] \
               + [((2.772, 1.50), L, e), ((2.772, 2.53), L, e)] \
@@ -1624,7 +1625,7 @@ def test_wandlampen_eg_placements():
     same = lambda a, b: math.dist(a[0], b[0]) < 0.0015 and abs(a[1] - b[1]) < 0.0015 and a[2] == b[2]
     got = [((x, y), z, f) for (x, y), z, f in _rosettes(BP, ("EG", "EG_Wandlampen"))]
     miss = ([g for g in got if not any(same(g, x) for x in both)], [x for x in both if not any(same(g, x) for g in got)])
-    assert len(got) == len(both) == 40 and miss == ([], []), miss
+    assert len(got) == len(both) == 42 and miss == ([], []), miss
     near = lambda pts, xs: all(any(math.dist(p[:2], (x + 0.5 * f[0], y + 0.5 * f[1])) < 0.002 for p in pts) for (x, y), _, f in xs)
     assert near(BP.wall_lights, both)
     assert "Wandlampen" in house_core.PLAN["skip_words"]
@@ -1645,9 +1646,26 @@ def test_eg_lamps_clear():
         _clear(list(_parts(BP, key)), others + leaves, key[1])
         for (x, y), z, (fx, fy) in _rosettes(BP, key):
             backing = ("EG", "EG_Speis_Rueckwand") if abs(y - 3.715) < 1e-3 else ("EG", "EG_Waende")   # 13, 14: B's back
+            if x < 2.2 and y < house_core.ANNEX[3]:
+                backing = ("EG", "EG_Anbau")                                   # #87: the annex's own walls
             for s, h in ((0, 0), (0.042, 0), (-0.042, 0), (0, 0.042), (0, -0.042)):
                 p = (x - fx * 0.006 - fy * s, y - fy * 0.006 + fx * s, z + h)   # just behind the rosette
                 assert _part_at(backing, *p) is not None, (key[1], (x, y, z), p)
+
+
+def test_every_plan_room_has_a_light():
+    """Issue #87: every PLAN_ROOMS room of both storeys (Elektroraum and Heizung of the annex too) has a light inside its
+    region (the rectangle of its room_dims lines): a Wandlampe's bulb or a fill light."""
+    lights = [(x, y, z >= house_core.Z_OG - 0.1) for x, y, z in BP.wall_lights] + \
+             [(x, y, z >= house_core.Z_OG - 0.1) for x, y, z in house_core.ROOM_LIGHTS]
+    dims = BP.room_dims
+    assert len(dims) == 2 * len(house_core.PLAN_ROOMS)
+    unlit = []
+    for i, (name, st, ax, ay) in enumerate(house_core.PLAN_ROOMS):
+        (_, (xa, _, _), (xb, _, _), _), (_, (_, ya, _), (_, yb, _), _) = dims[2 * i], dims[2 * i + 1]
+        if not any(xa < x < xb and ya < y < yb and up == (st == "OG") for x, y, up in lights):
+            unlit.append((name, st))
+    assert unlit == []
 
 
 def test_room_lights_only_the_speis():
