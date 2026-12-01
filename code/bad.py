@@ -10,7 +10,7 @@ end (10 cm jamb, hinged east, open 90 deg into the Bad). The room north of it: o
 Waschbecken einzeln 60 under a wood mirror 80 x 85 with two Wandlampen (as the OG Gästebad); on the north wall a
 Schrank in the NW corner and a Kommode under the north window (FENSTER, sill 1.00); the west wall carries the window
 WESTFENSTER (#66: 148.5 wide, sill 0.75, up to the ceiling like the OG's west windows), built by build_eg(). The
-floor: limestone in the niche and in a strip along the west wall, oak elsewhere.
+floor: limestone in the niche, oak elsewhere (#86).
 
 Pure Python like house_core.py, which imports this module: build_eg() calls bad_neu() at BAD_AT;
 house_core.build_bad() wraps it at the origin as the Blueprint of web/bad.html. Everything is
@@ -23,8 +23,7 @@ import house_core as hc
 
 BAD_AT = (0.31, 8.656)                       # house: the room's inner SW corner
 W, D = 2.048, 3.817                          # room (x, y); ceiling hc.Z_EG_TOP
-NICHE, NW, HALF = 1.42, 0.12, 0.964          # niche to its front wall's north face (#63: 1.30 clear), the wall's thickness,
-                                             # the limestone strip's width
+NICHE, NW = 1.42, 0.12                       # niche to its front wall's north face (#63: 1.30 clear), the wall's thickness
 XS, GL = 0.90, 0.75                          # shower (#66: in the west, 0 .. XS, 90): glass line, glass from the
                                              # south wall; the head on the south wall in the shower's middle
 TX = (XS + W) / 2                            # the toilet's axis, centred between the glass and the east wall
@@ -138,16 +137,14 @@ def kommode(c, xm, yn, rng):
 
 
 def floor(c, x0, y0):
-    """The room's floor, last and from its own generator (the parts before keep their rnd): a limestone strip
-    HALF wide along the west wall from the south wall to the north wall and limestone in the rest of the niche
-    (#61, own generator), oak elsewhere; slabs and planks as the house's floor_cover(), none under the niche's
-    front wall but in its door (#66). A dark base under the joints (in the house inside EG_Boden)."""
+    """The room's floor, last and from its own generator (the parts before keep their rnd): limestone in the niche
+    (#61, own generator) and oak everywhere north of it (#86: no limestone strip along the west wall any more); slabs
+    and planks as the house's floor_cover(), none under the niche's front wall but in its door (#66), so the door
+    is the limestone threshold. A dark base under the joints (in the house inside EG_Boden)."""
     rng, ya, yb = random.Random(7), y0 + NICHE - NW, y0 + NICHE
     wall = [(x0, x0 + DA, ya, yb), (x0 + DB, x0 + W, ya, yb)]
     hc.box(c, c + "_Boden", "Fuge", x0, x0 + W, y0, y0 + D, 0.0, 0.002, rng.random())
-    hc.tiles(c, c + "_Bodenbelag", "Kalkstein", x0, x0 + HALF, y0, y0 + D, 0.002, 0.018, [0.5, 0.4, 0.55, 0.45],
-             (0.35, 0.8), 0.006, wall, rng)
-    hc.tiles(c, c + "_Bodenbelag", "Eiche", x0 + HALF, x0 + W, y0 + NICHE, y0 + D, 0.002, 0.014, [0.2], (1.2, 2.4),
+    hc.tiles(c, c + "_Bodenbelag", "Eiche", x0, x0 + W, y0 + NICHE, y0 + D, 0.002, 0.014, [0.2], (1.2, 2.4),
              0.003, [], rng)
-    hc.tiles(c, c + "_Bodenbelag", "Kalkstein", x0 + HALF, x0 + W, y0, y0 + NICHE, 0.002, 0.018,       # the niche's east
+    hc.tiles(c, c + "_Bodenbelag", "Kalkstein", x0, x0 + W, y0, y0 + NICHE, 0.002, 0.018,
              [0.5, 0.4, 0.55, 0.45], (0.35, 0.8), 0.006, wall, random.Random(61))                  # part with the door
