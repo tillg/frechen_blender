@@ -1318,7 +1318,7 @@ def _floor_at(coll, x, y):
 
 def test_bathrooms_have_limestone_like_the_eg_corridor():
     """Request 2026-11-08: Bäder get the limestone of the EG Flur; the Bad of the Großeltern a
-    limestone strip on its west side (shower, WC; request 2026-11-09), oak elsewhere."""
+    limestone in its niche (shower, WC; request 2026-11-09), oak elsewhere (#86: no strip along the west wall)."""
     pts = lambda c, ps: {_floor_at(c, x, y) for x, y in ps} - {None}
     assert pts("OG", [(0.4, 6.6), (1.2, 7.5), (2.5, 8.5), (2.1, 5.55), (2.1, 6.4)]) == {"Kalkstein"}  # Gästebad + shower
     assert pts("OG", [(1.0, 6.49), (1.62, 6.0), (1.62, 6.49), (0.8, 6.0)]) == {"Kalkstein"}   # Gästebad: where the
@@ -1328,7 +1328,7 @@ def test_bathrooms_have_limestone_like_the_eg_corridor():
                 if all(a[0][k] < b[1][k] - 1e-6 and b[0][k] < a[1][k] - 1e-6 for k in range(2))]
     assert pts("OG", [(5.65, 0.45), (7.0, 1.5), (8.55, 2.55)]) == {"Kalkstein"}                       # Bad S
     assert pts("OG", [(4.0, 7.5)]) == {"Eiche"} and pts("OG", [(7.0, 4.0)]) == {"Kalkstein"}          # Flur; HWR (#28)
-    assert pts("EG", [(0.71, 11.656)]) == {"Kalkstein"} and pts("EG", [(1.81, 10.7)]) == {"Eiche"}   # Bad Großeltern
+    assert pts("EG", [(0.71, 11.656)]) == {"Eiche"} and pts("EG", [(1.81, 10.7)]) == {"Eiche"}   # Bad Großeltern
     assert pts("EG", [(1.6, 9.3)]) == {"Kalkstein"}                                                    # its WC (#61)
     assert pts("EG", [(5.0, 7.5)]) == {"Kalkstein"}                                                    # EG Flur
 
@@ -1676,6 +1676,24 @@ def _mat_at(bp, key, x, y, z):
     return next((m for m, lo, hi in _parts(bp, key) if all(lo[k] < p < hi[k] for k, p in enumerate((x, y, z)))), None)
 
 
+def test_bad_floor_is_oak_outside_the_niche():
+    """Issue #86: in the Bad Großeltern every floor piece north of the niche is oak (no limestone strip along the west
+    wall), the niche (shower, WC, its door) stays limestone; sub-model and house alike."""
+    import bad
+    sub = house_core.build_bad()
+    house_core.build()                                                    # restore the registries
+    x0, y0 = bad.BAD_AT
+    for parts, dy in ((list(_parts(sub, ("Bad", "Bad_Bodenbelag"))), 0.0),
+                      ([p for p in _parts(BP, ("EG", "EG_Bodenbelag")) if x0 < p[1][0] < x0 + bad.W
+                        and y0 <= p[1][1] < y0 + bad.D], y0)):
+        north = [m for m, lo, hi in parts if lo[1] >= dy + bad.NICHE - 1e-6]
+        niche = [m for m, lo, hi in parts if hi[1] <= dy + bad.NICHE + 1e-6]
+        assert north and set(north) == {"Eiche"}
+        assert niche and set(niche) == {"Kalkstein"}
+        assert len(north) + len(niche) == len(parts)                      # nothing straddles the line
+    assert _floor_at("EG", 0.71, 11.656) == "Eiche" and _floor_at("EG", 0.4, 12.4) == "Eiche"   # the former strip
+
+
 def test_bad_submodel():
     """code/bad.py: the Großeltern's bathroom at its own origin (the room's inner SW corner, 2.048 x 3.817 m). Issue #66
     (input/2026-12-01 input/bad_grosseltern_v3.svg): the niche in the south 1.30 clear behind its 12 cm front wall,
@@ -1762,13 +1780,13 @@ def test_bad_submodel():
     texts = sorted(t for _, _, t in bp.dims)
     assert texts == sorted(["Dusche 90", "Glas 75", "Einstieg 55", "Tür 86", "130 tief", "HWB 60", "Spiegel 80 × 85",
                             "Schrank 60", "Kommode 100", "Raumbreite 204.8", "Raumtiefe 381.7"])
-    # floor: limestone in the niche (shower and WC) and in a strip along the west wall, oak elsewhere, none under the
+    # floor: limestone in the niche (shower and WC), oak elsewhere (#86), none under the
     # front wall (but in its door); a dark base under the joints
     fl = list(_parts(bp, ("Bad", "Bad_Bodenbelag")))
     at = lambda x, y: {m for m, lo, hi in fl if lo[0] < x < hi[0] and lo[1] < y < hi[1]}
-    for x, y in ((0.3, 0.6), (0.4, 3.0), (0.05, 3.79), (1.5, 0.3), (1.6, 1.0), (2.0, 0.6), (1.5, 1.36)):
+    for x, y in ((0.3, 0.6), (1.5, 0.3), (1.6, 1.0), (2.0, 0.6), (1.5, 1.36)):
         assert at(x, y) <= {"Kalkstein"} and at(x + 0.004, y + 0.004) | at(x, y) == {"Kalkstein"}, (x, y)
-    for x, y in ((1.5, 2.0), (1.2, 3.6), (2.03, 3.79)):
+    for x, y in ((1.5, 2.0), (1.2, 3.6), (2.03, 3.79), (0.4, 3.0), (0.05, 3.79)):
         assert at(x, y) <= {"Eiche"} and at(x + 0.004, y + 0.004) | at(x, y) == {"Eiche"}, (x, y)
     assert min(lo[1] for m, lo, hi in fl if m == "Eiche") >= 1.42 - 1e-6
     for x in (0.4, 1.0, 2.0):
@@ -1780,7 +1798,7 @@ def test_bad_built_into_the_grosseltern():
     """The Bad sub-model stands in the house at BAD_AT, unrotated, every part the same; the wall
     between the old WC and Bad and its sliding door are gone; the bedroom wall ends at the niche
     front (#63: 22 cm further north), so Bad and bedroom are open to each other; limestone in the niche (WC and
-    shower) and in the strip along the west wall, oak elsewhere. #66: no sliding leaf, the niche's hinged door the
+    shower), oak elsewhere (#86). #66: no sliding leaf, the niche's hinged door the
     one leaf on the front wall."""
     import bad
     sub = house_core.build_bad()
@@ -1802,7 +1820,7 @@ def test_bad_built_into_the_grosseltern():
     assert any(lo[0] >= 2.35 and hi[0] <= 2.66 and abs(hi[1] - 10.076) < 1e-6 and lo[2] < 0.1 for _, lo, hi in wl)   # #63
     assert not any(lo[1] > 10.2 and hi[1] < 10.35 and hi[0] < 2.36 for _, lo, hi in _parts(BP, ("EG", "EG_Innentueren")))
     assert len([1 for c, l in house_core.LEAVES if c == "EG" and 0.3 < l[0][0] < 2.4 and 10.0 < l[0][1] < 10.2]) == 1
-    assert _floor_at("EG", 0.71, 11.656) == "Kalkstein" and _floor_at("EG", 1.81, 10.7) == "Eiche"   # strip, Bad
+    assert _floor_at("EG", 0.71, 11.656) == "Eiche" and _floor_at("EG", 1.81, 10.7) == "Eiche"   # Bad (#86)
     assert _floor_at("EG", 0.8, 9.3) == "Kalkstein" and _floor_at("EG", 1.9, 9.3) == "Kalkstein"   # WC, shower (#63)
 
 

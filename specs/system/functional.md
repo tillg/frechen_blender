@@ -42,8 +42,8 @@ edited: 2026-12-01
   - open stair with turned railing, also around the OG stairwell
   - floors: limestone in the EG corridor (running through the door to the back Windfang, no
     threshold), the Bäder (the Gästebad with its WC, shower and tub, the Bad Nadine & Till with its two showers) and
-    all four WCs (the back hall's Duschbad too); in the Bad Großeltern the whole niche (WC, shower) and a strip along the west wall,
-    oak planks elsewhere (also in the Bad Großeltern east of the strip)
+    all four WCs (the back hall's Duschbad too); in the Bad Großeltern the whole niche (WC, shower, its door),
+    oak planks elsewhere (#86: all of the Bad north of the niche)
   - Ofenbett in the Stube: a plastered triangular stove in the NW corner (legs 1.00 along the Flur and west wall, front 1.41 on the hypotenuse
     facing the room at 45°, 1.15 high) with the fire behind a 65 cm glass door in that front, two benches, a straight bed above (70 × 190) with a thin cream mattress and a red-white checked blanket, one corner turned back;
     a fire window in the Flur wall shows the fire from the corridor too
@@ -109,7 +109,7 @@ edited: 2026-12-01
     Schrank 60 × 60 × 2.00 (one door with two raised panels) in the NW corner and a pine Kommode 100 × 45 × 0.85
     (three drawers) under the north window (sill 1.00), 2.35 cm west of its centre so it stands 5 mm clear of the shaft (#74); in the west wall a big window (1.485 wide, sill
     0.75, up to the ceiling, larch cladding trims); floor:
-    limestone in the whole niche and a strip along the west wall, oak elsewhere, part of the sub-model. The
+    limestone in the whole niche, oak elsewhere (#86), part of the sub-model. The
     bedroom wall ends at the niche's front wall. Schrank and Kommode are furniture (stage Eingerichtet)
   - Duschbad by the back hall (sub-model page Gäste-WC; after `input/2026-11-27 input/hintereingang_optionen.svg`,
     variant B): one room 204.8 × 129.9, in the east a walk-in shower 90 × 130 on the room's limestone floor
