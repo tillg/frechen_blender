@@ -9,6 +9,7 @@
   font: 13px system-ui, sans-serif; color: #2b2926; }
 .fl-tools { top: 20px; right: 24px; align-items: flex-end; }
 .fl-title, .fl-tools, .fl-bar { z-index: 1; }             /* above the sub-model pages' dimension labels */
+.fl-tools { z-index: 2; }                                 /* its open list stays above the Rundgang bar (issue #102) */
 /* narrow screens (phone, iPad portrait; issue #85): the toolbar wraps inside the viewport and the title box
    sits below it (--tools-bottom, measured by toolbar.js); from 1280 px up the single row at the top right */
 @media (max-width: 1279px) {
@@ -60,6 +61,8 @@ div.fl-flag { display: flex; flex-direction: column; gap: 2px; }
 .fl-list li.fl-group { padding: 8px 10px 3px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
   opacity: .6; cursor: default; }
 .fl-list li.fl-rule { padding: 0; margin: 4px 6px; border-top: 1px solid rgba(43,41,38,.25); cursor: default; }
+
+body[data-tour]:not([data-tour="off"]) .fl-list { max-height: calc(100vh - 190px); }   /* scrolls above the Rundgang bar (issue #102) */
 
 /* a plan sheet over the 3D view (plans.js): white paper below the title and the toolbar */
 .fl-plan { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #fff; cursor: grab; touch-action: none; }

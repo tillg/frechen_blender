@@ -189,3 +189,66 @@ test('choosing a Standpunkt ends the route and keeps that Standpunkt', async ({ 
   expect(dist(await cam(page), [13.7, 12.05, 1.6])).toBeLessThan(0.01);
   await expect(page.getByRole('button', { name: 'Standpunkt', exact: true })).toHaveText('Bibliothek - Ecke hinten rechts');
 });
+
+// issue #102: an open Standpunkt list stays above the Rundgang bar and scrolls when too long
+for (const height of [720, 600]) {
+  test(`Standpunkt list during a route is clickable at 1280x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height });
+    await open(page);
+    await choose(page, 'Standpunkt', 'Um und durch das Haus');
+    expect(await tourState(page)).toBe('playing');
+    await page.getByRole('button', { name: 'Standpunkt', exact: true }).click();
+    const options = page.getByRole('option');
+    const n = await options.count();
+    for (let i = 0; i < n; i++) {
+      await options.nth(i).scrollIntoViewIfNeeded();
+      const hit = await options.nth(i).evaluate((li) => {
+        const r = li.getBoundingClientRect();
+        const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return li === e || li.contains(e);
+      });
+      expect(hit, `option ${i}`).toBe(true);
+    }
+    await page.getByRole('option', { name: 'Durch die Stube & Küche', exact: true }).click();
+    expect(await page.evaluate(() => window.__fl.tour.route)).toBeDefined();
+    await expect(page.getByRole('button', { name: 'Standpunkt', exact: true })).toHaveText(/Durch die Stube/);
+  });
+}
+
+// issue #103: choosing a plan sheet during a route ends the route and shows the sheet
+test('a plan sheet chosen during a route ends it', async ({ page }) => {
+  await open(page);
+  await choose(page, 'Standpunkt', 'Um und durch das Haus');
+  expect(await tourState(page)).toBe('playing');
+  await choose(page, 'Darstellung', 'Grundriss OG');
+  expect(await tourState(page)).toBe('off');
+  await expect(page.locator('.fl-tour')).toBeHidden();
+  await expect(page.locator('.fl-plan')).toBeVisible();
+  await choose(page, 'Darstellung', 'Eingerichtet');
+  await expect(page.locator('.fl-plan')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Standpunkt', exact: true })).not.toHaveText(/Um und durch/);
+});
+
+// issue #104: a Darstellung the user chose during a route stays at Beenden; untouched, the old one returns
+const progress = (page) => page.evaluate(() => window.__fl.progress);
+test('Beenden keeps a Darstellung chosen during the route', async ({ page }) => {
+  await open(page);
+  await choose(page, 'Darstellung', 'Gebaut');
+  const built = await progress(page);
+  await choose(page, 'Standpunkt', 'Um und durch das Haus');
+  await choose(page, 'Darstellung', 'Skizze');                   // choosing the current one (Eingerichtet) would be a no-op
+  await choose(page, 'Darstellung', 'Eingerichtet');
+  await page.getByRole('button', { name: 'Beenden' }).click();
+  expect(await progress(page)).toBe(4);
+  expect(built).not.toBe(4);
+});
+
+test('Beenden restores the Darstellung when it was not touched', async ({ page }) => {
+  await open(page);
+  await choose(page, 'Darstellung', 'Gebaut');
+  const built = await progress(page);
+  await choose(page, 'Standpunkt', 'Um und durch das Haus');
+  expect(await progress(page)).toBe(4);
+  await page.getByRole('button', { name: 'Beenden' }).click();
+  expect(await progress(page)).toBe(built);
+});
