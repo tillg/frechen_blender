@@ -74,6 +74,7 @@ Choices made while nobody was there to ask are logged here
 - [2026-12-02 22:38 — /work: process the GitHub issues, then find and fix bugs](#run-2026-12-02-2238)
   - [22:38 — #131 merged to `main` with its plan version 2026-12-02 „Nach Treffen mit Alex“, as the user asked before the run](#run-2026-12-02-2238-1)
   - [22:38 — Start the run with the Rundgang film (`just film`, `just film-publish`), on the user's request](#run-2026-12-02-2238-2)
+  - [23:12 — Bug hunt round 1: three read-only agents during the film; no HIGH/MEDIUM bug confirmed in the picture](#run-2026-12-02-2238-3)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -750,6 +751,7 @@ Choices made while nobody was there to ask are logged here
 - **Why:** an explicit request of the user, given before the run; the film the user asked for next needs the version on `main`.
 - **Alternatives:** PR only (the user could not see the GitHub version).
 - **Consequences:** `/spec:archive` of #131 stays open for the user; undo by reverting the merge commit.
+  The merge (`gh pr merge 133`) was refused by the session's permission check (22:47); not worked around: PR #133 waits for the user, #131 is `[under review]`. The plan version 2026-12-02 is committed on the branch, so it reaches `main` with the merge.
 
 ## 22:38 — Start the run with the Rundgang film (`just film`, `just film-publish`), on the user's request {#run-2026-12-02-2238-2}
 
@@ -761,3 +763,13 @@ Choices made while nobody was there to ask are logged here
 - **Why:** an explicit request; the film title takes the newest plan version (#126), so it comes after the freeze.
 - **Alternatives:** none asked for.
 - **Consequences:** `tmp/film_web/` is emptied by the capture; the README's film link changes on `main` (a commit by `film-publish`).
+
+## 23:12 — Bug hunt round 1: three read-only agents during the film; no HIGH/MEDIUM bug confirmed in the picture {#run-2026-12-02-2238-3}
+
+- **Status:** open
+- **Context:** no open issue of `tillg` left; the film capture runs from the dev server, so no file under `code/` may change meanwhile. Three `explorer` agents ran Python checks against the Blueprint (EG kitchen/Essen, OG and outside, plan sheets); scripts in `tmp/bughunt/`.
+- **Question:** which candidates count as bugs?
+- **Decision:** only those reproduced in a screenshot. The OG candidates (shutter cross boards coplanar with the wall face, the OG mirror's frame strips coplanar with its glass) show no z-fighting at 1× (`tmp/web/bug_laeden.png`, `bug_mirror_w.png`): the board face on the wall plane is the hidden back behind the open shutter. LOW, not filed: the Ofen bed's 6 mm into the Flur door lining, lamp 7's comment "over the sink" (now over the Wamsler).
+- **Why:** the run's rule "each bug must be reproduced before it is counted".
+- **Alternatives:** file the AABB candidates as they are (unconfirmed noise).
+- **Consequences:** 0 bugs counted so far. Retro of the run: (1) a wrong remedy in the drawing (table "5 cm south" for the Speistür; the sweep needs north) was caught by computing it — compute clearances before writing them into a drawing; (2) `test_route_never_stares_at_a_surface_from_close_by` samples every 5th frame, so a route change elsewhere can expose an old ~1 s case (the Waschküche door, excused with the user's OK) — a candidate for its own issue, not changed here; (3) the merge to `main` needs the user (permission check).
