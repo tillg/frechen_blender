@@ -95,7 +95,9 @@ kennen, ist der Schalter ausgegraut; **Fotos** (nur Haus): ein zweiter Schalter 
 - **Modell:** Ganzes Haus, Erdgeschoss (ohne Dach und 1. Stock), 1. Stock (ohne Dach) – ein Strich –
   die Teilmodelle nach Geschoss: unter „Erdgeschoss“ Ofen, Schreibtisch, Bad Oma & Opa, Küche, Gäste-WC, Schrank im Büro,
   unter „1. Stock“ Schrankbett, Gästebad, Bad Nadine & Till (springt zur gewählten Seite).
-- **Darstellung:** im Haus die fünf Stufen, in den Teilmodellen Drahtmodell, Masse, Gerendert.
+- **Darstellung:** im Haus die fünf Stufen, in den Teilmodellen Drahtmodell, Masse, Gerendert. In Masse und Gerendert
+  schneiden die Teilmodelle der Bäder die Wände zwischen Kamera und Raum weg (Raum = Raumbreite × Raumtiefe;
+  Issue #110), damit der Standpunkt „Schräg“ die Einbauten zeigt; im Drahtmodell bleibt alles stehen.
   Bei Ganzes Haus folgt der Abschnitt **Pläne** mit den sechs Planblättern aus `plans/` (Grundriss
   EG und OG, Ansicht Nord, Ost, Süd, West): das Blatt ersetzt die 3D-Ansicht, Mausrad zoomt, Ziehen
   verschiebt, „SVG herunterladen“ speichert es; die URL hält das Blatt (`?plan=eg`). Eine Stufe,
