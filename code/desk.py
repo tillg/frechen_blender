@@ -278,6 +278,9 @@ def trackpad(c, o, x0, y0, T, rnd):
                                                   (y + d - e, top(y + d - e) + 0.0008), (y + e, top(y + e) + 0.0008)], rnd)
 
 
+ROOM = (-0.55, 2.45, -1.5, 1.0)              # the page's floor (#99): under the desk and its chair, up to the wall plane (sub-model coordinates)
+
+
 def desk_neu(c="Desk", x0=0.0, y0=0.0, z=0.0):
     """The Büro desk with its devices at (x0, y0) on floor z: the cherry top on the crank frame
     (gestell(), platte(), handrad()), two monitors along the back right of a MacBook Pro, keyboard

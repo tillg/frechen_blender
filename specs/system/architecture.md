@@ -1,7 +1,7 @@
 ---
 title: "Architecture: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-01
+edited: 2026-12-02
 ---
 
 # Architecture: Frechenlehen house model
@@ -118,7 +118,7 @@ flowchart LR
   from `random.Random(3)`, so no later part shifts. Each screen pane is an object with a `PIVOT` (lower-left corner) and a `TURN` (yaw);
   its material carries `image` (path under `web/public/`) and `size` (w, h in metres), mapped in
   object space by both backends (`local()` stores the mesh unturned).
-- **Bad Großeltern.** `code/bad.py` the same way: `bad_neu(c, x0, y0)` builds the bathroom into
+- **Bad Großeltern.** `code/bad.py` the same way: `bad_neu(c, x0, y0, walls=False)` builds the bathroom (`walls=True`, the sub-model, #99: also its four walls via `waende()`, the shutter cross boards built by `build_bad()`; its viewer page has no wall planes any more) into
   collection `c` with the room's inner SW corner at (x0, y0) (`EG` at `BAD_AT`, or `Bad` at the
   origin), after `input/2026-11-08 input/grosseltern_v4.svg`, variant B of `input/2026-11-28 input/bad_grosseltern_optionen.svg` and, since #66, `input/2026-12-01 input/bad_grosseltern_v3.svg`: its own wall, the niche's 12 cm front wall (`NICHE` 1.42 to its north face, 1.30 clear), an `house_core.interior()` wall over the room's width closed but for the door `DA`..`DB` (86, 10 cm jamb to the east wall, hinged east, open 90° north, `flat=False`; in `LEAVES` and `DOORS`); no sliding leaf. The niche is one room: the walk-in shower 90 × 130 in the west (`XS`, no tray, limestone via `house_core.limestone()` to `CLAD` round the WC window `WCF`, which stays free; head on the south wall; glass `GL` 75 from the south wall on its east side), east of it the toilet (`TX`) + WC tiles (`toilet()`, `wainscot()`, south and east wall). On the front wall's north face the Waschbecken einzeln 60 × 47 at `BX`
   (`waschbecken(…, rng=random.Random(rng.random()))`: one draw from its stream) under a wood-framed mirror 80 × 85 (`MW`, `MH`, `MF`, `MZ`) with two `wandlampe()` at `WANDLAMPE_SPIEGEL_H`; on the north wall `schrank()` 60 × 60 × 2.00 in the NW corner and `kommode()` 100 × 45 × 0.85 under the north window (axis `KX`: its centre, but 5 mm west of the shaft `SCHACHT_X`, #74) (pine, object `<c>_Moebel`, furniture). `FENSTER` (the north window, defined here and used by `build_eg()`) and `WESTFENSTER` (the 148.5 wide west window, house y 10.285 .. 11.77, sill 0.75 to the ceiling, with larch cladding trims; built by `build_eg()`) are taken from here. Own `random.Random(5)`; the global stream is set back and the former bathroom's draws burnt (`OLD_DRAWS`, `hc.restream()`). Its floor too, last
@@ -139,11 +139,12 @@ flowchart LR
   drywall, both along x from the Heizraum wall to the Küche wall, the aisle 92 between them, stocked by `vorrat()`), `speis_essen()` (own `random.Random(25)`: the closed drywall
   `TROCKENWAND` as the Speis's south wall, one plastered box in `EG_Waende`) and the Speistür `SPEISTUER` (90, y 4.349 .. 5.249, over the aisle): a door entry of the Speis/Küche wall's
   `interior()`, hinged south, open flat into the old Küche. The dining table and its chairs stand on the U's axis (`kueche.YF`, `kueche.YN`), 20 cm east of where the L left them.
-- **Duschbad (sub-model Gäste-WC).** `code/gaeste_wc.py` the same way: `gaeste_wc_neu(c, x0, y0)` builds the
+- **Duschbad (sub-model Gäste-WC).** `code/gaeste_wc.py` the same way: `gaeste_wc_neu(c, x0, y0, walls=False)` builds the
   Duschbad by the back hall (one room, the north wall at `YN`/`YF`) into collection `c` with the room's inner SW
   corner at (x0, y0) (`EG` at `WC_AT`, or `GaesteWC` at the origin), after
   `input/2026-11-27 input/hintereingang_optionen.svg` (variant B); positions in house coordinates and shifted. Its
-  walls: the north wall (`interior()` with the door `DA`..`DB`, hinged east, outward). Walk-in shower in the east
+  walls: (sub-model, `walls=True`, #99: also the south, west, east and the hall's north wall via `waende()`, no wall planes
+  on its viewer page) the north wall (`interior()` with the door `DA`..`DB`, hinged east, outward). Walk-in shower in the east
   (`XS`, glass `GL` from the south wall, `hc.shower()` + `hc.limestone()`), toilet (`TX`) and WC tiles
   (`toilet()`, `wainscot()`), the basin (`waschbecken()`, einzeln 40 × 28, `tile=WC_TILE_T`) on the west wall at `BM`
   under a `wood_mirror()` 40 × 60, and in the back hall the shoe rack (`schuhregal()`: `_Schuhregal`, `SHOE_Z` nine levels
@@ -158,6 +159,11 @@ flowchart LR
   shelf on four brackets (`SHELF_Z`; board, shelf, hooks in `EG_Garderobe`, a built-in), six coats (`maentel()`, `EG_Kleidung`,
   furniture) and under them the bench (`bank()`, `BANK`, `EG_Garderobenbank`, furniture: `HolzX` plank, `Gruen` legs, after the
   user's photo); own `random.Random(61)`, no global draw. The Flur's two Wandlampen 18, 19 hang over the shelf at `LAMPE_H` 2.20.
+- **Sub-model floors (#99).** Every `build_<page>()` lays its page's floor with `house_core.room_floor(c, rects, limestone,
+  seed)`: a `<c>_Boden` base (`Fuge`) and `<c>_Bodenbelag` pieces from `tiles()` (limestone slabs in the Gästebad and the
+  Duschbad incl. its back hall, oak planks elsewhere: Ofen `ofen.ROOM`, desk `desk.ROOM`, Küche, Regal, Schrankbett), the
+  page's own `random.Random(seed)` (71 .. 77), so only the joints differ from the house, whose floors, walls and `rnd` stay
+  bit-identical. Bad and Elternbad keep the floor they lay in their own builder.
 - **Schrank im Büro.** `code/regal.py` the same way: `regal_neu(c, x0, y0, walls=False)` builds the
   Tegernsee bookcase around the Bibliothek's east window into collection `c` with the room's inner
   SE corner at (x0, y0) (`EG` at `REGAL_AT` into `EG_Moebel`, i.e. furniture; or `Regal` at the

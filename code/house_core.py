@@ -1531,6 +1531,20 @@ def floor_cover(coll, z, corridors, holes=()):
               (0.35, 0.8), 0.006, ex)
 
 
+def room_floor(c, rects, limestone, seed):
+    """A sub-model page's floor (#99) over each rect (x0, x1, y0, y1): a dark base and the pieces of floor_cover()
+    (limestone slabs in the baths and the Duschbad, oak planks elsewhere), lengths and rnd from the page's own stream
+    random.Random(seed): only the joints differ from the house's. Objects <c>_Boden and <c>_Bodenbelag."""
+    rng = random.Random(seed)
+    for x0, x1, y0, y1 in rects:
+        box(c, c + "_Boden", "Fuge", x0, x1, y0, y1, 0.0, 0.002, rng.random())
+        if limestone:
+            tiles(c, c + "_Bodenbelag", "Kalkstein", x0, x1, y0, y1, 0.002, 0.018, [0.5, 0.4, 0.55, 0.45], (0.35, 0.8),
+                  0.006, (), rng)
+        else:
+            tiles(c, c + "_Bodenbelag", "Eiche", x0, x1, y0, y1, 0.002, 0.014, [0.2], (1.2, 2.4), 0.003, (), rng)
+
+
 def build_slabs():
     slab("EG", "EG_Bodenplatte", "Decke", -0.30, 0.0)
     slab("EG", "EG_Boden", "Fuge", 0.0, 0.01, inset=0.2)
@@ -2853,6 +2867,7 @@ def build_ofen():
     GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); DOORS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = ofen.ofen_neu()
+    room_floor("Ofen", [ofen.ROOM], False, 71)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), {}, MAT_DEF, PAINT,
                      [], None, set(), dims, fires=list(FIRES), wall_lights=list(WALL_LIGHTS))
 
@@ -2865,6 +2880,7 @@ def build_desk():
     random.seed(22)
     dims = desk.desk_neu()
     desk.stuhl("Desk", 0.0, 0.0)
+    room_floor("Desk", [desk.ROOM], False, 72)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, set(), dims, turn=dict(TURN), lift=dict(LIFT), crank=dict(CRANK))
 
@@ -2876,6 +2892,7 @@ def build_kueche():
     LEAVES.clear(); DOORS.clear()
     random.seed(22)
     dims = kueche.kueche_neu()
+    room_floor("Kueche", [(0.0, kueche.SUED_END - kueche.KUECHE_AT[0], 0.0, TROCKENWAND[2] - kueche.KUECHE_AT[1])], False, 73)
     wandlampen_der(WANDLAMPEN_EG, "Kueche", kueche.KUECHE_AT, (kueche.KUECHE_AT[0], kueche.SUED_END, 0.415, TROCKENWAND[2]))
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), {}, MAT_DEF, PAINT,
                      [], None, set(), dims, fires=list(FIRES), wall_lights=list(WALL_LIGHTS))
@@ -2887,7 +2904,8 @@ def build_bad():
     GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
-    dims = bad.bad_neu()
+    dims = bad.bad_neu(walls=True)
+    build_cross_boards(("Bad",))
     wandlampen_der(WANDLAMPEN_EG, "Bad", bad.BAD_AT, BAD_EG)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), {}, MAT_DEF, PAINT,
                      [], None, set(), dims, slide=dict(SLIDE), wall_lights=list(WALL_LIGHTS))
@@ -2897,9 +2915,11 @@ def build_gaeste_wc():
     """The Duschbad sub-model alone (web/gaeste_wc.html, #61): WC, basin, shower, the back hall's doors and shoe
     rack at the origin (the room's inner SW corner), plus its dimension lines."""
     GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
-    LEAVES.clear(); SWING.clear(); DOORS.clear(); WALL_LIGHTS.clear()
+    LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
-    dims = gaeste_wc.gaeste_wc_neu()
+    dims = gaeste_wc.gaeste_wc_neu(walls=True)
+    ax, ay = gaeste_wc.WC_AT
+    room_floor("GaesteWC", [(x0 - ax, x1 - ax, y0 - ay, y1 - ay) for x0, x1, y0, y1 in (GAESTE_WC_EG, CORRIDOR_EG[1])], True, 77)
     wandlampen_der(WANDLAMPEN_EG, "GaesteWC", gaeste_wc.WC_AT, GAESTE_WC_EG)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, {"GaesteWC_Schuhregal", "GaesteWC_Kleidung"}, dims,   # furniture: the viewer's cutaway leaves it (#117)
@@ -2914,6 +2934,7 @@ def build_regal():
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear()
     random.seed(22)
     dims = regal.regal_neu(walls=True)
+    room_floor("Regal", [(regal.X0 - regal.REGAL_AT[0], 0.0, regal.FS - regal.REGAL_AT[1], regal.FN - regal.REGAL_AT[1])], False, 74)
     build_cross_boards(("Regal",))
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, set(), dims, swing=dict(SWING))
@@ -2926,6 +2947,8 @@ def build_gaestebad():
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = gaestebad.gaestebad_neu(walls=True)
+    room_floor("Gaestebad", [(gaestebad.WI - gaestebad.GAESTEBAD_AT[0], gaestebad.WO - gaestebad.GAESTEBAD_AT[0],
+                              gaestebad.YS - gaestebad.GAESTEBAD_AT[1], gaestebad.YN - gaestebad.GAESTEBAD_AT[1])], True, 76)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, set(), dims, wall_lights=list(WALL_LIGHTS))
 
@@ -2950,6 +2973,9 @@ def build_schrankbett():
     WALL_LIGHTS.clear()
     random.seed(22)
     dims = schrankbett.schrankbett_neu(walls=True)
+    ax, ay = schrankbett.SCHRANKBETT_AT
+    room_floor("Schrankbett", [(schrankbett.WAENDE[0] - ax, schrankbett.WAENDE[1] - ax, schrankbett.WAENDE[2] - ay,
+                                schrankbett.WAENDE[3] - ay)], False, 75)
     wandlampen_der(WANDLAMPEN_OG, "Schrankbett", schrankbett.SCHRANKBETT_AT, schrankbett.WAENDE)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, set(), dims, crank=dict(CRANK), fold=dict(FOLD), wall_lights=list(WALL_LIGHTS))

@@ -37,12 +37,27 @@ def cm(a, b):
     return "%g" % round(abs(b - a) * 100, 1)
 
 
-def gaeste_wc_neu(c="GaesteWC", x0=0.0, y0=0.0):
+def waende(c, dx, dy):
+    """The sub-model's pieces of the room's and the back hall's walls (#99): south, west (outer wall: the small window,
+    the back door's opening, filled by back_door()), east (Heizraum / Windfang side, open at the glazed Windfang door) and
+    the hall's north wall; the room's north wall is built by gaeste_wc_neu(). In the house build_eg() builds them whole."""
+    z1 = hc.Z_EG_TOP
+    hc.wall(c, WI + dx, WO + dx, 5.145 + dy, YS + dy, 0.0, z1)
+    hc.wall(c, 0.0 + dx, WI + dx, 5.145 + dy, 8.656 + dy, 0.0, z1,
+            [(5.724 + dy, 6.324 + dy, 1.57, 2.17, "W"), (7.408 + dy, 8.377 + dy, 0.0, 2.3, "I")], out=-1)
+    hc.interior(c, WO + dx, 2.657 + dx, 5.145 + dy, 8.656 + dy, [(7.408 + dy, 8.506 + dy)])
+    hc.interior(c, WI + dx, WO + dx, 8.506 + dy, 8.656 + dy)
+
+
+def gaeste_wc_neu(c="GaesteWC", x0=0.0, y0=0.0, walls=False):
     """The Duschbad and the back hall's doors and shoe rack, built into collection c with the room's inner SW corner
     at (x0, y0). The north wall, the doors, toilet and shower draw from the global stream, which is then set to where
     the former Gäste-WC left it (OLD_DRAWS); limestone and mirror from this module's generator, tiles and basin from
-    their own. Returns the dimension lines (sub-model coordinates)."""
+    their own. With walls (the sub-model, #99) also the other wall pieces. Returns the dimension lines (sub-model
+    coordinates)."""
     dx, dy = x0 - WC_AT[0], y0 - WC_AT[1]
+    if walls:
+        waende(c, dx, dy)
     st, rng = random.getstate(), random.Random(12)
 
     # the north wall with the door (outward, 90 deg); the back door (closed; in the west wall's opening) and the

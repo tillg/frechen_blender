@@ -98,6 +98,8 @@ kennen, ist der Schalter ausgegraut; **Fotos** (nur Haus): ein zweiter Schalter 
 - **Darstellung:** im Haus die fünf Stufen, in den Teilmodellen Drahtmodell, Masse, Gerendert. In Masse und Gerendert
   schneiden die Teilmodelle der Bäder die Wände zwischen Kamera und Raum weg (Raum = Raumbreite × Raumtiefe;
   Issue #110), damit der Standpunkt „Schräg“ die Einbauten zeigt; im Drahtmodell bleibt alles stehen.
+  Jedes Teilmodell steht auf einem eigenen Boden (Eichendielen bzw. Kalkstein wie im Haus, nur die Fugen sind anders;
+  Issue #99), die Seiten Bad Oma & Opa und Gäste-WC haben ihre vier Wände wirklich.
   Bei Ganzes Haus folgt der Abschnitt **Pläne** mit den sechs Planblättern aus `plans/` (Grundriss
   EG und OG, Ansicht Nord, Ost, Süd, West): das Blatt ersetzt die 3D-Ansicht, Mausrad zoomt, Ziehen
   verschiebt, „SVG herunterladen“ speichert es; die URL hält das Blatt (`?plan=eg`). Eine Stufe,
