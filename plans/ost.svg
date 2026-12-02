@@ -7540,7 +7540,6 @@
 <path class="fe" d="M137.55 139.15L137.55 138.90L137.27 138.90L137.27 139.15Z"/>
 <path class="fe" d="M137.55 138.90L137.55 137.30L137.27 137.30L137.27 138.90Z"/>
 <path class="fe" d="M140.11 173.85L145.99 173.85L145.99 173.45L140.11 173.45Z"/>
-<path class="fe" d="M233.05 145.35L233.05 169.15L234.25 169.15L234.25 145.35Z"/>
 <path class="fe" d="M208.25 151.77L212.04 151.77L212.04 151.45L208.25 151.45Z"/>
 <path class="fe" d="M152.56 173.33L154.54 173.33L154.54 173.21L152.56 173.21Z"/>
 <path class="fe" d="M290.53 140.92L290.53 140.66L290.25 140.66L290.25 140.92Z"/>
@@ -13238,6 +13237,6 @@
 <text x="293.00" y="264.00" font-size="5.00" text-anchor="start" font-weight="bold">Frechenlehen</text>
 <text x="293.00" y="274.00" font-size="4.50" text-anchor="start">Ansicht Ost</text>
 <text x="293.00" y="283.50" font-size="3.50" text-anchor="start">M 1:100</text>
-<text x="353.00" y="283.50" font-size="2.50" text-anchor="start">Modellstand cd689b7fdc82</text>
+<text x="353.00" y="283.50" font-size="2.50" text-anchor="start">Modellstand aed47b1e50d7</text>
 <g id="scale" stroke="#000" stroke-width="0.18"><rect x="290.00" y="251.00" width="10.00" height="1.50" fill="#000"/><rect x="300.00" y="251.00" width="10.00" height="1.50" fill="#fff"/><rect x="310.00" y="251.00" width="10.00" height="1.50" fill="#000"/><rect x="320.00" y="251.00" width="10.00" height="1.50" fill="#fff"/><rect x="330.00" y="251.00" width="10.00" height="1.50" fill="#000"/></g><text x="290.00" y="249.80" font-size="2.00" text-anchor="middle">0</text><text x="300.00" y="249.80" font-size="2.00" text-anchor="middle">1</text><text x="310.00" y="249.80" font-size="2.00" text-anchor="middle">2</text><text x="320.00" y="249.80" font-size="2.00" text-anchor="middle">3</text><text x="330.00" y="249.80" font-size="2.00" text-anchor="middle">4</text><text x="340.00" y="249.80" font-size="2.00" text-anchor="middle">5</text><text x="342.50" y="252.40" font-size="2.00" text-anchor="start">m</text>
 </svg>
