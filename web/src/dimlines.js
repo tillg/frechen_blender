@@ -23,21 +23,37 @@ export function dimLabel(text, cls = 'dim') {
   return div;
 }
 
-// Keeps the labels of a sub-model page clear of the menu (#116): after the labels are drawn, a label (element) that
-// lies under one of the blocker boxes (elements: toolbar, title box) is moved down below it when that is at most
-// MAX_SHIFT px, otherwise hidden. Runs every frame, so it follows the camera.
-const MAX_SHIFT = 60;
-export function clearOfBlockers(elements, blockers) {
-  for (const e of elements) { e.style.translate = ''; e.style.visibility = ''; }
-  const boxes = blockers.map((b) => b.getBoundingClientRect());
-  const rects = elements.map((e) => (e.style.display === 'none' ? null : e.getBoundingClientRect()));
-  elements.forEach((e, i) => {
-    let r = rects[i], dy = 0;
-    for (const b of boxes) {
-      if (!r || r.left >= b.right || b.left >= r.right || r.top + dy >= b.bottom || b.top >= r.bottom + dy) continue;
-      dy = b.bottom + 2 - r.top;
+// Keeps the labels of a sub-model page apart from the menu and from each other (#116, #119). After the labels are
+// drawn, the longest dimension first: a label (item {el, a, b}: its element, the line's end points on the screen,
+// null when behind the camera) that lies under a blocker box (elements: toolbar, title box) or on a label already
+// placed moves to the nearest free spot, slid along its own dimension line, up or down by its height, or (under a
+// blocker) down below it; none within reach (MAX_SHIFT px) hides it. Runs every frame, so it follows the camera.
+const MAX_SHIFT = 60, GAP = 2;
+const clash = (r, q) => r.left < q.right + GAP && q.left < r.right + GAP && r.top < q.bottom + GAP && q.top < r.bottom + GAP;
+export function placeLabels(items, blockers) {
+  for (const { el } of items) { el.style.translate = ''; el.style.visibility = ''; }
+  const fixed = blockers.map((b) => b.getBoundingClientRect());
+  const rects = items.map(({ el }) => (el.style.display === 'none' ? null : el.getBoundingClientRect()));
+  const len = (it) => (it.a && it.b ? Math.hypot(it.b[0] - it.a[0], it.b[1] - it.a[1]) : 0);
+  const placed = [];
+  items.map((it, i) => i).sort((p, q) => len(items[q]) - len(items[p])).forEach((i) => {
+    const r = rects[i], { el, a, b } = items[i];
+    if (!r) return;
+    const h = r.height + GAP, free = (dx, dy) => {
+      const m = { left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy };
+      return ![...fixed, ...placed].some((q) => clash(m, q)) && m;
+    };
+    const downs = [0, h, -h, ...fixed.map((q) => q.bottom + GAP - r.top)];
+    const alongs = a && b ? [0, 0.2, -0.2, 0.35, -0.35].map((t) => [t * (b[0] - a[0]), t * (b[1] - a[1])]) : [[0, 0]];
+    const spots = alongs.flatMap(([x, y]) => downs.map((dy) => [x, y + dy])).filter(([x, y]) => Math.abs(x) + Math.abs(y) <= MAX_SHIFT * 2 && Math.abs(y) <= MAX_SHIFT)
+      .sort((p, q) => Math.abs(p[0]) + Math.abs(p[1]) - Math.abs(q[0]) - Math.abs(q[1]));
+    for (const [dx, dy] of spots) {
+      const m = free(dx, dy);
+      if (!m) continue;
+      placed.push(m);
+      if (dx || dy) el.style.translate = `${dx}px ${dy}px`;
+      return;
     }
-    if (dy > MAX_SHIFT) e.style.visibility = 'hidden';
-    else if (dy) e.style.translate = `0 ${dy}px`;
+    el.style.visibility = 'hidden';
   });
 }

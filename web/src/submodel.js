@@ -7,7 +7,7 @@ import { uniform } from 'three/tsl';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { loadBlueprint } from './blueprint.js';
-import { DIM_COLOR, clearOfBlockers, dimLabel, dimSegments } from './dimlines.js';
+import { DIM_COLOR, dimLabel, dimSegments, placeLabels } from './dimlines.js';
 import { createFire } from './fire.js';
 import { INK } from './ink.js';
 import { makeMaterials, roomEnvironment, setReflections, updateStage } from './materials.js';
@@ -249,12 +249,12 @@ export async function startSubmodel(cfg) {
 
   // dimension lines from the core, with end ticks and a label at the middle
   const dimMat = new THREE.LineBasicNodeMaterial({ color: DIM_COLOR });
-  const dimPos = [], dimEls = [];
+  const dimPos = [], dimItems = [];
   for (const [p0, p1, text] of bp.extras.dims) {
     const a = yup(p0), b = yup(p1);
     dimPos.push(...dimSegments(a, b));
     const label = new CSS2DObject(dimLabel(text));
-    dimEls.push(label.element);
+    dimItems.push({ el: label.element, p: [a, b] });
     label.position.copy(a.clone().add(b).multiplyScalar(0.5));
     scene.add(label);
     if (a.y !== b.y) heights.push(label);
@@ -318,7 +318,9 @@ export async function startSubmodel(cfg) {
     }
     renderer.render(scene, camera);
     labels.render(scene, camera);
-    clearOfBlockers(dimEls, [tb.tools, document.querySelector('.fl-title')]);
+    const screen = (v) => { const q = v.clone().project(camera); return q.z < 1 ? [(q.x + 1) / 2 * window.innerWidth, (1 - q.y) / 2 * window.innerHeight] : null; };
+    for (const it of dimItems) [it.a, it.b] = it.p.map(screen);
+    placeLabels(dimItems, [tb.tools, document.querySelector('.fl-title')]);
   });
   if (import.meta.env.DEV) window[cfg.hook] = { ready: true, view, setLook, visibleBox, cut: () => sides, wallsShown: () => walls.filter((w) => w.visible).map((w) => [w.userData.axis, w.userData.at]), look: () => look, edges, dims: bp.extras.dims.length,
     textures: () => textures,                                                  // image textures loaded

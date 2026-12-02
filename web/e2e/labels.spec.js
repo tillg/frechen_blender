@@ -16,13 +16,13 @@ const scan = (page) => page.evaluate(() => {
 const hit = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 
 for (const name of PAGES) {
-  test(`${name}: labels clear of toolbar and title box, title clear of toolbar (#116)`, async ({ page }) => {
+  test(`${name}: labels clear of toolbar, title box and each other, title clear of toolbar (#116, #119)`, async ({ page }) => {
     await page.goto(`/${name}.html`);
     await page.waitForFunction((h) => window[h]?.ready === true, `__${name}`);
     await page.getByRole('button', { name: 'Standpunkt', exact: true }).click();
     const views = await page.evaluate(() => [...document.querySelectorAll('.fl-list:not([hidden]) li[role=option]')].map((li) => li.textContent).filter((t) => t !== 'Eigene Ansicht'));
     await page.keyboard.press('Escape');
-    const bad = [];
+    const bad = [], crowded = [];
     for (const view of views) for (const look of LOOKS) {
       await choose(page, 'Standpunkt', view);
       await choose(page, 'Darstellung', look);
@@ -33,7 +33,9 @@ for (const name of PAGES) {
         if (hit(l, s.tools)) bad.push(`${view}/${look}: "${l.text}" under the toolbar`);
         if (hit(l, s.title)) bad.push(`${view}/${look}: "${l.text}" under the title box`);
       }
+      s.labels.forEach((l, i) => s.labels.slice(i + 1).forEach((m) => hit(l, m) && crowded.push(`${view}/${look}: "${l.text}" over "${m.text}"`)));
     }
     expect(bad).toEqual([]);
+    expect(crowded, 'labels on top of each other').toEqual([]);
   });
 }
