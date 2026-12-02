@@ -28,7 +28,8 @@ not work; a page served from the web can only work offline through a service wor
   never touch foreign caches) and takes control.
 - It answers GET requests from the cache of the URL's group, ignoring the query (the view lives in the URL), the
   directory URL as its `index.html`; anything not in the list (the film `rundgang.mp4`, copied after
-  the build, and Range requests) goes to the network.
+  the build, and Range requests) goes to the network. (Since #80 the film is on YouTube and Pages
+  serves no `rundgang.mp4`.)
 - A new deploy changes `sw.js`; the browser installs the new worker on the next online load; the
   new content shows from the load after that.
 - Only the production build registers the worker; the dev pages at `/` never do.

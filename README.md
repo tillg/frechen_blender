@@ -187,7 +187,7 @@ schräg, von vorn und von oben.
 
 Teilmodell **Gästebad** (`gaestebad.html`): das Bad am Ende des Flurs im 1. Stock (Issue #18) mit seinen vier
 Wänden und Maßen (Issue #32): Dusche 101 × 140 und WC 125, getrennt durch die Glaswand 88, Durchgang 52 in die Dusche;
-freistehende Wanne 165 × 75 (Kopfende 74 zur Dusche, Rand 60) an der Westwand unter dem Fenster, Glasscheibe zur Dusche; Waschbecken 60 (84 | 60 | 82) an der Nordwand, darüber der
+freistehende Wanne 165 × 75 (Kopfende 74 zur Dusche, Rand 60) an der Westwand unter dem Fenster, Glasscheibe zur Dusche; Waschbecken 60 (85 | 60 | 81) an der Nordwand, darüber der
 Spiegel 80 × 85 im Holzrahmen ab 117; Tür 81. Standpunkte schräg, von oben und
 von der Tür (auf Dusche und Wanne).
 
