@@ -57,3 +57,22 @@ test('kueche: Schräg in Masse/Gerendert leaves out the wall planes in front of 
   await p.waitForFunction(() => window.__kueche?.ready === true);
   expect((await shown()).length, 'from inside nothing is cut').toBe(6);
 });
+
+test('kueche: Schräg in Masse/Gerendert cuts the Wandlampen with their wall, those on the kept walls stay (#122)', async ({ page: p }) => {
+  await p.goto('/kueche.html?cam=4.6,4.4,3.6&at=1.1,1.1,0.8&look=wire');
+  await p.waitForFunction(() => window.__kueche?.ready === true);
+  const all = await p.evaluate(() => window.__kueche.visibleBox('Kueche_Wandlampen'));    // wire: nothing cut
+  expect(all, 'the page has Wandlampen').not.toBeNull();
+  for (const look of ['mass', 'full']) {
+    await p.goto(`/kueche.html?cam=4.6,4.4,3.6&at=1.1,1.1,0.8&look=${look}`);
+    await p.waitForFunction(() => window.__kueche?.ready === true);
+    const cut = await p.evaluate(() => window.__kueche.visibleBox('Kueche_Wandlampen'));
+    expect(cut, `lamps on the kept walls stay in ${look}`).not.toBeNull();
+    // a lamp's rosette sits on its wall: none on the camera-side north wall (y 3.225) is drawn ...
+    expect(cut.max[1], `no lamp on the north wall in ${look}`).toBeLessThan(all.max[1] - 0.1);
+    // ... the lamps on the kept west and south walls are drawn whole
+    expect(cut.min[0], `the west wall keeps its lamps in ${look}`).toBeLessThan(all.min[0] + 0.01);
+    expect(cut.min[1], `the south wall keeps its lamps in ${look}`).toBeLessThan(all.min[1] + 0.01);
+    expect(cut.max[0], `the south lamps are whole in ${look}`).toBeGreaterThan(all.max[0] - 0.01);
+  }
+});

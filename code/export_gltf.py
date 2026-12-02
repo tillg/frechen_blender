@@ -197,6 +197,8 @@ def export(path, bp=None):
             "vorlagen_walls": [name for (_, name) in bp.geo if name.endswith(house_core.PLAN["wall_suffix"])
                                or name in house_core.PLAN["wall_objects"]],
         })
+    if bp.wall_lights and not bp.garden:                     # a sub-model page: the viewer cuts a lamp with its wall (#122)
+        extras["wall_lights"] = jsonable(bp.wall_lights)
     if bp.dims:
         extras["dims"] = jsonable(bp.dims)
     if bp.room_dims:                                         # the house's room dimensions (web/src/roomdims.js, #68)

@@ -263,6 +263,7 @@ def test_kueche_export(tmp_path):
     house_core.build()
     ex = g["scenes"][0]["extras"]
     assert len(ex["dims"]) == len(bp.dims) and "tour" not in ex and not ex.get("fires")
+    assert len(ex["wall_lights"]) == len(bp.wall_lights) == 10      # the viewer cuts a lamp with its wall (#122)
 
 
 def test_gaeste_wc_export(tmp_path):

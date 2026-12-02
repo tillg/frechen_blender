@@ -194,6 +194,30 @@ export async function startSubmodel(cfg) {
     pieces.push({ m, all: Array.from({ length: n }, (_, i) => at(i)), tris, swing, loose, own, lo: [Math.min(...tris.map((t) => t.lo[0])), Math.min(...tris.map((t) => t.lo[1]))],
       hi: [Math.max(...tris.map((t) => t.hi[0])), Math.max(...tris.map((t) => t.hi[1]))] });
   }
+  // Wandlampen (#122): a lamp hangs on a wall by its rosette and has no triangle wholly beyond the wall, so it goes with
+  // its wall as a whole. The core puts a lamp's light 0.5 out of the wall along its facing (house_core.WALL_LIGHTS): the
+  // wall point is that light moved back 0.5 along the axis that lands it on a plane of the room box (within 3 cm).
+  const lamps = [];
+  for (const [lx, ly, lz] of bp.extras.wall_lights ?? []) {
+    const mount = [[0, 1], [0, -1], [1, 1], [1, -1]].map(([a, f]) => ({ a, f, at: (a ? ly : lx) - 0.5 * f }))
+      .find((q) => roomBox[q.a] && [0, 1].some((side) => Math.abs(q.at - roomBox[q.a][side]) < 0.03));
+    if (mount) lamps.push({ ...mount, side: Math.abs(mount.at - roomBox[mount.a][0]) < 0.03 ? 0 : 1, c: [lx, ly, lz], hidden: false });
+  }
+  const lampPieces = [];
+  for (const m of meshes) {
+    const own = m.parent && m.parent !== bp.root ? m.parent : m;
+    if (!lamps.length || !(own.name.endsWith('Wandlampen') || m.name.endsWith('Wandlampen'))) continue;
+    const pos = m.geometry.attributes.position, index = m.geometry.index, v = new THREE.Vector3(), c = [0, 0, 0];
+    const n = index ? index.count : pos.count, at = (i) => (index ? index.getX(i) : i);
+    const tris = [];
+    for (let i = 0; i < n; i += 3) {
+      c.fill(0);
+      for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, at(i + k)).applyMatrix4(m.matrixWorld); c[0] += v.x / 3; c[1] -= v.z / 3; c[2] += v.y / 3; }
+      tris.push({ i, lamp: lamps.find((l) => Math.abs(c[2] - l.c[2]) < 0.2 && Math.abs(c[1 - l.a] - l.c[1 - l.a]) < 0.1
+        && (c[l.a] - l.at) * l.f > -0.01 && (c[l.a] - l.at) * l.f < 0.3) });
+    }
+    lampPieces.push({ m, own, all: Array.from({ length: n }, (_, i) => at(i)), tris });
+  }
   let sides = [0, 0];                                         // per axis: -1 camera below the room, 1 above, 0 within
   function applyCut() {
     const want = look === 'wire' || !roomBox[0] || !roomBox[1] ? [0, 0] : [0, 1].map((a) => {
@@ -205,6 +229,8 @@ export async function startSubmodel(cfg) {
       const a = w.userData.axis, s = want[a], face = w.userData.at;
       w.visible = !((s < 0 && face <= roomBox[a][0] + SLACK) || (s > 0 && face >= roomBox[a][1] - SLACK));
     }
+    for (const l of lamps) l.hidden = (want[l.a] < 0 && l.side === 0) || (want[l.a] > 0 && l.side === 1);
+    for (const p of lampPieces) p.m.geometry.setIndex(p.tris.filter((t) => !t.lamp?.hidden).flatMap((t) => [t.i, t.i + 1, t.i + 2].map((i) => p.all[i])));
     for (const p of pieces) {
       const beyond = (lo, hi) => want.some((s, a) => (s < 0 && hi[a] <= room[a][0] + SLACK) || (s > 0 && lo[a] >= room[a][1] - SLACK));
       if (p.loose) continue;
@@ -218,13 +244,13 @@ export async function startSubmodel(cfg) {
   function visibleBox(name, beyondCamera = false) {
     const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], v = new THREE.Vector3(), c = [camera.position.x, -camera.position.z];
     let count = 0;
-    for (const p of pieces) {
+    for (const p of [...pieces, ...lampPieces]) {
       if (!(p.own.name === name || p.m.name === name) || p.swing) continue;
       const pos = p.m.geometry.attributes.position, idx = p.m.geometry.index;
       for (let i = 0; i < idx.count; i += 3) {
         const t = [0, 1, 2].map((k) => { v.fromBufferAttribute(pos, idx.getX(i + k)).applyMatrix4(p.m.matrixWorld);
           [v.x, -v.z, v.y].forEach((x, d) => { lo[d] = Math.min(lo[d], x); hi[d] = Math.max(hi[d], x); }); return [v.x, -v.z]; });
-        if (!p.loose && [0, 1].some((a) => (c[a] < room[a][0] && t.every((q) => q[a] <= room[a][0] + SLACK)) || (c[a] > room[a][1] && t.every((q) => q[a] >= room[a][1] - SLACK)))) count++;
+        if (!p.loose && [0, 1].some((a) => roomBox[a] && ((c[a] < roomBox[a][0] && t.every((q) => q[a] <= roomBox[a][0] + SLACK)) || (c[a] > roomBox[a][1] && t.every((q) => q[a] >= roomBox[a][1] - SLACK))))) count++;
       }
     }
     return lo[0] === Infinity ? null : { min: lo, max: hi, beyond: count };
