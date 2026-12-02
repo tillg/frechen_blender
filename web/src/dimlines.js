@@ -22,3 +22,22 @@ export function dimLabel(text, cls = 'dim') {
   div.textContent = text;
   return div;
 }
+
+// Keeps the labels of a sub-model page clear of the menu (#116): after the labels are drawn, a label (element) that
+// lies under one of the blocker boxes (elements: toolbar, title box) is moved down below it when that is at most
+// MAX_SHIFT px, otherwise hidden. Runs every frame, so it follows the camera.
+const MAX_SHIFT = 60;
+export function clearOfBlockers(elements, blockers) {
+  for (const e of elements) { e.style.translate = ''; e.style.visibility = ''; }
+  const boxes = blockers.map((b) => b.getBoundingClientRect());
+  const rects = elements.map((e) => (e.style.display === 'none' ? null : e.getBoundingClientRect()));
+  elements.forEach((e, i) => {
+    let r = rects[i], dy = 0;
+    for (const b of boxes) {
+      if (!r || r.left >= b.right || b.left >= r.right || r.top + dy >= b.bottom || b.top >= r.bottom + dy) continue;
+      dy = b.bottom + 2 - r.top;
+    }
+    if (dy > MAX_SHIFT) e.style.visibility = 'hidden';
+    else if (dy) e.style.translate = `0 ${dy}px`;
+  });
+}

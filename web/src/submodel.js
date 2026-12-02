@@ -7,7 +7,7 @@ import { uniform } from 'three/tsl';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { loadBlueprint } from './blueprint.js';
-import { DIM_COLOR, dimLabel, dimSegments } from './dimlines.js';
+import { DIM_COLOR, clearOfBlockers, dimLabel, dimSegments } from './dimlines.js';
 import { createFire } from './fire.js';
 import { INK } from './ink.js';
 import { makeMaterials, roomEnvironment, setReflections, updateStage } from './materials.js';
@@ -50,6 +50,12 @@ export async function startSubmodel(cfg) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xf3efe6);
   const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.05, 100);
+  // the picture sits below the toolbar: the camera's view is the window minus the band the toolbar takes at the top (#116)
+  function fit() {
+    const w = window.innerWidth, h = window.innerHeight, band = Math.min(Math.round(tb.tools.getBoundingClientRect().bottom + 6), h / 2);
+    camera.aspect = w / (h - band);
+    camera.setViewOffset(w, h - band, 0, -band, w, h);
+  }
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
 
@@ -243,11 +249,12 @@ export async function startSubmodel(cfg) {
 
   // dimension lines from the core, with end ticks and a label at the middle
   const dimMat = new THREE.LineBasicNodeMaterial({ color: DIM_COLOR });
-  const dimPos = [];
+  const dimPos = [], dimEls = [];
   for (const [p0, p1, text] of bp.extras.dims) {
     const a = yup(p0), b = yup(p1);
     dimPos.push(...dimSegments(a, b));
     const label = new CSS2DObject(dimLabel(text));
+    dimEls.push(label.element);
     label.position.copy(a.clone().add(b).multiplyScalar(0.5));
     scene.add(label);
     if (a.y !== b.y) heights.push(label);
@@ -290,11 +297,12 @@ export async function startSubmodel(cfg) {
     saveView();
   });
   window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
+    fit();
     renderer.setSize(window.innerWidth, window.innerHeight);
     labels.setSize(window.innerWidth, window.innerHeight);
   });
+  fit();
+  new ResizeObserver(fit).observe(tb.tools);
   await renderer.init();
   setReflections(mats, roomEnvironment(renderer));                 // metals reflect a neutral room, not black
   let t0;
@@ -310,6 +318,7 @@ export async function startSubmodel(cfg) {
     }
     renderer.render(scene, camera);
     labels.render(scene, camera);
+    clearOfBlockers(dimEls, [tb.tools, document.querySelector('.fl-title')]);
   });
   if (import.meta.env.DEV) window[cfg.hook] = { ready: true, view, setLook, visibleBox, cut: () => sides, wallsShown: () => walls.filter((w) => w.visible).map((w) => [w.userData.axis, w.userData.at]), look: () => look, edges, dims: bp.extras.dims.length,
     textures: () => textures,                                                  // image textures loaded

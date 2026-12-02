@@ -171,7 +171,11 @@ export function createToolbar(cfg) {
   tools.append(model.field, level.field, spot.field, el('span', { className: 'fl-sep' }), sun, ...flagSlots, reset);
   document.body.append(tools);
   // narrow screens wrap the toolbar (ui.css); the title box sits below it
-  const place = () => document.documentElement.style.setProperty('--tools-bottom', `${tools.getBoundingClientRect().bottom}px`);
+  const place = () => {                                       // --tools-left: the title box stops short of the toolbar (wide screens)
+    const r = tools.getBoundingClientRect(), st = document.documentElement.style;
+    st.setProperty('--tools-bottom', `${r.bottom}px`);
+    st.setProperty('--tools-left', `${r.left}px`);
+  };
   new ResizeObserver(place).observe(tools);
   place();
 
