@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="972" height="1682" viewBox="0 0 972 1682">
+<rect width="100%" height="100%" fill="#fff"/>
+<g transform="translate(0 34)">
+<text x="10" y="-10" font-size="17" font-weight="bold" font-family="Helvetica, Arial">Küche v3e – Nachtreffen mit Alex: Wamsler an der Flurwand, Kochfeld mittig, Bauernschrank 75 %, Tisch wie bisher</text>
+<rect x="91.0" y="48.1" width="49.7" height="761.9" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="91.0" y="760.2" width="845.0" height="49.8" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="91.0" y="48.1" width="449.0" height="60.0" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="643.2" y="48.1" width="292.8" height="60.0" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="834.8" y="745.2" width="59.9" height="15.0" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="834.8" y="108.1" width="59.9" height="349.3" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="140.6" y="362.4" width="326.2" height="10.8" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="436.8" y="288.1" width="30.0" height="74.3" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="436.8" y="108.1" width="30.0" height="72.0" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="267.7" y="763.8" width="107.9" height="42.6" fill="#cfeefc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="602.2" y="763.8" width="155.9" height="42.6" fill="#cfeefc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="321.6" y="834.0" font-size="10" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Fenster</text>
+<text x="680.4" y="834.0" font-size="10" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Terrassentür</text>
+<rect x="795.2" y="108.1" width="39.4" height="35.9" fill="#eee" fill-opacity="1" stroke="#333" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="814.8" y="128.4" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Abzug</text>
+<rect x="466.8" y="108.1" width="61.4" height="66.2" fill="#5d7a99" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="498.0" y="144.0" font-size="9" text-anchor="middle" fill="#fff" font-weight="normal" font-family="Helvetica, Arial">Besen</text>
+<text x="42.0" y="450.0" font-size="13" text-anchor="middle" fill="#666" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 42.0 450.0)">Heizraum</text>
+<text x="924.0" y="600.0" font-size="13" text-anchor="middle" fill="#666" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 924.0 600.0)">Stube</text>
+<text x="348.0" y="24.0" font-size="13" text-anchor="middle" fill="#666" font-weight="normal" font-family="Helvetica, Arial">Flur</text>
+<text x="516.0" y="870.0" font-size="13" text-anchor="middle" fill="#666" font-weight="normal" font-family="Helvetica, Arial">Terrasse</text>
+<line x1="540.0" y1="108.1" x2="540.0" y2="211.3" stroke="#333" stroke-width="3"/>
+<path d="M643.2,108.1 A103.2,103.2 0 0 1 540.0,211.3" fill="none" stroke="#333" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="594.0" y="78.0" font-size="10" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Küchentür</text>
+<line x1="475.8" y1="288.1" x2="475.8" y2="396.1" stroke="#333" stroke-width="3"/>
+<path d="M466.8,180.1 A108.0,108.0 0 0 1 475.8,396.1" fill="none" stroke="#333" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="510.0" y="216.0" font-size="10" text-anchor="start" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Speistür</text>
+<rect x="140.9" y="108.4" width="295.7" height="71.8" fill="#c8a46e" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="140.9" y="290.4" width="295.7" height="71.8" fill="#c8a46e" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="288.0" y="240.0" font-size="14" text-anchor="middle" fill="#000" font-weight="bold" font-family="Helvetica, Arial">Speis</text>
+<rect x="140.6" y="688.2" width="72.0" height="72.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="176.6" y="727.8" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Ecke</text>
+<rect x="140.6" y="620.7" width="72.0" height="67.5" fill="#e8f2e8" fill-opacity="1" stroke="#1a8a3a" stroke-width="2.5"/>
+<text x="176.6" y="658.1" font-size="9" text-anchor="middle" fill="#1a8a3a" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 176.6 658.1)">Auszüge 56.2</text>
+<rect x="140.6" y="445.2" width="72.0" height="67.5" fill="#e8f2e8" fill-opacity="1" stroke="#1a8a3a" stroke-width="2.5"/>
+<text x="176.6" y="482.6" font-size="9" text-anchor="middle" fill="#1a8a3a" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 176.6 482.6)">Auszüge 56.2</text>
+<rect x="140.6" y="512.7" width="72.0" height="108.0" fill="#e8f2e8" fill-opacity="1" stroke="#1a8a3a" stroke-width="2.5"/>
+<rect x="140.6" y="373.2" width="72.0" height="72.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="176.6" y="412.8" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Ecke</text>
+<rect x="212.6" y="688.2" width="73.0" height="72.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="249.1" y="727.8" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">GS 60</text>
+<rect x="285.6" y="688.2" width="72.0" height="72.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="357.6" y="688.2" width="71.0" height="72.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="393.1" y="727.8" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Auszüge</text>
+<rect x="294.1" y="694.8" width="55.2" height="55.2" fill="#c9ced3" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="321.7" y="726.0" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Spüle</text>
+<rect x="147.8" y="514.5" width="62.4" height="104.4" fill="#222" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="164.6" y="566.7" font-size="16" text-anchor="middle" fill="#fff" font-weight="bold" font-family="Helvetica, Arial">K</text>
+<text x="191.0" y="566.7" font-size="9" text-anchor="middle" fill="#fff" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 191.0 566.7)">Kochfeld 90</text>
+<line x1="222.2" y1="620.7" x2="222.2" y2="512.7" stroke="#c00" stroke-width="1"/><line x1="219.2" y1="623.7" x2="225.2" y2="617.7" stroke="#c00" stroke-width="1"/><line x1="219.2" y1="515.7" x2="225.2" y2="509.7" stroke="#c00" stroke-width="1"/><text x="218.2" y="566.7" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 218.2 566.7)">90</text>
+<line x1="222.2" y1="512.7" x2="222.2" y2="445.2" stroke="#c00" stroke-width="1"/><line x1="219.2" y1="515.7" x2="225.2" y2="509.7" stroke="#c00" stroke-width="1"/><line x1="219.2" y1="448.2" x2="225.2" y2="442.2" stroke="#c00" stroke-width="1"/><text x="218.2" y="478.9" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 218.2 478.9)">56.2</text>
+<line x1="222.2" y1="688.2" x2="222.2" y2="620.7" stroke="#c00" stroke-width="1"/><line x1="219.2" y1="691.2" x2="225.2" y2="685.2" stroke="#c00" stroke-width="1"/><line x1="219.2" y1="623.7" x2="225.2" y2="617.7" stroke="#c00" stroke-width="1"/><text x="218.2" y="654.5" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 218.2 654.5)">56.2</text>
+<rect x="671.2" y="108.1" width="96.0" height="72.0" fill="#3a3a3a" fill-opacity="1" stroke="#1a8a3a" stroke-width="2.5"/>
+<rect x="678.4" y="129.7" width="81.6" height="43.2" fill="#555" fill-opacity="1" stroke="#777" stroke-width="1"/>
+<text x="719.2" y="141.7" font-size="16" text-anchor="middle" fill="#fff" font-weight="bold" font-family="Helvetica, Arial">W</text>
+<text x="719.2" y="163.3" font-size="9" text-anchor="middle" fill="#fff" font-weight="normal" font-family="Helvetica, Arial">Wamsler</text>
+<circle cx="750.4" cy="129.7" r="7.2" fill="#777" stroke="#222" stroke-width="1"/>
+<line x1="757.6" y1="129.7" x2="795.2" y2="129.7" stroke="#222" stroke-width="6"/>
+<text x="776.4" y="117.7" font-size="8" text-anchor="middle" fill="#222" font-weight="normal" font-family="Helvetica, Arial">Rauchrohr</text>
+<line x1="671.2" y1="192.1" x2="767.2" y2="192.1" stroke="#c00" stroke-width="1"/><line x1="668.2" y1="195.1" x2="674.2" y2="189.1" stroke="#c00" stroke-width="1"/><line x1="764.2" y1="195.1" x2="770.2" y2="189.1" stroke="#c00" stroke-width="1"/><text x="719.2" y="188.1" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial">80</text>
+<line x1="643.2" y1="138.1" x2="671.2" y2="138.1" stroke="#c00" stroke-width="1"/><line x1="640.2" y1="141.1" x2="646.2" y2="135.1" stroke="#c00" stroke-width="1"/><line x1="668.2" y1="141.1" x2="674.2" y2="135.1" stroke="#c00" stroke-width="1"/><text x="657.2" y="134.1" font-size="8" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial"></text>
+<text x="668.8" y="132.1" font-size="8" text-anchor="end" fill="#c00" font-weight="normal" font-family="Helvetica, Arial">23.4</text>
+<line x1="767.2" y1="138.1" x2="795.2" y2="138.1" stroke="#c00" stroke-width="1"/><line x1="764.2" y1="141.1" x2="770.2" y2="135.1" stroke="#c00" stroke-width="1"/><line x1="792.2" y1="141.1" x2="798.2" y2="135.1" stroke="#c00" stroke-width="1"/><text x="781.2" y="134.1" font-size="8" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial"></text>
+<text x="769.6" y="132.1" font-size="8" text-anchor="start" fill="#c00" font-weight="normal" font-family="Helvetica, Arial">23.3</text>
+<rect x="212.6" y="373.2" width="72.0" height="72.0" fill="#d8d4cc" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<text x="248.6" y="412.8" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Unterschrank</text>
+<rect x="284.6" y="373.2" width="72.0" height="72.0" fill="#5d7a99" fill-opacity="1" stroke="#1a8a3a" stroke-width="2.5"/>
+<rect x="356.6" y="373.2" width="72.0" height="72.0" fill="#5d7a99" fill-opacity="1" stroke="#1a8a3a" stroke-width="2.5"/>
+<text x="320.6" y="402.0" font-size="16" text-anchor="middle" fill="#fff" font-weight="bold" font-family="Helvetica, Arial">S</text>
+<text x="320.6" y="427.2" font-size="9" text-anchor="middle" fill="#fff" font-weight="normal" font-family="Helvetica, Arial">240, Ofen</text>
+<text x="392.6" y="402.0" font-size="16" text-anchor="middle" fill="#fff" font-weight="bold" font-family="Helvetica, Arial">K</text>
+<text x="392.6" y="427.2" font-size="9" text-anchor="middle" fill="#fff" font-weight="normal" font-family="Helvetica, Arial">180 + Schr.</text>
+<line x1="284.6" y1="457.2" x2="356.6" y2="457.2" stroke="#c00" stroke-width="1"/><line x1="281.6" y1="460.2" x2="287.6" y2="454.2" stroke="#c00" stroke-width="1"/><line x1="353.6" y1="460.2" x2="359.6" y2="454.2" stroke="#c00" stroke-width="1"/><text x="320.6" y="453.2" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial">60</text>
+<line x1="356.6" y1="457.2" x2="428.6" y2="457.2" stroke="#c00" stroke-width="1"/><line x1="353.6" y1="460.2" x2="359.6" y2="454.2" stroke="#c00" stroke-width="1"/><line x1="425.6" y1="460.2" x2="431.6" y2="454.2" stroke="#c00" stroke-width="1"/><text x="392.6" y="453.2" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial">60</text>
+<line x1="212.6" y1="480.0" x2="428.6" y2="480.0" stroke="#c00" stroke-width="1"/><line x1="209.6" y1="483.0" x2="215.6" y2="477.0" stroke="#c00" stroke-width="1"/><line x1="425.6" y1="483.0" x2="431.6" y2="477.0" stroke="#c00" stroke-width="1"/><text x="320.6" y="476.0" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial">innen 180</text>
+<line x1="324.0" y1="688.2" x2="324.0" y2="445.2" stroke="#c00" stroke-width="1"/><line x1="321.0" y1="691.2" x2="327.0" y2="685.2" stroke="#c00" stroke-width="1"/><line x1="321.0" y1="448.2" x2="327.0" y2="442.2" stroke="#c00" stroke-width="1"/><text x="320.0" y="566.7" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 320.0 566.7)">innen 202.5</text>
+<text x="354.0" y="636.0" font-size="15" text-anchor="middle" fill="#000" font-weight="bold" font-family="Helvetica, Arial">Küche (U)</text>
+<rect x="762.6" y="260.0" width="72.0" height="189.0" fill="#c8a46e" fill-opacity="1" stroke="#1a8a3a" stroke-width="2.5"/>
+<text x="804.6" y="354.5" font-size="12" text-anchor="middle" fill="#000" font-weight="bold" font-family="Helvetica, Arial" transform="rotate(-90 804.6 354.5)">Bauernschrank</text>
+<text x="783.0" y="354.5" font-size="9" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 783.0 354.5)">157.5 × 60, 225 hoch</text>
+<line x1="750.6" y1="457.4" x2="750.6" y2="449.0" stroke="#c00" stroke-width="1"/><line x1="747.6" y1="460.4" x2="753.6" y2="454.4" stroke="#c00" stroke-width="1"/><line x1="747.6" y1="452.0" x2="753.6" y2="446.0" stroke="#c00" stroke-width="1"/><text x="746.6" y="453.2" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 746.6 453.2)">7</text>
+<line x1="750.6" y1="260.0" x2="750.6" y2="144.0" stroke="#c00" stroke-width="1"/><line x1="747.6" y1="263.0" x2="753.6" y2="257.0" stroke="#c00" stroke-width="1"/><line x1="747.6" y1="147.0" x2="753.6" y2="141.0" stroke="#c00" stroke-width="1"/><text x="746.6" y="202.0" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 746.6 202.0)">96.7</text>
+<line x1="768.6" y1="260.0" x2="768.6" y2="180.1" stroke="#c00" stroke-width="1"/><line x1="765.6" y1="263.0" x2="771.6" y2="257.0" stroke="#c00" stroke-width="1"/><line x1="765.6" y1="183.1" x2="771.6" y2="177.1" stroke="#c00" stroke-width="1"/><text x="764.6" y="220.1" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 764.6 220.1)">66.6</text>
+<rect x="762.6" y="206.2" width="72.0" height="189.0" fill="none" fill-opacity="1" stroke="#c00" stroke-width="1.2" stroke-dasharray="5 4"/>
+<rect x="545.4" y="610.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="545.4" y="472.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="617.4" y="610.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="617.4" y="472.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="689.4" y="610.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="689.4" y="472.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="472.2" y="541.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="762.6" y="541.5" width="50.4" height="50.4" fill="#efe7da" fill-opacity="1" stroke="#555" stroke-width="1"/>
+<rect x="522.6" y="522.9" width="240.0" height="87.6" fill="#e9dcc6" fill-opacity="1" stroke="#8a6a45" stroke-width="1.5"/>
+<text x="642.6" y="571.5" font-size="11" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Esstisch 200 × 73</text>
+<line x1="428.6" y1="452.7" x2="472.2" y2="452.7" stroke="#c00" stroke-width="1"/><line x1="425.6" y1="455.7" x2="431.6" y2="449.7" stroke="#c00" stroke-width="1"/><line x1="469.2" y1="455.7" x2="475.2" y2="449.7" stroke="#c00" stroke-width="1"/><text x="450.4" y="448.7" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial">36.3</text>
+<line x1="813.0" y1="530.7" x2="834.8" y2="530.7" stroke="#c00" stroke-width="1"/><line x1="810.0" y1="533.7" x2="816.0" y2="527.7" stroke="#c00" stroke-width="1"/><line x1="831.8" y1="533.7" x2="837.8" y2="527.7" stroke="#c00" stroke-width="1"/><text x="823.9" y="526.7" font-size="8" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial"></text>
+<text x="816.0" y="523.5" font-size="8" text-anchor="start" fill="#c00" font-weight="normal" font-family="Helvetica, Arial">18.2</text>
+<line x1="714.6" y1="472.5" x2="714.6" y2="449.0" stroke="#c00" stroke-width="1"/><line x1="711.6" y1="475.5" x2="717.6" y2="469.5" stroke="#c00" stroke-width="1"/><line x1="711.6" y1="452.0" x2="717.6" y2="446.0" stroke="#c00" stroke-width="1"/><text x="710.6" y="460.8" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 710.6 460.8)">19.6</text>
+<circle cx="176.6" cy="373.2" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<circle cx="248.6" cy="373.2" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<circle cx="320.6" cy="373.2" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<path d="M311.6,364.2 L329.6,382.2 M311.6,382.2 L329.6,364.2" stroke="#c00" stroke-width="2"/>
+<circle cx="392.6" cy="373.2" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<path d="M383.6,364.2 L401.6,382.2 M383.6,382.2 L401.6,364.2" stroke="#c00" stroke-width="2"/>
+<circle cx="834.8" cy="405.2" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<path d="M825.8,396.2 L843.8,414.2 M825.8,414.2 L843.8,396.2" stroke="#c00" stroke-width="2"/>
+<circle cx="834.8" cy="300.7" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<path d="M825.8,291.7 L843.8,309.7 M825.8,309.7 L843.8,291.7" stroke="#c00" stroke-width="2"/>
+<circle cx="834.8" cy="196.2" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<circle cx="140.6" cy="711.8" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<circle cx="140.6" cy="630.0" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<path d="M131.6,621.0 L149.6,639.0 M131.6,639.0 L149.6,621.0" stroke="#c00" stroke-width="2"/>
+<circle cx="140.6" cy="506.4" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<path d="M131.6,497.4 L149.6,515.4 M131.6,515.4 L149.6,497.4" stroke="#c00" stroke-width="2"/>
+<circle cx="140.6" cy="421.6" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<circle cx="140.6" cy="636.3" r="7.2" fill="#f2c200" stroke="#1a8a3a" stroke-width="2"/>
+<circle cx="140.6" cy="497.1" r="7.2" fill="#f2c200" stroke="#1a8a3a" stroke-width="2"/>
+<circle cx="703.2" cy="108.1" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<text x="703.2" y="91.3" font-size="12" text-anchor="middle" fill="#c00" font-weight="bold" font-family="Helvetica, Arial">⑥</text>
+<circle cx="241.2" cy="760.2" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<circle cx="402.1" cy="760.2" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<circle cx="488.9" cy="760.2" r="7.2" fill="#f2c200" stroke="#333" stroke-width="1"/>
+<text x="720.0" y="678.0" font-size="15" text-anchor="middle" fill="#000" font-weight="bold" font-family="Helvetica, Arial">Essen</text>
+<text x="962" y="16" font-size="12" text-anchor="end" font-family="Helvetica, Arial">N ↑   1 m = 120 px</text>
+</g>
+<text x="140.6" y="995.6" font-size="13" text-anchor="start" fill="#000" font-weight="bold" font-family="Helvetica, Arial">Ansicht Nordzeile (von Süden)</text>
+<rect x="120.0" y="1010.0" width="360.0" height="288.0" fill="#f4f2ee" stroke="#999" stroke-width="1"/>
+<rect x="120.0" y="1298.0" width="360.0" height="4.8" fill="#666" stroke="#666" stroke-width="1"/>
+<rect x="140.6" y="1194.8" width="144.0" height="91.2" fill="#5d7a99" stroke="#333" stroke-width="1"/>
+<rect x="140.6" y="1190.0" width="144.0" height="4.8" fill="#d8d4cc" stroke="#333" stroke-width="1"/>
+<rect x="140.6" y="1286.0" width="144.0" height="12.0" fill="#333" stroke="#333" stroke-width="1"/>
+<rect x="284.6" y="1286.0" width="72.0" height="12.0" fill="#333" stroke="#333" stroke-width="1"/>
+<rect x="284.6" y="1010.0" width="72.0" height="276.0" fill="#5d7a99" stroke="#1a8a3a" stroke-width="2.5"/>
+<rect x="356.6" y="1286.0" width="72.0" height="12.0" fill="#333" stroke="#333" stroke-width="1"/>
+<rect x="356.6" y="1010.0" width="72.0" height="276.0" fill="#5d7a99" stroke="#1a8a3a" stroke-width="2.5"/>
+<rect x="287.0" y="1184.6" width="67.2" height="101.4" fill="#5d7a99" stroke="#333" stroke-width="1"/>
+<rect x="287.0" y="1112.0" width="67.2" height="72.0" fill="#222" stroke="#333" stroke-width="1"/>
+<rect x="293.0" y="1124.0" width="55.2" height="2.4" fill="#aaa" stroke="#aaa" stroke-width="1"/>
+<rect x="287.0" y="1010.0" width="67.2" height="101.4" fill="#5d7a99" stroke="#333" stroke-width="1"/>
+<text x="320.6" y="1154.0" font-size="11" text-anchor="middle" fill="#fff" font-weight="normal" font-family="Helvetica, Arial">Ofen</text>
+<rect x="359.0" y="1082.6" width="67.2" height="203.4" fill="#5d7a99" stroke="#333" stroke-width="1"/>
+<text x="392.6" y="1184.0" font-size="10" text-anchor="middle" fill="#fff" font-weight="normal" font-family="Helvetica, Arial">Kühlschrank</text>
+<rect x="359.0" y="1010.0" width="67.2" height="71.4" fill="#5d7a99" stroke="#333" stroke-width="1"/>
+<text x="392.6" y="1050.8" font-size="10" text-anchor="middle" fill="#fff" font-weight="normal" font-family="Helvetica, Arial">Schrank</text>
+<text x="320.6" y="1052.0" font-size="16" text-anchor="middle" fill="#fff" font-weight="bold" font-family="Helvetica, Arial">S</text>
+<text x="392.6" y="1118.0" font-size="16" text-anchor="middle" fill="#fff" font-weight="bold" font-family="Helvetica, Arial">K</text>
+<line x1="438.2" y1="1298.0" x2="438.2" y2="1082.0" stroke="#c00" stroke-width="1"/><line x1="435.2" y1="1301.0" x2="441.2" y2="1295.0" stroke="#c00" stroke-width="1"/><line x1="435.2" y1="1085.0" x2="441.2" y2="1079.0" stroke="#c00" stroke-width="1"/><text x="434.2" y="1190.0" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 434.2 1190.0)">180</text>
+<line x1="438.2" y1="1082.0" x2="438.2" y2="1010.0" stroke="#c00" stroke-width="1"/><line x1="435.2" y1="1085.0" x2="441.2" y2="1079.0" stroke="#c00" stroke-width="1"/><line x1="435.2" y1="1013.0" x2="441.2" y2="1007.0" stroke="#c00" stroke-width="1"/><text x="434.2" y="1046.0" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 434.2 1046.0)">60</text>
+<line x1="277.4" y1="1184.0" x2="277.4" y2="1112.0" stroke="#c00" stroke-width="1"/><line x1="274.4" y1="1187.0" x2="280.4" y2="1181.0" stroke="#c00" stroke-width="1"/><line x1="274.4" y1="1115.0" x2="280.4" y2="1109.0" stroke="#c00" stroke-width="1"/><text x="273.4" y="1148.0" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 273.4 1148.0)">Ofen 60</text>
+<line x1="265.4" y1="1298.0" x2="265.4" y2="1184.0" stroke="#c00" stroke-width="1"/><line x1="262.4" y1="1301.0" x2="268.4" y2="1295.0" stroke="#c00" stroke-width="1"/><line x1="262.4" y1="1187.0" x2="268.4" y2="1181.0" stroke="#c00" stroke-width="1"/><text x="261.4" y="1241.0" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 261.4 1241.0)">95</text>
+<line x1="129.6" y1="1298.0" x2="129.6" y2="1010.0" stroke="#c00" stroke-width="1"/><line x1="126.6" y1="1301.0" x2="132.6" y2="1295.0" stroke="#c00" stroke-width="1"/><line x1="126.6" y1="1013.0" x2="132.6" y2="1007.0" stroke="#c00" stroke-width="1"/><text x="125.6" y="1154.0" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 125.6 1154.0)">Decke 240</text>
+<line x1="152.6" y1="1298.0" x2="152.6" y2="1190.0" stroke="#c00" stroke-width="1"/><line x1="149.6" y1="1301.0" x2="155.6" y2="1295.0" stroke="#c00" stroke-width="1"/><line x1="149.6" y1="1193.0" x2="155.6" y2="1187.0" stroke="#c00" stroke-width="1"/><text x="148.6" y="1244.0" font-size="10" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 148.6 1244.0)">90</text>
+<circle cx="176.6" cy="1094.0" r="7" fill="#f2c200" stroke="#333"/>
+<circle cx="248.6" cy="1094.0" r="7" fill="#f2c200" stroke="#333"/>
+<circle cx="320.6" cy="1094.0" r="7" fill="#f2c200" stroke="#333"/>
+<path d="M311.6,1085.0 L329.6,1103.0 M311.6,1103.0 L329.6,1085.0" stroke="#c00" stroke-width="2"/>
+<circle cx="392.6" cy="1094.0" r="7" fill="#f2c200" stroke="#333"/>
+<path d="M383.6,1085.0 L401.6,1103.0 M383.6,1103.0 L401.6,1085.0" stroke="#c00" stroke-width="2"/>
+<text x="14" y="1368" font-size="15" font-weight="bold" fill="#000" font-family="Helvetica, Arial">Vorschlag v3e (Nachtreffen mit Alex, 2026-12-02), neu grün umrandet, Bestand rot gestrichelt:</text>
+<text x="14" y="1390" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">• Nordzeile: vom Westen Ecke + 1 Unterschrank, dann S = Hochschrank 60 bis zur Decke (240), Backofen auf Brusthöhe</text>
+<text x="14" y="1412" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">   (95–155), und K = Kühlschrank 180 hoch mit Schrank darüber bis zur Decke, 60 breit. Fronten RAL 5014.</text>
+<text x="14" y="1434" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">• Westzeile: Kochfeld K 90 in der Mitte, beidseits Auszüge 56.2 bis zu den Ecken. Unterbau-Backofen entfällt (Ofen in S).</text>
+<text x="14" y="1456" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">• Wamsler W 80 × 60 × 85 an der Flurwand, mittig zwischen Küchentür und Abzug (je 23.4 cm), Feuer rechts, Rauchrohr in den Abzug.</text>
+<text x="14" y="1478" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">• Bauernschrank 157.5 breit (75 %), 60 tief, 225 hoch an der Stubenwand, Südende wie bisher (7 cm vor dem</text>
+<text x="14" y="1500" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">   Durchgang); nach Norden 66.6 cm bis zur Wamsler-Front-Linie, 96.7 cm bis zum Abzug.</text>
+<text x="14" y="1522" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">• Esstisch wie bisher: 200 × 73 quer (Ost–West) auf der U-Achse, 8 Stühle; die Stühle stehen seitlich neben dem Bauernschrank (Lehne Nord 19.6 cm südlich seines Endes).</text>
+<text x="14" y="1544" font-size="15" font-weight="bold" fill="#000" font-family="Helvetica, Arial">Offen:</text>
+<text x="14" y="1566" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">② Wamsler: Rauchrohr in den Abzug (wie beim alten Wamsler) – passt das? Muldenlüfter wieder im Kochfeld?</text>
+<text x="14" y="1588" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">③ Wandlampen: Heizraumwand die 2 inneren wieder je 13 cm neben dem Kochfeld (grün, ~4 cm verschoben), die 2 äußeren bleiben;</text>
+<text x="14" y="1610" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">   Stubenwand: die 2 hinter dem Bauernschrank weg, die nördliche (y 5.11) bleibt frei; Trockenwand die 2 vor S/K weg.</text>
+<text x="14" y="1632" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">④ S und K je 60 im heutigen Zeilenende – oder Zeile verlängern (70er Kühlschrank)?</text>
+<text x="14" y="1654" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">⑤ Speistür: frei (der Tisch steht wieder südlich ihres Schwenkbereichs).</text>
+<text x="14" y="1676" font-size="13" font-weight="normal" fill="#333" font-family="Helvetica, Arial">⑥ Wandlampe 7 an der Flurwand hängt jetzt über dem Wamsler (1,70, Rauchrohr bei 1,45): lassen, versetzen oder weg?</text>
+</svg>
