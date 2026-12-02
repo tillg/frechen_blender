@@ -3,8 +3,9 @@
 The film lives on YouTube, not in the repo (issue #80). `just film-publish` uploads it (unlisted)
 and points the README's film link at the upload with set_link().
 
-A film is titled "Frechenlehen – Rundgang <date> <version name>" (issue #126): the version is the newest plan
-version (versionen/versionen.json) up to the film's date; the second film of a title gets " #2", and so on.
+A film is titled "Frechenlehen – Rundgang <version id> <version name>" (issue #126): the version is the newest plan
+version (versionen/versionen.json) up to the film's date (none: the date); the second film of a version gets
+" #2", and so on.
 
 CLI:  film_release.py link <readme> <url>
       film_release.py title <date> <versionen.json>   (the title of a new film; asks yt for the existing ones)
@@ -30,9 +31,11 @@ YT = Path.home() / ".claude/skills/youtube/yt"
 def title(film_date, versions, existing):
     """YouTube title of the film of film_date; existing = titles already on the channel (others are ignored)."""
     ok = [v for v in versions if v["id"] <= film_date]
-    base = PREFIX + film_date
     if ok:
-        base += " " + max(ok, key=lambda v: v["id"])["name"]
+        v = max(ok, key=lambda v: v["id"])
+        base = f"{PREFIX}{v['id']} {v['name']}"
+    else:
+        base = PREFIX + film_date
     n = sum(t == base or re.fullmatch(re.escape(base) + r" #\d+", t) is not None for t in existing)
     return f"{base} #{n + 1}" if n else base
 

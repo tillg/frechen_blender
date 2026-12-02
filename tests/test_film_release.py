@@ -39,8 +39,8 @@ PRE = "Frechenlehen – Rundgang "
 
 def test_title_names_the_newest_version_up_to_the_film_date():
     assert film_release.title("2026-11-27", VERSIONS, []) == PRE + "2026-11-27 Nach Telko mit Alex"
-    assert film_release.title("2026-11-29", VERSIONS, []) == PRE + "2026-11-29 Nach Telko mit Alex"
-    assert film_release.title("2026-12-02", VERSIONS, []) == PRE + "2026-12-02 C"
+    assert film_release.title("2026-11-29", VERSIONS, []) == PRE + "2026-11-27 Nach Telko mit Alex"
+    assert film_release.title("2026-12-02", VERSIONS, []) == PRE + "2026-12-01 C"
 
 
 def test_title_without_a_version_is_the_date_only():
@@ -48,10 +48,15 @@ def test_title_without_a_version_is_the_date_only():
     assert film_release.title("2026-12-02", [], []) == PRE + "2026-12-02"
 
 
-def test_title_numbers_further_films_of_the_same_title():
+def test_title_numbers_further_films_of_the_same_version():
     base = PRE + "2026-11-27 Nach Telko mit Alex"
     assert film_release.title("2026-11-27", VERSIONS, [base]) == base + " #2"
     assert film_release.title("2026-11-27", VERSIONS, [base, base + " #2"]) == base + " #3"
+
+
+def test_title_numbers_a_film_of_another_day_of_the_same_version():
+    base = PRE + "2026-12-01 C"
+    assert film_release.title("2026-12-02", VERSIONS, [base]) == base + " #2"
 
 
 def test_title_ignores_other_titles():
@@ -59,8 +64,8 @@ def test_title_ignores_other_titles():
         == PRE + "2026-11-27 Nach Telko mit Alex"
 
 
-def test_retitle_lists_new_titles_oldest_first_from_the_first_version():
-    vids = [{"id": "c", "title": PRE + "2026-12-01", "published": "2026-12-01T22:00:00Z"},
+def test_retitle_numbers_all_films_of_one_version_in_upload_order_across_dates():
+    vids = [{"id": "c", "title": PRE + "2026-12-02", "published": "2026-12-02T02:00:00Z"},
             {"id": "x", "title": "work-run", "published": "2026-12-01T21:00:00Z"},
             {"id": "b", "title": PRE + "2026-12-01", "published": "2026-12-01T21:06:00Z"},
             {"id": "a", "title": PRE + "2026-11-20", "published": "2026-11-20T10:00:00Z"},
