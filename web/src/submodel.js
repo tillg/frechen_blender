@@ -155,7 +155,8 @@ export async function startSubmodel(cfg) {
   // cutaway (#110): in the solid looks the triangles of the room's walls (and what hangs on them, door
   // frames, tiles) on the camera's side are left out, so a view from outside shows the room; the room is
   // the box of the dimensions Raumbreite (x) and Raumtiefe (y), wall face to wall face. Whole swinging
-  // doors go by their rest position. A page without the two dimensions cuts nothing.
+  // doors go by their rest position. A page without the two dimensions cuts nothing. Loose furniture (the core's
+  // extras.furniture, e.g. the Gäste-WC's shoe rack in the hall) is no wall and is never cut (#117).
   const span = (key, axis) => {
     const d = bp.extras.dims.find((e) => e[2].startsWith(key));
     return d && [Math.min(d[0][axis], d[1][axis]), Math.max(d[0][axis], d[1][axis])];
@@ -167,6 +168,7 @@ export async function startSubmodel(cfg) {
     const pos = m.geometry.attributes.position, index = m.geometry.index;
     const n = index ? index.count : pos.count, at = (i) => (index ? index.getX(i) : i);
     const own = (m.parent && m.parent !== bp.root ? m.parent : m), swing = swingObjs.has(m) || swingObjs.has(own);
+    const loose = !!(own.userData.furniture || m.userData.furniture);
     const tris = [], v = new THREE.Vector3();
     for (let i = 0; i < n; i += 3) {
       const lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
@@ -176,7 +178,7 @@ export async function startSubmodel(cfg) {
       }
       tris.push({ i, lo, hi });
     }
-    pieces.push({ m, all: Array.from({ length: n }, (_, i) => at(i)), tris, swing, own, lo: [Math.min(...tris.map((t) => t.lo[0])), Math.min(...tris.map((t) => t.lo[1]))],
+    pieces.push({ m, all: Array.from({ length: n }, (_, i) => at(i)), tris, swing, loose, own, lo: [Math.min(...tris.map((t) => t.lo[0])), Math.min(...tris.map((t) => t.lo[1]))],
       hi: [Math.max(...tris.map((t) => t.hi[0])), Math.max(...tris.map((t) => t.hi[1]))] });
   }
   let sides = [0, 0];                                         // per axis: -1 camera below the room, 1 above, 0 within
@@ -188,6 +190,7 @@ export async function startSubmodel(cfg) {
     sides = want;
     for (const p of pieces) {
       const beyond = (lo, hi) => want.some((s, a) => (s < 0 && hi[a] <= room[a][0] + SLACK) || (s > 0 && lo[a] >= room[a][1] - SLACK));
+      if (p.loose) continue;
       if (p.swing) { p.own.visible = !beyond(p.lo, p.hi); continue; }
       const keep = want[0] || want[1] ? p.tris.filter((t) => !beyond(t.lo, t.hi)).flatMap((t) => [t.i, t.i + 1, t.i + 2].map((i) => p.all[i])) : p.all;
       p.m.geometry.setIndex(keep);
@@ -204,7 +207,7 @@ export async function startSubmodel(cfg) {
       for (let i = 0; i < idx.count; i += 3) {
         const t = [0, 1, 2].map((k) => { v.fromBufferAttribute(pos, idx.getX(i + k)).applyMatrix4(p.m.matrixWorld);
           [v.x, -v.z, v.y].forEach((x, d) => { lo[d] = Math.min(lo[d], x); hi[d] = Math.max(hi[d], x); }); return [v.x, -v.z]; });
-        if ([0, 1].some((a) => (c[a] < room[a][0] && t.every((q) => q[a] <= room[a][0] + SLACK)) || (c[a] > room[a][1] && t.every((q) => q[a] >= room[a][1] - SLACK)))) count++;
+        if (!p.loose && [0, 1].some((a) => (c[a] < room[a][0] && t.every((q) => q[a] <= room[a][0] + SLACK)) || (c[a] > room[a][1] && t.every((q) => q[a] >= room[a][1] - SLACK)))) count++;
       }
     }
     return lo[0] === Infinity ? null : { min: lo, max: hi, beyond: count };

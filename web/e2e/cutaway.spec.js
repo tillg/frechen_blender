@@ -25,3 +25,17 @@ for (const [page, hook, prefix, view, room] of PAGES) {
     expect(all.vis.beyond, 'nothing cut in the wire look').toBeGreaterThan(0);
   });
 }
+
+test('gaeste_wc: Vom Flur in Gerendert/Masse keeps the shoe rack in the hall, it is no wall (#117)', async ({ page: p }) => {
+  for (const look of ['full', 'mass']) {
+    await p.goto(`/gaeste_wc.html?cam=0.9,4.4,1.6&at=1.1,0.6,1.0&look=${look}`);
+    await p.waitForFunction(() => window.__gaeste_wc?.ready === true);
+    const box = (n) => p.evaluate((o) => window.__gaeste_wc.visibleBox(o), `GaesteWC_${n}`);
+    for (const n of ['Schuhregal', 'Kleidung']) {
+      const b = await box(n);
+      expect(b, `${n} drawn in ${look}`).not.toBeNull();
+      expect(b.max[1], `${n} whole, to its hall edge`).toBeGreaterThan(1.7);
+    }
+    expect((await box('Waende'))?.beyond ?? 0, 'the wall between camera and room is still cut').toBe(0);
+  }
+});

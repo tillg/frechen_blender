@@ -2902,7 +2902,8 @@ def build_gaeste_wc():
     dims = gaeste_wc.gaeste_wc_neu()
     wandlampen_der(WANDLAMPEN_EG, "GaesteWC", gaeste_wc.WC_AT, GAESTE_WC_EG)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
-                     [], None, set(), dims, swing=dict(SWING), wall_lights=list(WALL_LIGHTS))
+                     [], None, {"GaesteWC_Schuhregal", "GaesteWC_Kleidung"}, dims,   # furniture: the viewer's cutaway leaves it (#117)
+                     swing=dict(SWING), wall_lights=list(WALL_LIGHTS))
 
 
 def build_regal():
