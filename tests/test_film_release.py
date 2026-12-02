@@ -30,3 +30,42 @@ def test_the_readme_has_exactly_one_film_link_on_youtube():          # the recip
 
 def test_no_film_in_the_repo():
     assert not list(ROOT.glob("*.mp4"))
+
+
+VERSIONS = [{"id": "2026-11-25", "name": "A"}, {"id": "2026-11-27", "name": "Nach Telko mit Alex"},
+            {"id": "2026-12-01", "name": "C"}]
+PRE = "Frechenlehen – Rundgang "
+
+
+def test_title_names_the_newest_version_up_to_the_film_date():
+    assert film_release.title("2026-11-27", VERSIONS, []) == PRE + "2026-11-27 Nach Telko mit Alex"
+    assert film_release.title("2026-11-29", VERSIONS, []) == PRE + "2026-11-29 Nach Telko mit Alex"
+    assert film_release.title("2026-12-02", VERSIONS, []) == PRE + "2026-12-02 C"
+
+
+def test_title_without_a_version_is_the_date_only():
+    assert film_release.title("2026-11-20", VERSIONS, []) == PRE + "2026-11-20"
+    assert film_release.title("2026-12-02", [], []) == PRE + "2026-12-02"
+
+
+def test_title_numbers_further_films_of_the_same_title():
+    base = PRE + "2026-11-27 Nach Telko mit Alex"
+    assert film_release.title("2026-11-27", VERSIONS, [base]) == base + " #2"
+    assert film_release.title("2026-11-27", VERSIONS, [base, base + " #2"]) == base + " #3"
+
+
+def test_title_ignores_other_titles():
+    assert film_release.title("2026-11-27", VERSIONS, ["2026-12-01_work-run", PRE + "2026-11-25 A"]) \
+        == PRE + "2026-11-27 Nach Telko mit Alex"
+
+
+def test_retitle_lists_new_titles_oldest_first_from_the_first_version():
+    vids = [{"id": "c", "title": PRE + "2026-12-01", "published": "2026-12-01T22:00:00Z"},
+            {"id": "x", "title": "work-run", "published": "2026-12-01T21:00:00Z"},
+            {"id": "b", "title": PRE + "2026-12-01", "published": "2026-12-01T21:06:00Z"},
+            {"id": "a", "title": PRE + "2026-11-20", "published": "2026-11-20T10:00:00Z"},
+            {"id": "d", "title": PRE + "2026-11-27", "published": "2026-12-01T18:00:00Z"}]
+    assert film_release.retitle(vids, VERSIONS) == [
+        ("d", PRE + "2026-11-27 Nach Telko mit Alex"),
+        ("b", PRE + "2026-12-01 C"),
+        ("c", PRE + "2026-12-01 C #2")]
