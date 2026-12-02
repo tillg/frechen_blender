@@ -95,8 +95,8 @@ scene.add(bp.root, ink.group, garden.group, fire.group);
 // old plan version has no room_dims, Maße is disabled), update(camera, state), hide() }. Their state is kept in
 // the view like the light; an unavailable one stays off, so it never reaches the URL.
 const features = {
+  fotos: createMarkers(bp, yup),                                          // Fotos: the Vorlagen links in the rooms (code/vorlagen.py); first: Maße's labels yield to them
   dim: createRoomDims(bp, yup, scene, swings.nodes.map((n) => n.obj)),   // Maße: the room dimensions (code/house_core.py room_dims)
-  fotos: createMarkers(bp, yup),                                          // Fotos: the Vorlagen links in the rooms (code/vorlagen.py)
 };
 const flags = Object.fromEntries(FLAGS.filter(([k]) => features[k].available).map(([k, , d = false]) => [k, d]));   // only the available ones: flagQuery leaves the others out
 const flagApi = Object.fromEntries(FLAGS.map(([k]) => [k, {

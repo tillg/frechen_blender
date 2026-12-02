@@ -7,7 +7,7 @@
 // through the house from outside or from the storey above. A version frozen before #68 has none (the
 // switch is disabled).
 import * as THREE from 'three/webgpu';
-import { dimLabel, dimSegments } from './dimlines.js';
+import { dimLabel, dimSegments, placeLabels } from './dimlines.js';
 import { blocked } from './markers.js';
 import { createOcclusion } from './occlusion.js';
 
@@ -20,7 +20,7 @@ export function roomDimVisible(storey, s) {
 
 // the key of a placement: everything the labels' places depend on. A new key (or motion: a door or leaf is
 // moving, which can open or close a line of sight) means the search runs again; else it is skipped.
-export const placementKey = (cam, s) => [...cam, s.on, s.touring, s.hires, s.plan, s.cut, s.stage, s.size,
+export const placementKey = (cam, s) => [...cam, s.on, s.touring, s.hires, s.plan, s.cut, s.stage, s.size, s.marks,
   s.motion ? Math.random() : ''].join();
 
 // bp: the loaded blueprint; yup: model -> three.js coords; moving: objects that move (their occlusion is not baked). Returns available (the file has room_dims),
@@ -55,16 +55,18 @@ export function createRoomDims(bp, yup, scene, moving = []) {
     const first = p0[0] === p1[0] ? 0.7 : 0.3;
     const along = [...FRACTIONS].sort((x, y) => Math.abs(x - first) - Math.abs(y - first));
     const spots = [0, RAISED_BY].flatMap((up) => along.map((t) => a.clone().lerp(b, t).setY(a.y + up)));   // on the floor, else raised
-    return { storey, line, el, spots };
+    return { storey, line, el, spots, a, b };
   });
   let last = '';                                          // the view the labels were last placed for
   function update(camera, s) {
     camera.updateMatrixWorld();
     const key = placementKey([...camera.matrixWorld.elements, camera.projectionMatrix.elements[0], camera.projectionMatrix.elements[5]],
-      { ...s, size: `${window.innerWidth}x${window.innerHeight}` });
+      { ...s, size: `${window.innerWidth}x${window.innerHeight}`,
+        marks: [...document.querySelectorAll('.fl-vorlage:not([hidden])')].map((e) => e.style.transform).join('|') });   // the links the labels yield to
     if (key === last) return;                             // nothing changed: the search (rays) runs only after a change
     last = key;
     const toScreen = (p) => v.copy(p).project(camera) && ({ x: ((v.x + 1) / 2) * window.innerWidth, y: ((1 - v.y) / 2) * window.innerHeight, on: v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 });
+    const ends = (p) => { const q = toScreen(p); return q.on ? [q.x, q.y] : null; };
     let partner = null;                                      // the room's first label, on screen
     items.forEach((d, i) => {
       let pick = null;
@@ -81,6 +83,11 @@ export function createRoomDims(bp, yup, scene, moving = []) {
       d.el.hidden = !pick;
       if (pick) d.el.style.transform = `translate(${pick.x}px, ${pick.y}px) translate(-50%, -50%)`;
     });
+    // #120: a label that lies under the toolbar, the title box, the Rundgang bar or a Vorlagen link (they keep their place:
+    // the markers are updated before this) moves along its line, else it hides
+    const shown = items.filter((d) => !d.el.hidden).map((d) => ({ el: d.el, a: ends(d.a), b: ends(d.b) }));
+    const boxes = [...document.querySelectorAll('.fl-tools, .fl-title, .fl-tour, .fl-vorlage')].filter((e) => e.getClientRects().length);
+    placeLabels(shown, boxes);
   }
   const hide = () => { last = ''; items.forEach((d) => { d.line.visible = false; d.el.hidden = true; }); }   // a plan sheet covers the 3D view
   return { available: dims.length > 0, update, hide };

@@ -78,6 +78,34 @@ test('Maße from the usual oblique top views: every room of the open storey show
   await expect.poll(async () => Object.keys(await perRoom(page)).filter((r) => r >= EG).length).toBe(OG);
 });
 
+// issue #120: a label never lies under a Vorlagen link, the toolbar, the title box or the Rundgang bar
+const covered = (page) => page.evaluate(() => {
+  const vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+  const blockers = [...document.querySelectorAll('.fl-vorlage, .fl-tools, .fl-title, .fl-tour')].filter(vis);
+  const hit = [];
+  for (const e of document.querySelectorAll('.fl-dim')) {
+    if (!vis(e)) continue;
+    const a = box(e);
+    for (const o of blockers) { const q = box(o); if (a.l < q.r && q.l < a.r && a.t < q.b && q.t < a.b) hit.push(`${e.textContent} under ${o.className}`); }
+  }
+  return { hit, markers: blockers.filter((o) => o.classList.contains('fl-vorlage')).length };
+});
+
+for (const [name, url] of [['EG', 'cam=7.4,-8,22&at=7.4,6.4,0&p=4&cut=eg&dim=1'], ['OG', 'cam=7.4,-8,26&at=7.4,6.4,2.7&p=4&cut=noroof&dim=1']]) {
+  test(`Maße (${name}): no label lies under a Vorlagen link, the toolbar or the title box; every room keeps a label`, async ({ page }) => {
+    await open(page, url);
+    const inStorey = async () => Object.keys(await perRoom(page)).map(Number).filter((r) => (name === 'EG' ? r < EG : r >= EG)).length;
+    await expect.poll(inStorey).toBe(name === 'EG' ? EG : OG);
+    await page.waitForTimeout(500);
+    const c = await covered(page);
+    expect(c.markers).toBeGreaterThan(0);
+    expect(c.hit).toEqual([]);
+    const rooms = await page.evaluate(() => [...new Set([...document.querySelectorAll('.fl-dim')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => +e.dataset.room))]);
+    expect(rooms.filter((r) => (name === 'EG' ? r < EG : r >= EG)).length).toBe(name === 'EG' ? EG : OG);
+  });
+}
+
 test('Maße: seen from outside, over the roof, through a wall or a door glass, no label shows', async ({ page }) => {
   await open(page, `cam=26,-22,12&at=7.4,6.4,2&p=3&cut=all&dim=1`);     // the south facade with its glazed doors
   await page.waitForTimeout(500);
