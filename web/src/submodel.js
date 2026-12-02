@@ -94,6 +94,7 @@ export async function startSubmodel(cfg) {
     wall.position.copy(yup(pos));
     wall.rotation.y = rot;
     wall.receiveShadow = true;
+    wall.userData = rot ? { axis: 0, at: pos[0] } : { axis: 1, at: pos[1] };   // the axis it stands across, where
     walls.push(wall);
     scene.add(wall);
   }
@@ -162,6 +163,12 @@ export async function startSubmodel(cfg) {
     return d && [Math.min(d[0][axis], d[1][axis]), Math.max(d[0][axis], d[1][axis])];
   };
   const room = [span('Raumbreite', 0), span('Raumtiefe', 1)], SLACK = 0.02;
+  // the room's box for the wall planes: the same, or for a page without the two dimensions (Küche) the box of its wall planes
+  const boxOf = cfg.walls.flatMap(([w, , pos, rot]) => (rot ? [[pos[0], pos[0], 0], [pos[1] - w / 2, pos[1] + w / 2, 1]] : [[pos[0] - w / 2, pos[0] + w / 2, 0], [pos[1], pos[1], 1]]));
+  const roomBox = [0, 1].map((a) => {                          // none when it has no extent (the desk's one wall)
+    const e = boxOf.filter((q) => q[2] === a), r = room[a] ?? (e.length ? [Math.min(...e.map((q) => q[0])), Math.max(...e.map((q) => q[1]))] : null);
+    return r && r[1] > r[0] ? r : null;
+  });
   const swingObjs = new Set(swings.nodes.map((n) => n.obj));
   const pieces = [];
   if (room[0] && room[1]) for (const m of meshes) {
@@ -183,11 +190,15 @@ export async function startSubmodel(cfg) {
   }
   let sides = [0, 0];                                         // per axis: -1 camera below the room, 1 above, 0 within
   function applyCut() {
-    const want = look === 'wire' || !pieces.length ? [0, 0] : [0, 1].map((a) => {
+    const want = look === 'wire' || !roomBox[0] || !roomBox[1] ? [0, 0] : [0, 1].map((a) => {
       const c = a ? -camera.position.z : camera.position.x;
-      return c < room[a][0] ? -1 : c > room[a][1] ? 1 : 0;
+      return c < roomBox[a][0] ? -1 : c > roomBox[a][1] ? 1 : 0;
     });
     sides = want;
+    for (const w of walls) {                                   // a wall plane on the camera's side of the room is left out
+      const a = w.userData.axis, s = want[a], face = w.userData.at;
+      w.visible = !((s < 0 && face <= roomBox[a][0] + SLACK) || (s > 0 && face >= roomBox[a][1] - SLACK));
+    }
     for (const p of pieces) {
       const beyond = (lo, hi) => want.some((s, a) => (s < 0 && hi[a] <= room[a][0] + SLACK) || (s > 0 && lo[a] >= room[a][1] - SLACK));
       if (p.loose) continue;
@@ -274,7 +285,7 @@ export async function startSubmodel(cfg) {
     for (const l of heights) l.visible = spot !== 'top';
   }
   controls.addEventListener('change', () => {
-    if (pieces.length && look !== 'wire') applyCut();
+    if (look !== 'wire') applyCut();
     if (spot && matching() !== spot) { spot = null; tb.spot.set('custom'); }
     saveView();
   });
@@ -300,7 +311,7 @@ export async function startSubmodel(cfg) {
     renderer.render(scene, camera);
     labels.render(scene, camera);
   });
-  if (import.meta.env.DEV) window[cfg.hook] = { ready: true, view, setLook, visibleBox, cut: () => sides, look: () => look, edges, dims: bp.extras.dims.length,
+  if (import.meta.env.DEV) window[cfg.hook] = { ready: true, view, setLook, visibleBox, cut: () => sides, wallsShown: () => walls.filter((w) => w.visible).map((w) => [w.userData.axis, w.userData.at]), look: () => look, edges, dims: bp.extras.dims.length,
     textures: () => textures,                                                  // image textures loaded
     slides: slides.state,
     doors: swings.state,                                                       // the swinging doors

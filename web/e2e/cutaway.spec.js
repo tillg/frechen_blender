@@ -39,3 +39,21 @@ test('gaeste_wc: Vom Flur in Gerendert/Masse keeps the shoe rack in the hall, it
     expect((await box('Waende'))?.beyond ?? 0, 'the wall between camera and room is still cut').toBe(0);
   }
 });
+
+test('kueche: Schräg in Masse/Gerendert leaves out the wall planes in front of the cabinets, Drahtmodell and Südzeile keep them (#118)', async ({ page: p }) => {
+  const shown = () => p.evaluate(() => window.__kueche.wallsShown());
+  for (const look of ['mass', 'full']) {
+    await p.goto(`/kueche.html?cam=4.6,4.4,3.6&at=1.1,1.1,0.8&look=${look}`);
+    await p.waitForFunction(() => window.__kueche?.ready === true);
+    const walls = await shown();
+    expect(walls.some(([axis, at]) => axis === 1 && at > 3), `the north wall (Nordzeile) is cut in ${look}`).toBe(false);
+    expect(walls.some(([axis, at]) => axis === 1 && at < 1), 'the south wall stays').toBe(true);
+    expect(walls.some(([axis, at]) => axis === 0 && at < 1), 'the west wall stays').toBe(true);
+  }
+  await p.goto('/kueche.html?cam=4.6,4.4,3.6&at=1.1,1.1,0.8&look=wire');
+  await p.waitForFunction(() => window.__kueche?.ready === true);
+  expect((await shown()).length, 'nothing cut in the wire look').toBe(6);
+  await p.goto('/kueche.html?cam=1.5,2.5,1.6&at=1.5,0,1.0&look=mass');            // Südzeile, from inside the U
+  await p.waitForFunction(() => window.__kueche?.ready === true);
+  expect((await shown()).length, 'from inside nothing is cut').toBe(6);
+});
