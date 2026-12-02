@@ -2,12 +2,13 @@
 input/2026-11-30 input/kueche_optionen.svg (issue #65, the hand sketch kueche_skizze.png beside it),
 input/2026-12-01 input/kueche_u_v2.svg (#66) and input/2026-12-02 input/kueche_v3.svg (#131, "Nachtreffen mit Alex"):
 a U in the Essen's SW corner, the Westzeile along the Heizraum wall to the Speis's drywall (from the south: the blind
-corner, a 27.5 drawer unit, the Wamsler wood range, 5 cm air, the cooktop 90 with its Muldenlüfter over drawers, the
-blind corner behind the Nordzeile), the Südzeile along the terrace wall (blind corner, dishwasher, the sink centred under
-the south window, drawers) and the Nordzeile along the drywall (one base cabinet, the tall cabinet S to the ceiling with
+corner, drawers, the cooktop 90 with its Muldenlüfter over drawers in the Westzeile's middle, drawers, the blind corner
+behind the Nordzeile), the Südzeile along the terrace wall (blind corner, drawers, the sink centred under
+the south window, the dishwasher east of it) and the Nordzeile along the drywall (one base cabinet, the tall cabinet S to the ceiling with
 the oven at chest height, the fridge K with a cabinet over it to the ceiling). No wall cabinets. All cabinets in the
 style of input/2026-11-10 input/kueche_mallnitz.png, painted RAL 5014 (hc.mallnitz_front), a granite top. The old
-kitchen in the NE (Spülzeile, Halbinsel, Ostzeile) is gone; its Besenschrank and the Abzug stay in house_core.
+kitchen in the NE (Spülzeile, Halbinsel, Ostzeile) is gone; its Besenschrank and the Abzug stay in house_core. The
+Wamsler (wamsler(), #131) is back, on the Flur wall east of the Küchentür: house only (build_eg), not in the U.
 
 Pure Python like house_core.py, which imports this module: build_eg() calls kueche_neu() at
 KUECHE_AT; house_core.build_kueche() wraps it at the origin as the Blueprint of web/kueche.html.
@@ -25,8 +26,7 @@ YB = 3.638                                   # the drywall's face (2 mm clear; h
                                              # runs to it (#66), the Nordzeile stands on it
 YN = YB + 0.002 - 0.60                       # the Nordzeile's front face (60 from the drywall)
 SUED_END = 5.172                             # the Südzeile and the Nordzeile to x (240)
-WK = (YN - 0.90, YN)                         # #131: the Westzeile's cooktop unit 90 (y), at the north corner
-WW = (WK[0] - 0.05 - 0.80, WK[0] - 0.05)     # the Wamsler (y), 5 cm air to it; a 27.5 drawer unit south of it
+WK = ((YF + YN) / 2 - 0.45, (YF + YN) / 2 + 0.45)   # #131 (v3e): the Westzeile's cooktop unit 90 (y), in its middle
 XS = (XF + 0.60, XF + 1.20)                  # the Nordzeile's tall cabinet S (x) after one base unit
 XK = (XF + 1.20, SUED_END)                   # the fridge K (x)
 ZH = 2.385                                   # S and K to the ceiling (Z_EG_TOP 2.40), 15 mm off it: below
@@ -42,28 +42,30 @@ def cm(a, b):
     return "%g" % round(abs(b - a) * 100, 1)
 
 
-def wamsler(c, x0, y0, rng, zc=1.45):
-    """The Wamsler wood range (#131) after the old one (#26, ofen.wamsler till #65, input/2026-11-05 input/wamsler.jpeg),
-    80 wide, 60 deep with its front, 85 high (BxTxH 800 x 600 x 850 mm, the user, 2026-12-02): front at x = x0 facing
-    east, south side at y0. Stainless steel body on a black plinth, a steel top with a raised rim and a rail; seen from
-    the front the fire door with glass top left (south), the ash door below it, the oven door with a window and a small
-    door on the right, a full-width drawer; the fire behind the glass (hc.FIRES, code/fire.py). The flue at the back left
-    (over the firebox), up to zc and there 90° west into the Heizraum wall, a rosette on its face (no chimney known:
-    the user's to decide). Into <c>_Kueche; every rnd from rng."""
-    o, W, D, q = c + "_Kueche", 0.80, 0.58, 0.85 / 0.90             # q: the old one's heights (90) to 85
-    B = lambda mat, s0, s1, t0, t1, z0, z1, r=None: hc.box(c, o, mat, x0 - t1, x0 - t0, y0 + s0, y0 + s1, z0 * q, z1 * q,
+def wamsler(c, xm, yw, xk, zc, rng):
+    """The Wamsler wood range (#131, input/2026-12-02 input/kueche_v3.svg v3e) after the old one (#26, ofen.wamsler till
+    #65, input/2026-11-05 input/wamsler.jpeg), 80 wide, 60 deep with its top, 85 high (BxTxH 800 x 600 x 850 mm, the
+    user, 2026-12-02): centred on x = xm against a wall along x whose face is at y = yw, facing south (house: the Flur
+    wall east of the Küchentür). Stainless steel body on a black plinth, a steel top with a raised rim and a rail; seen
+    from the front the fire door with glass top right (east), the ash door below it, the oven door with a window and a
+    small door on the left, a full-width drawer; the fire behind the glass (hc.FIRES, code/fire.py). The flue at the
+    back right (over the firebox), up to zc and there 90° east into the Kaminschacht, whose west face is at x = xk, a
+    rosette on that face. Into object <c>_Herd; every rnd from rng."""
+    o, W, D, q = c + "_Herd", 0.80, 0.58, 0.85 / 0.90             # q: the old one's heights (90) to 85
+    x1, yf = xm + W / 2, yw - 0.002 - D                            # s from the east (firebox) end, t back from the front
+    B = lambda mat, s0, s1, t0, t1, z0, z1, r=None: hc.box(c, o, mat, x1 - s1, x1 - s0, yf + t0, yf + t1, z0 * q, z1 * q,
                                                          rng.random() if r is None else r)
     disc = lambda r, n=12: [(r * math.cos(2 * math.pi * (i + 0.5) / n), r * math.sin(2 * math.pi * (i + 0.5) / n))
                             for i in range(n)]
 
-    def bar(s0, s1, z, t=-0.04):                                  # steel bar along y on two posts
-        hc.prism(c, o, "Stahl", hc.frame("x"), [(x0 - t + a, z * q + b) for a, b in disc(0.008, 8)], y0 + s0, y0 + s1,
+    def bar(s0, s1, z, t=-0.04):                                  # steel bar along x on two posts
+        hc.prism(c, o, "Stahl", hc.frame("y"), [(yf + t + a, z * q + b) for a, b in disc(0.008, 8)], x1 - s1, x1 - s0,
                  rng.random())
         for s in (s0 + 0.02, s1 - 0.02):
             B("Stahl", s - 0.005, s + 0.005, t, -0.015, z - 0.005, z + 0.005)
 
     def grip(s, z0, z1, t=-0.035):                                # vertical steel handle on two posts
-        hc.xy_prism(c, o, "Stahl", [(x0 - t + a, y0 + s + b) for a, b in disc(0.008, 8)], z0 * q, z1 * q, rng.random())
+        hc.xy_prism(c, o, "Stahl", [(x1 - s + a, yf + t + b) for a, b in disc(0.008, 8)], z0 * q, z1 * q, rng.random())
         for z in (z0 + 0.015, z1 - 0.015):
             B("Stahl", s - 0.005, s + 0.005, t, -0.015, z - 0.005, z + 0.005)
 
@@ -84,23 +86,22 @@ def wamsler(c, x0, y0, rng, zc=1.45):
         B("Stahl", s0, s1, -0.015, 0, z0, z1, rf)
     B("Eisen", 0.06, 0.23, -0.004, 0, 0.585, 0.755)                              # firebox back
     B("Ofenglas", 0.06, 0.23, -0.014, -0.011, 0.585, 0.755)
-    hc.FIRES.append(dict(base=(x0 + 0.008, y0 + 0.145, 0.595 * q), u=(0.0, 1.0), w=0.13, h=0.14 * q, d=0.005,
-                         collection=c))  # fire.py
+    hc.FIRES.append(dict(base=(x1 - 0.145, yf - 0.008, 0.595 * q), u=(-1.0, 0.0), w=0.13, h=0.14 * q, d=0.005,
+                         collection=c))  # fire.py; normal (-u_y, u_x) = south, towards the viewer
     grip(0.25, 0.61, 0.73)
     B("Stahl", 0.285, W - 0.02, -0.015, 0, 0.30, 0.43)                           # small door
     B("Stahl", 0.285, W - 0.02, -0.015, 0, 0.445, 0.795)                         # oven door
     B("Eisen", 0.33, W - 0.065, -0.018, -0.015, 0.50, 0.71)                      # its window
-    hc.prism(c, o, "Stahl", hc.frame("y"), [(y0 + 0.53 + a, 0.67 * q + b) for a, b in disc(0.025)],
-             x0 + 0.018, x0 + 0.020, rng.random())                               # thermometer
+    hc.prism(c, o, "Stahl", hc.frame("x"), [(x1 - 0.53 + a, 0.67 * q + b) for a, b in disc(0.025)],
+             yf - 0.020, yf - 0.018, rng.random())                               # thermometer
     bar(0.31, W - 0.045, 0.765)
-    fx, fy = x0 - 0.42, y0 + 0.14                                                # flue over the firebox, up to zc,
+    fx, fy = x1 - 0.14, yf + 0.42                                                # flue over the firebox, up to zc,
     hc.xy_prism(c, o, "Eisen", [(fx + a, fy + b) for a, b in disc(0.07, 16)], 0.885 * q, 0.95 * q, rng.random())
     hc.xy_prism(c, o, "Eisen", [(fx + a, fy + b) for a, b in disc(0.06, 16)], 0.95 * q, zc, rng.random())
-    xw = x0 - (XF - XW)                                                          # there west into the Heizraum wall
-    hc.prism(c, o, "Eisen", hc.frame("y"), [(fy + a, zc + b) for a, b in disc(0.06, 16)], xw + 0.01, fx + 0.06,
-             rng.random())
-    hc.prism(c, o, "Eisen", hc.frame("y"), [(fy + a, zc + b) for a, b in disc(0.10, 16)], xw, xw + 0.01,
-             rng.random())                                                       # rosette on the wall's face
+    hc.prism(c, o, "Eisen", hc.frame("y"), [(fy + a, zc + b) for a, b in disc(0.06, 16)], fx - 0.06, xk - 0.01,
+             rng.random())                                                       # there east into the Kaminschacht,
+    hc.prism(c, o, "Eisen", hc.frame("y"), [(fy + a, zc + b) for a, b in disc(0.10, 16)], xk - 0.01, xk,
+             rng.random())                                                       # a rosette on its face
 
 
 def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
@@ -115,8 +116,7 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
                                                      rng.random() if r is None else r)
 
     # carcasses (x0, x1, y0, y1, plinth inset W/E/S/N), painted like the fronts
-    for xa, xb, ya, yb, pl, top in ((XW, XF - 0.02, YS, WW[0], (0, 0.05, 0, 0), zc),           # Westzeile (#131:
-                                    (XW, XF - 0.02, WK[0], YB, (0, 0.05, 0, 0), zc),            # the Wamsler between)
+    for xa, xb, ya, yb, pl, top in ((XW, XF - 0.02, YS, YB, (0, 0.05, 0, 0), zc),              # Westzeile (#66)
                                     (XF - 0.02, SUED_END, YS, YF - 0.02, (0, 0.05, 0, 0.05), zc),       # Südzeile
                                     (XF - 0.02, XS[0], YN + 0.02, YB, (-0.05, 0, 0.05, 0), zc),  # Nordzeile (#66)
                                     (XS[0], SUED_END, YN + 0.02, YB, (0, 0.05, 0.05, 0), ZH)):   # S, K (#131)
@@ -125,8 +125,9 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
     # Mallnitz fronts (hc.mallnitz_front), each with a cup pull: doors near the top, drawers centred; per run (frame
     # axis, front face, side of the carcass, [(from, to, kind)]); the corner behind the Westzeile's fronts is blind
     za, zb, dr = zp + 0.005, zc - 0.005, (0.18, 0.285, 0.285)        # drawer heights, top to bottom
-    runs = [("y", XF, -1, [(YF, WW[0], "drawers"), (WK[0], WK[1], "drawers")]),      # #131: the Wamsler between
-            ("x", YF, -1, [(XF, 3.98, "spueler"), (3.98, 4.58, "door_l"), (4.58, SUED_END, "drawers")]),
+    runs = [("y", XF, -1, [(YF, WK[0], "drawers"), (WK[0], WK[1], "drawers"), (WK[1], YN, "drawers")]),   # #131
+            ("x", YF, -1, [(XF, 3.98, "drawers"), (3.98, 4.58, "door_l"), (4.58, SUED_END, "spueler")]),   # #131: the
+            # dishwasher bottom left of one standing at the sink (facing south: east)
             ("x", YN, 1, [(XF, XS[0], "door_r"), (XS[0], XS[1], "ofen"), (XK[0], XK[1], "kuehlschrank")])]   # #131
     for ax, f, s, units in runs:
         sh = (dx, dy) if ax == "x" else (dy, dx)
@@ -156,8 +157,7 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
                          "door_r": [(b - 0.08, zb - 0.06)]}
                 hc.mallnitz_front(c, o, P, a, b, f, s, za, zb, rng.random(), grips[kind])
     r = rng.random()                                                # the granite top: one stone, two slabs
-    B(o, "Granit", XW, XF + 0.02, YS, WW[0], zc, zt, r)                                       # #131: none over the
-    B(o, "Granit", XW, XF + 0.02, WK[0], YB, zc, zt, r)                                       # Wamsler and its air
+    B(o, "Granit", XW, XF + 0.02, YS, YB, zc, zt, r)
     B(o, "Granit", XF + 0.02, SUED_END, YS, YF + 0.02, zc, zt, r)
     B(o, "Granit", XF + 0.02, XS[0], YN - 0.02, YB, zc, zt, r)                                # to S (#131)
     sx, sy = SPUELE, YS + 0.087                                     # sink: as the old one, from the wall
@@ -184,8 +184,6 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
         x = xa + 0.012 + (xb - xa - 0.024) * (k + 1) / 6
         B(o, "Metall", x - 0.004, x + 0.004, va + 0.012, vb - 0.012, z0 + 0.001, z0 + 0.002, rv)   # cross bars
 
-    wamsler(c, XF + dx, WW[0] + dy, rng)                            # #131
-
     f = 0.06                                                        # dimension lines
     P = lambda x, y, z: (x - KUECHE_AT[0], y - KUECHE_AT[1], z)
     wx, wy = KUECHE_AT
@@ -196,7 +194,6 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
             (P(SUED_END - 0.30, YF, zt), P(SUED_END - 0.30, YN, zt), f"Innen {cm(XF, SUED_END)} × {cm(YF, YN)}"),
             (P(SUED_END + f, YN - 0.02, zt), P(SUED_END + f, yd, zt), "Arbeitsplatte 62"),
             (P(XF + 0.02 + 2 * f, WK[0], zt), P(XF + 0.02 + 2 * f, WK[1], zt), f"Kochfeld {cm(*WK)}"),
-            (P(XF + 0.02 + 2 * f, WW[0], zt), P(XF + 0.02 + 2 * f, WW[1], zt), f"Wamsler {cm(*WW)}"),
             (P(XS[0], YN - 0.02 - 2 * f, ZH), P(XS[1], YN - 0.02 - 2 * f, ZH), f"Hochschrank {cm(*XS)}"),
             (P(XK[0], YN - 0.02 - 2 * f, ZH), P(XK[1], YN - 0.02 - 2 * f, ZH), f"Kühlschrank {cm(*XK)}"),
             (P(FENSTER[0], wy, FENSTER[2]), P(FENSTER[1], wy, FENSTER[2]), "Fenster 90")]

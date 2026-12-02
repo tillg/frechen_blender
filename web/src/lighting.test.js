@@ -14,7 +14,7 @@ test('hires: one room light per ROOM_LIGHTS entry at floor + ROOM_LIGHT_H and pe
   expect(extras.ROOM_LIGHT_H).toBe(2.1);                           // NaN would compare equal below
   const L = createLighting(scene, extras, new THREE.Vector3(), undefined, hires);
   const n = extras.room_lights.length;
-  expect(extras.wall_lights.length).toBe(72);                         // OG 29 (#33, #32, 2026-11-25: Flur mirror's 2 gone), EG 41 (#22, #34, #61: 29 + the Ofen bed's; #65: 13 gone; #66: the Bad's 2 for 29, the Küche's 13 for 8 and 14; #87: the annex's 2, which move the Elternbad's and the Waschküche's mirror lamp up by two)
+  expect(extras.wall_lights.length).toBe(68);                         // OG 29 (#33, #32, 2026-11-25: Flur mirror's 2 gone), EG 41 (#22, #34, #61: 29 + the Ofen bed's; #65: 13 gone; #66: the Bad's 2 for 29, the Küche's 13 for 8 and 14; #87: the annex's 2, which move the Elternbad's and the Waschküche's mirror lamp up by two; #131: 4 fewer, 2 on the drywall, 2 on the Stube wall)
   expect(L.roomLights.length).toBe(n + extras.wall_lights.length);
   L.roomLights.forEach((l, i) => {
     const [x, y, z] = i < n ? extras.room_lights[i] : extras.wall_lights[i - n];
@@ -31,7 +31,7 @@ test('one EG layout (#34): no layout tags, no setLayout; the Küche lamps on the
   F.setDusk(1);
   F.update(new THREE.Vector3(3.6, 1.6, -2.6), true);                 // in the Essen
   const pool = F.roomLights.map((l) => [l.position.x, -l.position.z]);
-  for (const x of [3.672, 4.272]) expect(pool.some(([px, py]) => Math.abs(px - x) < 0.002 && Math.abs(py - 3.14) < 0.002)).toBe(true);
+  for (const x of [3.072, 3.672]) expect(pool.some(([px, py]) => Math.abs(px - x) < 0.002 && Math.abs(py - 3.14) < 0.002)).toBe(true);
 });
 
 test('hires: dusk turns the room lights on and the sun down; they stay in the render list by day', () => {
@@ -95,13 +95,13 @@ test('update() moves the pool to the sites nearest the camera, storey-aware indo
   L.setDusk(1);
   const rooms = [...L.roomLights], outs = [...L.outsideLights];
   L.update(new THREE.Vector3(33, 13, 24), false);                     // default camera, outside
-  expect(sorted(L.roomLights.map((l) => zup(l.position)))).toEqual(sorted([33, 20, 21, 72, 70, 32].map(roomSite)));   // 32, 33: Stube (#22); 72, 70: Elternbad (#33: window, mirror; #87: two later than before)
+  expect(sorted(L.roomLights.map((l) => zup(l.position)))).toEqual(sorted([33, 20, 21, 68, 66, 32].map(roomSite)));   // 32, 33: Stube (#22); 68, 66: Elternbad (#33: window, mirror; #87: two later than before; #131: four earlier)
   expect(sorted(L.outsideLights.map((l) => zup(l.position)))).toEqual(sorted([2, 3].map(outSite)));
   for (const l of L.outsideLights) expect(l.target.position.toArray()).toEqual(l.position.clone().setY(l.position.y - 1).toArray());
   L.update(new THREE.Vector3(11.7, 1.6, -3.2), true);                 // Stube: all EG, its Wandlampen (#22)
   L.roomLights.forEach((l, i) => expect(l).toBe(rooms[i]));
   L.outsideLights.forEach((l, i) => expect(l).toBe(outs[i]));
-  expect(sorted(L.roomLights.map((l) => zup(l.position)))).toEqual(sorted([34, 32, 33, 3, 47, 48].map(roomSite)));   // 3: the Ofen bed's; 47, 48: the Essen's on the Stube wall (#66)
+  expect(sorted(L.roomLights.map((l) => zup(l.position)))).toEqual(sorted([34, 32, 33, 3, 30, 45].map(roomSite)));   // 3: the Ofen bed's; 45: the Essen's on the Stube wall north of the Bauernschrank (#131; 2 behind it gone), 30: Windfang
   L.update(new THREE.Vector3(11.1, 4.3, -6.3), true);                 // OG Galerie: all OG, Wandlampen only
   expect(sorted(L.roomLights.map((l) => zup(l.position)))).toEqual(sorted([22, 11, 12, 8, 23, 10].map(roomSite)));
   L.update(new THREE.Vector3(7.1, 4.3, -4.4), true);                  // Waschküche: four of its five lamps (#30: the table's
@@ -116,7 +116,7 @@ test('a pooled light fades to 0 at the cut-off (FADE 1.0 m)', () => {
   L.update(cam, false);
   const at = (i) => L.roomLights.find((l) => zup(l.position).join() === roomSite(i).join());
   const d = (i) => at(i).position.distanceTo(cam);
-  const [x, y, z] = extras.wall_lights[71 - extras.room_lights.length];   // exact: its distance is the cut-off
+  const [x, y, z] = extras.wall_lights[67 - extras.room_lights.length];   // exact: its distance is the cut-off
   const dCut = new THREE.Vector3(x, z, -y).distanceTo(cam);           // the 7th nearest site: first one left out
   expect(at(33).intensity).toBeCloseTo(2 * 0.5, 5);                   // the nearest, a Wandlampe (Stube, #22), full
   expect(at(20).intensity).toBeCloseTo(2 * 0.5, 5);                   // an OG Wandlampe, full

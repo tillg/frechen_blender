@@ -744,23 +744,33 @@ def build_eg():
                        "Werkstattofen_Grosseltern", random.Random(17))   # Oma & Opa: the same stove in
     # the corner of the north wall and the stub north of the Bad opening, facing the room (issue #4)
     build_stairs()
-    st = random.getstate()                                  # dining table (#131, kueche_v3.svg): north-south,
-    tx, (ty0, ty1) = ESSTISCH                               # 3.00 x 0.73, 10 chairs: 4 per long side, one at
-    table("EG", tx - 0.365, tx + 0.365, ty0, ty1, ax="y")   # each end
-    for k in range(4):
+    ty = (kueche.YF + kueche.YN) / 2                        # the Küche U's axis (#66)
+    table("EG", 5.955, 7.955, ty - 0.365, ty + 0.365)       # dining table: one, 2.00 m (request 2026-11-10), 70 cm
+    for x in (6.355, 6.955, 7.555):                         # towards the Stube (#65), #66 on the U's axis and 20 cm
+        chair("EG", x, ty + 0.575, 0, -1)                   # further east; 8 chairs: 3 per long side, one at each end
+        chair("EG", x, ty - 0.575, 0, 1)
+    chair("EG", 5.745, ty, 1, 0)
+    chair("EG", 8.165, ty, -1, 0)
+    for _ in range(16 + 6):                                 # the draws of the former second table and six
+        random.random()                                     # more chairs: later parts keep their rnd
+    st = random.getstate()                                  # #131: its variant, the big table north-south (SWAP:
+    tx, (ty0, ty1) = ESSTISCH_GROSS                         # a click in the viewer swaps them), 3.00 x 0.73, 10
+    table("EG", tx - 0.365, tx + 0.365, ty0, ty1, ax="y", name="Tisch_Gross")   # chairs: 4 per long side, one
+    for k in range(4):                                                          # at each end; draws nothing
         y = (ty0 + ty1) / 2 + 0.70 * (k - 1.5)
-        chair("EG", tx - 0.575, y, 1, 0)
-        chair("EG", tx + 0.575, y, -1, 0)
-    chair("EG", tx, ty0 - 0.21, 0, 1)
-    chair("EG", tx, ty1 + 0.21, 0, -1)
-    restream(st, 16 + 8 + 16 + 6)                           # the draws of the table and 8 chairs till #131, of the
-    # former second table and six more chairs: later parts keep their rnd
+        chair("EG", tx - 0.575, y, 1, 0, "Stuehle_Gross")
+        chair("EG", tx + 0.575, y, -1, 0, "Stuehle_Gross")
+    chair("EG", tx, ty0 - 0.21, 0, 1, "Stuehle_Gross")
+    chair("EG", tx, ty1 + 0.21, 0, -1, "Stuehle_Gross")
+    restream(st, 0)
     st = random.getstate()                                  # the Essen's Bauernschrank (#131): back on the Stube
     ym, xw, w, h = BAUERNSCHRANK_EG                         # wall, facing west; its one global draw burnt
     bauernschrank(c, ym, xw, 0.0, ax="y", W=w, H=h, face=-1)
     restream(st, 0)
     kueche.kueche_neu("EG", *kueche.KUECHE_AT)               # the L in the Essen's SW corner (#65)
     besenschrank()                                          # the old Küche's (#65)
+    kueche.wamsler(c, WAMSLER_X, 5.849, ABZUG[0], 2.05, random.Random(131))   # #131 (v3e): the Wamsler on the Flur
+    # wall, centred between the Küchentür (east jamb 6.96) and the Abzug, its flue into the Abzug (from 1.80 m)
     box(c, "EG_Waende", "Putz", ABZUG[0], 8.555, ABZUG[1], 5.847, ABZUG[2], z1, random.Random(26).random())   # Abzug
     box(c, "EG_Waende", "Putz", 2.04, 2.358, 12.12, 12.471, z0, z1)   # shaft in the Bad Großeltern (plan 2026-10)
 
@@ -1038,12 +1048,12 @@ def turned(coll, obj, mat, p0, p1, prof, k=16, rnd=None):
     add(coll, obj, mat, v, f, rnd)
 
 
-def table(coll, x0, x1, y0, y1, h=0.76, ax="x"):
+def table(coll, x0, x1, y0, y1, h=0.76, ax="x", name="Tisch"):
     """Inn table after tisch-briol.png: a top of three spruce boards on an apron set back from its
     edge, legs splayed out along the length (a little across), standing on a flat foot frame that
     rests on corner blocks just above the floor. ax="y" (#131): the length along y; written along x and
-    mirrored about x = y (boxes, posts and the grain swapped)."""
-    o, tt, lw = coll + "_Tisch", 0.045, 0.065                                   # top thickness, leg width
+    mirrored about x = y (boxes, posts and the grain swapped). name: the object (<coll>_<name>)."""
+    o, tt, lw = coll + "_" + name, 0.045, 0.065                                   # top thickness, leg width
     if ax == "y":
         x0, x1, y0, y1 = y0, y1, x0, x1
         sw = {"FichteX": "FichteY", "FichteY": "FichteX"}
@@ -1076,11 +1086,11 @@ def table(coll, x0, x1, y0, y1, h=0.76, ax="x"):
         box(coll, o, "FichteY", x - 0.045, x + 0.045, fy0 + 0.045, fy1 - 0.045, *zr, r)
 
 
-def chair(coll, cx, cy, fx, fy):
+def chair(coll, cx, cy, fx, fy, name="Stuehle"):
     """Spruce board chair after stuhl.png, centred at (cx, cy), facing the table in direction
     (fx, fy): plank seat on two battens, four splayed tapering stick legs (no stretchers), one tall
     backrest board leaning back with a pointed heart cut out, its tenon wedged under the seat."""
-    o, W = coll + "_Stuehle", 0.42
+    o, W = coll + "_" + name, 0.42
     Q = lambda u, v, z: (cx + fx * (W / 2 - v) - fy * u, cy + fy * (W / 2 - v) + fx * u, z)   # u across, v from the front
     grain = (lambda m: {"FichteX": "FichteY", "FichteY": "FichteX"}.get(m, m)) if fx else (lambda m: m)
 
@@ -1160,11 +1170,19 @@ ABZUG = (8.227, 5.55, 1.80)                      # the Abzug (Kaminschacht) in t
                                                  # (depth 30 assumed), underside; plastered to the ceiling
 BESEN = (6.002, 5.297, 2.20)                     # the Besenschrank in the old Küche's NW corner: x to, y from (incl. door),
                                                  # height
-BAUERNSCHRANK_EG = ((2.938 + 5.55) / 2, 8.555, 2.10, 2.25)   # #131 (kueche_v3.svg): the Essen's Bauernschrank, large as
-                                                 # till #66, on the Stube wall: centre y (passage .. Abzug), the wall's face
-                                                 # (2 mm clear), width, height
-ESSTISCH = ((5.49 + BAUERNSCHRANK_EG[1] - 0.60) / 2, (1.55, 4.55))   # #131: the dining table's centre x (between the Speis
-                                                 # wall and the Bauernschrank's front, the user 2026-12-02), y from, to
+BAUERNSCHRANK_EG = (2.938 + 0.07 + 2.10 * 0.75 / 2, 8.555, 2.10 * 0.75, 2.25)   # #131 (kueche_v3.svg v3e): the Essen's
+                                                 # Bauernschrank on the Stube wall, 75 % of the large one's width (till
+                                                 # #66), its body 7 cm north of the passage (the cornice clear): centre y,
+                                                 # the wall's face (2 mm clear), width, height
+ESSTISCH_GROSS = ((5.49 + BAUERNSCHRANK_EG[1] - 0.60) / 2, (1.55, 4.55))   # #131: the big table's variant, centre x
+                                                 # (between the Speis wall and the Bauernschrank's front), y from, to
+ROOM_DIMS_EXTRA = [("Küche", "EG", 6.5, BAUERNSCHRANK_EG[0])]   # #131: room_dims' extra lines along x (PLAN_ROOMS
+                                                 # room, storey, x, y): in the Essen from the Speis wall to the Stube wall
+                                                 # behind the Bauernschrank
+WAMSLER_X = (6.96 + 8.227) / 2                   # #131: the Wamsler's centre x (Küchentür's east jamb .. Abzug)
+SWAP = {"EG_Tisch": ("Esstisch", False), "EG_Stuehle": ("Esstisch", False),            # #131: object -> (group,
+           "EG_Tisch_Gross": ("Esstisch", True), "EG_Stuehle_Gross": ("Esstisch", True)}   # alternative?): the viewer
+                                                 # shows one side of a group, a click on it shows the other
 TROCKENWAND = (2.772, 5.49, 3.64, 3.73)          # the Speis's south wall (#61, #65): a drywall, x from the Essen's west
                                                  # wall to the Küche wall's end, y 9 thick (to the Küche wall's end)
 
@@ -1865,15 +1883,16 @@ WANDLAMPEN_EG = [
     # (the Westzeile's wall .. the Nordzeile's end) and 4 on the Heizraum wall (the terrace wall .. the drywall); on the
     # terrace wall one each side of the window, symmetric (as far off it as the window's east edge from the Südzeile's
     # end, halved); 3 evenly on the Stube wall between the passage and the Abzug (the Bauernschrank's place till #66)
-    # #131 (kueche_v3.svg): the drywall's eastern two (in front of S and K), the Heizraum wall's northern one and the
-    # Stube wall's 3 (the Bauernschrank's place again) gone
+    # #131 (kueche_v3.svg v3e): the drywall's eastern two (in front of S and K) gone
     *[(TROCKENWAND[0] + (kueche.SUED_END - TROCKENWAND[0]) * (k + 0.5) / 4, TROCKENWAND[2], 0, -1, WANDLAMPE_H)
       for k in range(2)],
-    (kueche.KUECHE_AT[0], 0.415 + (TROCKENWAND[2] - 0.415) * 0.5 / 4, 1, 0, WANDLAMPE_H),
-    (kueche.KUECHE_AT[0], kueche.KOCHFELD[2] - 0.13, 1, 0, WANDLAMPE_H),   # 13 cm beside the cooktop, not over it
-    (kueche.KUECHE_AT[0], kueche.KOCHFELD[3] + 0.13, 1, 0, WANDLAMPE_H),   # (the user, 2026-12-01)
+    *[(kueche.KUECHE_AT[0], 0.415 + (TROCKENWAND[2] - 0.415) * (k + 0.5) / 4, 1, 0, WANDLAMPE_H) for k in (0, 3)],
+    (kueche.KUECHE_AT[0], kueche.KOCHFELD[2] - 0.13, 1, 0, WANDLAMPE_H),   # the inner two 13 cm beside the cooktop,
+    (kueche.KUECHE_AT[0], kueche.KOCHFELD[3] + 0.13, 1, 0, WANDLAMPE_H),   # not over it (the user, 2026-12-01)
     (kueche.FENSTER[0] - (kueche.SUED_END - kueche.FENSTER[1]) / 2, 0.415, 0, 1, WANDLAMPE_H),
     (_mid(kueche.FENSTER[1], kueche.SUED_END), 0.415, 0, 1, WANDLAMPE_H),
+    (8.557, 2.938 + (ABZUG[1] - 2.938) * 2.5 / 3, -1, 0, WANDLAMPE_H),   # Stube wall: of 3 the northern one, north
+    # of the Bauernschrank (#131; the other two behind it gone)
     (_mid(11.19, 12.25), 8.576, 0, -1, WANDLAMPE_H),         # 15 Flur: stair's foot .. Windfangtür
     (_mid(5.405, 7.263), 8.576, 0, -1, WANDLAMPE_H),         # 16 Flur: Oma & Opa door .. Bibliothek door
     (_mid(2.657, 4.336), 8.576, 0, -1, WANDLAMPE_H),         # 17 Flur: back Windfang .. Oma & Opa door
@@ -2046,7 +2065,7 @@ def build_annex():
 # Loose furniture appears in the viewer's last stage "Eingerichtet" (Blueprint.furniture); the
 # built-ins (kitchen, sanitary, Ofen) belong to the house. Positions from the plan, snapped
 # to the model's wall faces. Built last, so the random shading of everything else stays as it was.
-FURNITURE = {"EG_Tisch", "EG_Stuehle", "EG_Moebel", "EG_Vorrat", "OG_Moebel", "EG_Geraete", "EG_Bildschirm_L", "EG_Bildschirm_R",
+FURNITURE = {"EG_Tisch", "EG_Stuehle", "EG_Tisch_Gross", "EG_Stuehle_Gross", "EG_Moebel", "EG_Vorrat", "OG_Moebel", "EG_Geraete", "EG_Bildschirm_L", "EG_Bildschirm_R",
              "EG_Schreibtisch", "EG_Handrad", "OG_Klappbett", "OG_Klappfuesse",
              "EG_Spiegel", "OG_Spiegel",   # the mirrors are furnishings: not on the plan sheets (#19)
              "EG_Kleidung", "EG_Schuhregal",   # the Garderobe's coats, the shoe rack and its shoes (#27, #61)
@@ -2713,6 +2732,12 @@ def opening_closures(wall_boxes, h):
                 break
 
 
+def room_dims_rooms():
+    """The PLAN_ROOMS index each room_dims() line belongs to (#131): two per room, then each ROOM_DIMS_EXTRA line's room."""
+    names = [(n, st) for n, st, _, _ in PLAN_ROOMS]
+    return [i // 2 for i in range(2 * len(PLAN_ROOMS))] + [names.index((n, st)) for n, st, _, _ in ROOM_DIMS_EXTRA]
+
+
 def room_dims(geo, parts, furniture):
     """The dimension lines of every PLAN_ROOMS room (issue #68): one along x (width) and one along y (depth),
     from wall face to wall face through the room's anchor, as (storey, p0, p1, text) in PLAN_ROOMS order, x then
@@ -2755,6 +2780,10 @@ def room_dims(geo, parts, furniture):
             raise ValueError(f"room_dims: the anchor of {name!r} ({st}, {x}, {y}) sees no wall on every side")
         out.append((st, (x - west, y, z), (x + east, y, z), "%g" % round((west + east) * 100, 1)))
         out.append((st, (x, y - south, z), (x, y + north, z), "%g" % round((south + north) * 100, 1)))
+    for _, st, x, y in ROOM_DIMS_EXTRA:             # after the rooms' (#131): one line along x through (x, y)
+        section, z = cuts[st], FLOOR[st] + 0.03
+        west, east = distance(section, x, y, 0, -1), distance(section, x, y, 0, 1)
+        out.append((st, (x - west, y, z), (x + east, y, z), "%g" % round((west + east) * 100, 1)))
     return out
 WINDROSE_CENTER = (-3.5, -5.0, 0.02)        # compass rose south-west of the house (windrose.py)
 WINDROSE_R = 3.0                            # length of its main points
@@ -2857,6 +2886,7 @@ class Blueprint:
     plan: dict = None  # PLAN: the object classes of the plan sheets
     stairs: list = ()  # STAIRS: the stairs (plan sheets: stair symbol)
     room_dims: list = ()   # room_dims(): the two dimension lines of every PLAN_ROOMS room (house only; viewer switch Maße, #68)
+    swap: dict = None      # SWAP: object -> (group, alternative?) (house only; a click in the viewer swaps, #131)
 
 
 def build():
@@ -2876,7 +2906,7 @@ def build():
                      outside_lights=list(OUTSIDE_LIGHTS), fires=list(FIRES),
                      wall_lights=list(WALL_LIGHTS), turn=dict(TURN), slide=dict(SLIDE), swing=dict(SWING), lift=dict(LIFT), crank=dict(CRANK),
                      fold=dict(FOLD), doors=list(DOORS), plan_rooms=list(PLAN_ROOMS), plan=dict(PLAN), stairs=list(STAIRS),
-                     room_dims=room_dims(GEO, PARTS, FURNITURE))
+                     room_dims=room_dims(GEO, PARTS, FURNITURE), swap=dict(SWAP))
 
 
 def build_ofen():

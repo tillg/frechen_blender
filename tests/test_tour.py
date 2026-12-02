@@ -358,7 +358,7 @@ def test_routes_and_spots_clear_the_wandlampen():
         else:
             l, h = lamps[j]
             lamps[j] = ([min(a, b) for a, b in zip(l, lo)], [max(a, b) for a, b in zip(h, hi)])
-    assert len(lamps) == 29 + 31 + 6                                      # OG (#33: 3 fewer, #32: 1, 2026-11-25: Flur mirror's 2); EG incl. the Ofen bed (#34: 11, 12 gone; #61: 31, 33, 34; #65: 13; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8, 14; #87: 2 in the annex; #131: 6 of the Küche/Essen)
+    assert len(lamps) == 29 + 33 + 6                                      # OG (#33: 3 fewer, #32: 1, 2026-11-25: Flur mirror's 2); EG incl. the Ofen bed (#34: 11, 12 gone; #61: 31, 33, 34; #65: 13; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8, 14; #87: 2 in the annex; #131: 4 of the Küche/Essen)
     gap = lambda p: min(math.dist(p, [min(max(p[k], lo[k]), hi[k]) for k in range(3)]) for lo, hi in lamps)
     for name, route in tour.ROUTES:
         for f in tour.build_tour(route):
@@ -548,6 +548,7 @@ def test_route_never_stares_at_a_surface_from_close_by():
                (13.61, 11.88): "Bibliothek corner: the bookcase's side while turning to the piano, 1 s",
                (6.76, 8.72): "Jugend door: peek past the open leaf",
                (4.45, 6.3): "Saschi door: peek past the open leaf",
+               (7.66, 6.3): "Waschkueche door: peek, the jamb (sampled since #131 shortened the EG route; the user, 2026-12-02)",
                (2.8, 8.07): "Gaestebad door: peek past the open leaf",
                (13.98, 7.2): "Windfang door (Stube route): the leaf while turning"}
     grid = _view_blockers()

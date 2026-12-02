@@ -50,7 +50,8 @@ export function createRoomDims(bp, yup, scene, moving = []) {
     scene.add(line);
     const el = dimLabel(text, 'fl-dim');                  // not class dim: that is the sub-model pages' labels
     el.hidden = true;
-    el.dataset.room = String(i >> 1);                     // two lines per PLAN_ROOMS room
+    el.dataset.room = String(bp.extras.room_dims_room?.[i] ?? i >> 1);   // two lines per PLAN_ROOMS room, then the
+    // extra lines (ROOM_DIMS_EXTRA, #131) with their room; an older version has no room_dims_room
     document.body.append(el);
     const first = p0[0] === p1[0] ? 0.7 : 0.3;
     const along = [...FRACTIONS].sort((x, y) => Math.abs(x - first) - Math.abs(y - first));

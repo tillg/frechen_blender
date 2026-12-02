@@ -135,7 +135,7 @@ def kitchen():
     o += unit(XW, XF, YS, YF, "Ecke") + unit(XW, XF, YF, WK[0], f"Auszüge {cm(YF, WK[0])}", -90, "#e8f2e8", NEW, 2.5, NEW)
     o += unit(XW, XF, WK[1], YN, f"Auszüge {cm(WK[1], YN)}", -90, "#e8f2e8", NEW, 2.5, NEW) + unit(XW, XF, *WK, fill="#e8f2e8", sw=2.5, stroke=NEW)
     o += unit(XW, XF, YN, TW[2], "Ecke")
-    o += unit(XF, 3.98, YS, YF, "GS 60") + unit(3.98, 4.58, YS, YF) + unit(4.58, SUED_END, YS, YF, "Auszüge")
+    o += unit(XF, 3.98, YS, YF, "Auszüge") + unit(3.98, 4.58, YS, YF) + unit(4.58, SUED_END, YS, YF, "GS 60", fill="#e8f2e8", sw=2.5, stroke=NEW)
     sx = (3.831 + 4.730) / 2
     o += [rect(sx - 0.23, sx + 0.23, 0.50, 0.96, "#c9ced3", "#333", 1), text(sx, 0.70, "Spüle", 9)]
     o += [rect(*HOB, "#222", "#333", 1), text((HOB[0] + HOB[1]) / 2 - 0.12, (WK[0] + WK[1]) / 2, "K", 16, color="#fff", weight="bold"),
@@ -255,6 +255,7 @@ NOTES = ["Vorschlag v3e (Nachtreffen mit Alex, 2026-12-02), neu grün umrandet, 
          f"• Bauernschrank {cm(BS[2], BS[3])} breit (75 %), {cm(0, BS_D)} tief, {cm(0, BS_H)} hoch an der Stubenwand, Südende wie bisher ({cm(EW[0], BS[2])} cm vor dem",
          f"   Durchgang); nach Norden {cm(BS[3], WY[0])} cm bis zur Wamsler-Front-Linie, {cm(BS[3], EW[1])} cm bis zum Abzug.",
          f"• Esstisch wie bisher: {cm(T_OLD[0], T_OLD[1])} × {cm(T_OLD[2], T_OLD[3])} quer (Ost–West) auf der U-Achse, 8 Stühle; die Stühle stehen seitlich neben dem Bauernschrank (Lehne Nord {cm(UY + 0.785, BS[2])} cm südlich seines Endes).",
+         "• Spülmaschine (GS) östlich der Spüle: wer an der Spüle steht, hat sie links unten. Tisch-Variante groß (3,00 Nord–Süd, 10 Stühle) per Klick im Modell.",
          "Offen:",
          "② Wamsler: Rauchrohr in den Abzug (wie beim alten Wamsler) – passt das? Muldenlüfter wieder im Kochfeld?",
          "③ Wandlampen: Heizraumwand die 2 inneren wieder je 13 cm neben dem Kochfeld (grün, ~4 cm verschoben), die 2 äußeren bleiben;",

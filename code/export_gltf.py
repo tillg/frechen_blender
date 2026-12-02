@@ -140,6 +140,8 @@ def export(path, bp=None):
             node["extras"]["smooth"] = True
         if name in bp.furniture:
             node["extras"]["furniture"] = True
+        if name in (bp.swap or {}):                          # #131: one side of a group shown, a click swaps
+            node["extras"]["swap"], node["extras"]["swap_alt"] = bp.swap[name]
         if name in bp.pivot:
             node["translation"] = list(yup(piv))
         if name in (bp.slide or {}):                         # the sub-model viewer rolls it there and back
@@ -203,6 +205,7 @@ def export(path, bp=None):
         extras["dims"] = jsonable(bp.dims)
     if bp.room_dims:                                         # the house's room dimensions (web/src/roomdims.js, #68)
         extras["room_dims"] = jsonable(bp.room_dims)
+        extras["room_dims_room"] = house_core.room_dims_rooms()   # the room of each line (#131: extra lines)
         extras["room_dims_occluders"] = house_core.room_dim_occluders(bp.geo)   # what hides them (roomdims.js)
     if bp.fires:                                             # the fire component (code/fire.py, fire.js)
         md = bp.mat_def
