@@ -6,7 +6,7 @@ monitors showing the screenshots of input/2026-11-06 input/ (a12 left, pilcrow r
 Pro left of them, a white Magic Keyboard and a white Magic Trackpad.
 
 Pure Python like house_core.py, which imports this module: build_furniture() calls desk_neu() at
-DESK_AT and stuhl() (the office chair, #48) at the chair's old place in the build order; house_core.build_desk() wraps
+DESK_AT and stuhl() (the wooden chair, #127; the office chair of #48 before it) at the chair's old place in the build order; house_core.build_desk() wraps
 desk_neu() at the origin as the Blueprint of web/desk.html. The primitives and the geometry
 accumulator come from house_core (attribute access, because the two modules import each other).
 Everything is axis-aligned and built straight into the given collection, so the house and the
@@ -133,52 +133,52 @@ def handrad(c, x0, y0, z, rng):
     hc.PIVOT[o], hc.CRANK[o] = (hx, hy, hz), ((1, 0, 0), 4 * 360)
 
 
+def loft(c, o, m, rings, rnd):
+    """Closed solid through rings of equal point counts ((x, y, z) each, one ring per level, bottom to top)."""
+    n = len(rings[0])
+    f = [list(range(n))[::-1], list(range((len(rings) - 1) * n, len(rings) * n))]
+    for k in range(len(rings) - 1):
+        f += [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for i in range(n)]
+    hc.add(c, o, m, [p for ring_ in rings for p in ring_], f, rnd)
+
+
 def stuhl(c, x0, y0):
-    """The office chair at the desk (<c>_Buerostuhl, furniture) after input/2026-11-13 input/bürostuhl.png (#48),
-    centred at CHAIR, facing the desk (+y): black five-star nylon base on twin castors, black gas column and
-    mechanism, a grey upholstered seat, a light-grey mesh back in a black frame leaning back 10°, a mesh headrest
-    on a post above it, two black T-armrests. One rnd for the whole chair: the board chair's one global draw, so
-    every part built after it keeps its value."""
-    o, r = c + "_Buerostuhl", random.random()
+    """The chair at the desk (<c>_Holzstuhl, furniture; #127, in place of the office chair of #48 and the board chair
+    before it): a country chair in solid teak, centred at CHAIR, facing the desk (+y): turned front legs, square
+    back posts rising to 93 cm, a plank seat on aprons, stretchers, a back of five slats between a lower rail and an
+    arched top rail; on the seat a small bevelled bouclé cushion, 40 x 37 x 5 cm. One rnd for the whole chair: the
+    board chair's one global draw, so every part built after it keeps its value."""
+    o, r = c + "_Holzstuhl", random.random()
     cx, cy = x0 + CHAIR[0], y0 + CHAIR[1]
-    K = "Kunststoff"
-    for k in range(5):                                                     # base: one arm straight back
-        a = math.radians(270 + 72 * k)
-        d, n = (math.cos(a), math.sin(a), 0), (-math.sin(a), math.cos(a), 0)
-        p = (cx + 0.04 * d[0] - 0.022 * n[0], cy + 0.04 * d[1] - 0.022 * n[1], 0.075)
-        obox(c, o, K, p, tuple(0.25 * e for e in d), tuple(0.044 * e for e in n), (0, 0, 0.035), r)
-        tx, ty = cx + 0.30 * d[0], cy + 0.30 * d[1]
-        hc.box(c, o, K, tx - 0.012, tx + 0.012, ty - 0.012, ty + 0.012, 0.046, 0.077, r)   # castor fork
-        for s in (-1, 1):                                                  # twin wheels, rolling along y
-            hc.prism_x(c, o, K, tx + s * 0.004, tx + s * 0.02, ring(ty, 0.025, 0.025), r)
-    hc.xy_prism(c, o, K, [(cx + x, cy + y) for x, y in ring(0, 0, 0.05, 10)], 0.07, 0.13, r)          # hub
-    hc.xy_prism(c, o, K, [(cx + x, cy + y) for x, y in ring(0, 0, 0.026, 10)], 0.12, 0.41, r)         # gas column
-    hc.box(c, o, K, cx - 0.11, cx + 0.11, cy - 0.13, cy + 0.11, 0.40, 0.445, r)                        # mechanism
-    hc.box(c, o, K, cx + 0.10, cx + 0.19, cy + 0.02, cy + 0.04, 0.415, 0.425, r)                       # lift lever
-    hc.prism_x(c, o, "Polster", cx - 0.25, cx + 0.25,                                                  # seat, waterfall front
-               [(cy - 0.24, 0.445), (cy + 0.19, 0.445), (cy + 0.24, 0.47), (cy + 0.235, 0.50),
-                (cy + 0.19, 0.51), (cy - 0.20, 0.505), (cy - 0.24, 0.49)], r)
-    for s in (-1, 1):                                                      # armrests: bracket, post, pad
-        hc.box(c, o, K, cx + s * 0.10, cx + s * 0.29, cy - 0.06, cy + 0.0, 0.41, 0.435, r)
-        hc.box(c, o, K, cx + s * 0.26, cx + s * 0.29, cy - 0.07, cy + 0.01, 0.425, 0.65, r)
-        hc.box(c, o, K, cx + s * 0.235, cx + s * 0.315, cy - 0.15, cy + 0.10, 0.64, 0.665, r)
-    # back: (u across, t through the back towards its rear, b up it), leaning back 10° from the seat's back edge
-    sn, cs = math.sin(math.radians(10)), math.cos(math.radians(10))
-    B = lambda u, t, b: (cx + u, cy - 0.25 - t * cs - b * sn, 0.50 + b * cs - t * sn)
-    hc.box(c, o, K, cx - 0.03, cx + 0.03, cy - 0.30, cy - 0.12, 0.42, 0.44, r)                        # spine foot
-    obox(c, o, K, B(-0.03, 0.0, -0.07), (0.06, 0, 0), tuple(a - b for a, b in zip(B(0, 0.035, -0.07), B(0, 0, -0.07))),
-         tuple(a - b for a, b in zip(B(0, 0, 0.12), B(0, 0, -0.07))), r)                                  # spine
-    w = lambda b: 0.24 - 0.02 * b / 0.64                                                               # half width: tapers up
-    for u0, u1, b0, b1 in ((-1, -1, 0, 0.64), (1, 1, 0, 0.64)):                                        # frame stiles
-        hc.prism(c, o, K, lambda u, t, z: B(u, t, z), [(u0 * w(b0), b0), (u0 * (w(b0) - 0.025), b0),
-                 (u1 * (w(b1) - 0.025), b1), (u1 * w(b1), b1)], 0.0, 0.03, r)
-    for b0, b1 in ((0.0, 0.03), (0.61, 0.64)):                                                          # top, bottom rails
-        hc.prism(c, o, K, B, [(-w(b0) + 0.025, b0), (w(b0) - 0.025, b0), (w(b1) - 0.025, b1), (-w(b1) + 0.025, b1)], 0.0, 0.03, r)
-    hc.prism(c, o, "Netz", B, [(-w(0.01) + 0.01, 0.01), (w(0.01) - 0.01, 0.01), (w(0.63) - 0.01, 0.63),
-                               (-w(0.63) + 0.01, 0.63)], 0.009, 0.021, r)                              # mesh
-    hc.prism(c, o, K, B, [(-0.02, 0.62), (0.02, 0.62), (0.02, 0.70), (-0.02, 0.70)], 0.02, 0.05, r)    # headrest post
-    hc.prism(c, o, K, B, [(-0.16, 0.68), (0.16, 0.68), (0.15, 0.82), (-0.15, 0.82)], 0.0, 0.03, r)     # headrest frame
-    hc.prism(c, o, "Netz", B, [(-0.15, 0.69), (0.15, 0.69), (0.14, 0.81), (-0.14, 0.81)], -0.006, 0.0, r)   # its mesh
+    SEAT, X, YF, YB = 0.45, 0.19, 0.17, -0.195                             # seat top; leg centres: across, front, back
+    hc.box(c, o, "TeakX", cx - 0.22, cx + 0.22, cy - 0.21, cy + 0.21, SEAT - 0.03, SEAT, r)             # seat plank
+    for s in (-1, 1):
+        prof = [(0.0, 0.012), (0.03, 0.017), (0.10, 0.022), (0.15, 0.014), (0.19, 0.022), (0.26, 0.016),
+                (0.33, 0.019), (0.37, 0.026), (0.42, 0.026)]
+        lx, ly = cx + s * X, cy + YF
+        loft(c, o, "TeakZ", [[(lx + rr * math.cos(2 * math.pi * k / 10), ly + rr * math.sin(2 * math.pi * k / 10), z)
+                              for k in range(10)] for z, rr in prof], r)
+        hc.box(c, o, "TeakZ", cx + s * X - 0.02, cx + s * X + 0.02, cy + YB - 0.02, cy + YB + 0.02, 0, 0.93, r)   # back post
+        hc.box(c, o, "TeakX", cx + s * X - 0.011, cx + s * X + 0.011, cy + YB, cy + YF, 0.16, 0.185, r)          # side stretcher
+        hc.box(c, o, "TeakX", cx + s * X - 0.01, cx + s * X + 0.01, cy + YB, cy + YF, SEAT - 0.09, SEAT - 0.03, r)   # side apron
+    for y, z0, z1 in ((YF, 0.19, 0.21), (YB, 0.19, 0.21)):                 # front, rear stretcher
+        hc.box(c, o, "TeakX", cx - X, cx + X, cy + y - 0.011, cy + y + 0.011, z0, z1, r)
+    for y in (YF, YB):                                                     # front, rear apron
+        hc.box(c, o, "TeakX", cx - X, cx + X, cy + y - 0.01, cy + y + 0.01, SEAT - 0.09, SEAT - 0.03, r)
+    hc.box(c, o, "TeakX", cx - 0.165, cx + 0.165, cy - 0.205, cy - 0.185, 0.54, 0.58, r)                # lower rail
+    for k in range(5):                                                     # slats
+        u = 0.06 * (k - 2)
+        hc.box(c, o, "TeakZ", cx + u - 0.015, cx + u + 0.015, cy - 0.20, cy - 0.185, 0.58, 0.74, r)
+    hc.prism(c, o, "TeakX", lambda a, t, z: (cx + a, cy - 0.18 - t, z),                                   # top rail, arched
+             [(-0.17, 0.74), (0.17, 0.74), (0.17, 0.84), (0.10, 0.875), (0.0, 0.90), (-0.10, 0.875), (-0.17, 0.84)], 0.0, 0.03, r)
+    def rrect(inset, z, w=0.20, y0_=-0.17, y1_=0.20, rad=0.05):            # cushion outline: rounded rectangle
+        pts, w, y0_, y1_ = [], w - inset, y0_ + inset, y1_ - inset
+        for (px, py), a0 in (((w - rad, y1_ - rad), 0), ((-w + rad, y1_ - rad), 90), ((-w + rad, y0_ + rad), 180), ((w - rad, y0_ + rad), 270)):
+            for k in range(5):
+                a = math.radians(a0 + 18 * k)
+                pts.append((cx + px + rad * math.cos(a), cy + py + rad * math.sin(a), z))
+        return pts
+    loft(c, o, "Boucle", [rrect(0.012, SEAT), rrect(0.0, SEAT + 0.012), rrect(0.0, SEAT + 0.036), rrect(0.02, SEAT + 0.05)], r)
 
 
 def obox(c, o, m, p, ex, ey, ez, rnd):

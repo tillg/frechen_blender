@@ -1,7 +1,7 @@
 ---
 title: "Functional: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-01
+edited: 2026-12-02
 ---
 
 # Functional: Frechenlehen house model
@@ -85,11 +85,11 @@ edited: 2026-12-01
   - the dining chairs are board chairs after stuhl.png: thick plank
     seat on battens, four splayed stick legs without stretchers, one tall backrest board leaning
     back with a pointed heart cut out
-  - at the Büro desk an office chair after `input/2026-11-13 input/bürostuhl.png` (#48; also in the
-    Schreibtisch sub-model): black five-star base on twin castors, black gas column, grey upholstered
-    seat (top at 51 cm), a light-grey mesh back in a black frame leaning back 10°, a mesh headrest
-    (top at about 1.30 m), two black T-armrests (pads at 66 cm, below the desk top); centred on the
-    desk, facing it, seat front 8 cm short of the top's front edge (furniture: Eingerichtet only)
+  - at the Büro desk a wooden country chair (#127, replaced the office chair of #48; also in the
+    Schreibtisch sub-model): solid teak, turned front legs, square back posts, stretchers, plank seat
+    (top at 45 cm), a back of five slats under an arched top rail (93 cm high), on the seat a small
+    bevelled bouclé cushion (40 × 37 × 5 cm); centred on the desk, facing it, seat front 11 cm short
+    of the top's front edge (furniture: Eingerichtet only)
   - Stube seating corner between the two big windows: round pedestal side table, two small
     bouclé cocktail armchairs either side of it
   - Stube sofa after sofa.tiff: linen three-seater, 3/4 of the way from the corner pier between

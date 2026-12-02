@@ -1155,7 +1155,7 @@ def test_kueche_fronts_after_mallnitz():
 
 def test_chairs_are_board_chairs_after_stuhl_png():
     """The 8 chairs at the dining table after input/2026-11-05 input/stuhl.png (the Bibliothek desk has
-    an office chair since #48: test_buerostuhl_after_photo): a thick plank seat on two battens, four splayed tapering stick legs without
+    its own wooden chair, #127: test_holzstuhl_am_schreibtisch): a thick plank seat on two battens, four splayed tapering stick legs without
     stretchers, one tall backrest board leaning back with a pointed heart cut out near its top, its
     tenon wedged under the seat."""
     parts = list(part_list(("EG", "EG_Stuehle")))
@@ -1182,52 +1182,51 @@ def test_chairs_are_board_chairs_after_stuhl_png():
     assert sum(0.90 <= p[2][2] <= 1.0 for p in board) == 3 * 8                # tall: about 0.95
 
 
-def test_buerostuhl_after_photo():
-    """Issue #48: the chair at the Büro desk is an office chair after input/2026-11-13 input/bürostuhl.png (its own
-    furniture object <c>_Buerostuhl, in the house and in the desk sub-model): a black five-star base on ten twin-castor
-    wheels, a black gas column, a grey upholstered seat, a light-grey mesh back in a black frame leaning back, a mesh
-    headrest above it and two black T-armrests; centred on the desk, facing it, seat front just short of the top's
-    front edge; no clash with the desk, its frame, the walls, the bookcase, windows and doors (the Büro door too)."""
+def test_holzstuhl_am_schreibtisch():
+    """Issue #127: the chair at the Büro desk is a wooden country chair with a small seat cushion (its own furniture
+    object <c>_Holzstuhl, in the house and in the desk sub-model; the office chair of #48 is gone): solid teak,
+    turned front legs, stretchers, a back of slats under an arched top rail, seat top about 45 cm, about 95 cm high;
+    a fabric cushion (Boucle) of about 40 x 40 x 5 cm lies on the seat, its bottom on the seat top; no metal, no mesh;
+    one rnd for the whole chair; centred on the desk, facing it, seat front just short of the top's front edge; no
+    clash with the desk, its frame, the walls, the bookcase, windows and doors (the Büro door too)."""
     import desk
     x0, y0 = desk.DESK_AT
-    assert "EG_Buerostuhl" in house_core.FURNITURE
-    parts = list(part_list(("EG", "EG_Buerostuhl")))
-    assert {m for m, *_ in parts} == {"Kunststoff", "Polster", "Netz"}
+    assert "EG_Holzstuhl" in house_core.FURNITURE and "EG_Buerostuhl" not in house_core.FURNITURE
+    assert ("EG", "EG_Buerostuhl") not in BP.geo
+    parts = list(part_list(("EG", "EG_Holzstuhl")))
+    mats = {m for m, *_ in parts}
+    assert mats == {"TeakX", "TeakZ", "Boucle"}, mats                                   # wood and one fabric, nothing else
+    assert len({r for r in BP.geo[("EG", "EG_Holzstuhl")]["r"]}) == 1                   # one rnd for the whole chair
     cx = x0 + desk.DESK_W / 2
-    wheels = [p for p in parts if p[2][2] <= 0.06]
-    assert len(wheels) == 10 and all(p[1][2] < 1e-9 for p in wheels)                  # on the floor
-    forks = [p for p in parts if abs(p[2][2] - 0.077) < 1e-6]
-    assert len(forks) == 5 and all(any(f[1][2] < w[2][2] - 0.001 and math.dist(((f[1][0] + f[2][0]) / 2,), ((w[1][0] + w[2][0]) / 2,)) < 0.03
-                                       for f in forks) for w in wheels)                 # each wheel reaches into its fork
-    for part in parts:                                                                   # one piece: every part overlaps another
-        m, a, b, _ = part
-        assert any(q is not part and all(a[k] < q[2][k] - 0.001 and b[k] > q[1][k] + 0.001 for k in range(3)) for q in parts), (m, a, b)
-    spokes = [p for p in parts if p[0] == "Kunststoff" and 0.05 < p[1][2] and p[2][2] < 0.14
-              and max(p[2][0] - p[1][0], p[2][1] - p[1][1]) > 0.15]
-    assert len(spokes) == 5                                                            # five-star base
-    assert all(math.dist(((p[1][0] + p[2][0]) / 2, (p[1][1] + p[2][1]) / 2), (cx, y0 + desk.CHAIR[1])) < 0.36 for p in wheels)
-    seat = [p for p in parts if p[0] == "Polster"]
-    assert len(seat) == 1
-    _, lo, hi, _ = seat[0]
-    assert 0.47 <= hi[2] <= 0.53 and 0.46 <= hi[0] - lo[0] <= 0.54                      # seat height, width
-    assert abs((lo[0] + hi[0]) / 2 - cx) < 1e-6                                          # centred on the desk
-    assert y0 - 0.15 < hi[1] < y0                                                        # front just short of the top
-    mesh = [p for p in parts if p[0] == "Netz"]
-    assert len(mesh) == 2                                                                # back, headrest
-    back, head = sorted(mesh, key=lambda p: p[1][2])
-    assert back[2][1] < lo[1] + 0.05 and back[2][2] > 1.0 and head[2][2] > 1.15          # behind the seat: faces the desk
-    top = [v for v in back[3] if v[2] > back[2][2] - 0.001]; low = [v for v in back[3] if v[2] < back[1][2] + 0.001]
-    assert max(v[1] for v in top) < max(v[1] for v in low) - 0.05                       # leans back
-    pads = [p for p in parts if p[0] == "Kunststoff" and 0.62 < p[1][2] and p[2][2] < 0.70 and p[2][1] - p[1][1] > 0.2]
-    assert len(pads) == 2 and sorted(p[1][0] < cx for p in pads) == [False, True]       # armrests both sides
+    cushion = [p for p in parts if p[0] == "Boucle"]
+    assert len(cushion) == 1
+    _, clo, chi, _ = cushion[0]
+    assert 0.37 <= chi[0] - clo[0] <= 0.43 and 0.36 <= chi[1] - clo[1] <= 0.43 and 0.04 <= chi[2] - clo[2] <= 0.06
+    seat = [p for p in parts if p[0] != "Boucle" and abs(p[2][2] - clo[2]) < 1e-6 and p[2][0] - p[1][0] > 0.40]
+    assert seat, "the cushion's bottom lies on the seat top"
+    assert 0.43 <= clo[2] <= 0.48                                                        # seat height
+    _, slo, shi, _ = seat[0]
+    assert slo[0] <= clo[0] and shi[0] >= chi[0] and slo[1] <= clo[1] and shi[1] >= chi[1]   # the cushion on the seat
+    assert abs((slo[0] + shi[0]) / 2 - cx) < 1e-6                                        # centred on the desk
+    assert y0 - 0.15 < shi[1] < y0                                                       # front just short of the top
+    assert 0.90 <= max(p[2][2] for p in parts) <= 1.0                                    # about 95 cm
+    legs = [p for p in parts if p[1][2] < 1e-9]
+    assert len(legs) == 4                                                                # on the floor
+    turned = [p for p in legs if len({round(v[0] - (p[1][0] + p[2][0]) / 2, 3) for v in p[3]}) > 4]
+    assert len(turned) >= 2 and all(p[2][2] < 0.46 for p in turned)                      # turned front legs
+    assert [p for p in parts if p[0] != "Boucle" and 0.10 < p[1][2] < 0.30 and p[2][2] < 0.30 and max(p[2][0] - p[1][0], p[2][1] - p[1][1]) > 0.25]   # stretchers
+    slats = [p for p in parts if p[2][2] - p[1][2] > 0.15 and p[1][2] > 0.46 and p[2][2] < 0.80 and p[2][0] - p[1][0] < 0.04 and p[1][1] < slo[1] + 0.1]
+    assert len(slats) == 5                                                               # back posts and slats
+    assert max(p[2][1] for p in slats) < slo[1] + 0.06                                   # behind the seat: faces the desk
     others = [p for o in ("EG_Waende", "EG_Fenster_Tueren", "EG_Innentueren", "EG_Moebel", "EG_Schreibtisch", "EG_Geraete",
                           "EG_Buerotuer", "EG_Stuehle", "EG_Wandlampen")
               for p in _parts(BP, ("EG", o))]
     near = [(lo, hi) for m, lo, hi in others if lo[0] < cx + 1.0 and hi[0] > cx - 1.0 and lo[1] < y0 + 0.2 and hi[1] > y0 - 1.2]
     assert near
-    _clear([(m, lo, hi) for m, lo, hi, _ in parts], near + _leaf_boxes(BP, "EG", 0.0), "Buerostuhl")
+    _clear([(m, lo, hi) for m, lo, hi, _ in parts], near + _leaf_boxes(BP, "EG", 0.0), "Holzstuhl")
     bp = house_core.build_desk()
-    assert ("Desk", "Desk_Buerostuhl") in bp.geo and ("Desk", "Desk_Stuehle") not in bp.geo
+    assert ("Desk", "Desk_Holzstuhl") in bp.geo and ("Desk", "Desk_Buerostuhl") not in bp.geo and ("Desk", "Desk_Stuehle") not in bp.geo
+    assert not {"Kunststoff", "Polster", "Netz"} & set(house_core.MAT_DEF)               # the office chair's materials are gone
 
 
 def test_desk_submodel():
@@ -1240,7 +1239,7 @@ def test_desk_submodel():
     import desk
     bp = house_core.build_desk()
     assert {c for c, _ in bp.geo} == {"Desk"} and bp.garden is None
-    assert {n for _, n in bp.geo} == {"Desk_Moebel", "Desk_Schreibtisch", "Desk_Handrad", "Desk_Buerostuhl", "Desk_Geraete",
+    assert {n for _, n in bp.geo} == {"Desk_Moebel", "Desk_Schreibtisch", "Desk_Handrad", "Desk_Holzstuhl", "Desk_Geraete",
                                       "Desk_Bildschirm_L", "Desk_Bildschirm_R", "Desk_Boden", "Desk_Bodenbelag"}   # + floor (#99)
     v = bp.geo[("Desk", "Desk_Schreibtisch")]["v"]
     lo, hi = [min(p[k] for p in v) for k in range(3)], [max(p[k] for p in v) for k in range(3)]
