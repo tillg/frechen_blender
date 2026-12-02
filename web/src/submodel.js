@@ -7,7 +7,7 @@ import { uniform } from 'three/tsl';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { loadBlueprint } from './blueprint.js';
-import { DIM_COLOR, dimLabel, dimSegments } from './dimlines.js';
+import { DIM_COLOR, dimLabel, dimSegments, placeLabels } from './dimlines.js';
 import { createFire } from './fire.js';
 import { INK } from './ink.js';
 import { makeMaterials, roomEnvironment, setReflections, updateStage } from './materials.js';
@@ -50,6 +50,12 @@ export async function startSubmodel(cfg) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xf3efe6);
   const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.05, 100);
+  // the picture sits below the toolbar: the camera's view is the window minus the band the toolbar takes at the top (#116)
+  function fit() {
+    const w = window.innerWidth, h = window.innerHeight, band = Math.min(Math.round(tb.tools.getBoundingClientRect().bottom + 6), h / 2);
+    camera.aspect = w / (h - band);
+    camera.setViewOffset(w, h - band, 0, -band, w, h);
+  }
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
 
@@ -94,6 +100,7 @@ export async function startSubmodel(cfg) {
     wall.position.copy(yup(pos));
     wall.rotation.y = rot;
     wall.receiveShadow = true;
+    wall.userData = rot ? { axis: 0, at: pos[0] } : { axis: 1, at: pos[1] };   // the axis it stands across, where
     walls.push(wall);
     scene.add(wall);
   }
@@ -155,18 +162,26 @@ export async function startSubmodel(cfg) {
   // cutaway (#110): in the solid looks the triangles of the room's walls (and what hangs on them, door
   // frames, tiles) on the camera's side are left out, so a view from outside shows the room; the room is
   // the box of the dimensions Raumbreite (x) and Raumtiefe (y), wall face to wall face. Whole swinging
-  // doors go by their rest position. A page without the two dimensions cuts nothing.
+  // doors go by their rest position. A page without the two dimensions cuts nothing. Loose furniture (the core's
+  // extras.furniture, e.g. the Gäste-WC's shoe rack in the hall) is no wall and is never cut (#117).
   const span = (key, axis) => {
     const d = bp.extras.dims.find((e) => e[2].startsWith(key));
     return d && [Math.min(d[0][axis], d[1][axis]), Math.max(d[0][axis], d[1][axis])];
   };
   const room = [span('Raumbreite', 0), span('Raumtiefe', 1)], SLACK = 0.02;
+  // the room's box for the wall planes: the same, or for a page without the two dimensions (Küche) the box of its wall planes
+  const boxOf = cfg.walls.flatMap(([w, , pos, rot]) => (rot ? [[pos[0], pos[0], 0], [pos[1] - w / 2, pos[1] + w / 2, 1]] : [[pos[0] - w / 2, pos[0] + w / 2, 0], [pos[1], pos[1], 1]]));
+  const roomBox = [0, 1].map((a) => {                          // none when it has no extent (the desk's one wall)
+    const e = boxOf.filter((q) => q[2] === a), r = room[a] ?? (e.length ? [Math.min(...e.map((q) => q[0])), Math.max(...e.map((q) => q[1]))] : null);
+    return r && r[1] > r[0] ? r : null;
+  });
   const swingObjs = new Set(swings.nodes.map((n) => n.obj));
   const pieces = [];
   if (room[0] && room[1]) for (const m of meshes) {
     const pos = m.geometry.attributes.position, index = m.geometry.index;
     const n = index ? index.count : pos.count, at = (i) => (index ? index.getX(i) : i);
     const own = (m.parent && m.parent !== bp.root ? m.parent : m), swing = swingObjs.has(m) || swingObjs.has(own);
+    const loose = !!(own.userData.furniture || m.userData.furniture);
     const tris = [], v = new THREE.Vector3();
     for (let i = 0; i < n; i += 3) {
       const lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
@@ -176,18 +191,23 @@ export async function startSubmodel(cfg) {
       }
       tris.push({ i, lo, hi });
     }
-    pieces.push({ m, all: Array.from({ length: n }, (_, i) => at(i)), tris, swing, own, lo: [Math.min(...tris.map((t) => t.lo[0])), Math.min(...tris.map((t) => t.lo[1]))],
+    pieces.push({ m, all: Array.from({ length: n }, (_, i) => at(i)), tris, swing, loose, own, lo: [Math.min(...tris.map((t) => t.lo[0])), Math.min(...tris.map((t) => t.lo[1]))],
       hi: [Math.max(...tris.map((t) => t.hi[0])), Math.max(...tris.map((t) => t.hi[1]))] });
   }
   let sides = [0, 0];                                         // per axis: -1 camera below the room, 1 above, 0 within
   function applyCut() {
-    const want = look === 'wire' || !pieces.length ? [0, 0] : [0, 1].map((a) => {
+    const want = look === 'wire' || !roomBox[0] || !roomBox[1] ? [0, 0] : [0, 1].map((a) => {
       const c = a ? -camera.position.z : camera.position.x;
-      return c < room[a][0] ? -1 : c > room[a][1] ? 1 : 0;
+      return c < roomBox[a][0] ? -1 : c > roomBox[a][1] ? 1 : 0;
     });
     sides = want;
+    for (const w of walls) {                                   // a wall plane on the camera's side of the room is left out
+      const a = w.userData.axis, s = want[a], face = w.userData.at;
+      w.visible = !((s < 0 && face <= roomBox[a][0] + SLACK) || (s > 0 && face >= roomBox[a][1] - SLACK));
+    }
     for (const p of pieces) {
       const beyond = (lo, hi) => want.some((s, a) => (s < 0 && hi[a] <= room[a][0] + SLACK) || (s > 0 && lo[a] >= room[a][1] - SLACK));
+      if (p.loose) continue;
       if (p.swing) { p.own.visible = !beyond(p.lo, p.hi); continue; }
       const keep = want[0] || want[1] ? p.tris.filter((t) => !beyond(t.lo, t.hi)).flatMap((t) => [t.i, t.i + 1, t.i + 2].map((i) => p.all[i])) : p.all;
       p.m.geometry.setIndex(keep);
@@ -204,7 +224,7 @@ export async function startSubmodel(cfg) {
       for (let i = 0; i < idx.count; i += 3) {
         const t = [0, 1, 2].map((k) => { v.fromBufferAttribute(pos, idx.getX(i + k)).applyMatrix4(p.m.matrixWorld);
           [v.x, -v.z, v.y].forEach((x, d) => { lo[d] = Math.min(lo[d], x); hi[d] = Math.max(hi[d], x); }); return [v.x, -v.z]; });
-        if ([0, 1].some((a) => (c[a] < room[a][0] && t.every((q) => q[a] <= room[a][0] + SLACK)) || (c[a] > room[a][1] && t.every((q) => q[a] >= room[a][1] - SLACK)))) count++;
+        if (!p.loose && [0, 1].some((a) => (c[a] < room[a][0] && t.every((q) => q[a] <= room[a][0] + SLACK)) || (c[a] > room[a][1] && t.every((q) => q[a] >= room[a][1] - SLACK)))) count++;
       }
     }
     return lo[0] === Infinity ? null : { min: lo, max: hi, beyond: count };
@@ -229,11 +249,12 @@ export async function startSubmodel(cfg) {
 
   // dimension lines from the core, with end ticks and a label at the middle
   const dimMat = new THREE.LineBasicNodeMaterial({ color: DIM_COLOR });
-  const dimPos = [];
+  const dimPos = [], dimItems = [];
   for (const [p0, p1, text] of bp.extras.dims) {
     const a = yup(p0), b = yup(p1);
     dimPos.push(...dimSegments(a, b));
     const label = new CSS2DObject(dimLabel(text));
+    dimItems.push({ el: label.element, p: [a, b] });
     label.position.copy(a.clone().add(b).multiplyScalar(0.5));
     scene.add(label);
     if (a.y !== b.y) heights.push(label);
@@ -271,16 +292,17 @@ export async function startSubmodel(cfg) {
     for (const l of heights) l.visible = spot !== 'top';
   }
   controls.addEventListener('change', () => {
-    if (pieces.length && look !== 'wire') applyCut();
+    if (look !== 'wire') applyCut();
     if (spot && matching() !== spot) { spot = null; tb.spot.set('custom'); }
     saveView();
   });
   window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
+    fit();
     renderer.setSize(window.innerWidth, window.innerHeight);
     labels.setSize(window.innerWidth, window.innerHeight);
   });
+  fit();
+  new ResizeObserver(fit).observe(tb.tools);
   await renderer.init();
   setReflections(mats, roomEnvironment(renderer));                 // metals reflect a neutral room, not black
   let t0;
@@ -296,8 +318,11 @@ export async function startSubmodel(cfg) {
     }
     renderer.render(scene, camera);
     labels.render(scene, camera);
+    const screen = (v) => { const q = v.clone().project(camera); return q.z < 1 ? [(q.x + 1) / 2 * window.innerWidth, (1 - q.y) / 2 * window.innerHeight] : null; };
+    for (const it of dimItems) [it.a, it.b] = it.p.map(screen);
+    placeLabels(dimItems, [tb.tools, document.querySelector('.fl-title')]);
   });
-  if (import.meta.env.DEV) window[cfg.hook] = { ready: true, view, setLook, visibleBox, cut: () => sides, look: () => look, edges, dims: bp.extras.dims.length,
+  if (import.meta.env.DEV) window[cfg.hook] = { ready: true, view, setLook, visibleBox, cut: () => sides, wallsShown: () => walls.filter((w) => w.visible).map((w) => [w.userData.axis, w.userData.at]), look: () => look, edges, dims: bp.extras.dims.length,
     textures: () => textures,                                                  // image textures loaded
     slides: slides.state,
     doors: swings.state,                                                       // the swinging doors

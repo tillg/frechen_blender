@@ -2,6 +2,7 @@
    drop-downs, the light switch and Reset; the Rundgang bar (tour.js) at the bottom. */
 .fl-title { position: fixed; top: 20px; left: 24px; color: #2b2926; pointer-events: none; padding: 8px 14px 10px;
   background: rgba(243, 239, 230, .86); border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+.fl-title { max-width: calc(var(--tools-left, 100vw) - 24px - 14px - 28px); box-sizing: border-box; }   /* wraps before the toolbar */
 .fl-title h1 { margin: 0; font: 400 34px/1.1 Georgia, 'Times New Roman', serif; letter-spacing: .02em; }
 .fl-title p { margin: 4px 0 0; font: italic 15px Georgia, serif; opacity: .75; }
 .fl-tools, .fl-bar { position: fixed; display: flex; gap: 6px; align-items: center; padding: 8px;
