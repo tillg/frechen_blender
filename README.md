@@ -113,7 +113,7 @@ kennen, ist der Schalter ausgegraut; **Fotos** (nur Haus): ein zweiter Schalter 
   Küche“.
 - Jedes Modell merkt sich im Browser seine Darstellung und seinen Standpunkt und öffnet beim
   nächsten Mal wieder dort (ein Link mit `?cam=…` geht vor). **Reset** führt zur niedrigsten
-  Darstellung und zum Standard-Standpunkt zurück und vergisst das Gemerkte.
+  Darstellung und zum Standard-Standpunkt zurück und vergisst das Gemerkte (Ansicht, Darstellung, Licht); die globalen Schalter Maße und Fotos bleiben.
 
 **Routen**: live im Browser mit 0,75-facher Geschwindigkeit (Stufe Eingerichtet, ganzes Haus,
 Haustür offen). Jede Route endet, wo sie beginnt; mit „Endlos“ läuft sie ohne Sprung immer wieder.

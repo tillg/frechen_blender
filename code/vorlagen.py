@@ -41,7 +41,7 @@ BEREICHE = [
         foto("2026-09-24 input/shape_door_into_stuben.jpeg", "Tiefe Rundbogennische – der Durchgang vom Flur in die Stube"),
     ]},
     {"key": "kueche", "title": "Küche & Essen", "room": ("Küche", "EG"), "at": (6.6, 3.0, 1.6), "fotos": [
-        foto("2026-11-30 input/kueche_optionen.png", "Abgestimmte Zeichnung: Küche ins Eck Heizraum/Terrasse, Speis mit Schiebetür (#65)"),
+        foto("2026-11-30 input/kueche_optionen.png", "Abgestimmte Zeichnung: Küche ins Eck Heizraum/Terrasse, Speis mit Schiebetür (#65; die Schiebetür entfiel mit #66)"),
         foto("2026-11-30 input/kueche_skizze.png", "Handskizze: Küchenzeile ins Eck, Esstisch Richtung Stube (#65)"),
         foto("2026-11-10 input/kueche_mallnitz.png", "Küche in Mallnitz – weiße Rahmenfronten, schwarze Arbeitsplatte"),
         foto("2026-11-05 input/wamsler.jpeg", "Wamsler-Holzherd (entfällt mit der neuen Küche, #65)"),
