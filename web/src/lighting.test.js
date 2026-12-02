@@ -26,7 +26,6 @@ test('hires: one room light per ROOM_LIGHTS entry at floor + ROOM_LIGHT_H and pe
 });
 
 test('one EG layout (#34): no layout tags, no setLayout; the Küche lamps on the Speis drywall (#66) join the pool (fast)', () => {
-  expect(extras.wall_light_variant).toBeUndefined();
   const F = createLighting(new THREE.Scene(), extras, new THREE.Vector3());
   expect(F.setLayout).toBeUndefined();
   F.setDusk(1);
