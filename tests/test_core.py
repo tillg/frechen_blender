@@ -219,7 +219,7 @@ def test_ofen_built_into_the_stube():
     the old Ofenbett and its fire window to the Flur. No dimension lines in the house."""
     assert not any(c == "Ofen" for c, _ in BP.geo) and ("EG", "EG_Ofenbett") not in BP.geo
     assert BP.dims == ()
-    names = {n for c, n in house_core.build_ofen().geo}
+    names = {n for c, n in house_core.build_ofen().geo if not n.startswith("Ofen_Boden")}   # the page's own floor (#99) aside
     assert {("EG", "EG_" + n) for n in names} <= set(BP.geo)
     house_core.build()                                                    # restore the registries
 
@@ -349,7 +349,8 @@ def test_regal_submodel():
     assert r.REGAL_AT == (14.575, 8.876) and bp.garden is None
     assert {c for c, _ in bp.geo} == {"Regal"}
     assert {n for _, n in bp.geo} == {"Regal_Moebel", "Regal_Waende", "Regal_Fenster_Tueren", "Regal_Innentueren",
-                                      "Regal_Laeden", "Regal_Buerotuer", "Regal_Laeden_Querbretter"}
+                                      "Regal_Laeden", "Regal_Buerotuer", "Regal_Laeden_Querbretter",
+                                      "Regal_Boden", "Regal_Bodenbelag"}                          # the page's floor (#99)
     # the leaf is an object of its own, hinged at the east jamb's lining, swinging 90 deg to shut
     x0, y0 = r.REGAL_AT
     assert bp.swing == {"Regal_Buerotuer": 90.0}
@@ -1240,7 +1241,7 @@ def test_desk_submodel():
     bp = house_core.build_desk()
     assert {c for c, _ in bp.geo} == {"Desk"} and bp.garden is None
     assert {n for _, n in bp.geo} == {"Desk_Moebel", "Desk_Schreibtisch", "Desk_Handrad", "Desk_Buerostuhl", "Desk_Geraete",
-                                      "Desk_Bildschirm_L", "Desk_Bildschirm_R"}
+                                      "Desk_Bildschirm_L", "Desk_Bildschirm_R", "Desk_Boden", "Desk_Bodenbelag"}   # + floor (#99)
     v = bp.geo[("Desk", "Desk_Schreibtisch")]["v"]
     lo, hi = [min(p[k] for p in v) for k in range(3)], [max(p[k] for p in v) for k in range(3)]
     assert [round(a, 3) for a in lo[:2] + hi] == [0, 0, desk.DESK_W, desk.DESK_D, 0.75]
@@ -1728,14 +1729,17 @@ def test_bad_submodel():
     house_core.build()                                                    # restore the registries
     assert {c for c, _ in bp.geo} == {"Bad"} and bp.garden is None
     assert {n for _, n in bp.geo} == {"Bad_Waende", "Bad_Innentueren", "Bad_Sanitaer", "Bad_Fliesen", "Bad_Spiegel",
-                                      "Bad_Bodenbelag", "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel"}
+                                      "Bad_Bodenbelag", "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel",
+                                      "Bad_Fenster_Tueren", "Bad_Laeden", "Bad_Laeden_Querbretter"}   # + windows, shutters (#99)
     W, D, H = 2.048, 3.817, 2.40
     assert all(-1e-9 <= x <= W + 1e-9 and -1e-9 <= y <= D + 1e-9 and -1e-9 <= z <= H + 1e-9
-               for g in bp.geo.values() for x, y, z in g["v"])                # no part outside the room
+               for k, g in bp.geo.items() if k[1] not in ("Bad_Waende", "Bad_Fenster_Tueren", "Bad_Laeden", "Bad_Laeden_Querbretter")
+               for x, y, z in g["v"])                # no part outside the room (but the page's four walls, #99)
     assert bp.slide == {}                                                      # no sliding leaf
     wal, inn = ("Bad", "Bad_Waende"), ("Bad", "Bad_Innentueren")
     walls = list(_parts(bp, wal))
-    assert all(lo[1] >= 1.3 - 1e-6 and hi[1] <= 1.42 + 1e-6 for _, lo, hi in walls)   # only the front wall
+    south = [(lo, hi) for _, lo, hi in walls if lo[0] >= -1e-6 and hi[0] <= W + 1e-6 and lo[1] >= -1e-6 and hi[1] < D / 2]
+    assert south and all(lo[1] >= 1.3 - 1e-6 and hi[1] <= 1.42 + 1e-6 for lo, hi in south)   # inside the room only the front wall (#99: its four walls aside)
     DA, DB = W - 0.10 - 0.86, W - 0.10                                         # the door: 86, 10 cm jamb
     for u in (0.05, 0.5, 1.0, DA - 0.01, DB + 0.01, W - 0.01):                # closed over the old opening (the WC)
         assert _mat_at(bp, wal, u, 1.36, 1.0) == "Putz", u
@@ -1830,8 +1834,8 @@ def test_bad_built_into_the_grosseltern():
         return {tuple(sorted({(round(g["v"][i][0] + dx, 6), round(g["v"][i][1] + dy, 6), round(g["v"][i][2], 6))
                               for f in g["f"][a:a + n] for i in f})) for a, n in bp.parts[key]}
 
-    for n in ("Waende", "Innentueren", "Sanitaer", "Fliesen", "Spiegel", "Bodenbelag", "Boden", "Wandlampen", "Moebel"):
-        assert solids(sub, ("Bad", "Bad_" + n), x0, y0) <= solids(BP, ("EG", "EG_" + n)), n
+    for n in ("Innentueren", "Sanitaer", "Fliesen", "Spiegel", "Bodenbelag", "Boden", "Wandlampen", "Moebel"):   # not Waende:
+        assert solids(sub, ("Bad", "Bad_" + n), x0, y0) <= solids(BP, ("EG", "EG_" + n)), n   # the page's four walls (#99) are cut their own way
     assert "EG_Schiebetuer" not in BP.slide and ("EG", "EG_Schiebetuer") not in BP.geo
     wl = list(_parts(BP, ("EG", "EG_Waende")))
     assert not any(lo[1] > 10.0 and hi[1] < 10.3 and lo[0] >= 0.3 and hi[0] <= 2.36 for _, lo, hi in wl)   # WC/Bad wall
@@ -2217,7 +2221,7 @@ def test_kueche_submodel():
     house_core.build()                                                    # restore the registries
     x0, y0 = kueche.KUECHE_AT
     assert {c for c, _ in sub.geo} == {"Kueche"} and sub.garden is None and not sub.fires
-    assert {n for _, n in sub.geo} == {"Kueche_Kueche", "Kueche_Wandlampen"}                # the U's lamps (#99)
+    assert {n for _, n in sub.geo} == {"Kueche_Kueche", "Kueche_Wandlampen", "Kueche_Boden", "Kueche_Bodenbelag"}   # the U's lamps, its floor (#99)
     assert all(0.0 <= x <= 2.41 and 0.0 <= y <= 3.225 for g in sub.geo.values() for x, y, z in g["v"])
     assert _solids(sub, ("Kueche", "Kueche_Kueche"), x0, y0) == _solids(BP, ("EG", "EG_Kueche"))
     assert {t for _, _, t in sub.dims} == {"Westzeile 322.5", "Südzeile 240", "Nordzeile 240", "Innen 180 × 202.5",
@@ -2371,7 +2375,7 @@ def test_gaeste_wc_submodel():
     assert {n for _, n in bp.geo} == {"GaesteWC_Waende", "GaesteWC_Innentueren", "GaesteWC_Sanitaer", "GaesteWC_Spiegel",
                                       "GaesteWC_Fliesen", "GaesteWC_Schuhregal", "GaesteWC_Kleidung", "GaesteWC_WC_Tuer",
                                       "GaesteWC_Windfangtuer", "GaesteWC_Hintertuer", "GaesteWC_Fenster_Tueren",
-                                      "GaesteWC_Wandlampen"}                                    # #99
+                                      "GaesteWC_Wandlampen", "GaesteWC_Boden", "GaesteWC_Bodenbelag"}   # #99: + floor
     x0, y0 = g.WC_AT
     cm = lambda a, b: round(abs(b - a) * 100)
     K = lambda n: ("GaesteWC", "GaesteWC_" + n)
@@ -2380,7 +2384,8 @@ def test_gaeste_wc_submodel():
                     and lo[2] < p[2] < hi[2]])                              # wall material at a house point
     # the room: 205 x 130, the north wall 20 cm north of the old one, no partition
     assert (cm(g.WI, g.WO), cm(g.YS, g.YN), cm(g.YN, g.YF), round(g.YN - 6.574, 3)) == (205, 130, 15, 0.2)
-    assert not [1 for m, lo, hi in _parts(bp, K("Waende")) if lo[1] + y0 < g.YN - 1e-6]
+    assert not [1 for m, lo, hi in _parts(bp, K("Waende")) if lo[0] >= -1e-6 and hi[0] <= g.WO - g.WI + 1e-6   # inside the room
+                and lo[1] >= -1e-6 and lo[1] + y0 < g.YN - 1e-6]                                          # (#99: its walls aside)
     for x in (0.40, 1.80, 2.30):
         assert H((x, 6.85, 1.0)) == ["Putz"] and H((x, 6.65, 1.0)) == []
     assert H((1.06, 6.85, 1.0)) == [] and H((1.06, 6.85, 2.2)) == ["Putz"]      # the door, 2.00 high
@@ -2479,8 +2484,8 @@ def test_gaeste_wc_built_into_the_house():
     sub = house_core.build_gaeste_wc()
     house_core.build()                                                    # restore the registries
     x0, y0 = g.WC_AT
-    for n in ("Waende", "Innentueren", "Sanitaer", "Fliesen", "Schuhregal", "Kleidung", "WC_Tuer", "Windfangtuer",
-              "Hintertuer", "Fenster_Tueren"):
+    for n in ("Innentueren", "Sanitaer", "Fliesen", "Schuhregal", "Kleidung", "WC_Tuer", "Windfangtuer",
+              "Hintertuer", "Fenster_Tueren"):                           # not Waende: the page's own pieces (#99)
         assert _solids(sub, ("GaesteWC", "GaesteWC_" + n), x0, y0) <= _solids(BP, ("EG", "EG_" + n)), n
     eg = [pts for c, pts in house_core.LEAVES if c == "EG"]
     assert not any(min(a[0], b[0]) > 1.3 and max(a[0], b[0]) < 2.3 and min(a[1], b[1]) < 6.6 and max(a[1], b[1]) > 5.5
@@ -3085,3 +3090,67 @@ def test_stair_stringers_end_at_the_og_floor_and_the_wall_side_one_under_the_sla
     slab = [p for p in part_list(("OG", "OG_Decke_EG"))][0]
     assert wall_side[0][2][2] <= slab[1][2] + 1e-9           # ends under the slab (its y strip lies outside the hole)
     assert wall_side[0][1][1] >= house_core.STAIR_HOLE[3] - 1e-9
+
+
+def _sub_rects():
+    """The floor each sub-model page lays (#99): (builder, collection, [rect (x0, x1, y0, y1) in page coordinates], material)."""
+    import bad, desk, gaeste_wc as g, gaestebad as gb, kueche, regal, schrankbett as sb
+    shift = lambda r, o: (r[0] - o[0], r[1] - o[0], r[2] - o[1], r[3] - o[1])
+    hall = house_core.CORRIDOR_EG[1]
+    return [
+        ("build_ofen", "Ofen", [ofen.ROOM], "Eiche"),
+        ("build_desk", "Desk", [desk.ROOM], "Eiche"),
+        ("build_kueche", "Kueche", [shift((kueche.KUECHE_AT[0], kueche.SUED_END, kueche.KUECHE_AT[1], house_core.TROCKENWAND[2]),
+                                          kueche.KUECHE_AT)], "Eiche"),
+        ("build_regal", "Regal", [shift((regal.X0, regal.E, regal.FS, regal.FN), regal.REGAL_AT)], "Eiche"),
+        ("build_schrankbett", "Schrankbett", [shift(sb.WAENDE, sb.SCHRANKBETT_AT)], "Eiche"),
+        ("build_gaestebad", "Gaestebad", [shift((gb.WI, gb.WO, gb.YS, gb.YN), gb.GAESTEBAD_AT)], "Kalkstein"),
+        ("build_gaeste_wc", "GaesteWC", [shift(house_core.GAESTE_WC_EG, g.WC_AT), shift(hall, g.WC_AT)], "Kalkstein"),
+    ]
+
+
+def test_submodel_pages_lay_their_own_floor():
+    """#99: every sub-model page has a floor over its room (house_core.room_floor: a dark base and oak planks, or
+    limestone slabs in the baths and the Duschbad, as the house's floor_cover() lays them), pieces from the page's
+    own random stream (only the joints differ from the house). Every point of the room is under a floor piece."""
+    try:
+        for b, c, rects, mat in _sub_rects():
+            bp = getattr(house_core, b)()
+            base = list(_parts(bp, (c, c + "_Boden")))
+            cover = list(_parts(bp, (c, c + "_Bodenbelag")))
+            assert base and cover and {m for m, _, _ in cover} == {mat}, b
+            assert {m for m, _, _ in base} == {"Fuge"}, b
+            for x0, x1, y0, y1 in rects:
+                for xs, ys in ((x0 + 0.05 + 0.1 * i, y0 + 0.05 + 0.1 * j) for i in range(int((x1 - x0) / 0.1) - 1)
+                               for j in range(int((y1 - y0) / 0.1) - 1)):
+                    assert any(lo[0] <= xs <= hi[0] and lo[1] <= ys <= hi[1] for _, lo, hi in base), (b, xs, ys)
+                assert min(lo[0] for _, lo, _ in base) <= min(r[0] for r in rects) + 1e-6, b
+                assert max(hi[1] for _, _, hi in cover) <= max(r[3] for r in rects) + 1e-6, b
+                # the slabs/planks cover nearly all of it (joints are 3 and 6 mm)
+                area = sum((hi[0] - lo[0]) * (hi[1] - lo[1]) for _, lo, hi in cover
+                           if x0 - 1e-6 <= lo[0] and hi[0] <= x1 + 1e-6 and y0 - 1e-6 <= lo[1] and hi[1] <= y1 + 1e-6)
+                assert area >= 0.95 * (x1 - x0) * (y1 - y0), (b, area)
+    finally:
+        house_core.build()
+
+
+def test_bad_and_gaeste_wc_pages_build_their_four_walls():
+    """#99: the Bad and Gäste-WC pages have wall Parts on all four room faces (so Raumbreite/Raumtiefe and the lamps
+    sit on real walls): on each face of the room box the Parts of <c>_Waende touching it cover its whole length."""
+    import bad, gaeste_wc as g
+    rooms = {"build_bad": ("Bad", (0, bad.W, 0, bad.D)),
+             "build_gaeste_wc": ("GaesteWC", (0, g.WO - g.WI, 0, g.YN - g.YS))}
+    try:
+        for b, (c, (x0, x1, y0, y1)) in rooms.items():
+            parts = list(_parts(getattr(house_core, b)(), (c, c + "_Waende")))
+            for ax, at, side, (a0, a1) in ((0, x0, 1, (y0, y1)), (0, x1, -1, (y0, y1)),
+                                           (1, y0, 1, (x0, x1)), (1, y1, -1, (x0, x1))):
+                ivs = sorted((lo[1 - ax], hi[1 - ax]) for _, lo, hi in parts
+                             if abs((hi if side > 0 else lo)[ax] - at) < 1e-6 and (hi[ax] - lo[ax]) > 0.05)
+                reach = a0
+                for lo, hi in ivs:
+                    if lo <= reach + 1e-6:
+                        reach = max(reach, hi)
+                assert reach >= a1 - 1e-6, (b, ax, at, ivs)
+    finally:
+        house_core.build()

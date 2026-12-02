@@ -11,9 +11,8 @@ await startSubmodel({
     top: ['Von oben', [1.024, 1.9, 10.5], [1.024, 1.901, 0.0]],   // plan, north at the top
     niche: ['In die Nische', [1.52, 2.45, 1.7], [1.47, 0.4, 0.6]],     // from the room through the door (#66)
   },
-  colors: { Bad_Sanitaer: 0x2b5f8e, Bad_Innentueren: 0x8a5a2b, Bad_Moebel: 0x8a5a2b, Bad_Fliesen: 0x4f7a5a },
-  walls: [[3.817, 2.4, [0, 1.9085, 1.2], Math.PI / 2], [2.048, 2.4, [1.024, 0, 1.2], 0],   // west, south,
-          [2.048, 2.4, [1.024, 3.817, 1.2], 0]],                                        // north
+  colors: { Bad_Sanitaer: 0x2b5f8e, Bad_Innentueren: 0x8a5a2b, Bad_Moebel: 0x8a5a2b, Bad_Fliesen: 0x4f7a5a, Bad_Waende: 0x8a8a8a },
+  walls: [],                                                                      // the four walls are real (#99)
   grid: [1.024, 1.9],
   sun: [[4.5, 1.2, 5.0], [1.0, 1.9, 0.5]],
   hook: '__bad',

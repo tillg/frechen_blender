@@ -27,6 +27,7 @@ BANK_AT = 1.205                                            # both benches start 
 OFEN_BED_W = 0.70                                          # the bed: 70 wide, straight (#61)
 OLD_DRAWS = 39                                             # global draws of the corner stove in the house (till #61):
                                                            # house_core burns them, so later parts keep their rnd
+ROOM = (0.0, 3.5, 0.0, 3.5)                                 # the page's floor (#99): the corner's two walls' length, sub-model coordinates
 OFEN_BED_L = 1.90                                          # bed length along the wall (sketches: both
                                                            # 2.00; shortened to fit the Stube, see LOG)
 OFEN_ASSUMED = dict(r=0.06, sill=0.40, seat=0.45,          # not given: corner radius (small enough

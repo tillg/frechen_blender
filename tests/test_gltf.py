@@ -213,7 +213,7 @@ def test_desk_export(tmp_path):
     g = json.loads(data[20:20 + jlen])
     names = {n["name"] for n in g["nodes"]}
     assert {"Desk_Moebel", "Desk_Schreibtisch", "Desk_Handrad", "Desk_Geraete", "Desk_Bildschirm_L", "Desk_Bildschirm_R",
-            "Desk_Buerostuhl"} == names
+            "Desk_Buerostuhl", "Desk_Boden", "Desk_Bodenbelag"} == names
     bp = house_core.build_desk()
     house_core.build()
     lifted = {n["name"]: n["extras"]["lift"] for n in g["nodes"] if "lift" in n["extras"]}     # #10: the desk cranks up
@@ -243,7 +243,7 @@ def test_bad_export(tmp_path):
     g = json.loads(data[20:20 + jlen])
     names = {n["name"] for n in g["nodes"]}
     assert {"Bad_Waende", "Bad_Innentueren", "Bad_Sanitaer", "Bad_Fliesen", "Bad_Spiegel", "Bad_Bodenbelag",
-            "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel"} == names
+            "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel", "Bad_Fenster_Tueren", "Bad_Laeden", "Bad_Laeden_Querbretter"} == names
     assert not [n for n in g["nodes"] if "slide" in n["extras"]]
     bp = house_core.build_bad()
     house_core.build()
@@ -258,7 +258,8 @@ def test_kueche_export(tmp_path):
     data = out.read_bytes()
     jlen = struct.unpack_from("<I", data, 12)[0]
     g = json.loads(data[20:20 + jlen])
-    assert {n["name"] for n in g["nodes"]} == {"Kueche_Kueche", "Kueche_Wandlampen"}
+    assert {n["name"] for n in g["nodes"]} == {"Kueche_Kueche", "Kueche_Wandlampen", "Kueche_Boden",
+                                              "Kueche_Bodenbelag"}
     bp = house_core.build_kueche()
     house_core.build()
     ex = g["scenes"][0]["extras"]
@@ -276,7 +277,7 @@ def test_gaeste_wc_export(tmp_path):
     assert {n["name"] for n in g["nodes"]} == {"GaesteWC_Waende", "GaesteWC_Innentueren", "GaesteWC_Sanitaer", "GaesteWC_Spiegel",
                                               "GaesteWC_Fliesen", "GaesteWC_Schuhregal", "GaesteWC_Kleidung", "GaesteWC_WC_Tuer",
                                               "GaesteWC_Windfangtuer", "GaesteWC_Hintertuer", "GaesteWC_Fenster_Tueren",
-                                              "GaesteWC_Wandlampen"}
+                                              "GaesteWC_Wandlampen", "GaesteWC_Boden", "GaesteWC_Bodenbelag"}
     assert not any("slide" in n["extras"] for n in g["nodes"])
     swing = {n["name"]: round(n["extras"]["swing"], 6) for n in g["nodes"] if "swing" in n["extras"]}   # radians about glTF y
     assert swing == {"GaesteWC_Hintertuer": round(math.pi / 2, 6), "GaesteWC_WC_Tuer": round(math.pi / 2, 6),
@@ -356,7 +357,8 @@ def test_regal_export(tmp_path):
     jlen = struct.unpack_from("<I", data, 12)[0]
     g = json.loads(data[20:20 + jlen])
     assert {n["name"] for n in g["nodes"]} == {"Regal_Moebel", "Regal_Waende", "Regal_Fenster_Tueren",
-                                              "Regal_Innentueren", "Regal_Laeden", "Regal_Buerotuer", "Regal_Laeden_Querbretter"}
+                                              "Regal_Innentueren", "Regal_Laeden", "Regal_Buerotuer", "Regal_Laeden_Querbretter",
+                                              "Regal_Boden", "Regal_Bodenbelag"}
     assert not any("slide" in n["extras"] for n in g["nodes"])
     swing = {n["name"]: round(n["extras"]["swing"], 6) for n in g["nodes"] if "swing" in n["extras"]}
     assert swing == {"Regal_Buerotuer": round(math.pi / 2, 6)}

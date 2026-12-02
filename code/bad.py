@@ -46,11 +46,27 @@ def cm(a, b):
     return "%g" % round(abs(b - a) * 100, 1)
 
 
-def bad_neu(c="Bad", x0=0.0, y0=0.0):
+def waende(c, dx, dy):
+    """The sub-model's pieces of the room's four walls (#99): south (the Flur wall), west (outer wall, the WC window
+    and the big window), north (outer wall, the window with its shutters, the shaft in the NE corner) and east (the
+    Heizraum side, open from the niche front to the shaft); in the house build_eg() builds them whole."""
+    z1 = hc.Z_EG_TOP
+    hc.interior(c, 0.31 + dx, 2.358 + dx, 8.506 + dy, BAD_AT[1] + dy)
+    hc.wall(c, 0.0 + dx, 0.31 + dx, 8.506 + dy, 12.473 + dy, 0.0, z1,
+            [(WCF[0] + dy, WCF[1] + dy, WCF[2], 2.17, "W"), (*(v + dy for v in WESTFENSTER[:2]), WESTFENSTER[2], z1, "W")], out=-1)
+    hc.wall(c, 0.0 + dx, 2.358 + dx, 12.473 + dy, hc.D_OUT + dy, 0.0, z1,
+            [(FENSTER[0] + dx, FENSTER[1] + dx, *FENSTER[2:])], out=+1)
+    hc.interior(c, 2.358 + dx, 2.657 + dx, 8.506 + dy, 12.473 + dy, [(BAD_AT[1] + NICHE + dy, 12.33 + dy)])
+    hc.box(c, c + "_Waende", "Putz", SCHACHT_X + dx, 2.358 + dx, 12.12 + dy, 12.471 + dy, 0.0, z1)    # the shaft
+
+
+def bad_neu(c="Bad", x0=0.0, y0=0.0, walls=False):
     """The Bad Großeltern with its niche, built into collection c with the room's inner SW corner at
     (x0, y0). The parts draw their rnd from their own generator; wall, door, toilet and shower draw from the global
     stream, which is then set to where the bathroom till #63 left it (OLD_DRAWS). Returns the dimension lines
-    (sub-model coordinates)."""
+    (sub-model coordinates). With walls (the sub-model, #99) also the four wall pieces."""
+    if walls:
+        waende(c, x0 - BAD_AT[0], y0 - BAD_AT[1])
     st, rng = random.getstate(), random.Random(5)
     YI = NICHE - NW                                  # the niche's clear depth (front wall's south face)
 
