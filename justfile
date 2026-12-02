@@ -46,7 +46,8 @@ film-publish file=film:
     [ -f "{{file}}" ] || { echo "no film {{file}}: run just film-capture film-encode first"; exit 1; }
     git diff --quiet HEAD -- README.md || { echo "README.md has uncommitted changes"; exit 1; }
     date=$(basename "{{file}}" | cut -c1-10)
-    out=$(~/.claude/skills/youtube/yt upload "{{file}}" -t "Frechenlehen – Rundgang $date" -d "Rundgang durchs Haus (Web-Ansicht), $date." -p unlisted)
+    title=$(python3 code/film_release.py title "$date" versionen/versionen.json)
+    out=$(~/.claude/skills/youtube/yt upload "{{file}}" -t "$title" -d "Rundgang durchs Haus (Web-Ansicht), $date." -p unlisted)
     echo "$out"
     url=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["url"])' <<< "$out")
     if python3 -c 'import json, sys; sys.exit(0 if json.load(sys.stdin)["locked_private"] else 1)' <<< "$out"; then
