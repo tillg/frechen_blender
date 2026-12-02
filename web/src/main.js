@@ -157,7 +157,7 @@ const zup = (v) => [v.x, -v.z, v.y].map((n) => +n.toFixed(3)).join(',');
 const cutOf = (m) => Object.keys(ENTRY).find((c) => ENTRY[c] === m);
 const standard = (m) => SPOTS.find((s) => s.entries.includes(m));   // the entry's first Standpunkt
 let saveTimer = 0;
-// the view is written 300 ms after the last change; a pending write is flushed before the entry
+// the view is written 300 ms after the last change (at once when the pointer is released); a pending write is flushed before the entry
 // changes (switchModel), so it lands under the entry it belongs to
 function saveView() {
   clearTimeout(saveTimer);
@@ -209,6 +209,7 @@ function applyView(q) {                                             // camera an
 }
 applyView(query);
 for (const [k] of FLAGS) if (features[k].available) flags[k] = flagValue(query, k);           // the switches are global: read at the start only, not per entry (switchModel)
+controls.addEventListener('end', flushView);                        // pointer released: the URL follows at once, the debounce only for damping/wheel
 controls.addEventListener('change', () => {
   dirty = true;
   const routing = tour.state !== 'off' || String(ui.spot.value).startsWith('route:');   // also while a route starts
@@ -297,6 +298,7 @@ const tour = createTour({
   onEnd: () => {
     if (!userStage && progress === 4 && routeFrom !== 4) { setProgress(routeFrom); ui.refresh(); }
     showSpot();
+    flushView();                                                    // Tag/Abend set during the route (flushView skipped it)
   },
 });
 

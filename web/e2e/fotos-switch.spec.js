@@ -71,3 +71,13 @@ test('every plan version loads with the Fotos switch, no errors', async ({ page 
     expect(errors).toEqual([]);
   }
 });
+
+// issue #105: Maße and Fotos are global preferences; Reset (which forgets view, stage and light) leaves them
+test('Reset keeps the Fotos switch', async ({ page }) => {
+  await open(page, STUBE);
+  await btn(page, 'Fotos', 'Aus').click();
+  await page.getByRole('button', { name: '↺ Reset' }).click();
+  await expect(btn(page, 'Fotos', 'Aus')).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/[?&]fotos=0\b/);
+});

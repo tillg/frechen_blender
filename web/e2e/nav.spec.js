@@ -253,3 +253,16 @@ test('a show.py view from above inside the walls still orbits and zooms (no look
   await page.waitForTimeout(800);
   expect(distTo(await camAt(page), [9.66, 5.245, 0.575])).toBeLessThan(d0 - 0.3);
 });
+
+// issue #105: the URL follows an orbit at pointer release, not only 300 ms after the last damping step
+test('the view is in the URL right at pointer release', async ({ page }) => {
+  await open(page, '/?cam=33,-24,13&at=11,5,2&p=4&cut=all');
+  await page.waitForTimeout(800);
+  const before = page.url();
+  await page.mouse.move(600, 400);
+  await page.mouse.down();
+  await page.mouse.move(700, 430, { steps: 4 });
+  await page.mouse.up();
+  const after = await page.evaluate(() => location.href);              // no wait: the debounce has not fired yet
+  expect(after).not.toBe(before);
+});

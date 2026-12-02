@@ -252,3 +252,13 @@ test('Beenden restores the Darstellung when it was not touched', async ({ page }
   await page.getByRole('button', { name: 'Beenden' }).click();
   expect(await progress(page)).toBe(built);
 });
+
+// issue #105: Tag/Abend set during a route is written to the URL when the route ends
+test('Tag/Abend set during a route is in the URL right after Beenden', async ({ page }) => {
+  await page.goto('/?p=4');
+  await page.waitForFunction(() => window.__fl?.ready === true);
+  await choose(page, 'Standpunkt', 'Um und durch das Haus');
+  await page.getByRole('button', { name: '☀ Tag', exact: true }).click();
+  await page.getByRole('button', { name: 'Beenden' }).click();
+  expect(await page.evaluate(() => location.search)).toContain('sun=0');
+});
