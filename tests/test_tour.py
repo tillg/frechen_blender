@@ -358,7 +358,7 @@ def test_routes_and_spots_clear_the_wandlampen():
         else:
             l, h = lamps[j]
             lamps[j] = ([min(a, b) for a, b in zip(l, lo)], [max(a, b) for a, b in zip(h, hi)])
-    assert len(lamps) == 29 + 37 + 6                                      # OG (#33: 3 fewer, #32: 1, 2026-11-25: Flur mirror's 2); EG incl. the Ofen bed (#34: 11, 12 gone; #61: 31, 33, 34; #65: 13; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8, 14; #87: 2 in the annex)
+    assert len(lamps) == 29 + 31 + 6                                      # OG (#33: 3 fewer, #32: 1, 2026-11-25: Flur mirror's 2); EG incl. the Ofen bed (#34: 11, 12 gone; #61: 31, 33, 34; #65: 13; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8, 14; #87: 2 in the annex; #131: 6 of the Küche/Essen)
     gap = lambda p: min(math.dist(p, [min(max(p[k], lo[k]), hi[k]) for k in range(3)]) for lo, hi in lamps)
     for name, route in tour.ROUTES:
         for f in tour.build_tour(route):
@@ -368,14 +368,15 @@ def test_routes_and_spots_clear_the_wandlampen():
 
 
 def test_routes_clear_the_speis_and_essen_furniture():
-    """Every camera key of every route keeps 0.25 m from the Speis / Essen / Küche furnishings (#5, #34, #61, #65, #66):
-    the Speis's shelves, the Küche U, the dining table and its chairs, the Speistür's leaf (opened flat into the old
+    """Every camera key of every route keeps 0.25 m from the Speis / Essen / Küche furnishings (#5, #34, #61, #65, #66,
+    #131): the Speis's shelves, the Küche U, the dining table and its chairs, the Essen's Bauernschrank, the Speistür's leaf (opened flat into the old
     Küche) and, in the Bad Großeltern, the niche door's leaf, the Schrank, the Kommode, the basin and its mirror (#66)."""
     bp = house_core.build()
     boxes = []
     for o, keep in (("EG_Speis", lambda lo, hi: True), ("EG_Kueche", lambda lo, hi: True),
-                    ("EG_Tisch", lambda lo, hi: hi[0] < 8.5 and hi[1] < 3.6),
-                    ("EG_Stuehle", lambda lo, hi: hi[0] < 8.5 and hi[1] < 3.6),
+                    ("EG_Tisch", lambda lo, hi: lo[0] > 5.4 and hi[0] < 8.5 and hi[1] < 5.5),          # #131: N-S
+                    ("EG_Stuehle", lambda lo, hi: lo[0] > 5.4 and hi[0] < 8.5 and hi[1] < 5.5),
+                    ("EG_Moebel", lambda lo, hi: lo[0] > 7.8 and hi[0] < 8.6 and lo[1] > 2.9 and hi[1] < 5.5),   # Bauernschrank
                     ("EG_Moebel", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0),                    # Schrank, Kommode
                     ("EG_Sanitaer", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0),                  # the Bad's basin,
                     ("EG_Spiegel", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0)):                  # its mirror

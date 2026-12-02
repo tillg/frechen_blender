@@ -744,15 +744,21 @@ def build_eg():
                        "Werkstattofen_Grosseltern", random.Random(17))   # Oma & Opa: the same stove in
     # the corner of the north wall and the stub north of the Bad opening, facing the room (issue #4)
     build_stairs()
-    ty = (kueche.YF + kueche.YN) / 2                        # the Küche U's axis (#66)
-    table("EG", 5.955, 7.955, ty - 0.365, ty + 0.365)       # dining table: one, 2.00 m (request 2026-11-10), 70 cm
-    for x in (6.355, 6.955, 7.555):                         # towards the Stube (#65), #66 on the U's axis and 20 cm
-        chair("EG", x, ty + 0.575, 0, -1)                   # further east; 8 chairs: 3 per long side, one at each end
-        chair("EG", x, ty - 0.575, 0, 1)
-    chair("EG", 5.745, ty, 1, 0)
-    chair("EG", 8.165, ty, -1, 0)
-    for _ in range(16 + 6):                                 # the draws of the former second table and six
-        random.random()                                     # more chairs: later parts keep their rnd
+    st = random.getstate()                                  # dining table (#131, kueche_v3.svg): north-south,
+    tx, (ty0, ty1) = ESSTISCH                               # 3.00 x 0.73, 10 chairs: 4 per long side, one at
+    table("EG", tx - 0.365, tx + 0.365, ty0, ty1, ax="y")   # each end
+    for k in range(4):
+        y = (ty0 + ty1) / 2 + 0.70 * (k - 1.5)
+        chair("EG", tx - 0.575, y, 1, 0)
+        chair("EG", tx + 0.575, y, -1, 0)
+    chair("EG", tx, ty0 - 0.21, 0, 1)
+    chair("EG", tx, ty1 + 0.21, 0, -1)
+    restream(st, 16 + 8 + 16 + 6)                           # the draws of the table and 8 chairs till #131, of the
+    # former second table and six more chairs: later parts keep their rnd
+    st = random.getstate()                                  # the Essen's Bauernschrank (#131): back on the Stube
+    ym, xw, w, h = BAUERNSCHRANK_EG                         # wall, facing west; its one global draw burnt
+    bauernschrank(c, ym, xw, 0.0, ax="y", W=w, H=h, face=-1)
+    restream(st, 0)
     kueche.kueche_neu("EG", *kueche.KUECHE_AT)               # the L in the Essen's SW corner (#65)
     besenschrank()                                          # the old Küche's (#65)
     box(c, "EG_Waende", "Putz", ABZUG[0], 8.555, ABZUG[1], 5.847, ABZUG[2], z1, random.Random(26).random())   # Abzug
@@ -1032,11 +1038,19 @@ def turned(coll, obj, mat, p0, p1, prof, k=16, rnd=None):
     add(coll, obj, mat, v, f, rnd)
 
 
-def table(coll, x0, x1, y0, y1, h=0.76):
+def table(coll, x0, x1, y0, y1, h=0.76, ax="x"):
     """Inn table after tisch-briol.png: a top of three spruce boards on an apron set back from its
     edge, legs splayed out along the length (a little across), standing on a flat foot frame that
-    rests on corner blocks just above the floor."""
+    rests on corner blocks just above the floor. ax="y" (#131): the length along y; written along x and
+    mirrored about x = y (boxes, posts and the grain swapped)."""
     o, tt, lw = coll + "_Tisch", 0.045, 0.065                                   # top thickness, leg width
+    if ax == "y":
+        x0, x1, y0, y1 = y0, y1, x0, x1
+        sw = {"FichteX": "FichteY", "FichteY": "FichteX"}
+        box = lambda c, ob, m, xa, xb, ya, yb, za, zb, r=None: globals()["box"](c, ob, sw.get(m, m), ya, yb, xa, xb, za, zb, r)
+        post = lambda c, ob, m, p0, p1, w: globals()["post"](c, ob, m, (p0[1], p0[0], p0[2]), (p1[1], p1[0], p1[2]), w)
+    else:
+        box, post = globals()["box"], globals()["post"]
     bw = (y1 - y0) / 3
     for k in range(3):                                                         # top boards
         box(coll, o, "FichteX", x0, x1, y0 + k * bw, y0 + (k + 1) * bw, h - tt, h)
@@ -1146,6 +1160,11 @@ ABZUG = (8.227, 5.55, 1.80)                      # the Abzug (Kaminschacht) in t
                                                  # (depth 30 assumed), underside; plastered to the ceiling
 BESEN = (6.002, 5.297, 2.20)                     # the Besenschrank in the old Küche's NW corner: x to, y from (incl. door),
                                                  # height
+BAUERNSCHRANK_EG = ((2.938 + 5.55) / 2, 8.555, 2.10, 2.25)   # #131 (kueche_v3.svg): the Essen's Bauernschrank, large as
+                                                 # till #66, on the Stube wall: centre y (passage .. Abzug), the wall's face
+                                                 # (2 mm clear), width, height
+ESSTISCH = ((5.49 + BAUERNSCHRANK_EG[1] - 0.60) / 2, (1.55, 4.55))   # #131: the dining table's centre x (between the Speis
+                                                 # wall and the Bauernschrank's front, the user 2026-12-02), y from, to
 TROCKENWAND = (2.772, 5.49, 3.64, 3.73)          # the Speis's south wall (#61, #65): a drywall, x from the Essen's west
                                                  # wall to the Küche wall's end, y 9 thick (to the Küche wall's end)
 
@@ -1846,14 +1865,15 @@ WANDLAMPEN_EG = [
     # (the Westzeile's wall .. the Nordzeile's end) and 4 on the Heizraum wall (the terrace wall .. the drywall); on the
     # terrace wall one each side of the window, symmetric (as far off it as the window's east edge from the Südzeile's
     # end, halved); 3 evenly on the Stube wall between the passage and the Abzug (the Bauernschrank's place till #66)
+    # #131 (kueche_v3.svg): the drywall's eastern two (in front of S and K), the Heizraum wall's northern one and the
+    # Stube wall's 3 (the Bauernschrank's place again) gone
     *[(TROCKENWAND[0] + (kueche.SUED_END - TROCKENWAND[0]) * (k + 0.5) / 4, TROCKENWAND[2], 0, -1, WANDLAMPE_H)
-      for k in range(4)],
-    *[(kueche.KUECHE_AT[0], 0.415 + (TROCKENWAND[2] - 0.415) * (k + 0.5) / 4, 1, 0, WANDLAMPE_H) for k in (0, 3)],
-    (kueche.KUECHE_AT[0], kueche.KOCHFELD[2] - 0.13, 1, 0, WANDLAMPE_H),   # the inner two 13 cm beside the cooktop,
-    (kueche.KUECHE_AT[0], kueche.KOCHFELD[3] + 0.13, 1, 0, WANDLAMPE_H),   # not over it (the user, 2026-12-01)
+      for k in range(2)],
+    (kueche.KUECHE_AT[0], 0.415 + (TROCKENWAND[2] - 0.415) * 0.5 / 4, 1, 0, WANDLAMPE_H),
+    (kueche.KUECHE_AT[0], kueche.KOCHFELD[2] - 0.13, 1, 0, WANDLAMPE_H),   # 13 cm beside the cooktop, not over it
+    (kueche.KUECHE_AT[0], kueche.KOCHFELD[3] + 0.13, 1, 0, WANDLAMPE_H),   # (the user, 2026-12-01)
     (kueche.FENSTER[0] - (kueche.SUED_END - kueche.FENSTER[1]) / 2, 0.415, 0, 1, WANDLAMPE_H),
     (_mid(kueche.FENSTER[1], kueche.SUED_END), 0.415, 0, 1, WANDLAMPE_H),
-    *[(8.557, 2.938 + (ABZUG[1] - 2.938) * (k + 0.5) / 3, -1, 0, WANDLAMPE_H) for k in range(3)],
     (_mid(11.19, 12.25), 8.576, 0, -1, WANDLAMPE_H),         # 15 Flur: stair's foot .. Windfangtür
     (_mid(5.405, 7.263), 8.576, 0, -1, WANDLAMPE_H),         # 16 Flur: Oma & Opa door .. Bibliothek door
     (_mid(2.657, 4.336), 8.576, 0, -1, WANDLAMPE_H),         # 17 Flur: back Windfang .. Oma & Opa door

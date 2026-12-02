@@ -120,7 +120,7 @@ def test_garden_extras(glb):
     assert len(ex["garden"]["no_grass"]) == len(lay.no_grass) and len(ex["garden"]["windrose"]) == 5
     assert len(ex["garden"]["shrubs"]) == len(lay.shrubs)
     assert ex["garden"]["DENSITY"] == house_core.DENSITY and ex["garden"]["FAR_DENS"] == house_core.FAR_DENS
-    assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 72 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer, #65: 1, #66: 12 more, #87: 2 more
+    assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 66 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer, #65: 1, #66: 12 more, #87: 2 more, #131: 6 fewer
     assert ex["ROOM_LIGHT_H"] == house_core.ROOM_LIGHT_H
     assert ex["outside_lights"] == [list(p) for p in BP.outside_lights] and len(ex["outside_lights"]) == 8
     assert "lamp_lights" not in ex                                        # no always-on lamps (#22)
@@ -252,7 +252,7 @@ def test_bad_export(tmp_path):
 
 
 def test_kueche_export(tmp_path):
-    """--kueche: the Küche sub-model with its dimension lines, no Rundgang, no fire (the Wamsler is gone, #65)."""
+    """--kueche: the Küche sub-model with its dimension lines, no Rundgang, the Wamsler's fire (#131; gone with #65)."""
     out = tmp_path / "kueche.glb"
     subprocess.run([sys.executable, str(ROOT / "code" / "export_gltf.py"), str(out), "--kueche"], check=True)
     data = out.read_bytes()
@@ -263,8 +263,8 @@ def test_kueche_export(tmp_path):
     bp = house_core.build_kueche()
     house_core.build()
     ex = g["scenes"][0]["extras"]
-    assert len(ex["dims"]) == len(bp.dims) and "tour" not in ex and not ex.get("fires")
-    assert len(ex["wall_lights"]) == len(bp.wall_lights) == 10      # the viewer cuts a lamp with its wall (#122)
+    assert len(ex["dims"]) == len(bp.dims) and "tour" not in ex and len(ex["fires"]) == 1
+    assert len(ex["wall_lights"]) == len(bp.wall_lights) == 7      # #131; the viewer cuts a lamp with its wall (#122)
 
 
 def test_gaeste_wc_export(tmp_path):
