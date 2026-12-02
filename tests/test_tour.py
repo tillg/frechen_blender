@@ -436,11 +436,11 @@ def test_routes_and_spots_clear_the_schreibplatz():
         assert not og(s[3]) or gap(s[3]) >= 0.25, s[0]
 
 
-def test_routes_and_spots_clear_the_buerostuhl():
-    """Issue #48: every camera key of every route and every Standpunkt keeps 0.25 m from the office chair at the
-    Büro desk (5-star base, seat, mesh back with headrest, armrests; code/desk.py)."""
+def test_routes_and_spots_clear_the_holzstuhl():
+    """Issues #48, #127: every camera key of every route and every Standpunkt keeps 0.25 m from the chair at the
+    Büro desk (turned legs, stretchers, seat with cushion, slatted back; code/desk.py)."""
     bp = house_core.build()
-    key = ("EG", "EG_Buerostuhl")
+    key = ("EG", "EG_Holzstuhl")
     g, boxes = bp.geo[key], []
     for first, n in bp.parts[key]:
         vs = [g["v"][i] for f in g["f"][first:first + n] for i in f]
