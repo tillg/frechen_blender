@@ -744,7 +744,7 @@ def build_eg():
                        "Werkstattofen_Grosseltern", random.Random(17))   # Oma & Opa: the same stove in
     # the corner of the north wall and the stub north of the Bad opening, facing the room (issue #4)
     build_stairs()
-    ty = (kueche.YF + kueche.YN) / 2                        # the Küche U's axis (#66)
+    ty = (kueche.YF + kueche.YN) / 2 - 0.20                 # the Küche U's axis (#66), #131: 20 cm south of it
     table("EG", 5.955, 7.955, ty - 0.365, ty + 0.365)       # dining table: one, 2.00 m (request 2026-11-10), 70 cm
     for x in (6.355, 6.955, 7.555):                         # towards the Stube (#65), #66 on the U's axis and 20 cm
         chair("EG", x, ty + 0.575, 0, -1)                   # further east; 8 chairs: 3 per long side, one at each end

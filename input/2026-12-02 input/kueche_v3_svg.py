@@ -97,7 +97,8 @@ BS_Y0 = EW[0] + 0.07                                  # v3c: south, to the passa
 BS = (XE - 0.002 - BS_D, XE - 0.002, BS_Y0, BS_Y0 + BS_W)
 # dining table: built 200 x 73 along x on the U's axis; new 300 x 73 along y, centred between the U's end and the
 # Bauernschrank's front, its north end chair clear of the open Küchentür
-T_OLD = (5.955, 7.955, UY - 0.365, UY + 0.365)
+TY = UY - 0.20                                         # the table 20 cm south of the U's axis (2026-12-02)
+T_OLD = (5.955, 7.955, TY - 0.365, TY + 0.365)
 LAMPS_TW = [XW + (SUED_END - XW) * (k + 0.5) / 4 for k in range(4)]   # the 4 on the drywall (built)
 LAMPS_EW = [EW[0] + (EW[1] - EW[0]) * (k + 0.5) / 3 for k in range(3)]   # the 3 on the Stube wall (built)
 
@@ -171,12 +172,12 @@ def chair(x, y):
 def table():
     """v3e (the user, 2026-12-02): the table as before (200 x 73 along x on the U's axis, 8 chairs, kueche_u_v2)."""
     x0, x1, y0, y1 = T_OLD
-    o = [chair(x, UY + s * 0.575) for x in (6.355, 6.955, 7.555) for s in (-1, 1)]
-    o += [chair(5.745, UY), chair(8.165, UY)]
-    o += [rect(x0, x1, y0, y1, "#e9dcc6", "#8a6a45", 1.5), text((x0 + x1) / 2, UY - 0.04, f"Esstisch {cm(x0, x1)} × {cm(y0, y1)}", 11)]
-    o += [dim(SUED_END, UY + 0.95, 5.535, UY + 0.95, cm(SUED_END, 5.535)), dim(8.375, UY + 0.30, XE, UY + 0.30, "", size=8),
-          text(8.40, UY + 0.36, cm(8.375, XE), 8, "start", OLD)]
-    o += [dim(7.555, UY + 0.785, 7.555, BS[2], cm(UY + 0.785, BS[2]), -90)]
+    o = [chair(x, TY + s * 0.575) for x in (6.355, 6.955, 7.555) for s in (-1, 1)]
+    o += [chair(5.745, TY), chair(8.165, TY)]
+    o += [rect(x0, x1, y0, y1, "#e9dcc6", "#8a6a45", 1.5), text((x0 + x1) / 2, TY - 0.04, f"Esstisch {cm(x0, x1)} × {cm(y0, y1)}", 11)]
+    o += [dim(SUED_END, TY + 0.95, 5.535, TY + 0.95, cm(SUED_END, 5.535)), dim(8.375, TY + 0.30, XE, TY + 0.30, "", size=8),
+          text(8.40, TY + 0.36, cm(8.375, XE), 8, "start", OLD)]
+    o += [dim(7.555, TY + 0.785, 7.555, BS[2], cm(TY + 0.785, BS[2]), -90)]
     return o
 
 
@@ -254,7 +255,7 @@ NOTES = ["Vorschlag v3e (Nachtreffen mit Alex, 2026-12-02), neu grün umrandet, 
          f"• Wamsler W 80 × 60 × 85 an der Flurwand, mittig zwischen Küchentür und Abzug (je {cm(DOOR_K[1], WX[0])} cm), Feuer rechts, Rauchrohr in den Abzug.",
          f"• Bauernschrank {cm(BS[2], BS[3])} breit (75 %), {cm(0, BS_D)} tief, {cm(0, BS_H)} hoch an der Stubenwand, Südende wie bisher ({cm(EW[0], BS[2])} cm vor dem",
          f"   Durchgang); nach Norden {cm(BS[3], WY[0])} cm bis zur Wamsler-Front-Linie, {cm(BS[3], EW[1])} cm bis zum Abzug.",
-         f"• Esstisch wie bisher: {cm(T_OLD[0], T_OLD[1])} × {cm(T_OLD[2], T_OLD[3])} quer (Ost–West) auf der U-Achse, 8 Stühle; die Stühle stehen seitlich neben dem Bauernschrank (Lehne Nord {cm(UY + 0.785, BS[2])} cm südlich seines Endes).",
+         f"• Esstisch wie bisher: {cm(T_OLD[0], T_OLD[1])} × {cm(T_OLD[2], T_OLD[3])} quer (Ost–West), 20 cm südlich der U-Achse, 8 Stühle; die Stühle stehen seitlich neben dem Bauernschrank (Lehne Nord {cm(TY + 0.785, BS[2])} cm südlich seines Endes).",
          "• Spülmaschine (GS) östlich der Spüle: wer an der Spüle steht, hat sie links unten. Tisch-Variante groß (3,00 Nord–Süd, 10 Stühle) per Klick im Modell.",
          "Offen:",
          "② Wamsler: Rauchrohr in den Abzug (wie beim alten Wamsler) – passt das? Muldenlüfter wieder im Kochfeld?",

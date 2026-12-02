@@ -1,7 +1,7 @@
 ---
 title: "Decisions"
 created: 2026-11-08
-edited: 2026-12-01
+edited: 2026-12-02
 ---
 
 Choices made while nobody was there to ask are logged here
@@ -71,6 +71,9 @@ Choices made while nobody was there to ask are logged here
   - [20:50 — #86: oak outside the niche in the current model; plan version 2026-12-01 re-frozen afterwards (user: "Yes pls")](#run-2026-12-01-1752-11)
   - [20:55 — Render and publish the Rundgang film at the end of the run with `just film`, on the user's request](#run-2026-12-01-1752-12)
   - [22:55 — Retro: two CLAUDE.md pitfalls (merging a PR stack, deleting branches); the film rendered again after the late fixes](#run-2026-12-01-1752-13)
+- [2026-12-02 22:38 — /work: process the GitHub issues, then find and fix bugs](#run-2026-12-02-2238)
+  - [22:38 — #131 merged to `main` with its plan version 2026-12-02 „Nach Treffen mit Alex“, as the user asked before the run](#run-2026-12-02-2238-1)
+  - [22:38 — Start the run with the Rundgang film (`just film`, `just film-publish`), on the user's request](#run-2026-12-02-2238-2)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -729,3 +732,32 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the cheapest durable pointer where a test can't reach.
 - **Alternatives:** a `gh` wrapper script for stack merges (more than the two uses justify).
 - **Consequences:** none for the model.
+
+# 2026-12-02 22:38 — /work: process the GitHub issues, then find and fix bugs {#run-2026-12-02-2238}
+
+- **Started by:** `/work` (an `/autonomous` run)
+- **Task, as given:**
+
+  > und fang mit dem Film an
+
+## 22:38 — #131 merged to `main` with its plan version 2026-12-02 „Nach Treffen mit Alex“, as the user asked before the run {#run-2026-12-02-2238-1}
+
+- **Status:** open
+- **Overrides:** `/work` › What changes against `/autonomous` — no merge, never push to `main`.
+- **Context:** before `/work`, in the same session, the user asked for #131: "commit, push und öffne im browser die Version von github" and "die neue Version soll auch noch einen Namen bekommen, das heutige Datum und ‚Nach Treffen mit Alex.‘". GitHub Pages deploys only `main`.
+- **Question:** leave #131 as a PR under review (the `/work` rule) or merge it as the user asked?
+- **Decision:** after the full check is green: freeze the plan version 2026-12-02 „Nach Treffen mit Alex“ on the branch, push, open the PR, merge it (`--merge`, without `/spec:archive`), open the Pages site.
+- **Why:** an explicit request of the user, given before the run; the film the user asked for next needs the version on `main`.
+- **Alternatives:** PR only (the user could not see the GitHub version).
+- **Consequences:** `/spec:archive` of #131 stays open for the user; undo by reverting the merge commit.
+
+## 22:38 — Start the run with the Rundgang film (`just film`, `just film-publish`), on the user's request {#run-2026-12-02-2238-2}
+
+- **Status:** open
+- **Overrides:** `/work` › The pictures of a change — never run `just film` or `just film-publish` in a run.
+- **Context:** the user's argument to `/work`: "und fang mit dem Film an".
+- **Question:** run the recipes the skill forbids?
+- **Decision:** yes, from `main` after #131 is merged: `just film` in the background with a log, then `just film-publish`.
+- **Why:** an explicit request; the film title takes the newest plan version (#126), so it comes after the freeze.
+- **Alternatives:** none asked for.
+- **Consequences:** `tmp/film_web/` is emptied by the capture; the README's film link changes on `main` (a commit by `film-publish`).

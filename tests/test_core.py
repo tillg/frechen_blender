@@ -762,12 +762,12 @@ def part_list(key):
 def test_esstisch_after_tisch_briol():
     """Dining table after input/2026-11-05 input/tisch-briol.png: one table 2.00 m long (request
     2026-11-10, before two joined), #65: 70 cm towards the Stube, #66: centred on the Küche U's axis (y 2.0275, between
-    the Südzeile's and the Nordzeile's fronts) and 20 cm further east, 8 chairs (3 per long side, one
+    the Südzeile's and the Nordzeile's fronts) and 20 cm further east, #131: 20 cm south of that axis (the user, 2026-12-02), 8 chairs (3 per long side, one
     at each end); a top of three boards on an apron set back from its edge, legs splayed out mainly
     along the length, standing on a flat foot frame that rests on corner blocks; all inside the
     top's footprint, since the chairs stand right at its edge."""
     parts = list(part_list(("EG", "EG_Tisch")))
-    x0, x1, cx, cy = 5.955, 7.955, 6.955, (1.015 + 3.04) / 2
+    x0, x1, cx, cy = 5.955, 7.955, 6.955, (1.015 + 3.04) / 2 - 0.20   # #131: 20 cm south of the U's axis
     assert all(lo[0] >= x0 - 1e-9 and hi[0] <= x1 + 1e-9 and lo[1] >= cy - 0.365 - 1e-9 and hi[1] <= cy + 0.365 + 1e-9
                for _, lo, hi, _ in parts)
     boards = [p for p in parts if abs(p[2][2] - 0.76) < 1e-9]

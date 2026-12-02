@@ -102,7 +102,7 @@ test('kueche page is part of the build', async ({ page }) => {
   await page.goto(BASE);
   await choose(page, 'Modell', 'Küche');
   await page.waitForURL(/\/frechen_blender\/kueche\.html$/);
-  await expect(page.locator('.dim', { hasText: 'Kochfeld 77' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.dim', { hasText: 'Kochfeld 90' })).toBeVisible({ timeout: 30_000 });
   expect(failed).toEqual([]);
   expect(errors).toEqual([]);
   expect(glb).toBe(1);
