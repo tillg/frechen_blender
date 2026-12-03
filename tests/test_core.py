@@ -2747,6 +2747,25 @@ def test_gaeste_wc_doors_swing():
     assert 8.506 - 0.10 < min(v[1] for v in wl) and max(v[1] for v in wl) <= 8.506 + 1e-6 and max(v[0] for v in wl) <= 2.358 + 1e-6
 
 
+def test_windfang_leaf_clear_of_wall():
+    """Issue #153: the open Windfang leaf (house and Gäste-WC sub-model) lies along the back hall's north wall; none
+    of its Parts, levers included, reaches into a wall Part (more than 1 mm in all three axes), and swung closed
+    (SWING about its PIVOT) the whole leaf stays within the door's lining."""
+    import gaeste_wc as g
+    sub = house_core.build_gaeste_wc()
+    house_core.build()                                                    # restore the registries
+    for bp, c, (sx, sy) in ((BP, "EG", (0.0, 0.0)), (sub, "GaesteWC", g.WC_AT)):   # sub-model: shifted by WC_AT
+        n = c + "_Windfangtuer"
+        for m, lo, hi in _parts(bp, (c, n)):
+            for wm, wlo, whi in _parts(bp, (c, c + "_Waende")):
+                assert not all(min(hi[k], whi[k]) - max(lo[k], wlo[k]) > 0.001 for k in range(3)), (c, m, lo, hi, wlo, whi)
+        (px, py, _), a = bp.pivot[n], math.radians(bp.swing[n])
+        vs = [(sx + px + (x - px) * math.cos(a) - (y - py) * math.sin(a), sy + py + (x - px) * math.sin(a) + (y - py) * math.cos(a))
+              for x, y, z in bp.geo[(c, n)]["v"]]
+        assert 2.358 - 0.05 - 1e-6 <= min(v[0] for v in vs) and max(v[0] for v in vs) <= 2.657   # closed: in the lining (levers 5 cm proud)
+        assert 7.408 <= min(v[1] for v in vs) and max(v[1] for v in vs) <= 8.506
+
+
 def test_desk_cherry_top_on_the_crank_frame():
     """Issue #10: a 190 x 100 solid cherry top (4 cm) on the cast-iron crank frame of
     input/2026-11-12 input/schreibtischgestell.jpg: the static frame (legs, foot tube, gearboxes,
