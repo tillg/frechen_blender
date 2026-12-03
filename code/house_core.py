@@ -3008,7 +3008,8 @@ def build_gaeste_wc():
     dims = gaeste_wc.gaeste_wc_neu(walls=True)
     ax, ay = gaeste_wc.WC_AT
     room_floor("GaesteWC", [(x0 - ax, x1 - ax, y0 - ay, y1 - ay) for x0, x1, y0, y1 in (GAESTE_WC_EG, CORRIDOR_EG[1])], True, 77)
-    wandlampen_der(WANDLAMPEN_EG, "GaesteWC", gaeste_wc.WC_AT, GAESTE_WC_EG)
+    for rect in (GAESTE_WC_EG, CORRIDOR_EG[1]):                            # the room and the back hall (#147)
+        wandlampen_der(WANDLAMPEN_EG, "GaesteWC", gaeste_wc.WC_AT, rect)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, {"GaesteWC_Schuhregal", "GaesteWC_Kleidung"}, dims,   # furniture: the viewer's cutaway leaves it (#117)
                      swing=dict(SWING), wall_lights=list(WALL_LIGHTS))
