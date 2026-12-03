@@ -154,6 +154,7 @@ def local(p, piv, turn=0.0):
     x, y, z = p[0] - piv[0], p[1] - piv[1], p[2] - piv[2]
     return (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a), z)
 OPENINGS = []  # exterior wall openings, used by the west cladding
+DRAINS = []    # where the water leaves (#148, layer Wasser): dict(kind, at=(x, y, z), level="EG"|"OG"); not geometry
 FIRES = []     # fire beds for the animated fire component (code/fire.py): dict(base, u, w, h, d)
 LEAVES = []    # opened interior door leaves (collection, [corner, corner]) – for clash checks
 DOORS = []     # every hinged leaf, for the door swings of the plan sheets (export_plans.py): dict(c=collection,
@@ -815,11 +816,17 @@ def rounded(M, w, d, v0=0.0, n=12):
     return pts
 
 
+def drain(kind, x, y, z):
+    """Record a drain (DRAINS, #148): the point where a fixture's water leaves; the storey from its height."""
+    DRAINS.append(dict(kind=kind, at=(x, y, z), level="OG" if z > Z_OG - 0.3 else "EG"))
+
+
 def toilet(coll, wx, wy, fx, fy, z=0.0):
     """Floor-standing toilet with a close-coupled cistern and a chrome side lever, lid down, after
     bad_mallnitz.jpeg (input/2026-11-08 input/); stands on the WC tiles (all toilets are in the WCs)."""
     T = WC_TILE_T
     o, M = coll + "_Sanitaer", at_wall(wx + fx * T, wy + fy * T, fx, fy)
+    drain("wc", *M(0, 0.40), z + 0.32)
     rect = lambda u0, u1, v0, v1: [M(u0, v0), M(u1, v0), M(u1, v1), M(u0, v1)]
     xy_prism(coll, o, "Keramik", rounded(M, 0.26, 0.42, 0.13), z + 0.014, z + 0.05)         # foot
     xy_prism(coll, o, "Keramik", rounded(M, 0.20, 0.36, 0.16), z + 0.05, z + 0.32)          # pedestal
@@ -843,6 +850,7 @@ def bidet(coll, wx, wy, fx, fy, z=0.0, rng=None):
     o, M = coll + "_Sanitaer", at_wall(wx + fx * WC_TILE_T, wy + fy * WC_TILE_T, fx, fy)
     rect = lambda u0, u1, v0, v1: [M(u0, v0), M(u1, v0), M(u1, v1), M(u0, v1)]
     P = lambda u, v, h: (*M(u, v), z + h)
+    drain("bidet", *P(0, 0.325, 0.342))
     out, inn = rounded(M, 0.36, 0.56, 0.0), rounded(M, 0.29, 0.385, 0.14)      # outer rim; the opening, 14 of deck behind it
     n = len(out)
     v = [(*p, z + 0.34) for p in inn] + [(*p, z + 0.40) for p in inn] + [(*p, z + 0.34) for p in out] + [(*p, z + 0.40) for p in out]
@@ -880,6 +888,7 @@ def waschbecken(coll, wx, wy, fx, fy, w, d, taps, z=0.0, tile=0.0, rng=None):
     for s in (-1, 1):
         K(*sorted((s * w / 2, s * (w / 2 - e))), deck, d - e, fl, top)            # side rims
     vd = (deck + d - e) / 2                                                        # bowl centre
+    drain("waschbecken", *M(0, vd), z + fl)                                        # one bowl, one drain (taps 2: two mixers)
     T((0, vd, fl), (0, vd, fl + 0.003), [(0.025, 0), (0.025, 1)])                  # drain
     T((0, deck, top - 0.04), (0, deck + 0.003, top - 0.04), [(0.011, 0), (0.011, 1)])   # overflow
     vm = deck / 2
@@ -929,6 +938,7 @@ def shower(coll, x0, x1, y0, y1, glass, head, z=0.0, tray=True):
     if tray:
         box(coll, o, "Keramik", x0, x1, y0, y1, z + 0.015, zb)
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    drain("dusche", cx, cy, zb)
     box(coll, o, "Metall", cx - 0.05, cx + 0.05, cy - 0.05, cy + 0.05, zb, zb + 0.002)
     for xa, ya, xb, yb in glass:
         box(coll, o, "Glas", xa - 0.004, xb + 0.004, ya - 0.004, yb + 0.004, zb, z + 2.0)
@@ -2574,6 +2584,7 @@ def build_furniture():
     bed("OG", 3.37, 5.438, 1.01, 2.87, "E", zo, n=2)
     nightstand("OG", 5.02, 5.438, 2.89, 3.37, zo)
     nightstand("OG", 5.02, 5.438, 0.53, 0.99, zo)
+    drain("waschmaschine", 5.64, 5.749, zo + 0.10)                       # the washer's outlet, low on its back
     machine("OG", 5.592, 6.21, 5.44, 6.058, zo, 1)                     # the tower (#136): NW corner behind the door,
     machine("OG", 5.592, 6.21, 5.44, 6.058, zo + 0.838, 1)             # front east; dryer on the washer
     desk.desk("OG", 5.592, 8.588, 2.792, 3.592, zo)                     # full width of the back wall
@@ -2929,6 +2940,22 @@ class Blueprint:
     stairs: list = ()  # STAIRS: the stairs (plan sheets: stair symbol)
     room_dims: list = ()   # room_dims(): the two dimension lines of every PLAN_ROOMS room (house only; viewer switch Maße, #68)
     swap: dict = None      # SWAP: object -> (group, alternative?) (house only; a click in the viewer swaps, #131)
+    layers: dict = None    # object -> its viewer layer "haus" | "einbauten" | "moebel", None = outside the layers (house only, #148)
+    drains: list = ()      # DRAINS: where the water leaves (house only; the viewer's layer Wasser, #148)
+
+
+def layer_of(name, collection):
+    """The viewer layer of an object (#148): moebel = FURNITURE (the loose furnishings), einbauten = the fixed interiors
+    (sanitary, kitchen, stoves, Speis, Garderobe, the Wandlampen), haus = the rest of the house; the surroundings
+    (collection Umgebung) belong to no layer."""
+    if name in FURNITURE:
+        return "moebel"
+    if collection == "Umgebung":
+        return None
+    if name.endswith(("_Sanitaer", "_Kueche", "_Herd", "_Speis", "_Wandlampen")) or "Ofen" in name \
+            or "Werkstattofen" in name or name == "EG_Garderobe":
+        return "einbauten"
+    return "haus"
 
 
 def build():
@@ -2936,7 +2963,7 @@ def build():
     GEO.clear(); PARTS.clear()
     OPENINGS.clear(); GABLE_WIN.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear(); SWING.clear(); SMOOTH.clear()
     LIFT.clear(); CRANK.clear(); FOLD.clear()
-    LEAVES.clear(); DOORS.clear(); SLIDING.clear(); FRENCH.clear(); OUTSIDE_LIGHTS.clear(); FIRES.clear(); STAIRS.clear()
+    LEAVES.clear(); DOORS.clear(); SLIDING.clear(); FRENCH.clear(); OUTSIDE_LIGHTS.clear(); FIRES.clear(); DRAINS.clear(); STAIRS.clear()
     WALL_LIGHTS.clear()
     random.seed(22)
     build_eg(); build_og(); build_slabs(); build_roof(); build_outside(); build_sanitary()
@@ -2948,12 +2975,13 @@ def build():
                      outside_lights=list(OUTSIDE_LIGHTS), fires=list(FIRES),
                      wall_lights=list(WALL_LIGHTS), turn=dict(TURN), slide=dict(SLIDE), swing=dict(SWING), lift=dict(LIFT), crank=dict(CRANK),
                      fold=dict(FOLD), doors=list(DOORS), sliding=list(SLIDING), french=list(FRENCH), plan_rooms=list(PLAN_ROOMS), plan=dict(PLAN),
-                     stairs=list(STAIRS), room_dims=room_dims(GEO, PARTS, FURNITURE), swap=dict(SWAP))
+                     stairs=list(STAIRS), room_dims=room_dims(GEO, PARTS, FURNITURE), swap=dict(SWAP),
+                     layers={n: layer_of(n, c) for c, n in GEO}, drains=list(DRAINS))
 
 
 def build_ofen():
     """The Ofen sub-model alone (web/ofen.html): no house, no garden, plus its dimension lines."""
-    GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); DOORS.clear(); WALL_LIGHTS.clear()
+    GEO.clear(); PARTS.clear(); FIRES.clear(); DRAINS.clear(); SMOOTH.clear(); DOORS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = ofen.ofen_neu()
     room_floor("Ofen", [ofen.ROOM], False, 71)
@@ -2964,7 +2992,7 @@ def build_ofen():
 def build_desk():
     """The desk sub-model alone (web/desk.html): desk, devices and chair at the origin, plus its
     dimension lines."""
-    GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
+    GEO.clear(); PARTS.clear(); FIRES.clear(); DRAINS.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
     DOORS.clear(); LIFT.clear(); CRANK.clear()
     random.seed(22)
     dims = desk.desk_neu()
@@ -2977,7 +3005,7 @@ def build_desk():
 def build_kueche():
     """The Küche sub-model alone (web/kueche.html): its furnishings and the flue box at the origin
     (the room's inner NW corner), plus its dimension lines."""
-    GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear(); WALL_LIGHTS.clear()
+    GEO.clear(); PARTS.clear(); FIRES.clear(); DRAINS.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear(); WALL_LIGHTS.clear()
     LEAVES.clear(); DOORS.clear()
     random.seed(22)
     dims = kueche.kueche_neu()
@@ -2990,7 +3018,7 @@ def build_kueche():
 def build_bad():
     """The Bad Großeltern sub-model alone (web/bad.html): the room's fixtures and its four walls
     at the origin (the room's inner SW corner), plus its dimension lines."""
-    GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
+    GEO.clear(); PARTS.clear(); FIRES.clear(); DRAINS.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = bad.bad_neu(walls=True)
@@ -3002,7 +3030,7 @@ def build_bad():
 def build_gaeste_wc():
     """The Duschbad sub-model alone (web/gaeste_wc.html, #61): WC, basin, shower, the back hall's doors and shoe
     rack at the origin (the room's inner SW corner), plus its dimension lines."""
-    GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
+    GEO.clear(); PARTS.clear(); FIRES.clear(); DRAINS.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = gaeste_wc.gaeste_wc_neu(walls=True)
@@ -3019,7 +3047,7 @@ def build_regal():
     """The "Schrank im Büro" sub-model alone (web/regal.html): the bookcase around the east window
     and the pieces of its three walls at the origin (the Bibliothek's inner SE corner), plus its
     dimension lines."""
-    GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
+    GEO.clear(); PARTS.clear(); FIRES.clear(); DRAINS.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear()
     random.seed(22)
     dims = regal.regal_neu(walls=True)
@@ -3032,7 +3060,7 @@ def build_regal():
 def build_gaestebad():
     """The Gästebad sub-model alone (web/gaestebad.html, #18): WC niche, shower, basin and mirror with the
     pieces of the room's four walls at the origin (the room's inner SW corner), plus its dimension lines."""
-    GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
+    GEO.clear(); PARTS.clear(); FIRES.clear(); DRAINS.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = gaestebad.gaestebad_neu(walls=True)
@@ -3045,7 +3073,7 @@ def build_gaestebad():
 def build_elternbad():
     """The Bad Nadine & Till sub-model alone (web/elternbad.html, #3): shower, toilet, basin, mirror and lamps
     with the pieces of the room's four walls at the origin (the room's inner SW corner), plus its dimension lines."""
-    GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
+    GEO.clear(); PARTS.clear(); FIRES.clear(); DRAINS.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = elternbad.elternbad_neu(walls=True)
@@ -3057,7 +3085,7 @@ def build_elternbad():
 def build_schrankbett():
     """The Schrankbett sub-model alone (web/schrankbett.html): the wall bed in its case and the pieces
     of the west and north wall at the origin (the Yoga room's inner NW corner), plus its dimension lines."""
-    GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
+    GEO.clear(); PARTS.clear(); FIRES.clear(); DRAINS.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); LIFT.clear(); CRANK.clear(); FOLD.clear()
     WALL_LIGHTS.clear()
     random.seed(22)

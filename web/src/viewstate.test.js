@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cleanView, FLAGS, flagQuery, flagValue, hasView, initialQuery, remove, storageKey, write } from './viewstate.js';
+import { cleanView, FLAGS, LAYERS, layerQuery, layerValue, flagQuery, flagValue, hasView, initialQuery, remove, storageKey, write } from './viewstate.js';
 
 describe('viewstate (the saved view per model entry)', () => {
   beforeEach(() => localStorage.clear());
@@ -123,5 +123,30 @@ describe('on/off switches with a default (Fotos = fotos, issue #69)', () => {
     expect(cleanView('?fotos=2')).toBe('');
     write(localStorage, key, '?cam=1,2,3&at=0,0,0&p=3&cut=all&fotos=0');
     expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&p=3&cut=all&fotos=0&hires=on');
+  });
+});
+
+describe('viewstate: the layer switches (#148)', () => {
+  const none = { haus: true, einbauten: true, moebel: null, wasser: false };
+  it('defaults: Haus, Einbauten on, Möbel follows the stage (null), Wasser off; none of them in the URL', () => {
+    expect(LAYERS.map(([k]) => k)).toEqual(['haus', 'einbauten', 'moebel', 'wasser']);
+    const q = new URLSearchParams('');
+    expect(Object.fromEntries(LAYERS.map(([k]) => [k, layerValue(q, k)]))).toEqual(none);
+    expect(layerQuery(none)).toBe('');
+  });
+
+  it('only a value that differs from its default is written, in the order of LAYERS', () => {
+    expect(layerQuery({ ...none, wasser: true })).toBe('&wasser=1');
+    expect(layerQuery({ haus: false, einbauten: true, moebel: true, wasser: true })).toBe('&haus=0&moebel=1&wasser=1');
+    expect(layerQuery({ ...none, moebel: false })).toBe('&moebel=0');
+    expect(layerValue(new URLSearchParams('moebel=0&haus=0&wasser=1'), 'moebel')).toBe(false);
+    expect(layerValue(new URLSearchParams('moebel=0&haus=0&wasser=1'), 'haus')).toBe(false);
+    expect(layerValue(new URLSearchParams('moebel=0&haus=0&wasser=1'), 'wasser')).toBe(true);
+  });
+
+  it('a layer key alone is a view (like dim=1); a malformed value is dropped', () => {
+    expect(hasView('?wasser=1')).toBe(true);
+    expect(cleanView('?wasser=2&moebel=1&haus=x')).toBe('?moebel=1');
+    expect(initialQuery('?moebel=1&p=2', null, 'k')).toBe('?moebel=1&p=2');
   });
 });

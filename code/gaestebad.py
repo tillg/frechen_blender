@@ -100,6 +100,7 @@ def wanne(c, dx, dy, z, rng):
                       [(0.028, 0), (0.034, 0.12), (0.018, 0.3), (0.016, 0.55), (0.03, 0.85), (0.045, 1)], rnd=r)
     T = lambda p0, p1, prof: hc.turned(c, o, "Metall", (p0[0] + dx, p0[1] + dy, z + p0[2]),
                                        (p1[0] + dx, p1[1] + dy, z + p1[2]), prof, rnd=r)
+    hc.drain("wanne", cx, cy + 0.50, z + zf)
     T((cx - dx, cy + 0.50 - dy, zf), (cx - dx, cy + 0.50 - dy, zf + 0.003), [(0.03, 0), (0.03, 1)])   # drain
     px, py, zt = WI, TAP, FOOT + 0.17                                               # the tap, on the outer wall
     T((px, py, zt), (px + 0.008, py, zt), [(0.035, 0), (0.035, 1)])                 # rosette

@@ -140,6 +140,8 @@ def export(path, bp=None):
             node["extras"]["smooth"] = True
         if name in bp.furniture:
             node["extras"]["furniture"] = True
+        if (bp.layers or {}).get(name):                      # #148: the viewer's layer; none = outside the layers
+            node["extras"]["layer"] = bp.layers[name]
         if name in (bp.swap or {}):                          # #131: one side of a group shown, a click swaps
             node["extras"]["swap"], node["extras"]["swap_alt"] = bp.swap[name]
         if name in bp.pivot:
@@ -207,6 +209,8 @@ def export(path, bp=None):
         extras["room_dims"] = jsonable(bp.room_dims)
         extras["room_dims_room"] = house_core.room_dims_rooms()   # the room of each line (#131: extra lines)
         extras["room_dims_occluders"] = house_core.room_dim_occluders(bp.geo)   # what hides them (roomdims.js)
+    if bp.drains:                                            # where the water leaves (web/src/drains.js, #148)
+        extras["drains"] = jsonable(bp.drains)
     if bp.fires:                                             # the fire component (code/fire.py, fire.js)
         md = bp.mat_def
         extras["fires"] = [{**jsonable_dict(f), "tongues": fire.tongues(f["w"], f["h"], seed=i)}
