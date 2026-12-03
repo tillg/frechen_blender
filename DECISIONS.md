@@ -1,7 +1,7 @@
 ---
 title: "Decisions"
 created: 2026-11-08
-edited: 2026-12-02
+edited: 2026-12-03
 ---
 
 Choices made while nobody was there to ask are logged here
@@ -75,6 +75,12 @@ Choices made while nobody was there to ask are logged here
   - [22:38 — #131 merged to `main` with its plan version 2026-12-02 „Nach Treffen mit Alex“, as the user asked before the run](#run-2026-12-02-2238-1)
   - [22:38 — Start the run with the Rundgang film (`just film`, `just film-publish`), on the user's request](#run-2026-12-02-2238-2)
   - [23:12 — Bug hunt round 1: three read-only agents during the film; no HIGH/MEDIUM bug confirmed in the picture](#run-2026-12-02-2238-3)
+- [2026-12-03 08:16 — /work: process the GitHub issues, then find and fix bugs](#run-2026-12-03-0816)
+  - [08:40 — "The new changes" = issues #134, #135, #136; built as a stack, then the plan version 2026-12-02 re-frozen on the stack's tip in a PR of its own](#run-2026-12-03-0816-1)
+  - [08:40 — #134: along the north wall from the east WC, bidet, shower 1, shower 2; double basin on the south wall west of the window; a glazed sliding leaf parking north on the east wall](#run-2026-12-03-0816-2)
+  - [08:40 — #135: the five points of the text built; the sketch's "Schieb" mark on the opening to the bedroom asked, not built](#run-2026-12-03-0816-3)
+  - [08:40 — #136: the basket cupboard's length halved (south half kept), the washer tower into the freed NW corner behind the open door](#run-2026-12-03-0816-4)
+  - [09:40 — #134: the #33 layout's test assertions rewritten to the new layout](#run-2026-12-03-0816-5)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -776,3 +782,63 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the run's rule "each bug must be reproduced before it is counted".
 - **Alternatives:** file the AABB candidates as they are (unconfirmed noise).
 - **Consequences:** 0 bugs counted so far. Retro of the run: (1) a wrong remedy in the drawing (table "5 cm south" for the Speistür; the sweep needs north) was caught by computing it — compute clearances before writing them into a drawing; (2) `test_route_never_stares_at_a_surface_from_close_by` samples every 5th frame, so a route change elsewhere can expose an old ~1 s case (the Waschküche door, excused with the user's OK) — a candidate for its own issue, not changed here; (3) the merge to `main` needs the user (permission check).
+
+# 2026-12-03 08:16 — /work: process the GitHub issues, then find and fix bugs {#run-2026-12-03-0816}
+
+- **Started by:** `/work`
+- **Task, as given:**
+
+  > und baue die neuen Änderungen in der Version "2026-12-02 Nach Treffen mit Alex" ein.
+
+## 08:40 — "The new changes" = issues #134, #135, #136; built as a stack, then the plan version 2026-12-02 re-frozen on the stack's tip in a PR of its own {#run-2026-12-03-0816-1}
+
+- **Status:** open
+- **Overrides:** `CLAUDE.md` › Other scripts — never edit a committed snapshot (`versionen/`).
+- **Context:** the version 2026-12-02 „Nach Treffen mit Alex" was frozen at `2ce79cc`; `code/` and `plans/` have not changed since. The user filed #134 (Master-Bad), #135 (Bad Großeltern), #136 (Waschküche) on 2026-12-03 between 07:06 and 07:11, each with a marked viewer screenshot.
+- **Question:** which changes, and how to get them into an existing version without merging?
+- **Decision:** the three issues; each on its own stacked branch and PR (`/work` rule); last, a branch on the stack's tip rebuilds `versionen/2026-12-02.tar.gz` from its `HEAD` as `freeze` does (`git archive HEAD code plans`), entry and name unchanged, own PR.
+- **Why:** the only open issues, written the morning after the meeting; precedent for a re-freeze: `4d0e1cc`, `6382fa2` (decision run-2026-12-01-1752-11). The cache of `versionen.py build` is keyed by the archive's hash, so no stale glb.
+- **Alternatives:** a new version 2026-12-03 (the user named the existing one); re-freeze on `main` (needs a merge, not allowed in `/work`).
+- **Consequences:** the snapshot must be rebuilt again if a review or the answer to a question changes one of the three rooms. Merge order: #134 → #135 → #136 → the re-freeze.
+
+## 08:40 — #134: along the north wall from the east WC, bidet, shower 1, shower 2; double basin on the south wall west of the window; a glazed sliding leaf parking north on the east wall {#run-2026-12-03-0816-2}
+
+- **Status:** open
+- **Context:** #134's text and its marked screenshot (south up): "rechts" on entering through the east door (walking west) is the north wall (Waschküche, Oberlicht above 1.70). The sketch marks T and B where the basin and the east part of the north wall are, a red line through the old toilet (shower 1's glass), D east of the existing NW shower, the SW shower head crossed out and "WB" at the south (outer) wall west of the window, "Schieb" on the east wall's piece north of the door.
+- **Question:** sizes and places the text leaves open.
+- **Decision:** WC axis 40 from the east wall, bidet 60 west of it; shower 1's east pane 20 cm west of the bidet; the pane between the showers so both are about as wide; both 90 deep from the north wall, entered from the south; shower 2 keeps its head on the west wall, shower 1 gets a ceiling head (no fitting above 1.70 on the north wall); the Oberlicht's mullions on the two glass lines; the SW shower gone, a Waschbecken doppelt with mirror and two Wandlampen on the south wall between the west wall and the window; the door opening stays, its leaf a glazed sliding leaf in the style of the Windfang door, on the Bad side, parking north (1.58 .. 2.62), animated with `SLIDE`.
+- **Why:** the sketch's order and marks; DIN-like clearances; the north wall above 1.70 is glass (#30, #61).
+- **Alternatives:** shower 1 only 66 wide on the old toilet axis (the red line taken literally); the sliding leaf on the bedroom side (the sketch draws it in the Bad).
+- **Consequences:** the old Elternbad tests (#33 layout) are rewritten; Rundgang may need a route change and a new tour golden.
+  As built: WC axis 8.19, bidet 7.59 (floor-standing, 36 wide), glass at 7.21 and 6.40 (both showers 81 clear, 90 deep), shower 1's rain head on the ceiling; the double basin 100 (not 120: 15 cm clear of the window reveal, `test_waschbecken_og_baeder`) under a mirror 100 × 85; the leaf (Milchglas 2 × 4 fields, pine) parks at y 1.59 .. 2.56, `SLIDE` closes it; the plans draw no door symbol for it. Route and tour golden unchanged; the Standpunkt "Bad Nadine & Till" looks at the north wall now.
+
+## 09:40 — #134: the #33 layout's test assertions rewritten to the new layout {#run-2026-12-03-0816-5}
+
+- **Status:** open
+- **Overrides:** `CLAUDE.md` › Working rules — never make tests pass by changing/removing them without explicit permission.
+- **Context:** #134 moves every fixture of the Bad Nadine & Till; the tests pinned the #33 layout.
+- **Question:** rewrite the old assertions?
+- **Decision:** yes, each to the new layout, none dropped without a replacement: `test_elternbad_layout` (rewritten), `test_oberlicht_bad_waschkueche` (both mullions), `test_elternbad_submodel` (labels, slide), `test_no_sliding_leaves_in_the_house` (exactly the one leaf), `test_wcs_have_green_tiles_to_hip_height` (limestone probe to shower 2), `test_wandlampen_og_placements`, `test_elternbad_export`, `test_every_opened_leaf_has_a_door_record` (sliding leaves per collection), `lighting.test.js` (nearest lamp sites), `bad.spec.js`, `elternbad.spec.js` and `preview.spec.js` (labels).
+- **Why:** the issue changes what they pin; the user asked for the change.
+- **Alternatives:** none (the old layout is gone).
+- **Consequences:** later occurrences in this run (#135, #136) are appended here.
+
+## 08:40 — #135: the five points of the text built; the sketch's "Schieb" mark on the opening to the bedroom asked, not built {#run-2026-12-03-0816-3}
+
+- **Status:** open
+- **Context:** #135's text and its marked screenshot (north up). The text has five points; the sketch also writes "Schieb" beside a bracket on the east side, which is open to the bedroom today (house y 10.076 .. 12.33).
+- **Question:** what goes where the text is silent?
+- **Decision:** the front wall goes (limestone up to its old north face, oak beyond); the west window cut 25 % from its south end ("links" seen from inside), the north edge kept: 148.5 → 111.4; a Waschbecken doppelt 120 on the west wall, its middle on the window's new south edge (half under the window, half south of it; the sill stays 0.75, the basin stands in front of the glass as agreed in v3), the mirror and its lamps only south of the window; the north window closed; a Schrankwand (pine, as the Schrank) from the west wall to the shaft, 60 deep, full height. The opening to the bedroom: asked on #135 (options A/B/C, drawing on `question/135-bad-grosseltern`), built as C (unchanged) until the answer.
+- **Why:** the text is clear on the five points; a sliding door changes what the user sees in the bedroom and the room's privacy, two readings (narrowed opening vs. whole width).
+- **Alternatives:** build option A right away.
+- **Consequences:** the PR says `Refs #135`; when the answer comes, a follow-up commit on the branch and a new re-freeze.
+
+## 08:40 — #136: the basket cupboard's length halved (south half kept), the washer tower into the freed NW corner behind the open door {#run-2026-12-03-0816-4}
+
+- **Status:** open
+- **Context:** #136's text and its marked screenshot (south up): the arrow runs from the tower on the east wall to the north end of the cupboard's east face, west of the door leaf (open 90° at x 7.15).
+- **Question:** which dimension is "schmäler", and where exactly "hinter die Türe"?
+- **Decision:** the cupboard keeps its south end near the table and half its length along the west wall (y 3.612 .. ~4.78); the tower (washer + dryer) stands against the west wall in the NW corner, its front east, as deep as the cupboard; the Briol sink, its tiles, mirror and lamp stay on the east wall.
+- **Why:** the arrow's tip; a cupboard along a wall is "schmäler" along the wall; nothing in the text moves the sink.
+- **Alternatives:** the tower against the north wall right behind the leaf, front south.
+- **Consequences:** the east wall south of the sink is free.

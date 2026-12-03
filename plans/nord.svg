@@ -979,11 +979,11 @@
 <path class="fe" d="M128.87 144.95L128.87 144.70L128.59 144.70L128.59 144.95Z"/>
 <path class="fe" d="M128.87 139.15L128.87 138.90L128.59 138.90L128.59 139.15Z"/>
 <path class="fe" d="M128.87 138.90L128.87 137.30L128.59 137.30L128.59 138.90Z"/>
-<path class="fe" d="M215.12 128.85L224.52 128.85L224.52 125.05L215.12 125.05Z"/>
 <path class="fe" d="M125.97 111.18L125.97 111.38L304.62 111.38L304.62 111.18Z"/>
 <path class="f" d="M125.97 111.38L125.97 111.89L304.62 111.89L304.62 111.38Z"/>
 <path class="e" d="M125.97 111.38L125.97 111.89M304.62 111.89L304.62 111.38"/>
 <path class="fe" d="M110.93 173.85L115.81 173.85L115.81 173.45L110.93 173.45Z"/>
+<path class="fe" d="M217.92 128.65L218.12 128.65L218.12 125.25L217.92 125.25Z"/>
 <path class="fe" d="M132.44 173.85L138.31 173.85L138.31 173.45L132.44 173.45Z"/>
 <path class="fe" d="M306.38 150.65L306.12 150.65L306.12 173.15L306.38 173.15Z"/>
 <path class="fe" d="M128.87 140.92L128.87 140.66L128.59 140.66L128.59 140.92Z"/>
@@ -7829,6 +7829,6 @@
 <text x="293.00" y="264.00" font-size="5.00" text-anchor="start" font-weight="bold">Frechenlehen</text>
 <text x="293.00" y="274.00" font-size="4.50" text-anchor="start">Ansicht Nord</text>
 <text x="293.00" y="283.50" font-size="3.50" text-anchor="start">M 1:100</text>
-<text x="353.00" y="283.50" font-size="2.50" text-anchor="start">Modellstand 107e2368ebe7</text>
+<text x="353.00" y="283.50" font-size="2.50" text-anchor="start">Modellstand 828d4ba1d0a6</text>
 <g id="scale" stroke="#000" stroke-width="0.18"><rect x="290.00" y="251.00" width="10.00" height="1.50" fill="#000"/><rect x="300.00" y="251.00" width="10.00" height="1.50" fill="#fff"/><rect x="310.00" y="251.00" width="10.00" height="1.50" fill="#000"/><rect x="320.00" y="251.00" width="10.00" height="1.50" fill="#fff"/><rect x="330.00" y="251.00" width="10.00" height="1.50" fill="#000"/></g><text x="290.00" y="249.80" font-size="2.00" text-anchor="middle">0</text><text x="300.00" y="249.80" font-size="2.00" text-anchor="middle">1</text><text x="310.00" y="249.80" font-size="2.00" text-anchor="middle">2</text><text x="320.00" y="249.80" font-size="2.00" text-anchor="middle">3</text><text x="330.00" y="249.80" font-size="2.00" text-anchor="middle">4</text><text x="340.00" y="249.80" font-size="2.00" text-anchor="middle">5</text><text x="342.50" y="252.40" font-size="2.00" text-anchor="start">m</text>
 </svg>

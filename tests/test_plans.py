@@ -13,12 +13,12 @@ BP = house_core.build()
 
 def test_every_opened_leaf_has_a_door_record():
     """panel_door, entrance_door and back_door record every hinged leaf (LEAVES also holds the
-    sliding leaves: the Bad's and the Speis's, #65)."""
+    sliding leaves: the Elternbad's, #134)."""
     bp = house_core.build()                     # LEAVES is module state: other tests rebuild it
     doors, leaves = bp.doors, list(house_core.LEAVES)
     for c in ("EG", "OG"):
         hinged = [lv for lv in leaves if lv[0] == c]
-        n_slide = len(bp.slide) if c == "EG" else 0
+        n_slide = len([n for n in bp.slide if n.startswith(c + "_")])
         extra = 2 if c == "EG" else 0                                    # Haustür, Hintertür
         assert len([d for d in doors if d["c"] == c]) == len(hinged) - n_slide + extra, c
     for d in doors:

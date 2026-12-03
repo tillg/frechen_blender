@@ -310,14 +310,15 @@ def test_gaestebad_export(tmp_path):
 
 def test_elternbad_export(tmp_path):
     """--elternbad: the Bad Nadine & Till sub-model (#3) with its wall pieces and dimension lines, no Rundgang,
-    nothing moving."""
+    only the sliding door (#134) moving."""
     out = tmp_path / "elternbad.glb"
     subprocess.run([sys.executable, str(ROOT / "code" / "export_gltf.py"), str(out), "--elternbad"], check=True)
     data = out.read_bytes()
     jlen = struct.unpack_from("<I", data, 12)[0]
     g = json.loads(data[20:20 + jlen])
     assert {"Elternbad_Waende", "Elternbad_Sanitaer", "Elternbad_Fliesen"} <= {n["name"] for n in g["nodes"]}
-    assert not any(k in n["extras"] for n in g["nodes"] for k in ("slide", "swing", "crank", "fold"))
+    assert not any(k in n["extras"] for n in g["nodes"] for k in ("swing", "crank", "fold"))
+    assert {n["name"] for n in g["nodes"] if "slide" in n["extras"]} == {"Elternbad_Schiebetuer"}
     bp = house_core.build_elternbad()
     house_core.build()
     ex = g["scenes"][0]["extras"]

@@ -3,7 +3,7 @@ the Windfang round the sofa to the Stube's seating corner (slow turn, pause at t
 (turn, pause), into the Küche U (pause) -> through the Speistür down the Speis aisle, out through the Küche door -> Großeltern: into their Bad (look at Schrank, Kommode
 and west window, then through the niche door into WC and shower, pausing at each), then turn at the wall beside the balcony door -> along the Flur to the back door (turn, pause) -> Bibliothek, back corner (turn, pause at the
 piano) -> stairs -> OG: peeks into the first room on the right and the Waschküche -> Schlafen SE,
-back corner (turn, pause at the Kamin), into its Bad to the showers' glass (turn round, pause) and out ->
+back corner (turn, pause at the Kamin), into its Bad past the double basin to the showers' fronts (turn round, pause) and out ->
 peek into the NE room opposite ->
 peeks into the SW room and the Bad at the end -> Yoga, back corner (turn) -> down the stairs, out
 to the start point, turn to face the house, pause (closed route: the viewer can loop it).
@@ -85,8 +85,8 @@ ROUTE = [
     turn((9.12, 3.44), L), ("hold", PAUSE),                               # the Kamin
     turn((8.65, 1.15), L),                                                # the Bad door (south end of the wall, #3)
     ("path", [(13.2, 1.2), (11.4, 0.9), (10.4, 0.95), (9.3, 1.15), (6.85, 1.15)], OG, WALK),   # clear of the
-                                                                          # Wandlampe on the south wall; into the Bad to the showers' glass (#33)
-    turn((8.6, 1.15), R), ("hold", PAUSE),                                # right round past WC and basin: back to the glass
+                                                                          # Wandlampe on the south wall; into the Bad, to the double basin and the showers' fronts (#33, #134)
+    turn((8.6, 1.15), R), ("hold", PAUSE),                                # right round past showers, bidet and WC: back to the door (#134)
     ("path", [(6.85, 1.15), (10.0, 1.15), (10.45, 2.6), (10.6, 3.6), (10.75, 4.6), (11.2, 5.3), (11.1, 6.2), (11.4, 7.3),
               (11.84, 7.9), (11.84, 9.7)], OG, WALK),                     # the NE room opposite (door 2026-11-25)
     *peek((9.6, 10.1, Z_OG + 0.5), (14.4, 9.4)),           # in to the end of the open leaf; the bed, the sofa
@@ -149,7 +149,7 @@ SPOTS = [
     ("Bichlach", "1. Stock", ("haus", "og"), (9.6, 12.1, OG), (13.8, 9.4, Z_OG + 1.0), SEE),
     ("Jugend", "1. Stock", ("haus", "og"), (7.6, 12.2, OG), (7.6, 9.0, Z_OG + 1.0), SEE),
     ("Yoga", "1. Stock", ("haus", "og"), (5.6, 9.4, OG), (1.5, 11.8, Z_OG + 1.0), SEE),
-    ("Bad Nadine & Till", "1. Stock", ("haus", "og"), (8.7, 1.115, OG), (5.59, 1.51, Z_OG + 1.0), SEE),   # in the door, at the two showers
+    ("Bad Nadine & Till", "1. Stock", ("haus", "og"), (8.7, 1.115, OG), (6.6, 2.62, Z_OG + 1.0), SEE),   # in the door, at toilet, bidet and the two showers (#134)
     ("Flur oben - Bauernschrank", "1. Stock", ("haus", "og"), (6.4, 8.15, OG), (6.01, 6.6, Z_OG + 1.1), SEE),
     ("Gästebad", "1. Stock", ("haus", "og"), (2.2, 8.0, OG), (0.31, 7.3, Z_OG + 1.0), SEE),   # just inside the door: tub ahead, shower and WC left, basin right
 ]
