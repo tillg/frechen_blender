@@ -161,6 +161,8 @@ DOORS = []     # every hinged leaf, for the door swings of the plan sheets (expo
                # the closed leaf / the leaf opened 90 deg into its room, leaf = xy box of the leaf as built)
 SLIDING = []   # every sliding leaf, for its symbol on the plan sheets (export_plans.py): dict(c=collection,
                # leaf = xy box of the leaf as built (parked), by = (dx, dy) of its closing travel)
+FRENCH = []    # every french door leaf (wall() kind FD), for its swing symbol on the plan sheets: dict(c=collection,
+               # hinge=(x, y), w=leaf width, closed / open = unit directions from the hinge as in DOORS)
 STAIRS = []    # every stair, for the plan sheets' stair symbol (export_plans.py): dict(storeys=(bottom, top),
                # lo / hi = plan box (x, y), risers = x of each riser from the bottom up (first and last = the
                # stair's ends), y = its walking line, rise, run)
@@ -369,6 +371,10 @@ def wall(coll, x0, x1, y0, y1, z0, z1, ops=(), out=0, mat="Putz", proud=0):
                 if out:                                          # handle: room side, stile towards the middle
                     u = sb - sf / 2 if (sa + sb) / 2 < (a + b) / 2 or n == 1 else sa + sf / 2
                     H(kind == "FD", u, tm - 0.03 * out, -out, sill + 1.05 if kind == "FD" else (za + zb) / 2)
+                if kind == "FD" and out:                         # swing symbol: hinged at the jamb, 90 deg into the room
+                    ju, cl = (sa, 1) if k == 0 else (sb, -1)
+                    FRENCH.append(dict(c=coll, hinge=X(ju, tm, 0)[:2], w=sw, closed=X(cl, 0, 0)[:2],
+                                       open=X(0, -out, 0)[:2]))
         if sh and out:
             w = (b - a) / 2
             ta, tb = (t1 + proud, t1 + proud + 0.03) if out > 0 else (t0 - proud - 0.03, t0 - proud)
@@ -2916,6 +2922,7 @@ class Blueprint:
     crank: dict = None  # CRANK: object -> (axis, degrees) about its pivot while the lift moves
     fold: dict = None   # FOLD: object -> (hinge, axis, degrees) about its own hinge meanwhile
     doors: list = ()   # DOORS: every hinged leaf (plan sheets: door swings)
+    french: list = ()   # FRENCH: every french door leaf (plan sheets: its swing)
     sliding: list = ()  # SLIDING: every sliding leaf (plan sheets: its symbol)
     plan_rooms: list = ()   # PLAN_ROOMS: the architect's room names with storey and anchor (plan sheets)
     plan: dict = None  # PLAN: the object classes of the plan sheets
@@ -2929,7 +2936,7 @@ def build():
     GEO.clear(); PARTS.clear()
     OPENINGS.clear(); GABLE_WIN.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear(); SWING.clear(); SMOOTH.clear()
     LIFT.clear(); CRANK.clear(); FOLD.clear()
-    LEAVES.clear(); DOORS.clear(); SLIDING.clear(); OUTSIDE_LIGHTS.clear(); FIRES.clear(); STAIRS.clear()
+    LEAVES.clear(); DOORS.clear(); SLIDING.clear(); FRENCH.clear(); OUTSIDE_LIGHTS.clear(); FIRES.clear(); STAIRS.clear()
     WALL_LIGHTS.clear()
     random.seed(22)
     build_eg(); build_og(); build_slabs(); build_roof(); build_outside(); build_sanitary()
@@ -2940,7 +2947,7 @@ def build():
                      MAT_DEF, PAINT, ROOM_LIGHTS, garden_layout(), set(FURNITURE),
                      outside_lights=list(OUTSIDE_LIGHTS), fires=list(FIRES),
                      wall_lights=list(WALL_LIGHTS), turn=dict(TURN), slide=dict(SLIDE), swing=dict(SWING), lift=dict(LIFT), crank=dict(CRANK),
-                     fold=dict(FOLD), doors=list(DOORS), sliding=list(SLIDING), plan_rooms=list(PLAN_ROOMS), plan=dict(PLAN),
+                     fold=dict(FOLD), doors=list(DOORS), sliding=list(SLIDING), french=list(FRENCH), plan_rooms=list(PLAN_ROOMS), plan=dict(PLAN),
                      stairs=list(STAIRS), room_dims=room_dims(GEO, PARTS, FURNITURE), swap=dict(SWAP))
 
 
