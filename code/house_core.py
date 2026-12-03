@@ -159,6 +159,8 @@ LEAVES = []    # opened interior door leaves (collection, [corner, corner]) – 
 DOORS = []     # every hinged leaf, for the door swings of the plan sheets (export_plans.py): dict(c=collection,
                # z=floor, hinge=(x, y), w=leaf width, closed / open = unit directions from the hinge along
                # the closed leaf / the leaf opened 90 deg into its room, leaf = xy box of the leaf as built)
+SLIDING = []   # every sliding leaf, for its symbol on the plan sheets (export_plans.py): dict(c=collection,
+               # leaf = xy box of the leaf as built (parked), by = (dx, dy) of its closing travel)
 STAIRS = []    # every stair, for the plan sheets' stair symbol (export_plans.py): dict(storeys=(bottom, top),
                # lo / hi = plan box (x, y), risers = x of each riser from the bottom up (first and last = the
                # stair's ends), y = its walking line, rise, run)
@@ -2914,6 +2916,7 @@ class Blueprint:
     crank: dict = None  # CRANK: object -> (axis, degrees) about its pivot while the lift moves
     fold: dict = None   # FOLD: object -> (hinge, axis, degrees) about its own hinge meanwhile
     doors: list = ()   # DOORS: every hinged leaf (plan sheets: door swings)
+    sliding: list = ()  # SLIDING: every sliding leaf (plan sheets: its symbol)
     plan_rooms: list = ()   # PLAN_ROOMS: the architect's room names with storey and anchor (plan sheets)
     plan: dict = None  # PLAN: the object classes of the plan sheets
     stairs: list = ()  # STAIRS: the stairs (plan sheets: stair symbol)
@@ -2926,7 +2929,7 @@ def build():
     GEO.clear(); PARTS.clear()
     OPENINGS.clear(); GABLE_WIN.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear(); SWING.clear(); SMOOTH.clear()
     LIFT.clear(); CRANK.clear(); FOLD.clear()
-    LEAVES.clear(); DOORS.clear(); OUTSIDE_LIGHTS.clear(); FIRES.clear(); STAIRS.clear()
+    LEAVES.clear(); DOORS.clear(); SLIDING.clear(); OUTSIDE_LIGHTS.clear(); FIRES.clear(); STAIRS.clear()
     WALL_LIGHTS.clear()
     random.seed(22)
     build_eg(); build_og(); build_slabs(); build_roof(); build_outside(); build_sanitary()
@@ -2937,8 +2940,8 @@ def build():
                      MAT_DEF, PAINT, ROOM_LIGHTS, garden_layout(), set(FURNITURE),
                      outside_lights=list(OUTSIDE_LIGHTS), fires=list(FIRES),
                      wall_lights=list(WALL_LIGHTS), turn=dict(TURN), slide=dict(SLIDE), swing=dict(SWING), lift=dict(LIFT), crank=dict(CRANK),
-                     fold=dict(FOLD), doors=list(DOORS), plan_rooms=list(PLAN_ROOMS), plan=dict(PLAN), stairs=list(STAIRS),
-                     room_dims=room_dims(GEO, PARTS, FURNITURE), swap=dict(SWAP))
+                     fold=dict(FOLD), doors=list(DOORS), sliding=list(SLIDING), plan_rooms=list(PLAN_ROOMS), plan=dict(PLAN),
+                     stairs=list(STAIRS), room_dims=room_dims(GEO, PARTS, FURNITURE), swap=dict(SWAP))
 
 
 def build_ofen():

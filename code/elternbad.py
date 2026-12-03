@@ -106,7 +106,7 @@ def tuer(c, dx, dy, z, rng):
     """The opening's lining (jambs and head 2.5 cm, 12 cm deep in the wall), the casing (7 x 1.5 cm) on the Bad's side and the
     rail above it (Metall, from the wall, y 0.60 .. 2.60) in <c>_Innentueren (one rnd), and the sliding leaf as the object
     <c>_Schiebetuer: pine stiles and rails 9 / 12 cm, Milchglas in 2 x 4 fields (glazing bars 3 cm), flush pulls, on two
-    hangers from the rail. Built open (parked north over the wall); SLIDE closes it. Recorded in LEAVES, not in DOORS (no swing)."""
+    hangers from the rail. Built open (parked north over the wall); SLIDE closes it. Recorded in LEAVES and SLIDING (the plan symbol), not in DOORS (no swing)."""
     o, r, lin, arc, hd = c + "_Innentueren", rng.random(), 0.025, 0.07, hc.DOOR_H
     a, b = TUER[0] + dy, TUER[1] + dy
     B = lambda m, x0, x1, y0, y1, z0, z1, rr=r: hc.box(c, o, m, x0 + dx, x1 + dx, y0, y1, z + z0, z + z1, rr)
@@ -139,6 +139,7 @@ def tuer(c, dx, dy, z, rng):
         part(w, w + 0.03, -0.005, 0.005, LH, LH + 0.045, 0.5, "Metall")
     hc.SLIDE[ol] = (0.0, SLIDE_BY, 0.0)
     hc.LEAVES.append((c, [(TC - LT / 2 + dx, la, z + zl), (TC + LT / 2 + dx, la + LW, z + zl + LH)]))
+    hc.SLIDING.append(dict(c=c, leaf=((TC - LT / 2 + dx, la), (TC + LT / 2 + dx, la + LW)), by=(0.0, SLIDE_BY)))
 
 
 def elternbad_neu(c="Elternbad", x0=0.0, y0=0.0, z=0.0, walls=False):
