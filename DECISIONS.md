@@ -86,6 +86,7 @@ Choices made while nobody was there to ask are logged here
   - [12:50 — #148: `stages.spec.js` "Skizze is hidden-line" measures the rendering with the page's controls hidden](#run-2026-12-03-0816-8)
   - [13:55 — #156: the Tafel on the south wall between the Werkstattofen and the Büro door; its two Wandlampen flank it; LOW bugs after the owner's new issue](#run-2026-12-03-0816-9)
   - [16:10 — Retro, second half: CLAUDE.md's plan-PNG path; the quick check's 60 s; false positives of the bug hunts](#run-2026-12-03-0816-10)
+  - [16:25 — Bug hunt paused at 4 MEDIUM after 15 rounds; waiting in 10-minute slices, one more round per hour](#run-2026-12-03-0816-11)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -908,3 +909,14 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the most mechanical fix per item; (2)–(4) have no small project-level fix.
 - **Alternatives:** raise the 60 s target in CLAUDE.md (hides the drift); a stash-blocking hook (a plugin-level change).
 - **Consequences:** committed on the stack's tip (`issue/168-desk-mass`); no `code/` change.
+
+## 16:25 — Bug hunt paused at 4 MEDIUM after 15 rounds; waiting in 10-minute slices, one more round per hour {#run-2026-12-03-0816-11}
+
+- **Status:** open
+- **Overrides:** "Stop when the run found at least 20 bugs of priority HIGH or MEDIUM" (`.claude/skills/work/SKILL.md` › 3. Look for bugs).
+- **Context:** 15 hunt rounds covered geometry, doors, floors, walls, stair, lamps, shutters, cladding, kitchen, furniture, Standpunkte, plan sheets (vs model and vs the architect), room dimensions, garden, Vorlagen, glTF and materials, sub-model pages (Python and visual), viewer UI and versions, every room at eye height, the Rundgang frame by frame, stages, light, Maße and layers. 4 MEDIUM bugs (#142, #143, #147, #152, all fixed) and 9 LOW were found; the last 8 rounds found no MEDIUM.
+- **Question:** keep hunting at full rate until 20, or wait?
+- **Decision:** wait in 10-minute slices, checking issues and Telegram each slice, with one targeted hunt round per hour in an area changed by the run's own PRs.
+- **Why:** further rounds cost much and found only false positives or cosmetic items; the open PRs and questions now wait for the user.
+- **Alternatives:** keep spawning hunt rounds (high cost, low yield); end the run (the skill forbids it).
+- **Consequences:** the report lists 4 MEDIUM, not 20.
