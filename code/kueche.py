@@ -1,11 +1,14 @@
 """Frechenlehen – the Küche (EG) as a sub-model (web/kueche.html), after the agreed drawings
-input/2026-11-30 input/kueche_optionen.svg (issue #65, the hand sketch kueche_skizze.png beside it) and
-input/2026-12-01 input/kueche_u_v2.svg (#66): a U in the Essen's SW corner, the Westzeile along the Heizraum wall to the
-Speis's drywall (drawers, the cooktop with its Muldenlüfter over drawers, a built-under oven, a filler, the blind corner
-behind the Nordzeile), the Südzeile along the terrace wall (blind corner, dishwasher, the sink centred under the south
-window, drawers) and the Nordzeile along the drywall (three base cabinets as placeholders). No wall cabinets. All cabinets in the style of input/2026-11-10
-input/kueche_mallnitz.png, painted RAL 5014 (hc.mallnitz_front), a granite top. The old kitchen in the NE (Spülzeile,
-Halbinsel, Ostzeile, Wamsler) is gone; its Besenschrank and the Abzug stay in house_core.
+input/2026-11-30 input/kueche_optionen.svg (issue #65, the hand sketch kueche_skizze.png beside it),
+input/2026-12-01 input/kueche_u_v2.svg (#66) and input/2026-12-02 input/kueche_v3.svg (#131, "Nachtreffen mit Alex"):
+a U in the Essen's SW corner, the Westzeile along the Heizraum wall to the Speis's drywall (from the south: the blind
+corner, drawers, the cooktop 90 with its Muldenlüfter over drawers in the Westzeile's middle, drawers, the blind corner
+behind the Nordzeile), the Südzeile along the terrace wall (blind corner, drawers, the sink centred under
+the south window, the dishwasher east of it) and the Nordzeile along the drywall (one base cabinet, the tall cabinet S to the ceiling with
+the oven at chest height, the fridge K with a cabinet over it to the ceiling). No wall cabinets. All cabinets in the
+style of input/2026-11-10 input/kueche_mallnitz.png, painted RAL 5014 (hc.mallnitz_front), a granite top. The old
+kitchen in the NE (Spülzeile, Halbinsel, Ostzeile) is gone; its Besenschrank and the Abzug stay in house_core. The
+Wamsler (wamsler(), #131) is back, on the Flur wall east of the Küchentür: house only (build_eg), not in the U.
 
 Pure Python like house_core.py, which imports this module: build_eg() calls kueche_neu() at
 KUECHE_AT; house_core.build_kueche() wraps it at the origin as the Blueprint of web/kueche.html.
@@ -22,14 +25,83 @@ XF, YF = 3.372, 1.015                        # front faces: Westzeile, Südzeile
 YB = 3.638                                   # the drywall's face (2 mm clear; house_core.TROCKENWAND): the Westzeile
                                              # runs to it (#66), the Nordzeile stands on it
 YN = YB + 0.002 - 0.60                       # the Nordzeile's front face (60 from the drywall)
-WEST_END, SUED_END = 3.015, 5.172            # the Westzeile's units to y (oven's end), Südzeile and Nordzeile to x (240)
+SUED_END = 5.172                             # the Südzeile and the Nordzeile to x (240)
+WK = ((YF + YN) / 2 - 0.45, (YF + YN) / 2 + 0.45)   # #131 (v3e): the Westzeile's cooktop unit 90 (y), in its middle
+XS = (XF + 0.60, XF + 1.20)                  # the Nordzeile's tall cabinet S (x) after one base unit
+XK = (XF + 1.20, SUED_END)                   # the fridge K (x)
+ZH = 2.385                                   # S and K to the ceiling (Z_EG_TOP 2.40), 15 mm off it: below
+                                             # house_core.room_parts' ceiling test, so they divide no room
+Z_OVEN = (0.95, 1.55)                        # the oven in S at chest height: door from, control strip to
+Z_FRIDGE = 1.80                              # the fridge's door to; a cabinet over it
 FENSTER = (3.831, 4.730, 1.03)               # the south window over the Südzeile: x from, to, sill
 SPUELE = (FENSTER[0] + FENSTER[1]) / 2       # the sink centred under it
-KOCHFELD = (2.84, 3.30, 1.63, 2.40)          # cooktop: x from, to, y from, to (Muldenlüfter in its middle)
+KOCHFELD = (2.83, 3.35, WK[0] + 0.015, WK[1] - 0.015)   # cooktop 90: x from, to, y from, to (Muldenlüfter in its middle)
 
 
 def cm(a, b):
     return "%g" % round(abs(b - a) * 100, 1)
+
+
+def wamsler(c, xm, yw, xk, zc, rng):
+    """The Wamsler wood range (#131, input/2026-12-02 input/kueche_v3.svg v3e) after the old one (#26, ofen.wamsler till
+    #65, input/2026-11-05 input/wamsler.jpeg), 80 wide, 60 deep with its top, 85 high (BxTxH 800 x 600 x 850 mm, the
+    user, 2026-12-02): centred on x = xm against a wall along x whose face is at y = yw, facing south (house: the Flur
+    wall east of the Küchentür). Stainless steel body on a black plinth, a steel top with a raised rim and a rail; seen
+    from the front the fire door with glass top right (east), the ash door below it, the oven door with a window and a
+    small door on the left, a full-width drawer; the fire behind the glass (hc.FIRES, code/fire.py). The flue at the
+    back right (over the firebox), up to zc and there 90° east into the Kaminschacht, whose west face is at x = xk, a
+    rosette on that face. Into object <c>_Herd; every rnd from rng."""
+    o, W, D, q = c + "_Herd", 0.80, 0.58, 0.85 / 0.90             # q: the old one's heights (90) to 85
+    x1, yf = xm + W / 2, yw - 0.002 - D                            # s from the east (firebox) end, t back from the front
+    B = lambda mat, s0, s1, t0, t1, z0, z1, r=None: hc.box(c, o, mat, x1 - s1, x1 - s0, yf + t0, yf + t1, z0 * q, z1 * q,
+                                                         rng.random() if r is None else r)
+    disc = lambda r, n=12: [(r * math.cos(2 * math.pi * (i + 0.5) / n), r * math.sin(2 * math.pi * (i + 0.5) / n))
+                            for i in range(n)]
+
+    def bar(s0, s1, z, t=-0.04):                                  # steel bar along x on two posts
+        hc.prism(c, o, "Stahl", hc.frame("y"), [(yf + t + a, z * q + b) for a, b in disc(0.008, 8)], x1 - s1, x1 - s0,
+                 rng.random())
+        for s in (s0 + 0.02, s1 - 0.02):
+            B("Stahl", s - 0.005, s + 0.005, t, -0.015, z - 0.005, z + 0.005)
+
+    def grip(s, z0, z1, t=-0.035):                                # vertical steel handle on two posts
+        hc.xy_prism(c, o, "Stahl", [(x1 - s + a, yf + t + b) for a, b in disc(0.008, 8)], z0 * q, z1 * q, rng.random())
+        for z in (z0 + 0.015, z1 - 0.015):
+            B("Stahl", s - 0.005, s + 0.005, t, -0.015, z - 0.005, z + 0.005)
+
+    B("Eisen", 0.02, W - 0.02, 0.04, D - 0.03, 0.005, 0.09)                      # plinth
+    B("Stahl", 0, W, 0, D, 0.09, 0.865)                                           # body
+    rt = rng.random()
+    B("Stahl", 0, W, -0.02, D, 0.865, 0.885, rt)                                  # top plate, raised rim
+    for s0, s1, t0 in ((0, W, -0.02), (0, 0.025, -0.02), (W - 0.025, W, -0.02)):
+        B("Stahl", s0, s1, t0, D if s1 - s0 < 0.1 else 0.01, 0.885, 0.90, rt)
+    bar(0.03, W - 0.03, 0.835, -0.045)                                           # rail under the top
+    B("Stahl", 0.02, W - 0.02, -0.015, 0, 0.10, 0.285)                           # drawer
+    bar(0.07, W - 0.07, 0.255)
+    B("Stahl", 0.02, 0.27, -0.015, 0, 0.30, 0.53)                                # ash door
+    grip(0.25, 0.37, 0.47)
+    rf = rng.random()                                                            # fire door: frame round the glass
+    for s0, s1, z0, z1 in ((0.02, 0.06, 0.545, 0.795), (0.23, 0.27, 0.545, 0.795),
+                           (0.02, 0.27, 0.545, 0.585), (0.02, 0.27, 0.755, 0.795)):
+        B("Stahl", s0, s1, -0.015, 0, z0, z1, rf)
+    B("Eisen", 0.06, 0.23, -0.004, 0, 0.585, 0.755)                              # firebox back
+    B("Ofenglas", 0.06, 0.23, -0.014, -0.011, 0.585, 0.755)
+    hc.FIRES.append(dict(base=(x1 - 0.145, yf - 0.008, 0.595 * q), u=(-1.0, 0.0), w=0.13, h=0.14 * q, d=0.005,
+                         collection=c))  # fire.py; normal (-u_y, u_x) = south, towards the viewer
+    grip(0.25, 0.61, 0.73)
+    B("Stahl", 0.285, W - 0.02, -0.015, 0, 0.30, 0.43)                           # small door
+    B("Stahl", 0.285, W - 0.02, -0.015, 0, 0.445, 0.795)                         # oven door
+    B("Eisen", 0.33, W - 0.065, -0.018, -0.015, 0.50, 0.71)                      # its window
+    hc.prism(c, o, "Stahl", hc.frame("x"), [(x1 - 0.53 + a, 0.67 * q + b) for a, b in disc(0.025)],
+             yf - 0.020, yf - 0.018, rng.random())                               # thermometer
+    bar(0.31, W - 0.045, 0.765)
+    fx, fy = x1 - 0.14, yf + 0.42                                                # flue over the firebox, up to zc,
+    hc.xy_prism(c, o, "Eisen", [(fx + a, fy + b) for a, b in disc(0.07, 16)], 0.885 * q, 0.95 * q, rng.random())
+    hc.xy_prism(c, o, "Eisen", [(fx + a, fy + b) for a, b in disc(0.06, 16)], 0.95 * q, zc, rng.random())
+    hc.prism(c, o, "Eisen", hc.frame("y"), [(fy + a, zc + b) for a, b in disc(0.06, 16)], fx - 0.06, xk - 0.01,
+             rng.random())                                                       # there east into the Kaminschacht,
+    hc.prism(c, o, "Eisen", hc.frame("y"), [(fy + a, zc + b) for a, b in disc(0.10, 16)], xk - 0.01, xk,
+             rng.random())                                                       # a rosette on its face
 
 
 def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
@@ -44,18 +116,19 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
                                                      rng.random() if r is None else r)
 
     # carcasses (x0, x1, y0, y1, plinth inset W/E/S/N), painted like the fronts
-    for xa, xb, ya, yb, pl in ((XW, XF - 0.02, YS, YB, (0, 0.05, 0, 0)),                      # Westzeile (#66)
-                               (XF - 0.02, SUED_END, YS, YF - 0.02, (0, 0.05, 0, 0.05)),       # Südzeile
-                               (XF - 0.02, SUED_END, YN + 0.02, YB, (-0.05, 0.05, 0.05, 0))):  # Nordzeile (#66)
-        B(o, "Front", xa, xb, ya, yb, zp, zc)
+    for xa, xb, ya, yb, pl, top in ((XW, XF - 0.02, YS, YB, (0, 0.05, 0, 0), zc),              # Westzeile (#66)
+                                    (XF - 0.02, SUED_END, YS, YF - 0.02, (0, 0.05, 0, 0.05), zc),       # Südzeile
+                                    (XF - 0.02, XS[0], YN + 0.02, YB, (-0.05, 0, 0.05, 0), zc),  # Nordzeile (#66)
+                                    (XS[0], SUED_END, YN + 0.02, YB, (0, 0.05, 0.05, 0), ZH)):   # S, K (#131)
+        B(o, "Front", xa, xb, ya, yb, zp, top)
         B(o, "Fuge", xa + pl[0], xb - pl[1], ya + pl[2], yb - pl[3], 0.005, zp)
     # Mallnitz fronts (hc.mallnitz_front), each with a cup pull: doors near the top, drawers centred; per run (frame
     # axis, front face, side of the carcass, [(from, to, kind)]); the corner behind the Westzeile's fronts is blind
     za, zb, dr = zp + 0.005, zc - 0.005, (0.18, 0.285, 0.285)        # drawer heights, top to bottom
-    runs = [("y", XF, -1, [(YF, 1.615, "drawers"), (1.615, 2.415, "drawers"), (2.415, WEST_END, "oven"),
-                           (WEST_END, YN, "filler")]),
-            ("x", YF, -1, [(XF, 3.98, "spueler"), (3.98, 4.58, "door_l"), (4.58, SUED_END, "drawers")]),
-            ("x", YN, 1, [(XF + 0.60 * k, XF + 0.60 * (k + 1), "door_r") for k in range(3)])]   # placeholders (#66)
+    runs = [("y", XF, -1, [(YF, WK[0], "drawers"), (WK[0], WK[1], "drawers"), (WK[1], YN, "drawers")]),   # #131
+            ("x", YF, -1, [(XF, 3.98, "drawers"), (3.98, 4.58, "door_l"), (4.58, SUED_END, "spueler")]),   # #131: the
+            # dishwasher bottom left of one standing at the sink (facing south: east)
+            ("x", YN, 1, [(XF, XS[0], "door_r"), (XS[0], XS[1], "ofen"), (XK[0], XK[1], "kuehlschrank")])]   # #131
     for ax, f, s, units in runs:
         sh = (dx, dy) if ax == "x" else (dy, dx)
         P = lambda u, t, z, ax=ax, sh=sh: hc.frame(ax)(u + sh[0], t + sh[1], z)
@@ -67,15 +140,18 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
                     hc.mallnitz_front(c, o, P, a, b, f, s, z - h + 0.0015, z - 0.0015, rng.random(),
                                       [((a + b) / 2, z - min(h / 2, 0.07))])
                     z -= h
-            elif kind == "oven":                                     # a drawer, the oven (black glass door, steel
-                zo = za + 0.17                                       # handle bar, steel control strip) over it
-                hc.mallnitz_front(c, o, P, a, b, f, s, za, zo - 0.0015, rng.random(), [((a + b) / 2, zo - 0.07)])
-                r = rng.random()
-                hc.lbox(c, o, "Eisen", P, a, b, f, f + s * 0.02, zo + 0.0015, zb - 0.09, r)
-                hc.lbox(c, o, "Stahl", P, a, b, f, f + s * 0.02, zb - 0.09 + 0.003, zb, r)
-                hc.lbox(c, o, "Stahl", P, a + 0.05, b - 0.05, f + s * 0.001, f - s * 0.016, zb - 0.14, zb - 0.12, r)
-            elif kind == "filler":                                   # a plain strip
-                hc.lbox(c, o, "Front", P, a - 0.003, b + 0.003, f, f + s * 0.02, za, zb, rng.random())
+            elif kind == "ofen":                                     # S (#131): a door, the oven at chest height
+                zo, zu = Z_OVEN                                      # (black glass door, steel control strip, steel
+                hc.mallnitz_front(c, o, P, a, b, f, s, za, zo - 0.0015, rng.random(), [(a + 0.08, zo - 0.06)])
+                r = rng.random()                                     # handle bar on it), a door to the ceiling
+                hc.lbox(c, o, "Eisen", P, a, b, f, f + s * 0.02, zo + 0.0015, zu - 0.09, r)
+                hc.lbox(c, o, "Stahl", P, a, b, f, f + s * 0.02, zu - 0.09 + 0.003, zu, r)
+                hc.lbox(c, o, "Stahl", P, a + 0.05, b - 0.05, f + s * 0.001, f - s * 0.016, zu - 0.14, zu - 0.12, r)
+                hc.mallnitz_front(c, o, P, a, b, f, s, zu + 0.0015, ZH - 0.005, rng.random(), [(a + 0.08, zu + 0.06)])
+            elif kind == "kuehlschrank":                             # K (#131): the fridge's door, a door over it
+                hc.mallnitz_front(c, o, P, a, b, f, s, za, Z_FRIDGE - 0.0015, rng.random(), [(b - 0.08, Z_FRIDGE - 0.20)])
+                hc.mallnitz_front(c, o, P, a, b, f, s, Z_FRIDGE + 0.0015, ZH - 0.005, rng.random(),
+                                  [(b - 0.08, Z_FRIDGE + 0.06)])
             else:                                                    # a door: the dishwasher's, the sink's, the
                 grips = {"spueler": [((a + b) / 2, zb - 0.06)], "door_l": [(a + 0.08, zb - 0.06)],   # Nordzeile's
                          "door_r": [(b - 0.08, zb - 0.06)]}
@@ -83,7 +159,7 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
     r = rng.random()                                                # the granite top: one stone, two slabs
     B(o, "Granit", XW, XF + 0.02, YS, YB, zc, zt, r)
     B(o, "Granit", XF + 0.02, SUED_END, YS, YF + 0.02, zc, zt, r)
-    B(o, "Granit", XF + 0.02, SUED_END, YN - 0.02, YB, zc, zt, r)
+    B(o, "Granit", XF + 0.02, XS[0], YN - 0.02, YB, zc, zt, r)                                # to S (#131)
     sx, sy = SPUELE, YS + 0.087                                     # sink: as the old one, from the wall
     B(o, "Stahl", sx - 0.23, sx + 0.23, sy, sy + 0.46, zt, zt + 0.003)
     B(o, "Stahl", sx - 0.20, sx + 0.20, sy + 0.03, sy + 0.40, zt + 0.003, zt + 0.004)
@@ -91,7 +167,7 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
     B(o, "Stahl", sx - 0.01, sx + 0.01, YS + 0.077, YS + 0.247, zt + 0.235, zt + 0.255)
     cx0, cx1, cy0, cy1 = KOCHFELD
     B(o, "Eisen", cx0, cx1, cy0, cy1, zt, zt + 0.005)                                         # cooktop
-    for ox, oy, rr in ((0.12, 0.18, 0.08), (0.34, 0.18, 0.06), (0.12, 0.58, 0.06), (0.34, 0.58, 0.09)):
+    for ox, oy, rr in ((0.13, 0.20, 0.08), (0.38, 0.20, 0.06), (0.13, 0.67, 0.06), (0.38, 0.67, 0.09)):   # 90 (#131)
         cx, cy = cx0 + ox, cy0 + oy
         PR(o, "Metall", [(cx + rr * math.cos(math.pi * i / 8), cy + rr * math.sin(math.pi * i / 8))
                          for i in range(16)], zt + 0.005, zt + 0.006)
@@ -117,5 +193,7 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
             (P(wx, YN - 0.02 - f, zt), P(SUED_END, YN - 0.02 - f, zt), f"Nordzeile {cm(wx, SUED_END)}"),
             (P(SUED_END - 0.30, YF, zt), P(SUED_END - 0.30, YN, zt), f"Innen {cm(XF, SUED_END)} × {cm(YF, YN)}"),
             (P(SUED_END + f, YN - 0.02, zt), P(SUED_END + f, yd, zt), "Arbeitsplatte 62"),
-            (P(XF + 0.02 + 2 * f, cy0, zt), P(XF + 0.02 + 2 * f, cy1, zt), "Kochfeld 77"),
+            (P(XF + 0.02 + 2 * f, WK[0], zt), P(XF + 0.02 + 2 * f, WK[1], zt), f"Kochfeld {cm(*WK)}"),
+            (P(XS[0], YN - 0.02 - 2 * f, ZH), P(XS[1], YN - 0.02 - 2 * f, ZH), f"Hochschrank {cm(*XS)}"),
+            (P(XK[0], YN - 0.02 - 2 * f, ZH), P(XK[1], YN - 0.02 - 2 * f, ZH), f"Kühlschrank {cm(*XK)}"),
             (P(FENSTER[0], wy, FENSTER[2]), P(FENSTER[1], wy, FENSTER[2]), "Fenster 90")]

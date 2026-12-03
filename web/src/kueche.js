@@ -1,6 +1,6 @@
 // Küche sub-model (kueche.html): the kitchen of house_core.build_kueche() (code/kueche.py, #65, #66): a U in the
-// Essen's SW corner, the Westzeile along the Heizraum wall (cooktop, oven), the Südzeile along the terrace wall
-// (dishwasher, the sink under the window) and the Nordzeile along the Speis's drywall (placeholders), drawn by
+// Essen's SW corner, the Westzeile along the Heizraum wall (cooktop 90), the Südzeile along the terrace wall
+// (the sink under the window, the dishwasher) and the Nordzeile along the Speis's drywall (tall cabinet, fridge), drawn by
 // submodel.js. Model origin: the room's inner SW corner; the U spans x 0..2.40, y 0..3.225.
 import { startSubmodel } from './submodel.js';
 

@@ -120,12 +120,12 @@ def test_garden_extras(glb):
     assert len(ex["garden"]["no_grass"]) == len(lay.no_grass) and len(ex["garden"]["windrose"]) == 5
     assert len(ex["garden"]["shrubs"]) == len(lay.shrubs)
     assert ex["garden"]["DENSITY"] == house_core.DENSITY and ex["garden"]["FAR_DENS"] == house_core.FAR_DENS
-    assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 72 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer, #65: 1, #66: 12 more, #87: 2 more
+    assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 68 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer, #65: 1, #66: 12 more, #87: 2 more, #131: 4 fewer
     assert ex["ROOM_LIGHT_H"] == house_core.ROOM_LIGHT_H
     assert ex["outside_lights"] == [list(p) for p in BP.outside_lights] and len(ex["outside_lights"]) == 8
     assert "lamp_lights" not in ex                                        # no always-on lamps (#22)
     import fire                                                           # the fire component's layout
-    assert len(ex["fires"]) == len(BP.fires) == 5 and ex["fires"][0]["tongues"] == fire.tongues(BP.fires[0]["w"], BP.fires[0]["h"], seed=0)   # #65: the Wamsler gone
+    assert len(ex["fires"]) == len(BP.fires) == 6 and ex["fires"][0]["tongues"] == fire.tongues(BP.fires[0]["w"], BP.fires[0]["h"], seed=0)   # #65: the Wamsler gone, #131: back
     assert all(set(f) >= {"base", "u", "w", "h", "d", "tongues"} for f in ex["fires"])
     assert ex["fire"]["profile"] == [list(p) for p in fire.profile()] and ex["fire"]["core"] == list(fire.CORE)
     assert ex["fire"]["outer"] == house_core.MAT_DEF["Feuer"] | {"rgba": list(house_core.MAT_DEF["Feuer"]["rgba"])}
@@ -153,7 +153,9 @@ def test_room_dims_extras(glb, tmp_path):
     coordinates [storey, p0, p1, text]; a sub-model has none."""
     ex = glb["gltf"]["scenes"][0]["extras"]
     assert ex["room_dims"] == [[st, list(p), list(q), t] for st, p, q, t in BP.room_dims]
-    assert len(ex["room_dims"]) == 2 * len(house_core.PLAN_ROOMS)
+    assert len(ex["room_dims"]) == 2 * len(house_core.PLAN_ROOMS) + len(house_core.ROOM_DIMS_EXTRA)   # #131
+    names = [r[0] for r in house_core.PLAN_ROOMS]
+    assert ex["room_dims_room"][-1] == names.index("Küche") and ex["room_dims_room"][:4] == [0, 0, 1, 1]   # #131
     occ = ex["room_dims_occluders"]                                       # what hides them, named by the core
     names = {n["name"] for n in glb["gltf"]["nodes"]}
     assert occ == house_core.room_dim_occluders(BP.geo) and set(occ) <= names
@@ -252,7 +254,7 @@ def test_bad_export(tmp_path):
 
 
 def test_kueche_export(tmp_path):
-    """--kueche: the Küche sub-model with its dimension lines, no Rundgang, no fire (the Wamsler is gone, #65)."""
+    """--kueche: the Küche sub-model with its dimension lines, no Rundgang, no fire (the Wamsler: house only, #131)."""
     out = tmp_path / "kueche.glb"
     subprocess.run([sys.executable, str(ROOT / "code" / "export_gltf.py"), str(out), "--kueche"], check=True)
     data = out.read_bytes()
@@ -264,7 +266,7 @@ def test_kueche_export(tmp_path):
     house_core.build()
     ex = g["scenes"][0]["extras"]
     assert len(ex["dims"]) == len(bp.dims) and "tour" not in ex and not ex.get("fires")
-    assert len(ex["wall_lights"]) == len(bp.wall_lights) == 10      # the viewer cuts a lamp with its wall (#122)
+    assert len(ex["wall_lights"]) == len(bp.wall_lights) == 8      # #131; the viewer cuts a lamp with its wall (#122)
 
 
 def test_gaeste_wc_export(tmp_path):

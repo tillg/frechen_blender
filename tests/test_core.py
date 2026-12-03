@@ -26,7 +26,7 @@ CODE = Path(__file__).resolve().parent.parent / "code"
 def test_paint_and_room_lights_live_in_the_core():
     ral9010, ral5014 = (241, 236, 225), (99, 125, 150)
     assert house_core.PAINT == {"Putz": ral9010, "Rahmen": ral9010, "Laden": ral5014, "Front": ral5014}
-    assert len(house_core.ROOM_LIGHTS) == 1 and len(BP.wall_lights) == 29 + 43   # OG (#33, #32, 2026-11-25: Flur mirror's 2 gone), EG (#22, #34; #61: 29 Wandlampen + the Ofen bed's; #65: 13 gone; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8 and 14; #87: 2 in the annex)
+    assert len(house_core.ROOM_LIGHTS) == 1 and len(BP.wall_lights) == 29 + 39   # OG (#33, #32, 2026-11-25: Flur mirror's 2 gone), EG (#22, #34; #61: 29 Wandlampen + the Ofen bed's; #65: 13 gone; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8 and 14; #87: 2 in the annex; #131: 4 of the Küche/Essen gone)
     assert BP.paint == house_core.PAINT and BP.room_lights == house_core.ROOM_LIGHTS
     assert "RAL =" not in (CODE / "paint.py").read_text()
     assert "ROOM_LIGHTS =" not in (CODE / "film.py").read_text()
@@ -679,10 +679,10 @@ def test_grosseltern_werkstattofen():
 def test_fires_are_recorded_where_the_stoves_burn():
     """The flames are no longer static geometry: every stove records its fire (base = centre of
     the flame bed in the flame plane, u = unit along the width, w, h, d) in FIRES, and the
-    animated fire component (code/fire.py, web/src/fire.js) draws them. Five in the house (Stube
-    Ofen front and back, Bibliothek, Oma & Opa and Schlafen SE workshop stoves; the Küche's Wamsler is gone, #65), two
-    in the Ofen sub-model."""
-    assert len(BP.fires) == 5 and len(house_core.build_ofen().fires) == 2   # the Ofen: front + back door
+    animated fire component (code/fire.py, web/src/fire.js) draws them. Six in the house (Stube
+    Ofen front and back, Bibliothek, Oma & Opa and Schlafen SE workshop stoves; the Küche's Wamsler, gone with #65, back
+    on the Flur wall with #131), two in the Ofen sub-model."""
+    assert len(BP.fires) == 6 and len(house_core.build_ofen().fires) == 2   # the Ofen: front + back door
     house_core.build()                                                    # restore the registries
     assert not any(m == "Feuer" for g in BP.geo.values() for m in g["m"])
 
@@ -697,6 +697,7 @@ def test_fires_are_recorded_where_the_stoves_burn():
     assert sum(inside(f, ("EG", "EG_Werkstattofen")) for f in BP.fires) == 1
     assert sum(inside(f, ("EG", "EG_Werkstattofen_Grosseltern")) for f in BP.fires) == 1
     assert sum(inside(f, ("OG", "OG_Werkstattofen")) for f in BP.fires) == 1
+    assert sum(inside(f, ("EG", "EG_Herd")) for f in BP.fires) == 1                         # the Wamsler (#131)
     og = next(f for f in BP.fires if f["base"][2] > house_core.Z_OG)
     assert abs(og["u"][0] - math.cos(math.radians(-135))) < 1e-9                     # turned with its stove
     # each fire knows the collection of its stove, so the viewer's cutaway hides it with the storey
@@ -761,12 +762,12 @@ def part_list(key):
 def test_esstisch_after_tisch_briol():
     """Dining table after input/2026-11-05 input/tisch-briol.png: one table 2.00 m long (request
     2026-11-10, before two joined), #65: 70 cm towards the Stube, #66: centred on the Küche U's axis (y 2.0275, between
-    the Südzeile's and the Nordzeile's fronts) and 20 cm further east, 8 chairs (3 per long side, one
+    the Südzeile's and the Nordzeile's fronts) and 20 cm further east, #131: 20 cm south of that axis (the user, 2026-12-02), 8 chairs (3 per long side, one
     at each end); a top of three boards on an apron set back from its edge, legs splayed out mainly
     along the length, standing on a flat foot frame that rests on corner blocks; all inside the
     top's footprint, since the chairs stand right at its edge."""
     parts = list(part_list(("EG", "EG_Tisch")))
-    x0, x1, cx, cy = 5.955, 7.955, 6.955, (1.015 + 3.04) / 2
+    x0, x1, cx, cy = 5.955, 7.955, 6.955, (1.015 + 3.04) / 2 - 0.20   # #131: 20 cm south of the U's axis
     assert all(lo[0] >= x0 - 1e-9 and hi[0] <= x1 + 1e-9 and lo[1] >= cy - 0.365 - 1e-9 and hi[1] <= cy + 0.365 + 1e-9
                for _, lo, hi, _ in parts)
     boards = [p for p in parts if abs(p[2][2] - 0.76) < 1e-9]
@@ -792,6 +793,39 @@ def test_esstisch_after_tisch_briol():
     sides = [x for x, y in centres if abs(y - cy) > 0.3]
     assert len(sides) == 6 and all(x0 + 0.2 < x < x1 - 0.2 for x in sides)
     assert max(x for x, _ in centres) + 0.21 < 8.557 - 0.15                     # the east end chair clear of the wall
+
+
+def test_esstisch_variante_gross():
+    """#131 (input/2026-12-02 input/kueche_v3.svg): the dining table's variant (SWAP group "Esstisch"; a click in the
+    viewer swaps the two): the big table north-south, 3.00 x 0.73, centred in x between the Speis's east wall (5.49) and
+    the Bauernschrank's front (7.955), y 1.55 .. 4.55; 10 chairs (4 per long side, 70 apart, one at each end), objects
+    EG_Tisch_Gross and EG_Stuehle_Gross (furniture), built without drawing from the global stream."""
+    assert BP.swap == {"EG_Tisch": ("Esstisch", False), "EG_Stuehle": ("Esstisch", False),
+                          "EG_Tisch_Gross": ("Esstisch", True), "EG_Stuehle_Gross": ("Esstisch", True)}
+    assert {"EG_Tisch_Gross", "EG_Stuehle_Gross"} <= BP.furniture
+    parts = list(part_list(("EG", "EG_Tisch_Gross")))
+    cx = (5.49 + 7.955) / 2
+    x0, x1, y0, y1, cy = cx - 0.365, cx + 0.365, 1.55, 4.55, 3.05
+    assert all(lo[0] >= x0 - 1e-9 and hi[0] <= x1 + 1e-9 and lo[1] >= y0 - 1e-9 and hi[1] <= y1 + 1e-9
+               for _, lo, hi, _ in parts)
+    boards = [p for p in parts if abs(p[2][2] - 0.76) < 1e-9]
+    assert len(boards) == 3 and {(round(lo[1], 6), round(hi[1], 6)) for _, lo, hi, _ in boards} == {(y0, y1)}
+    assert {p[0] for p in boards} == {"FichteY"}                                                # grain along the boards
+    legs = [p for p in parts if p[0] == "FichteZ" and p[2][2] - p[1][2] > 0.5]
+    assert len(legs) == 4
+    for _, lo, hi, vs in legs:
+        foot = [p for p in vs if p[2] < 0.2]; head = [p for p in vs if p[2] > 0.5]
+        mean = lambda ps, k: sum(p[k] for p in ps) / len(ps)
+        assert abs(mean(foot, 1) - cy) - abs(mean(head, 1) - cy) >= 0.08           # splayed along y (the length)
+    seats = [p for p in part_list(("EG", "EG_Stuehle_Gross")) if abs(p[2][2] - 0.46) < 0.005 and p[2][2] - p[1][2] >= 0.04]
+    assert len(seats) == 10
+    centres = sorted((round((lo[0] + hi[0]) / 2, 3), round((lo[1] + hi[1]) / 2, 3)) for _, lo, hi, _ in seats)
+    ends = [(x, y) for x, y in centres if abs(x - cx) < 0.01]
+    assert len(ends) == 2 and min(y for _, y in ends) < y0 and max(y for _, y in ends) > y1
+    sides = [(x, y) for x, y in centres if abs(x - cx) > 0.3]
+    assert len(sides) == 8 and sum(x < cx for x, _ in sides) == 4 and all(y0 + 0.2 < y < y1 - 0.2 for _, y in sides)
+    assert max(x for x, _ in centres) + 0.21 < 7.955 - 0.10                     # the east chairs clear of the Bauernschrank
+    assert min(x for x, _ in centres) - 0.21 > 5.49 + 0.10                      # the west chairs clear of the Speis wall
 
 
 def test_stube_sitzecke_in_the_se_corner():
@@ -1029,56 +1063,112 @@ def test_back_windfang_door_glazed_like_the_front_one():
 
 def _kochfeld():
     """The Westzeile's cooktop: the Eisen plate on the worktop (lo, hi)."""
-    (_, lo, hi, _), = [p for p in part_list(("EG", "EG_Kueche")) if p[0] == "Eisen" and 0.89 < p[1][2] < 0.901]   # (not the Muldenlüfter's slot on it)
+    (_, lo, hi, _), = [p for p in part_list(("EG", "EG_Kueche")) if p[0] == "Eisen" and 0.89 < p[1][2] < 0.901
+                       and p[2][2] < 0.91]   # (not the Muldenlüfter's slot on it, not the Wamsler's flue, #131)
     return lo, hi
 
 
 def test_kueche_u_in_the_corner():
-    """Issue #65 (input/2026-11-30 input/kueche_optionen.svg), #66 (input/2026-12-01 input/kueche_u_v2.svg): the kitchen
-    is a U in the Essen's SW corner, 60 deep (fronts 60 from the wall faces, the granite 2 cm over them), 2 mm off the
-    walls: the Westzeile along the Heizraum wall to the drywall (drawers, the cooktop over drawers, a built-under oven,
-    a 2.5 cm filler, the blind corner behind the Nordzeile), the Südzeile along the terrace wall to x 5.172 (240: blind
-    corner, dishwasher, the sink centred under the south window, drawers), the Nordzeile along the drywall to x 5.172
-    (three 60 base cabinets as placeholders, doors facing south). Inside 180 x 202.5. No wall cabinets; clear of every
-    other EG part."""
+    """Issue #65 (input/2026-11-30 input/kueche_optionen.svg), #66 (input/2026-12-01 input/kueche_u_v2.svg), #131
+    (input/2026-12-02 input/kueche_v3.svg): the kitchen is a U in the Essen's SW corner, 60 deep (fronts 60 from the
+    wall faces, the granite 2 cm over them), 2 mm off the walls: the Westzeile along the Heizraum wall to the drywall
+    (from the south: blind corner, drawers, the cooktop 90 over drawers in the middle (v3e), drawers, the blind corner
+    behind the Nordzeile), the Südzeile along the terrace wall to x 5.172 (240: blind corner, dishwasher, the
+    sink centred under the south window, drawers), the Nordzeile along the drywall to x 5.172 (one 60 base cabinet, then
+    the tall cabinet S and the fridge K to the ceiling: test_kueche_hochschrank_und_kuehlschrank). Inside 180 x 202.5.
+    No wall cabinets; clear of every other EG part."""
     import kueche
     assert kueche.KUECHE_AT == (2.772, 0.415)
     k = list(part_list(("EG", "EG_Kueche")))
     lo = [min(p[1][i] for p in k) for i in range(3)]; hi = [max(p[2][i] for p in k) for i in range(3)]
     assert lo[0] == pytest.approx(2.774) and lo[1] == pytest.approx(0.417) and lo[2] >= 0
-    assert hi[0] == pytest.approx(5.172) and hi[1] == pytest.approx(3.638) and hi[2] < 1.2       # no wall cabinets
+    assert hi[0] == pytest.approx(5.172) and hi[1] == pytest.approx(3.638) and hi[2] == pytest.approx(2.385)   # S, K
     fronts = [p for p in k if p[0] == "Front" and 0.1 < p[1][2] and p[2][2] < 0.87]
     west = [p for p in fronts if abs(p[2][0] - 3.372) < 1e-6 and p[1][0] >= 3.352 - 1e-6]
     south = [p for p in fronts if abs(p[2][1] - 1.015) < 1e-6 and p[1][1] >= 0.995 - 1e-6]
-    north = [p for p in fronts if abs(p[1][1] - 3.04) < 1e-6 and p[2][1] <= 3.06 + 1e-6]
+    north = [p for p in fronts if abs(p[1][1] - 3.04) < 1e-6 and p[2][1] <= 3.06 + 1e-6 and p[2][2] > 0.8]   # tops
     assert min(p[1][1] for p in west) < 1.02 and max(p[2][1] for p in west) > 3.035
     assert min(p[1][0] for p in south) < 3.38 and max(p[2][0] for p in south) > 5.165
-    assert min(p[1][0] for p in north) < 3.38 and max(p[2][0] for p in north) > 5.165
+    assert min(p[1][0] for p in north) < 3.38 and max(p[2][0] for p in north) == pytest.approx(3.969)   # one base unit
     assert round(5.172 - 3.372, 3) == 1.80 and round(3.04 - 1.015, 3) == 2.025                     # inside
     g = ("EG", "EG_Kueche")
-    for x, y in ((3.0, 2.9), (5.1, 0.6), (3.385, 2.0), (4.9, 1.03), (3.0, 0.6), (3.0, 3.5), (4.5, 3.3), (5.1, 3.03)):
+    for x, y in ((3.0, 2.9), (5.1, 0.6), (3.385, 2.5), (4.9, 1.03), (3.0, 0.6), (3.0, 3.5), (3.9, 3.3), (3.0, 1.2)):
         assert _mat_at(BP, g, x, y, 0.88) == "Granit", (x, y)
-    for x, y in ((3.40, 2.0), (4.9, 1.04), (4.5, 3.01), (5.18, 0.6), (5.18, 3.3)):
+    for x, y in ((3.40, 2.0), (4.9, 1.04), (3.5, 3.01), (5.18, 0.6), (5.18, 3.3)):
         assert _mat_at(BP, g, x, y, 0.88) is None, (x, y)
+    for x, y in ((4.3, 3.3), (4.9, 3.3)):
+        assert _mat_at(BP, g, x, y, 0.88) == "Front", (x, y)                                      # S, K
     sink = [p for p in k if p[0] == "Stahl" and p[1][2] >= 0.9 - 1e-6 and p[2][2] < 0.91 and p[2][0] - p[1][0] > 0.4]
     assert sink and abs((sink[0][1][0] + sink[0][2][0]) / 2 - (3.831 + 4.730) / 2) < 0.002          # under the window
     assert all(0.417 < p[1][1] and p[2][1] < 1.015 for p in sink)
+    # #131 (the user, 2026-12-02): standing at the sink (facing south) the dishwasher is bottom left, east of it: its
+    # door is one front with the pull centred near the top; west of the sink unit the drawers
+    pulls = [((p[1][0] + p[2][0]) / 2, p[2][2]) for p in k if p[0] == "Metall" and len(set(map(tuple, p[3]))) > 8
+             and abs(p[2][1] - 1.015) < 0.04 and p[1][1] > 1.0]
+    assert [round(x, 2) for x, _ in pulls if 4.58 < x < 5.172] == [round((4.58 + 5.172) / 2, 2)]   # dishwasher: one, centred
+    assert sum(3.372 < x < 3.98 for x, _ in pulls) == 3                                     # drawers west of the sink
     clo, chi = _kochfeld()
-    assert 2.774 < clo[0] and chi[0] < 3.392 and abs((clo[1] + chi[1]) / 2 - 2.015) < 0.002          # on the Westzeile
-    assert abs(chi[1] - clo[1] - 0.77) < 0.005 and abs(chi[0] - clo[0] - 0.46) < 0.005
-    oven = [p for p in k if p[0] == "Eisen" and p[2][2] < 0.86 and p[1][1] > 2.4]
-    assert oven and all(abs(p[2][0] - 3.372) < 0.01 for p in oven)                                     # its door
+    assert 2.774 < clo[0] and chi[0] < 3.392 and abs((clo[1] + chi[1]) / 2 - 2.0275) < 0.002         # in the middle
+    assert abs(chi[1] - clo[1] - 0.87) < 0.005 and abs(chi[0] - clo[0] - 0.52) < 0.005             # cooktop 90
+    assert not [p for p in k if p[0] == "Eisen" and p[2][2] < 0.86 and abs(p[2][0] - 3.372) < 0.03 and p[1][1] > 2.14]   # no built-under oven
     others = [(lo, hi) for key in BP.geo if key[0] == "EG" and key[1] not in ("EG_Kueche", "EG_Boden", "EG_Bodenbelag")
               for m, lo, hi in _parts(BP, key)] + _leaf_boxes(BP, "EG", 0.0)
     _clear([(m, lo, hi) for m, lo, hi, _ in k], others, "Küche")
 
 
+def test_kueche_hochschrank_und_kuehlschrank():
+    """#131 (input/2026-12-02 input/kueche_v3.svg): at the Nordzeile's east end the tall cabinet S (x 3.972 .. 4.572)
+    to the ceiling (15 mm under it, so it divides no room: house_core.room_parts) with the oven at chest height (black glass door from 0.95, its control strip to
+    1.55, a steel handle bar on it) between a door below and a door above, and the fridge K (x 4.572 .. 5.172), its
+    door to 1.80 and a cabinet door over it to the ceiling; Mallnitz fronts, carcasses painted alike, fronts at the
+    Nordzeile's face y 3.04."""
+    k = list(part_list(("EG", "EG_Kueche")))
+    S, K, YN = (3.972, 4.572), (4.572, 5.172), 3.04
+    inside = lambda p, xs: xs[0] - 1e-6 <= p[1][0] and p[2][0] <= xs[1] + 1e-6 and p[1][1] >= YN - 0.02 and p[2][1] <= 3.64
+    tall = [p for p in k if inside(p, (S[0], K[1]))]
+    assert max(p[2][2] for p in tall) == pytest.approx(2.385)                         # to the ceiling (2.40), 15 mm off
+    assert not [p for p in tall if p[0] == "Granit"]
+    oven = [p for p in k if inside(p, S) and p[0] == "Eisen" and abs(p[1][1] - YN) < 1e-6]
+    assert len(oven) == 1 and oven[0][1][2] == pytest.approx(0.9515) and 1.4 < oven[0][2][2] < 1.47
+    strip = [p for p in k if inside(p, S) and p[0] == "Stahl" and p[2][2] == pytest.approx(1.55) and p[2][0] - p[1][0] > 0.5]
+    assert len(strip) == 1
+    doors = lambda xs: sorted((round(p[1][2], 4), round(p[2][2], 4)) for p in k if inside(p, xs) and p[0] == "Front"
+                              and abs(p[1][1] - YN) < 1e-6 and abs(p[1][0] - (xs[0] + 0.003)) < 1e-6)   # left stiles
+    assert doors(S) == [(0.105, 0.9485), (1.5515, 2.38)]
+    assert doors(K) == [(0.105, 1.7985), (1.8015, 2.38)]
+
+
+def test_kueche_wamsler():
+    """#131 (input/2026-12-02 input/kueche_v3.svg v3e): the Wamsler wood range (EG_Herd, after the old one, #26,
+    input/2026-11-05 input/wamsler.jpeg), 80 wide, 60 deep with its top, 85 high, on the Flur wall (face y 5.849),
+    centred between the Küchentür's east jamb (6.96) and the Abzug (8.227), facing south: steel body on a black plinth,
+    the fire door with glass top right (east), its fire (code/fire.py) facing south; the flue at the back right, up and
+    east into the Abzug (which starts at 1.80), a rosette on its face; clear of the other EG parts."""
+    k = list(part_list(("EG", "EG_Herd")))
+    body = [p for p in k if p[2][2] <= 0.851]
+    lo = [min(p[1][i] for p in body) for i in range(3)]; hi = [max(p[2][i] for p in body) for i in range(3)]
+    xm = (6.96 + 8.227) / 2
+    assert lo[0] == pytest.approx(xm - 0.40) and hi[0] == pytest.approx(xm + 0.40) and hi[2] == pytest.approx(0.85)
+    assert hi[1] == pytest.approx(5.847) and lo[1] == pytest.approx(5.847 - 0.58 - 0.053, abs=0.002)   # 58 + the rail
+    assert {p[0] for p in k} >= {"Stahl", "Eisen", "Ofenglas"} and "EG_Herd" not in BP.furniture
+    glass, = [p for p in k if p[0] == "Ofenglas"]
+    assert glass[1][0] > xm + 0.40 - 0.27 and glass[2][1] < 5.847 - 0.58                           # right (east), front
+    fire, = [f for f in BP.fires if f["collection"] == "EG" and abs(f["base"][0] - xm) < 0.4 and f["base"][1] > 5.0]
+    assert glass[1][0] < fire["base"][0] < glass[2][0] and glass[2][1] < fire["base"][1] < 5.847 - 0.58
+    assert fire["u"] == (-1.0, 0.0)                                                                    # facing south
+    flue = [p for p in k if p[0] == "Eisen" and p[2][2] > 0.86]
+    assert max(p[2][0] for p in flue) == pytest.approx(8.227) and min(p[1][2] for p in flue if p[2][0] > 8.2) > 1.80
+    others = [(lo, hi) for key in BP.geo if key[0] == "EG" and key[1] not in ("EG_Herd", "EG_Boden", "EG_Bodenbelag")
+              for m, lo, hi in _parts(BP, key)] + _leaf_boxes(BP, "EG", 0.0)
+    _clear([(m, lo, hi) for m, lo, hi, _ in k], others, "Wamsler")
+
+
 def test_old_kueche_gone():
     """Issue #65: the old kitchen in the NE (Spülzeile, Halbinsel, Ostzeile, the Wamsler with its pipe and fire) is
-    gone; the Abzug (Kaminschacht, plastered from 1.80 m) stays as wall; the Besenschrank stays in the NW corner behind
+    gone (#131: a Wamsler is back, EG_Herd on the Flur wall: test_kueche_wamsler); the Abzug (Kaminschacht, plastered from 1.80 m) stays as wall; the Besenschrank stays in the NW corner behind
     the Küche door, as furniture (EG_Moebel)."""
     import ofen
-    assert ("EG", "EG_Herd") not in BP.geo and ("EG", "EG_Haube") not in BP.geo and not hasattr(ofen, "wamsler")
+    assert ("EG", "EG_Haube") not in BP.geo and not hasattr(ofen, "wamsler")
     assert not [p for p in part_list(("EG", "EG_Kueche")) if p[2][0] > 5.5 or p[2][1] > 3.64]   # #66: U to the drywall
     ax0, ay0, az = house_core.ABZUG
     flue = [p for p in part_list(("EG", "EG_Waende")) if abs(p[1][0] - ax0) < 1e-6 and abs(p[1][1] - ay0) < 1e-6]
@@ -1133,7 +1223,8 @@ def test_kueche_fronts_after_mallnitz():
     cup pull as in Mallnitz (a plate and a hood open at the bottom); carcasses painted alike (FL_Front), no spruce in
     the kitchen. #65: three drawers each in the Westzeile's first two units and the Südzeile's last, one drawer under
     the oven, a door each for the dishwasher and the sink; the blind corner has none. #66: the Nordzeile's three
-    placeholder doors, each with its pull near the top."""
+    placeholder doors, each with its pull near the top. #131: in the Westzeile three drawers each in its three units
+    (v3e); the Nordzeile's one base door (the tall doors of S and K pull higher)."""
     assert house_core.PAINT["Front"] == house_core.RAL_5014 and "rgba" in house_core.MAT_DEF["Front"]
     k = list(part_list(("EG", "EG_Kueche")))
     assert {p[0] for p in k} <= {"Front", "Metall", "Granit", "Fuge", "Eisen", "Stahl"}
@@ -1142,11 +1233,11 @@ def test_kueche_fronts_after_mallnitz():
     west = [p for p in hoods if p[1][0] > 3.36 and p[2][0] < 3.40 and p[1][1] > 1.015]
     south = [p for p in hoods if p[1][1] > 1.0 and p[2][1] < 1.05 and p[1][0] > 3.40]
     north = [p for p in hoods if p[1][1] > 3.0 and p[2][1] < 3.045 and p[1][0] > 3.37]
-    assert len(west) == 3 + 3 + 1 and len(south) == 1 + 1 + 3 and len(north) == 3 and len(hoods) == 15
+    assert len(west) == 3 + 3 + 3 and len(south) == 1 + 1 + 3 and len(north) == 1 and len(hoods) == 15
     for _, lo, hi, vs in west:                                                # open at the bottom: a shell
         assert 0.015 <= hi[0] - 3.372 <= 0.03 and not any(abs(v[0] - hi[0]) < 1e-6 and v[2] < lo[2] + 0.002 for v in vs)
     assert not [p for p in hoods if p[2][0] < 3.372 and p[2][1] < 1.015 + 0.04]          # the blind corner
-    ost = [p for p in k if p[0] == "Front" and 1.015 - 1e-6 <= p[1][1] and p[2][1] <= 1.615 + 1e-6 and p[1][0] > 3.35]
+    ost = [p for p in k if p[0] == "Front" and 1.015 - 1e-6 <= p[1][1] and p[2][1] <= 1.5775 + 1e-6 and p[1][0] > 3.35]
     frame = [p for p in ost if abs(p[2][0] - 3.372) < 1e-6]
     panel = [p for p in ost if p[2][0] < 3.367]
     assert len(frame) == 3 * 4 and len(panel) == 3
@@ -1614,18 +1705,20 @@ def test_wandlampen_eg_placements():
             ((0.31, 6.55), S, e),                                         # 32 Duschbad: over the mirror (#61; 33, 34 gone)
             ((0.85, 5.475), L, n), ((0.31, 7.1655), L, e),                # 35, 36 Duschbad; back hall
             ((0.5, 0.45), L, n), ((0.5, 4.945), L, s),                    # #87: Heizung, Elektroraum (the annex)
-            ] + [((round(2.772 + 2.4 * (k + 0.5) / 4, 4), 3.64), L, s) for k in range(4)] \
+            ] + [((round(2.772 + 2.4 * (k + 0.5) / 4, 4), 3.64), L, s) for k in range(2)] \
               + [((2.772, round(0.415 + 3.225 * (k + 0.5) / 4, 4)), L, e) for k in (0, 3)] \
-              + [((2.772, 1.50), L, e), ((2.772, 2.53), L, e)] \
+              + [((2.772, 1.4625), L, e), ((2.772, 2.5925), L, e)] \
               + [((3.61, 0.415), L, n), ((4.951, 0.415), L, n)] \
-              + [((8.557, round(2.938 + 2.612 * (k + 0.5) / 3, 4)), L, w) for k in range(3)]
+              + [((8.557, round(2.938 + 2.612 * 2.5 / 3, 4)), L, w)]
     # #66 (input/2026-12-01 input/kueche_u_v2.svg): over the Küche U evenly 4 on the drywall (x 2.772 .. 5.172) and 4 on
     # the Heizraum wall (y 0.415 .. 3.64; the inner two moved off the cooktop, 13 cm beside it), on the terrace wall one each side of the window, symmetric (22 cm off it);
-    # 3 evenly on the Stube wall between the passage and the Abzug (the Bauernschrank's place); 8, 14 gone
+    # 3 evenly on the Stube wall between the passage and the Abzug; 8, 14 gone. #131 (kueche_v3.svg v3e): on the drywall only
+    # the western two (the eastern two stood in front of S and K); on the Heizraum wall the inner two 13 cm beside the
+    # cooktop 90, now in the middle (y 1.5775 .. 2.4775); of the Stube wall's 3 the northern one (the Bauernschrank)
     same = lambda a, b: math.dist(a[0], b[0]) < 0.0015 and abs(a[1] - b[1]) < 0.0015 and a[2] == b[2]
     got = [((x, y), z, f) for (x, y), z, f in _rosettes(BP, ("EG", "EG_Wandlampen"))]
     miss = ([g for g in got if not any(same(g, x) for x in both)], [x for x in both if not any(same(g, x) for g in got)])
-    assert len(got) == len(both) == 42 and miss == ([], []), miss
+    assert len(got) == len(both) == 38 and miss == ([], []), miss
     near = lambda pts, xs: all(any(math.dist(p[:2], (x + 0.5 * f[0], y + 0.5 * f[1])) < 0.002 for p in pts) for (x, y), _, f in xs)
     assert near(BP.wall_lights, both)
     assert "Wandlampen" in house_core.PLAN["skip_words"]
@@ -1659,7 +1752,7 @@ def test_every_plan_room_has_a_light():
     lights = [(x, y, z >= house_core.Z_OG - 0.1) for x, y, z in BP.wall_lights] + \
              [(x, y, z >= house_core.Z_OG - 0.1) for x, y, z in house_core.ROOM_LIGHTS]
     dims = BP.room_dims
-    assert len(dims) == 2 * len(house_core.PLAN_ROOMS)
+    assert len(dims) == 2 * len(house_core.PLAN_ROOMS) + len(house_core.ROOM_DIMS_EXTRA)   # the extra lines last (#131)
     unlit = []
     for i, (name, st, ax, ay) in enumerate(house_core.PLAN_ROOMS):
         (_, (xa, _, _), (xb, _, _), _), (_, (_, ya, _), (_, yb, _), _) = dims[2 * i], dims[2 * i + 1]
@@ -2212,19 +2305,20 @@ def _solids(bp, key, dx=0.0, dy=0.0):
 
 
 def test_kueche_submodel():
-    """code/kueche.py (#65, #66): the U of test_kueche_u_in_the_corner at its own origin (the room's inner
+    """code/kueche.py (#65, #66, #131): the U of test_kueche_u_in_the_corner at its own origin (the room's inner
     SW corner: Heizraum wall x terrace wall, so x, y >= 0), with its dimension lines; in the house it stands at
     KUECHE_AT, every part the same."""
     import kueche
     sub = house_core.build_kueche()
     house_core.build()                                                    # restore the registries
     x0, y0 = kueche.KUECHE_AT
-    assert {c for c, _ in sub.geo} == {"Kueche"} and sub.garden is None and not sub.fires
+    assert {c for c, _ in sub.geo} == {"Kueche"} and sub.garden is None and not sub.fires   # (the Wamsler: house only)
     assert {n for _, n in sub.geo} == {"Kueche_Kueche", "Kueche_Wandlampen", "Kueche_Boden", "Kueche_Bodenbelag"}   # the U's lamps, its floor (#99)
     assert all(0.0 <= x <= 2.41 and 0.0 <= y <= 3.225 for g in sub.geo.values() for x, y, z in g["v"])
     assert _solids(sub, ("Kueche", "Kueche_Kueche"), x0, y0) == _solids(BP, ("EG", "EG_Kueche"))
     assert {t for _, _, t in sub.dims} == {"Westzeile 322.5", "Südzeile 240", "Nordzeile 240", "Innen 180 × 202.5",
-                                           "Arbeitsplatte 62", "Kochfeld 77", "Fenster 90"}
+                                           "Arbeitsplatte 62", "Kochfeld 90", "Hochschrank 60",
+                                           "Kühlschrank 60", "Fenster 90"}
 
 
 def test_kuechentuer_as_built():
@@ -2642,12 +2736,20 @@ def test_one_eg_layout():
 
 
 def test_speis_essen():
-    """Issue #61, #65, #66: the Essen's Bauernschrank is gone (#66: the wall to the Stube carries three Wandlampen),
-    no furniture on the Essen's walls but the Küche."""
-    assert not [p for p in _parts(BP, ("EG", "EG_Moebel")) if 7.8 < p[1][0] and p[2][0] < 8.6 and p[1][1] < 5.4
-                and p[2][1] > 3.0]                                                         # not on the Stube wall
+    """Issue #61, #65, #66: the Essen's Bauernschrank was gone (#66: the wall to the Stube carried three Wandlampen);
+    #131 (input/2026-12-02 input/kueche_v3.svg v3e): it is back on the Stube wall, 75 % of its large width (1.575, 60
+    deep, 2.25 high), its body 7 cm north of the passage (y 2.938), facing west; of the wall's three lamps the northern
+    one stays; no other furniture on the Essen's walls but the Küche."""
+    ym, xw, w, h = house_core.BAUERNSCHRANK_EG                                    # v3e: 75 % wide, 7 cm off the passage
+    assert (ym, xw, w, h) == pytest.approx((2.938 + 0.07 + 1.575 / 2, 8.555, 1.575, 2.25))
+    bs = [p for p in _parts(BP, ("EG", "EG_Moebel")) if 7.8 < p[1][0] and p[2][0] < 8.6 and p[1][1] < 5.5 and p[2][1] > 3.0]
+    lo = [min(p[1][k] for p in bs) for k in range(3)]; hi = [max(p[2][k] for p in bs) for k in range(3)]
+    assert hi[0] == pytest.approx(8.555) and 7.90 < lo[0] < 7.956 and lo[2] < 0.02
+    assert hi[2] == pytest.approx(2.25, abs=0.01) and abs((lo[1] + hi[1]) / 2 - ym) < 1e-6 and 1.575 <= hi[1] - lo[1] < 1.725
+    assert lo[1] > 2.938 and hi[1] < 5.55
     assert not [p for p in _parts(BP, ("EG", "EG_Moebel")) if p[1][0] < 3.5 and p[2][1] < 3.6]   # not on the west wall
-    assert not hasattr(house_core, "BAUERNSCHRANK_EG")
+    assert not [l for l in BP.wall_lights if 8.0 < l[0] < 8.6 and lo[1] < l[1] < hi[1] and l[2] < 2.4]   # none behind it
+    assert len([l for l in BP.wall_lights if 8.0 < l[0] < 8.6 and hi[1] < l[1] < 5.55 and l[2] < 2.4]) == 1
     assert not [o for o in BP.swing if "Pendeltuer" in o]
 
 
@@ -3011,12 +3113,12 @@ def _part_boxes(bp, key):
 
 def test_submodel_pages_build_the_wandlampen_of_their_room():
     """#99: the Wandlampen of a room are on its sub-model page (same data as the house, shifted by the page's
-    origin): the Küche's 10 of the U (the 3 on the Stube wall have no wall there), the Bad's cistern lamp,
+    origin): the Küche's 8 of the U (#131; the Stube wall has no wall there), the Bad's cistern lamp,
     the Gäste-WC's mirror and cistern lamps, the Schrankbett's Yoga lamp. The check is against the house's own lamp lights."""
     import bad, gaeste_wc as g, kueche, schrankbett as sb
     z_og = house_core.Z_OG
     pages = {
-        "build_kueche": ((*kueche.KUECHE_AT, 0), (kueche.KUECHE_AT[0], kueche.SUED_END, 0.415, house_core.TROCKENWAND[2]), 0.0, 10),
+        "build_kueche": ((*kueche.KUECHE_AT, 0), (kueche.KUECHE_AT[0], kueche.SUED_END, 0.415, house_core.TROCKENWAND[2]), 0.0, 8),
         "build_bad": ((*bad.BAD_AT, 0), house_core.BAD_EG, 0.0, 3),
         "build_gaeste_wc": ((*g.WC_AT, 0), house_core.GAESTE_WC_EG, 0.0, 2),
         "build_schrankbett": ((*sb.SCHRANKBETT_AT, z_og), (0.31, 2.60, 10.94, 12.485), z_og, 1),
@@ -3047,16 +3149,16 @@ def test_submodel_pages_with_shutters_have_their_cross_boards():
 
 def test_oven_handle_bar_touches_the_oven_door_and_the_desk_rods_reach_the_legs():
     """#99: the Küche's oven handle bar stood 1.2 cm off the door (no bracket), the desk's drive rods ended
-    1 cm short of the legs' housings."""
+    1 cm short of the legs' housings. #131: the oven is in the tall cabinet S (Nordzeile, front at YN, facing south)."""
     import kueche, desk
     try:
         bp = house_core.build_kueche()
         boxes = _part_boxes(bp, ("Kueche", "Kueche_Kueche"))
-        zb = kueche.ZC - 0.005
+        zb, yn = kueche.Z_OVEN[1], kueche.YN - kueche.KUECHE_AT[1]
         bars = [b for b in boxes if abs(b[2][0] - (zb - 0.14)) < 1e-6 and abs(b[2][1] - (zb - 0.12)) < 1e-6]
-        doors = [b for b in boxes if abs(b[2][1] - (zb - 0.09)) < 1e-6 and abs(b[0][1] - (kueche.XF - kueche.KUECHE_AT[0])) < 1e-6]
+        doors = [b for b in boxes if abs(b[2][1] - (zb - 0.09)) < 1e-6 and abs(b[1][0] - yn) < 1e-6]
         assert len(bars) == 1 and doors, (bars, doors)
-        assert any(bars[0][0][0] <= d[0][1] + 1e-6 for d in doors)       # reaches the door's front face
+        assert any(bars[0][1][1] >= d[1][0] - 1e-6 for d in doors)       # reaches the door's front face
         bp = house_core.build_desk()
         rods = [b for b in _part_boxes(bp, ("Desk", "Desk_Moebel")) if abs(b[2][0] + b[2][1] - 1.10) < 1e-6
                 and abs(b[1][1] - b[1][0] - 0.02) < 1e-6]

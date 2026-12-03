@@ -50,8 +50,9 @@ ROUTE = [
               (11.4, 6.10), (11.75, 5.2), (13.1, 4.9), (13.55, 3.6), (13.1, 2.2)], EYE, WALK),  # Stube: round the sofa
     turn((10.0, 5.2), L), ("hold", PAUSE),                                # the sofa and the Ofen
     turn((8.8, 1.74), L),                                                 # passage to the Essen
-    ("path", [(13.1, 2.2), (11.2, 1.9), (9.6, 2.3), (8.1, 3.1), (5.45, 3.15), (5.45, 2.75), (4.9, 1.6)], EYE,
-     WALK),                                                               # north of the table into the Küche U (#66)
+    ("path", [(13.1, 2.2), (11.2, 1.9), (9.6, 1.5), (8.4, 0.90), (5.75, 0.90), (5.45, 1.35), (4.9, 1.6)], EYE,
+     WALK),                                                               # south of the table into the Küche U (#131:
+                                                                          # the Bauernschrank north of the passage)
     turn((8.0, 3.3), L), ("hold", PAUSE),                                 # the table, the passage to the Stube
     turn((2.8, 1.0, 0.9)), ("hold", PAUSE),                               # the Küche in the corner (#65)
     ("path", [(4.9, 1.6), (5.45, 2.75), (6.0, 3.3), (6.4, 4.0), (6.4, 4.8)], EYE, WALK),   # to the Speistür (#66)
@@ -113,8 +114,8 @@ STUBE_KUECHE = [
     ("path", [(14.0, 7.2), (11.4, 7.2), (11.4, 6.10), (11.75, 5.2), (13.1, 4.9), (13.55, 3.6), (13.1, 2.2)],
      EYE, WALK),                                                          # Windfang, into the Stube round the sofa
     turn((10.0, 5.2), L), ("hold", PAUSE),                                # the sofa and the Ofen
-    ("path", [(13.1, 2.2), (11.2, 1.9), (9.6, 2.3), (8.1, 3.1), (5.45, 3.15), (5.45, 2.75), (4.9, 1.6)], EYE,
-     WALK),                                                               # past the table into the Küche U (#66)
+    ("path", [(13.1, 2.2), (11.2, 1.9), (9.6, 1.5), (8.4, 0.90), (5.75, 0.90), (5.45, 1.35), (4.9, 1.6)], EYE,
+     WALK),                                                               # past the table into the Küche U (#131: south)
     turn((2.8, 1.0, 0.9)), ("hold", PAUSE),                               # the Küche in the corner
     ("path", [(4.9, 1.6), (5.45, 2.75), (6.0, 3.3), (6.4, 4.0), (6.4, 4.8)], EYE, WALK),   # to the Speistür (#66)
     turn((2.8, 4.8, 1.2)), ("hold", PAUSE),                               # through it down the aisle

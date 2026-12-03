@@ -12,6 +12,7 @@ import { weights, stageAt } from './stages.js';
 import { createMarkers } from './markers.js';
 import { createRoomDims } from './roomdims.js';
 import { liftingNodes, slidingNodes, swingingNodes } from './slides.js';
+import { swapGroups } from './swap.js';
 import { createTour, drawDue, LOOK } from './tour.js';
 import { createUI } from './ui.js';
 import { cleanView, FLAGS, flagQuery, flagValue, hasView, initialQuery, read, remove, safeStorage, storageKey, write } from './viewstate.js';
@@ -91,6 +92,7 @@ const lifts = liftingNodes(bp.objects);
 const liftBoxes = lifts.nodes.map((n) => n.obj.updateMatrixWorld(true) || new THREE.Box3().setFromObject(n.obj)
   .union(new THREE.Box3().setFromObject(n.obj).translate(new THREE.Vector3(0, n.lift, 0))));
 scene.add(bp.root, ink.group, garden.group, fire.group);
+const swaps = swapGroups(bp.objects);                             // #131: the dining table, a click swaps 2.00 <-> 3.00
 // the on/off switches (viewstate.js FLAGS), each with what it shows: { available (does the file have it: an
 // old plan version has no room_dims, Maße is disabled), update(camera, state), hide() }. Their state is kept in
 // the view like the light; an unavailable one stays off, so it never reaches the URL.
@@ -130,10 +132,26 @@ const HIDE = { all: [], noroof: ['roof'], eg: ['roof', 'og'] };
 function applyVisibility() {
   const furnished = stageAt(progress) === 'furnished';
   for (const o of bp.objects) {
-    if (!o.userData.hidden) o.visible = !HIDE[cut].includes(cutLevel(o)) && (!o.userData.furniture || furnished);
+    if (!o.userData.hidden) o.visible = !HIDE[cut].includes(cutLevel(o)) && (!o.userData.furniture || furnished) && swaps.shown(o);
   }
   for (const g of fire.group.children) g.visible = !HIDE[cut].includes(cutLevel(g));   // the OG stove's fire goes with the OG
 }
+// a click (press and release within 6 px and 500 ms) on a shown object of a swap group swaps the group (#131)
+const clickRay = new THREE.Raycaster();
+let press = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { press = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!press || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6 || performance.now() - press.t > 500) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  clickRay.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
+  const seen = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  const hit = clickRay.intersectObjects(surfaces, false).find((h) => seen(h.object));
+  const group = hit && swaps.groupOf(hit.object);
+  if (!group) return;
+  swaps.swap(group);
+  applyVisibility();
+  dirty = true;
+});
 function setCutaway(c) {
   cut = c;
   applyVisibility();
@@ -368,6 +386,7 @@ if (import.meta.env.MODE !== 'production') {
     fires: () => fire.group.children.filter((g) => g.visible).map((g) => g.userData.collection),   // shown fires' collections
     slides: slides.state,                                                       // sliding leaves (none since #66)
     doors: swings.state,                                                        // the doors by the back hall
+    swaps: swaps.alt,                                                           // #131: swap group -> alternative shown?
     lift: lifts.state,                                                          // the Büro desk (code/desk.py)
     dimsCost: (n = 60) => {                                                     // ms per placement search of the room dimensions
       const t = performance.now();

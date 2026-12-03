@@ -15,10 +15,10 @@ test('Küche page draws the kitchen with the core dimensions, without errors', a
   await page.goto('/kueche.html');
   await page.waitForFunction(() => window.__kueche?.ready === true);
   expect(await page.evaluate(() => window.__kueche.edges)).toBeGreaterThan(50);
-  expect(DIMS.length).toBe(7);                                     // kueche.py draws seven (#65, #66: the U)
+  expect(DIMS.length).toBe(9);                                     // kueche.py draws nine (#65, #66: the U; #131: Hochschrank, Kühlschrank)
   await expect(page.locator('.dim')).toHaveCount(DIMS.length);
   for (const t of ['Westzeile 322.5', 'Südzeile 240', 'Nordzeile 240', 'Innen 180 × 202.5', 'Arbeitsplatte 62',
-                   'Kochfeld 77', 'Fenster 90']) {
+                   'Kochfeld 90', 'Hochschrank 60', 'Kühlschrank 60', 'Fenster 90']) {
     await expect(page.locator('.dim', { hasText: t })).toBeVisible();
   }
   for (const [view, look] of [['Schräg', 'Drahtmodell'], ['Von oben', 'Masse'], ['Südzeile', 'Gerendert']]) {

@@ -1,7 +1,7 @@
 ---
 title: "Decisions"
 created: 2026-11-08
-edited: 2026-12-01
+edited: 2026-12-02
 ---
 
 Choices made while nobody was there to ask are logged here
@@ -71,6 +71,10 @@ Choices made while nobody was there to ask are logged here
   - [20:50 — #86: oak outside the niche in the current model; plan version 2026-12-01 re-frozen afterwards (user: "Yes pls")](#run-2026-12-01-1752-11)
   - [20:55 — Render and publish the Rundgang film at the end of the run with `just film`, on the user's request](#run-2026-12-01-1752-12)
   - [22:55 — Retro: two CLAUDE.md pitfalls (merging a PR stack, deleting branches); the film rendered again after the late fixes](#run-2026-12-01-1752-13)
+- [2026-12-02 22:38 — /work: process the GitHub issues, then find and fix bugs](#run-2026-12-02-2238)
+  - [22:38 — #131 merged to `main` with its plan version 2026-12-02 „Nach Treffen mit Alex“, as the user asked before the run](#run-2026-12-02-2238-1)
+  - [22:38 — Start the run with the Rundgang film (`just film`, `just film-publish`), on the user's request](#run-2026-12-02-2238-2)
+  - [23:12 — Bug hunt round 1: three read-only agents during the film; no HIGH/MEDIUM bug confirmed in the picture](#run-2026-12-02-2238-3)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -616,33 +620,36 @@ Choices made while nobody was there to ask are logged here
 
 ## 18:45 — #68: room dims in the core, wall face to wall face through the label point at `ROOM_CUT`, one wall definition shared with the plan sheets {#run-2026-12-01-1752-3}
 
-- **Status:** open
+- **Status:** confirmed
 - **Context:** #68 asks for each room's width (E-W) and depth (N-S) on the floor; the issue does not say where a line runs in a non-rectangular room or what counts as the room's boundary.
 - **Question:** what is measured, and where is it computed?
 - **Decision:** `house_core.room_dims()` (Blueprint field `room_dims`, house only, `[storey, p0, p1, text]`): for each `PLAN_ROOMS` entry two lines through its label point, from wall face to wall face, at the plan sheets' `ROOM_CUT` (just under the ceiling: door lintels block, full-height passages do not). "Wall" = the plan sheets' room-region Parts (walls plus ceiling-high built-ins such as the Oberlicht lining and the Speis shelves); `is_wall`/`plan_objects`/`ROOM_CUT` moved from `export_plans.py` into the core and used by both. A label point that sees no wall on a side raises an error. No GEO parts, no draws from the random stream; plan sheets unchanged.
 - **Why:** ADR-001-XEWL (facts in the core); one definition of a room's boundary for the plan sheets and the viewer; a line drawn where it is measured is true even in L-shaped rooms.
 - **Alternatives:** bounding box of the room region (wrong for L-shapes); a ray at 1 m (runs through doors into the next room).
 - **Consequences:** the Flure (959, 1186) and the Bibliothek (840) run through open passages to the next wall, like the plan's room regions. The Bad Großeltern shows as two rooms (niche "WC Großeltern" 204.8 × 130 and the room 204.8 × 239.7), because the niche's front wall closes it.
+  Promoted to `specs/system/architecture.md` (Key decisions).
 
 ## 18:45 — #68: one generic on/off switch list (`FLAGS`) for "Maße" and later switches; global, not per Standpunkt; off by default {#run-2026-12-01-1752-4}
 
-- **Status:** open
+- **Status:** confirmed
 - **Context:** #68 wants a switch "like the Tag/Abend switch"; #69 announces a second one (Bild-Links).
 - **Question:** how is the switch built and stored?
 - **Decision:** `FLAGS = [['dim','Maße']]` in `viewstate.js`: each flag is a view key (`dim=1` in the URL), drawn as an "Aus | An" segment in the toolbar beside "Licht". Flags are global: changing the Modell or Standpunkt entry does not reset them (unlike `sun`, which each entry restores). Off by default; never shown at `?hires=on`, in the Rundgang or on plan sheets. On an old plan version (no `room_dims` in its `.glb`) the switch is disabled.
 - **Why:** #69 then needs one list entry; a switch that flips when you pick another Standpunkt felt broken in testing.
 - **Alternatives:** a checkbox per feature (repeated code); per-entry restore like `sun`.
 - **Consequences:** a URL with only `?dim=1` counts as a view (like `?sun=1`) and skips the stored one.
+  Promoted to `specs/system/architecture.md` (Key decisions).
 
 ## 18:45 — #68: lines 3 cm over the floor, drawn twice (depth-tested + faint on top), labels hidden by a ray test, cm without unit {#run-2026-12-01-1752-5}
 
-- **Status:** open
+- **Status:** confirmed
 - **Context:** the look of the dimension lines in the house viewer.
 - **Question:** how are the lines kept readable under furniture and hidden from outside?
 - **Decision:** line + end ticks 3 cm above the floor (floor coverings end at 1.8 cm), a solid depth-tested line plus a 30 % copy without depth test; brighter blue `0x2f86e0` than the sub-models; the label (cm, `%g` of one decimal, like the sub-models' `Raumbreite`) is placed on a point of its line that a ray from the camera reaches without hitting a wall, slab, roof or glazing; no visible point → the line is hidden.
 - **Why:** readable in stage Eingerichtet; no labels floating through the roof from outside.
 - **Alternatives:** depth-tested only (hidden under beds and tables); always on top (shows through walls from outside).
 - **Consequences:** at very flat angles a room can show no dimension; a steeper view shows it. Placement (after the first screenshots hid half the rooms in top views): candidates 10 … 90 % along the line, the preferred 30 % (E-W) / 70 % (N-S) first, the second label of a room ≥ 40 px from the first; no floor candidate visible → the same candidates 2.2 m up (label raised, line stays on the floor); searched only when camera, cut, size or switch change.
+  Promoted to `specs/system/architecture.md` (Key decisions).
 
 ## 19:28 — #54: lower bound `> 3` after the user's Telegram answer; the one-line test change checked by its spec file and the quick check, not the full check {#run-2026-12-01-1752-6}
 
@@ -678,7 +685,7 @@ Choices made while nobody was there to ask are logged here
 
 ## 20:18 — Merge the whole stack to `main` on the user's request, without `/spec:archive` of #68 {#run-2026-12-01-1752-9}
 
-- **Status:** open
+- **Status:** confirmed
 - **Overrides:** `CLAUDE.md` › GitHub issues — `[done]` comes after `/spec:archive` on the branch, then the merge.
 - **Context:** the user wrote in the terminal: "and when u r donme with all, merge all to main, commit, push. And send me a message with the new video on YT". `/spec:archive` blocks on the review of the change's `open` decisions (AskUserQuestion), which the user was not there to answer.
 - **Question:** archive #68 first, or merge without it?
@@ -729,3 +736,43 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the cheapest durable pointer where a test can't reach.
 - **Alternatives:** a `gh` wrapper script for stack merges (more than the two uses justify).
 - **Consequences:** none for the model.
+
+# 2026-12-02 22:38 — /work: process the GitHub issues, then find and fix bugs {#run-2026-12-02-2238}
+
+- **Started by:** `/work` (an `/autonomous` run)
+- **Task, as given:**
+
+  > und fang mit dem Film an
+
+## 22:38 — #131 merged to `main` with its plan version 2026-12-02 „Nach Treffen mit Alex“, as the user asked before the run {#run-2026-12-02-2238-1}
+
+- **Status:** confirmed
+- **Overrides:** `/work` › What changes against `/autonomous` — no merge, never push to `main`.
+- **Context:** before `/work`, in the same session, the user asked for #131: "commit, push und öffne im browser die Version von github" and "die neue Version soll auch noch einen Namen bekommen, das heutige Datum und ‚Nach Treffen mit Alex.‘". GitHub Pages deploys only `main`.
+- **Question:** leave #131 as a PR under review (the `/work` rule) or merge it as the user asked?
+- **Decision:** after the full check is green: freeze the plan version 2026-12-02 „Nach Treffen mit Alex“ on the branch, push, open the PR, merge it (`--merge`, without `/spec:archive`), open the Pages site.
+- **Why:** an explicit request of the user, given before the run; the film the user asked for next needs the version on `main`.
+- **Alternatives:** PR only (the user could not see the GitHub version).
+- **Consequences:** `/spec:archive` of #131 stays open for the user; undo by reverting the merge commit.
+  The merge (`gh pr merge 133`) was refused by the session's permission check (22:47); not worked around: PR #133 waits for the user, #131 is `[under review]`. The plan version 2026-12-02 is committed on the branch, so it reaches `main` with the merge.
+
+## 22:38 — Start the run with the Rundgang film (`just film`, `just film-publish`), on the user's request {#run-2026-12-02-2238-2}
+
+- **Status:** confirmed
+- **Overrides:** `/work` › The pictures of a change — never run `just film` or `just film-publish` in a run.
+- **Context:** the user's argument to `/work`: "und fang mit dem Film an".
+- **Question:** run the recipes the skill forbids?
+- **Decision:** yes, from `main` after #131 is merged: `just film` in the background with a log, then `just film-publish`.
+- **Why:** an explicit request; the film title takes the newest plan version (#126), so it comes after the freeze.
+- **Alternatives:** none asked for.
+- **Consequences:** `tmp/film_web/` is emptied by the capture; the README's film link changes on `main` (a commit by `film-publish`).
+
+## 23:12 — Bug hunt round 1: three read-only agents during the film; no HIGH/MEDIUM bug confirmed in the picture {#run-2026-12-02-2238-3}
+
+- **Status:** open
+- **Context:** no open issue of `tillg` left; the film capture runs from the dev server, so no file under `code/` may change meanwhile. Three `explorer` agents ran Python checks against the Blueprint (EG kitchen/Essen, OG and outside, plan sheets); scripts in `tmp/bughunt/`.
+- **Question:** which candidates count as bugs?
+- **Decision:** only those reproduced in a screenshot. The OG candidates (shutter cross boards coplanar with the wall face, the OG mirror's frame strips coplanar with its glass) show no z-fighting at 1× (`tmp/web/bug_laeden.png`, `bug_mirror_w.png`): the board face on the wall plane is the hidden back behind the open shutter. LOW, not filed: the Ofen bed's 6 mm into the Flur door lining, lamp 7's comment "over the sink" (now over the Wamsler).
+- **Why:** the run's rule "each bug must be reproduced before it is counted".
+- **Alternatives:** file the AABB candidates as they are (unconfirmed noise).
+- **Consequences:** 0 bugs counted so far. Retro of the run: (1) a wrong remedy in the drawing (table "5 cm south" for the Speistür; the sweep needs north) was caught by computing it — compute clearances before writing them into a drawing; (2) `test_route_never_stares_at_a_surface_from_close_by` samples every 5th frame, so a route change elsewhere can expose an old ~1 s case (the Waschküche door, excused with the user's OK) — a candidate for its own issue, not changed here; (3) the merge to `main` needs the user (permission check).

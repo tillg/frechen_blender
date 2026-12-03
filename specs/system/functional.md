@@ -1,7 +1,7 @@
 ---
 title: "Functional: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-02
+edited: 2026-12-03
 ---
 
 # Functional: Frechenlehen house model
@@ -37,8 +37,8 @@ edited: 2026-12-02
   - Stube niche with a segmental arch
   - Wandlampen (brass gooseneck, opal bell) in every room of both storeys but the Speis (the annex's Elektroraum and Heizung too, #87: one each on the south / north wall), each centred
     in a free wall span; in the EG as agreed on `input/2026-11-14 input/lampen_eg_v1.svg` (also over the
-    Ofen bed, the Duschbad's mirror and the Bad Großeltern's mirror), the Küche U's: four on the drywall and four on the Heizraum wall evenly over the run (the inner two 13 cm beside
-    the cooktop, not over it), two beside the south window, three on the Stube wall between the Stube passage and the Abzug; the Flur's two over the Garderobe's hat shelf at 2.20
+    Ofen bed, the Duschbad's mirror and the Bad Großeltern's mirror), the Küche U's: two on the drywall west of the tall cabinets and four on the Heizraum wall (the inner two 13 cm beside
+    the cooktop, not over it), two beside the south window, one on the Stube wall north of the Bauernschrank; the Flur's two over the Garderobe's hat shelf at 2.20
   - open stair with turned railing, also around the OG stairwell
   - floors: limestone in the EG corridor (running through the door to the back Windfang, no
     threshold), the Bäder (the Gästebad with its WC, shower and tub, the Bad Nadine & Till with its two showers) and
@@ -51,28 +51,37 @@ edited: 2026-12-02
     fire behind glass), three times, each in a room corner 10 cm off both walls and turned 45° to
     face the room: Bibliothek (Flur wall × wall stub), Oma & Opa (north wall × the 14 cm stub north
     of the Bad opening), Schlafen SE in the OG (Bad wall × WC wall)
-  - Küche after `input/2026-11-30 input/kueche_optionen.svg`, the hand sketch `kueche_skizze.png` and
-    `input/2026-12-01 input/kueche_u_v2.svg` (also a sub-model page): a U in the Essen's SW corner (Heizraum wall ×
-    terrace wall), fronts 60 cm from the walls, granite top 62 deep. The Westzeile along the Heizraum wall to the
-    Speis's drywall: drawers, the induction cooktop 77 with a Muldenlüfter (downdraft vent) in its middle between
-    the burners over drawers, a built-under oven (black glass door, steel handle bar and control strip), a filler and
-    the blind corner behind the Nordzeile. The Südzeile along the terrace wall (2.40 long): a blind corner, the
-    dishwasher, the steel sink and tap centred under the south window (90 wide), drawers. The Nordzeile along the
-    drywall (2.40 long): three 60 base cabinets as placeholders. No wall cabinets, no hood; all cabinets in the style
-    of `input/2026-11-10 input/kueche_mallnitz.png` (frame
+  - Küche after `input/2026-12-02 input/kueche_v3.svg` (the meeting with Alex; generator beside it; before:
+    `kueche_u_v2.svg`, `kueche_optionen.svg`, the hand sketch `kueche_skizze.png`; also a sub-model page): a U in
+    the Essen's SW corner (Heizraum wall × terrace wall), fronts 60 cm from the walls, granite top 62 deep. The
+    Westzeile along the Heizraum wall to the Speis's drywall: drawers, in its middle the induction cooktop 90 with a
+    Muldenlüfter (downdraft vent) between the burners over drawers, drawers, the blind corner behind the Nordzeile.
+    The Südzeile along the terrace wall (2.40 long): a blind corner, drawers, the steel sink and tap centred under
+    the south window (90 wide), east of it the dishwasher (bottom left of one standing at the sink). The Nordzeile
+    along the drywall (2.40 long): one 60 base cabinet, the tall cabinet 60 to the ceiling (1.5 cm under it) with
+    the oven at chest height (black glass door from 0.95, steel control strip to 1.55, handle bar) between a door
+    below and one above, and the fridge 60 (door to 1.80, a cabinet door over it to the ceiling). No wall cabinets,
+    no hood; all cabinets in the style of `input/2026-11-10 input/kueche_mallnitz.png` (frame
     fronts with a recessed panel, a chrome cup pull on every drawer and door), painted RAL 5014 Taubenblau. The
-    old kitchen in the NE (Spülzeile, Halbinsel, Ostzeile, the Wamsler wood cooker with its fire and pipe) is gone,
-    the area stays empty; the door to the Flur stays where it really is (clear 81 cm, hinged west, opened 90°
+    old kitchen in the NE (Spülzeile, Halbinsel, Ostzeile) is gone; on the Flur wall, centred between the door to
+    the Flur and the Abzug, stands the Wamsler wood range (80 × 60 × 85 after `input/2026-11-05 input/wamsler.jpeg`:
+    steel body on a black plinth, the fire behind the glass door top right, its flue up and east into the Abzug at
+    about 2 m); the door to the Flur stays where it really is (clear 81 cm, hinged west, opened 90°
     into the room) with the Besenschrank 51 × 55 × 2.20 m behind it (furniture) and the Abzug (the Kaminschacht,
     plastered flue box in the NE corner from 1.80 m, depth assumed)
+  - in the Essen on the Stube wall a Bauernschrank (furniture, like the OG Flur's) 1.575 wide, 60 deep, 2.25 high,
+    its body 7 cm north of the Stube passage
   - Speis, entered from the old Küche through a panel door (Speistür, opening 90 cm in the Küche wall over the
     aisle, hinged south, open flat into the old Küche): the south wall to the Essen is a closed thin plastered
     drywall (9 cm) from the Essen's west wall to the Küche wall; from the Flur wall an open shelf 60 cm deep (A),
     the aisle (92 cm) and an open shelf 60 cm deep (B) on the drywall, both along x from the Heizraum wall to the
     Küche wall and to the ceiling; the shelves spruce, stocked for illustration (food cartons,
     flour, jars of tomato sauce and pickles, cans, now and then a grey plastic crate with a lid)
-  - dining table after tisch-briol.png, one table 2.00 m long, towards the Stube, on the Küche U's axis and 20 cm further east: board top, legs splayed on a flat
-    foot frame with corner blocks; 8 chairs (3 per long side, one at each end)
+  - dining table after tisch-briol.png, one table 2.00 m long across (E-W), towards the Stube, 20 cm south of the Küche U's axis: board top, legs splayed on a flat
+    foot frame with corner blocks; 8 chairs (3 per long side, one at each end). Its variant, the big table 3.00 × 0.73
+    north-south, centred between the Speis wall and the Bauernschrank, with 10 chairs (4 per long side, one at each
+    end): in the viewer's stage Eingerichtet a click on the table swaps the two (a drag does not); the film, the plan
+    sheets and the Rundgang see the 2.00 table
   - Büro desk in the Bibliothek between the two north french doors: a 190 × 100 × 4 cm solid
     cherry top (Kirschbaum) on the cast-iron crank frame of `input/2026-11-12 input/schreibtischgestell.jpg`
     (two arched legs, foot tube, gearboxes and spindle housings, drive rods, four spindles under
@@ -263,7 +272,7 @@ Blender backend. What the scripts make:
   (`EYE`, 1.60 m above the floor) are one variable each:
   1. orbit outside, enter at the east door, which swings open
   2. EG: Stube round the sofa to the seating corner (turn, pause at the sofa and Ofen), Essen at the end of the table (turn,
-     pause), Küche: into the U (north of the table), through the Speistür down the Speis aisle, out through the Küche door, Großeltern: into their Bad (look at the Schrank, the Kommode and the west window, then through the niche door into the WC and
+     pause), Küche: into the U (south of the table), through the Speistür down the Speis aisle, out through the Küche door, Großeltern: into their Bad (look at the Schrank, the Kommode and the west window, then through the niche door into the WC and
      the shower in the niche, pause at each), then turn at the wall beside the balcony door,
      back door (turn, pause), Bibliothek back corner (turn, pause at the piano)
   3. up the stairs; OG: peeks into the first room on the right and the Waschküche, Schlafen SE
@@ -358,6 +367,15 @@ Blender backend. What the scripts make:
   the dusk, and the meadow grass is not drawn while the camera is inside the main house; the
   dusk lighting is compiled once at load, so the first dusk doesn't stall. `?hires=on` (the
   film capture, `tmp/threejs_film.mjs`, always sets it) switches all of these shortcuts off.
+- **Maße** (house viewer toolbar switch, Aus | An beside Licht; off by default, `dim=1` in the URL, global for all
+  house entries, read at page load): every PLAN_ROOMS room shows its width (E-W) and depth (N-S) as dimension lines
+  3 cm over the floor, wall face to wall face through the room's label point at the plan sheets' room-cut height
+  (a passage open to the ceiling runs to the next wall), the number in cm without unit; plus the extra lines of
+  `ROOM_DIMS_EXTRA` (the Essen: Speis wall to the Stube wall behind the Bauernschrank, 306.7). Each line is drawn
+  solid and depth-tested plus faint on top, so it stays readable under furniture; a label shows only where its
+  point is visible (not through walls, glazing or the roof), at 10 … 90 % along its line (raised 2.2 m when no
+  floor point is visible); lines follow the cutaway. None in a route, with `hires=on` or on plan sheets; a plan
+  version without room dimensions disables the switch.
 - **Fotos & Vorlagen** (`vorlagen.html`): every raster image of `input/` the model was built after, each photo
   once (a repeat of a shown one, another size of the same photo, is listed in `vorlagen.DOPPELT`, not shown),
   sorted into eleven Bereiche (Stube, Küche & Essen, Garderobe & Gäste-WC (anchor in the Flur at the Garderobe), Haupteingang & Windfang,

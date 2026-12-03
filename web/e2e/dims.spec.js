@@ -8,6 +8,7 @@ import { choose } from './menu.js';
 const LIST = JSON.parse(readFileSync(new URL('../public/versionen.json', import.meta.url)));
 // the house's rooms per storey: PLAN_ROOMS of code/house_core.py (13 on the EG, 10 on the OG)
 const EG = 13, OG = 10, ANBAU = 2;      // the Elektroraum and Heizung of the Anbau have no OG above them
+const EG_EXTRA = 1;                    // #131: the Essen's Speis wall .. Stube wall (ROOM_DIMS_EXTRA)
 const TOP = 'cam=7.4,6.5,40&at=7.4,6.4,0';        // from straight above, the whole house in view
 const SWITCH = (page) => page.getByRole('group', { name: 'Maße', exact: true });
 const shown = (page) => page.locator('.fl-dim:not([hidden])').count();
@@ -28,14 +29,14 @@ test('Maße: off by default; on shows two labels per room of the open storeys; t
   expect(page.url()).not.toContain('dim=');
   await on.click();
   await expect(on).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(() => shown(page)).toBe(2 * EG);                   // the OG is cut away
+  await expect.poll(() => shown(page)).toBe(2 * EG + EG_EXTRA);                   // the OG is cut away
   await expect(page).toHaveURL(/[?&]dim=1\b/);
   const texts = await page.locator('.fl-dim:not([hidden])').allTextContents();
   expect(texts.every((t) => /^\d+(\.\d)?$/.test(t))).toBe(true);        // cm, no unit
   await page.reload();
   await page.waitForFunction(() => window.__fl?.ready === true, null, { timeout: 60_000 });
   await expect(on).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(() => shown(page)).toBe(2 * EG);
+  await expect.poll(() => shown(page)).toBe(2 * EG + EG_EXTRA);
   await off.click();
   await expect.poll(() => shown(page)).toBe(0);
   await expect(page).not.toHaveURL(/dim=/);
@@ -48,16 +49,16 @@ test('Maße follows the cutaway and the stage: the OG from above, every stage', 
   await page.evaluate(() => window.__fl.setProgress(4));                // Eingerichtet
   await expect.poll(() => shown(page)).toBe(2 * (OG + ANBAU));
   await page.evaluate(() => window.__fl.setCutaway('eg'));
-  await expect.poll(() => shown(page)).toBe(2 * EG);
+  await expect.poll(() => shown(page)).toBe(2 * EG + EG_EXTRA);
 });
 
 test('Maße: no label floats through the roof or into the film capture', async ({ page }) => {
   await open(page, `${TOP}&p=3&cut=eg&dim=1`);                          // roof off: the labels show
-  await expect.poll(() => shown(page)).toBe(2 * EG);
+  await expect.poll(() => shown(page)).toBe(2 * EG + EG_EXTRA);
   await page.evaluate(() => window.__fl.setCutaway('all'));             // the roof on: none through it
   await expect.poll(() => shown(page)).toBe(0);
   await open(page, `${TOP}&p=3&cut=eg&dim=1`);
-  await expect.poll(() => shown(page)).toBe(2 * EG);
+  await expect.poll(() => shown(page)).toBe(2 * EG + EG_EXTRA);
   await open(page, `${TOP}&p=3&cut=eg&dim=1&hires=on`);                 // film capture: none
   await page.waitForTimeout(500);
   expect(await shown(page)).toBe(0);
