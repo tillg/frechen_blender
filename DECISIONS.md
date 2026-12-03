@@ -84,6 +84,7 @@ Choices made while nobody was there to ask are logged here
   - [10:50 — Retro: e2e dimension labels checked in the quick check; the eye-height Show recipe in CLAUDE.md](#run-2026-12-03-0816-6)
   - [11:55 — #148: layers added beside the stages (stage = preset, layer switches override); Haus / Einbauten / Möbel / Wasser; drains as points, not geometry](#run-2026-12-03-0816-7)
   - [12:50 — #148: `stages.spec.js` "Skizze is hidden-line" measures the rendering with the page's controls hidden](#run-2026-12-03-0816-8)
+  - [13:55 — #156: the Tafel on the south wall between the Werkstattofen and the Büro door; its two Wandlampen flank it; LOW bugs after the owner's new issue](#run-2026-12-03-0816-9)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -832,6 +833,7 @@ Choices made while nobody was there to ask are logged here
   #147: `test_submodel_pages_build_the_wandlampen_of_their_room` — the Gäste-WC page's rect takes the back hall too, 2 → 3 lamps.
   #152: `test_bad_submodel` and `test_gltf.py::test_bad_export` — the expected object set gains `Bad_Schwelle` (the floor strip in the east opening); `test_bad_submodel`'s "no part outside the room" excludes `Bad_Schwelle` like the walls (it lies in the wall's opening). The Regal's exterior french door got no strip: `test_submodel_pages_lay_their_own_floor` keeps the floor inside the room's north face.
   #151: `web/e2e/nav.spec.js` "Bibliothek - Ecke hinten rechts …" — the target it projects to mid-screen follows the spot's moved target (9.2, 9.4 → 9.75, 9.72).
+  #156: `test_wandlampen_eg_placements` — lamps 21, 22 move from x 10.55, 11.75 to 9.748 (over the Werkstattofen) and 12.78 (between the Tafel and the Büro door's casing); the count stays 38.
 
 ## 08:40 — #135: the five points of the text built; the sketch's "Schieb" mark on the opening to the bedroom asked, not built {#run-2026-12-03-0816-3}
 
@@ -885,3 +887,13 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the test's claim is about the rendering (Skizze has no shading); the controls diluted it. Without them the test is stricter, not weaker.
 - **Alternatives:** lower the threshold (weaker); hide the layers behind a menu (still fails, and hides the feature).
 - **Consequences:** one line added to the test, one `console.log`. Revert with `git checkout issue/147-gaeste-wc-lampe -- web/e2e/stages.spec.js`.
+
+## 13:55 — #156: the Tafel on the south wall between the Werkstattofen and the Büro door; its two Wandlampen flank it; LOW bugs after the owner's new issue {#run-2026-12-03-0816-9}
+
+- **Status:** open
+- **Context:** #156 asks for a blackboard 2.50 × 1.50 "on the wall opposite my desk". The desk stands on the Bibliothek's north wall, the user sits south of it looking north. The south wall's only free 2.50 m (x ≈ 10.15..12.65) holds two Wandlampen (x 10.55, 11.75, z 1.70). The run's open bugs are LOW only (#150, #153–#155, #158, #159).
+- **Question:** which wall; what happens to the two lamps; the owner's issue or the LOW bugs first?
+- **Decision:** the south wall (the one across the room from the desk), board z 0.80..2.30 in a wooden frame with a chalk tray, the chalk picture a committed JPEG texture (generator in `input/2026-12-03 input/tafel_textur.mjs`), a built-in (layer Einbauten). The two lamps move to flank the board at 1.70; asked on #156 with this as the recommended answer. The owner's #156 goes before the LOW bugs.
+- **Why:** "gegenüber vom Schreibtisch" is the wall the person at the desk has across the room; the north wall has only 2.17 m free. Lamps beside a board light it; removing them would darken the room's south side. LOW bugs are cosmetic; the owner's issue is a request.
+- **Alternatives:** the west wall (2.5 m free, but not opposite the desk); remove the two lamps; a narrower board between the lamps (1.0 m).
+- **Consequences:** branch `issue/156-tafel` stacked on #151; PR says `Refs #156` until the lamp question is answered.

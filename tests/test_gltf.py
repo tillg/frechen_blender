@@ -205,6 +205,17 @@ def test_tour_keys_in_scene_extras(glb):
         assert len(got) == 6 and all(abs(a - b) < 1e-4 for a, b in zip(got, want))
 
 
+def test_tafel_pane_node_carries_image_and_size(glb):
+    """#156: the Büro's blackboard pane is a node at its pivot turned 180 deg, its material carries the chalk image."""
+    g = glb["gltf"]
+    pane = next(n for n in g["nodes"] if n["name"] == "EG_Tafel")
+    x, y, z = BP.pivot["EG_Tafel"]
+    assert pane["translation"] == pytest.approx([x, z, -y])
+    assert pane["rotation"] == pytest.approx([0, 1, 0, 0], abs=1e-9)           # yaw 180: sin 90, cos 90
+    m = g["materials"][g["meshes"][pane["mesh"]]["primitives"][0]["material"]]
+    assert m["extras"]["image"] == "textures/tafel.jpg" and m["extras"]["size"] == [2.45, 1.45]
+
+
 def test_desk_export(tmp_path):
     """--desk: the desk sub-model with its dimension lines; the screen panes are nodes translated to
     their pivot, their materials carry the image and the pane size."""
