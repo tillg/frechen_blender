@@ -25,6 +25,8 @@ OFEN_A = 1.00                                              # #63: a triangle in 
                                                            # stove 1.20 x 1.20)
 BANK_AT = 1.205                                            # both benches start 1.205 from the corner (as before #63)
 OFEN_BED_W = 0.70                                          # the bed: 70 wide, straight (#61)
+BED_OFF = 0.015                                            # #150: in the house the bed (BED_PARTS) stands this much further
+BED_PARTS = ("Ofen_Bett", "Ofen_Bettrand", "Ofen_Bettzeug")  # off the Flur wall, clear of the Stube door's casing
 OLD_DRAWS = 39                                             # global draws of the corner stove in the house (till #61):
                                                            # house_core burns them, so later parts keep their rnd
 ROOM = (0.0, 3.5, 0.0, 3.5)                                 # the page's floor (#99): the corner's two walls' length, sub-model coordinates
@@ -208,7 +210,7 @@ def ofen_im_haus():
         f.update(base=(x0 + y, y0 - x + (sh if f.get("back") else 0), z), u=(uy, -ux), collection="EG")
     for key in [k for k in hc.GEO if k[0] == "Ofen"]:
         g = hc.GEO.pop(key)
-        dy = sh if key[1] == "Ofen_Hintertuer" else 0
+        dy = sh if key[1] == "Ofen_Hintertuer" else -BED_OFF if key[1] in BED_PARTS else 0
         g["v"] = [(x0 + y, y0 - x + dy, z) for x, y, z in g["v"]]
         g["m"] = [swap.get(m, m) for m in g["m"]]
         hc.GEO[("EG", "EG_" + key[1])], hc.PARTS[("EG", "EG_" + key[1])] = g, hc.PARTS.pop(key)
