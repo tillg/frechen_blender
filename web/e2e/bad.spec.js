@@ -17,9 +17,9 @@ test('Bad page draws the bathroom with the core dimensions, without errors', asy
   expect(await page.evaluate(() => window.__bad.edges)).toBeGreaterThan(50);
   expect(DIMS.length).toBeGreaterThan(8);
   await expect(page.locator('.dim')).toHaveCount(DIMS.length);
-  for (const t of ['Raumbreite 204.8', 'Raumtiefe 381.7', 'Dusche 90', 'Glas 75', 'Einstieg 55', 'Tür 86',
-                   '130 tief', 'HWB 60', 'Spiegel 80 × 85', 'Schrank 60', 'Kommode 100']) {   // #66: the niche swapped
-                                                                  // behind a door, the basin on its front wall
+  for (const t of ['Raumbreite 204.8', 'Raumtiefe 381.7', 'Dusche 90', 'Glas 75', 'Einstieg 67', '142 tief',
+                   'Doppelwaschbecken 120', 'Spiegel 50 × 85', 'Westfenster 111.4', 'Schrankwand 172.5']) {   // #135: no
+                                                                  // niche wall, the double basin on the west wall
     await expect(page.locator('.dim', { hasText: t })).toBeVisible();
   }
   for (const [view, look] of [['Schräg', 'Drahtmodell'], ['Von oben', 'Masse'], ['In die Nische', 'Gerendert']]) {

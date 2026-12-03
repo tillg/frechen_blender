@@ -1,7 +1,7 @@
 """The walkthrough route ("Rundgang"): orbit around the house, in through the east entrance and
 the Windfang round the sofa to the Stube's seating corner (slow turn, pause at the sofa and Ofen) -> Essen, end of the table
-(turn, pause), into the Küche U (pause) -> through the Speistür down the Speis aisle, out through the Küche door -> Großeltern: into their Bad (look at Schrank, Kommode
-and west window, then through the niche door into WC and shower, pausing at each), then turn at the wall beside the balcony door -> along the Flur to the back door (turn, pause) -> Bibliothek, back corner (turn, pause at the
+(turn, pause), into the Küche U (pause) -> through the Speistür down the Speis aisle, out through the Küche door -> Großeltern: into their Bad (look at the Schrankwand
+and west window, then on to WC and shower, pausing at each), then turn at the wall beside the balcony door -> along the Flur to the back door (turn, pause) -> Bibliothek, back corner (turn, pause at the
 piano) -> stairs -> OG: peeks into the first room on the right and the Waschküche -> Schlafen SE,
 back corner (turn, pause at the Kamin), into its Bad past the double basin to the showers' fronts (turn round, pause) and out ->
 peek into the NE room opposite ->
@@ -60,9 +60,9 @@ ROUTE = [
     ("path", [(6.4, 4.8), (6.55, 5.6), (6.55, 6.9), (5.3, 7.25), (4.87, 8.0),   # Küche door to the Flur
               (4.87, 9.25), (3.45, 9.8), (2.95, 11.35), (1.6, 11.2)], EYE, WALK),   # Großeltern: into their Bad,
                                                                           # north of the niche door's leaf (#66)
-    turn((0.5, 12.2, 1.1)), ("hold", PAUSE),                              # Schrank, Kommode, west window (#66)
-    ("path", [(1.6, 11.2), (1.83, 10.55)], EYE, WALK),                    # to the niche door
-    turn((1.78, 8.9, 0.6), L), ("hold", PAUSE),                           # through it: WC and shower (#66)
+    turn((0.5, 12.2, 1.1)), ("hold", PAUSE),                              # Schrankwand, west window (#66, #135)
+    ("path", [(1.6, 11.2), (1.83, 10.55)], EYE, WALK),                    # towards the WC / shower zone
+    turn((1.78, 8.9, 0.6), L), ("hold", PAUSE),                           # WC and shower (#66, #135: no door any more)
     ("path", [(1.83, 10.55), (1.9, 11.3), (2.9, 11.4), (3.3, 11.55)], EYE, WALK),   # left of the balcony door (#76: clear of the north wall's lamp)
     turn((4.87, 8.75), L),                                                # round to the door
     ("path", [(3.3, 11.55), (3.45, 10.0), (4.87, 9.2), (4.87, 8.0), (3.0, 7.95), (0.95, 7.92)],

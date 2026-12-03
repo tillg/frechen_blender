@@ -24,8 +24,8 @@ def cm(v):
 
 
 # known rooms by PLAN_ROOMS name and storey (and the n-th of that name): width, depth in cm, written out
-KNOWN = {("Bad", "OG", 0): ("226", "311"), ("Bad", "OG", 1): ("300", "222"), ("Bad Großeltern", "EG", 0): ("204.8", "239.7"),
-         ("WC Großeltern", "EG", 0): ("204.8", "130"), ("Duschbad", "EG", 0): ("204.8", "129.9"),
+KNOWN = {("Bad", "OG", 0): ("226", "311"), ("Bad", "OG", 1): ("300", "222"), ("Bad Großeltern", "EG", 0): ("204.8", "381.7"),   # #135: one room with the niche
+         ("Duschbad", "EG", 0): ("204.8", "129.9"),
          ("Stube", "EG", 0): ("529.5", "543.4"), ("WC", "OG", 0): ("120", "208")}
 
 
@@ -83,8 +83,8 @@ def test_bath_rooms_equal_their_sub_models(bp):
     """The Raumbreite / Raumtiefe of the bath sub-models are the lines of the same rooms in the house."""
     names = [(n, s) for n, s, _, _ in bp.plan_rooms]
     ix = lambda name, st, k=0: [i for i, e in enumerate(names) if e == (name, st)][k]
-    bx, by = bad.BAD_AT
     for name, st, k, at, w, d in (
+            ("Bad Großeltern", "EG", 0, bad.BAD_AT, bad.W, bad.D),               # #135: the niche's wall is gone
             ("Duschbad", "EG", 0, gaeste_wc.WC_AT, gaeste_wc.WO - gaeste_wc.WI, gaeste_wc.YN - gaeste_wc.YS),
             ("Bad", "OG", 0, gaestebad.GAESTEBAD_AT, gaestebad.WO - gaestebad.WI, gaestebad.YN - gaestebad.YS),
             ("Bad", "OG", 1, elternbad.ELTERNBAD_AT, elternbad.WO - elternbad.WI, elternbad.YN - elternbad.YS)):
@@ -92,15 +92,6 @@ def test_bath_rooms_equal_their_sub_models(bp):
         assert p1[0] - p0[0] == pytest.approx(w, abs=1e-6), (name, k)
         assert q1[1] - q0[1] == pytest.approx(d, abs=1e-6), (name, k)
         assert p0[0] == pytest.approx(at[0], abs=1e-6) and q0[1] == pytest.approx(at[1], abs=1e-6), (name, k)
-    (_, p0, p1, _), (_, q0, q1, _) = room_lines(bp, ix("WC Großeltern", "EG"))             # the niche of the Bad Großeltern
-    assert p1[0] - p0[0] == pytest.approx(bad.W, abs=1e-6)
-    assert (p0[0], q0[1]) == pytest.approx((bx, by), abs=1e-6)
-    assert q1[1] - q0[1] == pytest.approx(bad.NICHE - bad.NW, abs=1e-6)        # clear: to the front wall's south face
-    (_, p0, p1, _), (_, q0, q1, _) = room_lines(bp, ix("Bad Großeltern", "EG"))            # the rest to the north wall, behind the front wall
-    assert p1[0] - p0[0] == pytest.approx(bad.W, abs=1e-6)
-    assert q0[1] == pytest.approx(by + bad.NICHE, abs=1e-6)                                 # from the front wall's north face
-    assert q1[1] == pytest.approx(by + bad.D, abs=1e-6)
-    assert q1[1] - q0[1] == pytest.approx(bad.D - bad.NICHE, abs=1e-6)
 
 
 def test_computing_them_changes_neither_geometry_nor_the_random_stream(bp):

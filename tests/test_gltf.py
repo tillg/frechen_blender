@@ -244,8 +244,8 @@ def test_bad_export(tmp_path):
     jlen = struct.unpack_from("<I", data, 12)[0]
     g = json.loads(data[20:20 + jlen])
     names = {n["name"] for n in g["nodes"]}
-    assert {"Bad_Waende", "Bad_Innentueren", "Bad_Sanitaer", "Bad_Fliesen", "Bad_Spiegel", "Bad_Bodenbelag",
-            "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel", "Bad_Fenster_Tueren", "Bad_Laeden", "Bad_Laeden_Querbretter"} == names
+    assert {"Bad_Waende", "Bad_Sanitaer", "Bad_Fliesen", "Bad_Spiegel", "Bad_Bodenbelag",
+            "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel", "Bad_Fenster_Tueren"} == names
     assert not [n for n in g["nodes"] if "slide" in n["extras"]]
     bp = house_core.build_bad()
     house_core.build()

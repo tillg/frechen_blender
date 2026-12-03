@@ -42,11 +42,10 @@ def test_route_ends_where_it_starts():
 
 
 def test_route_looks_into_the_grosseltern_bad_and_wc():
-    """Request 2026-11-08: the Rundgang steps into the Bad Großeltern (code/bad.py) and, since #66, looks at its north
-    wall (Schrank in the NW corner, Kommode, the west window) and through the niche's door at the east end of its front
-    wall into the niche (WC at x 1.784 on the south wall, shower), pausing at each and looking down at the toilet; it
-    enters north of the door's leaf (open 90 deg at the bedroom opening; clearance: test_routes_clear_the_speis_and_essen_
-    furniture)."""
+    """Request 2026-11-08: the Rundgang steps into the Bad Großeltern (code/bad.py) and looks at its north wall (since
+    #135 the Schrankwand, the west window) and into the shower and WC area in the south (WC at x 1.784 on the south wall,
+    open to the room since #135), pausing at each and looking down at the toilet; it looks from the room, north of the
+    old front wall's line, clear of the walls (clearance: test_routes_clear_the_speis_and_essen_furniture)."""
     def looking_at(k, tx, ty, tol=12):
         a = math.degrees(math.atan2(ty - k[1], tx - k[0]) - k[3])
         return abs((a + 180) % 360 - 180) < tol
@@ -54,7 +53,7 @@ def test_route_looks_into_the_grosseltern_bad_and_wc():
     north = [k for k in bad if looking_at(k, 0.5, 12.2)]
     wc = [k for k in bad if looking_at(k, 1.784, 9.0)]
     assert len(north) >= tour.PAUSE * tour.FPS and len(wc) >= tour.PAUSE * tour.FPS
-    assert all(1.398 + 0.15 < k[0] < 2.258 - 0.15 for k in wc)                 # in front of the door's opening
+    assert all(0.31 + 0.25 < k[0] < 2.358 - 0.25 and k[1] > 10.076 for k in wc)   # in the room, off its walls
     assert min(k[4] for k in wc) < -0.3                                   # looks down at the toilet
 
 
@@ -370,14 +369,14 @@ def test_routes_and_spots_clear_the_wandlampen():
 def test_routes_clear_the_speis_and_essen_furniture():
     """Every camera key of every route keeps 0.25 m from the Speis / Essen / Küche furnishings (#5, #34, #61, #65, #66,
     #131): the Speis's shelves, the Küche U, the dining table and its chairs, the Essen's Bauernschrank, the Speistür's leaf (opened flat into the old
-    Küche) and, in the Bad Großeltern, the niche door's leaf, the Schrank, the Kommode, the basin and its mirror (#66)."""
+    Küche) and, in the Bad Großeltern, the Schrankwand, the double basin and its mirror (#66, #135)."""
     bp = house_core.build()
     boxes = []
     for o, keep in (("EG_Speis", lambda lo, hi: True), ("EG_Kueche", lambda lo, hi: True),
                     ("EG_Tisch", lambda lo, hi: lo[0] > 5.4 and hi[0] < 8.5 and hi[1] < 5.5),          # #131: N-S
                     ("EG_Stuehle", lambda lo, hi: lo[0] > 5.4 and hi[0] < 8.5 and hi[1] < 5.5),
                     ("EG_Moebel", lambda lo, hi: lo[0] > 7.8 and hi[0] < 8.6 and lo[1] > 2.9 and hi[1] < 5.5),   # Bauernschrank
-                    ("EG_Moebel", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0),                    # Schrank, Kommode
+                    ("EG_Moebel", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0),                    # Schrankwand
                     ("EG_Sanitaer", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0),                  # the Bad's basin,
                     ("EG_Spiegel", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0)):                  # its mirror
         g = bp.geo[("EG", o)]
@@ -388,7 +387,7 @@ def test_routes_clear_the_speis_and_essen_furniture():
                 boxes.append((lo, hi))
     leaves = [d["leaf"] for d in bp.doors if d["c"] == "EG" and (5.4 < d["hinge"][0] < 5.6 and 4.2 < d["hinge"][1] < 4.5
                                                                   or 2.0 < d["hinge"][0] < 2.4 and 9.9 < d["hinge"][1] < 10.2)]
-    assert len(leaves) == 2                                                     # the Speistür, the Bad's niche door
+    assert len(leaves) == 1                                                     # the Speistür (the Bad's niche door is gone, #135)
     boxes += [([min(a[0], b[0]), min(a[1], b[1]), 0.0], [max(a[0], b[0]), max(a[1], b[1]), 2.0]) for a, b in leaves]
     assert len(boxes) > 100
     gap = lambda p: min(math.dist(p, [min(max(p[k], lo[k]), hi[k]) for k in range(3)]) for lo, hi in boxes)

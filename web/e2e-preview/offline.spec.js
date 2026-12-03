@@ -42,7 +42,7 @@ test('offline after the first visit: house, sub-model, plan sheet, Vorlagen', as
   expect([m.name, m.display, m.start_url]).toEqual(['Frechenlehen', 'standalone', './']);
 
   await page.goto(`${BASE}bad.html?cam=6.823,-3.89,5.935&at=1.024,1.909,1.2&look=full`);
-  await expect(page.locator('.dim', { hasText: 'HWB 60' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.dim', { hasText: 'Doppelwaschbecken 120' })).toBeVisible({ timeout: 30_000 });
 
   await page.goto(`${BASE}plans/eg.svg`);
   expect(await page.content()).toContain('Grundriss EG');

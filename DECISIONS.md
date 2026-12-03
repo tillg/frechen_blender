@@ -822,6 +822,7 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the issue changes what they pin; the user asked for the change.
 - **Alternatives:** none (the old layout is gone).
 - **Consequences:** later occurrences in this run (#135, #136) are appended here.
+  #135: `test_bad_submodel` (rewritten), `test_bad_windows` (no north window, west 111.4), `test_bad_built_into_the_grosseltern` (no front wall, no leaf), `test_wandlampen_eg_placements` (mirror lamps), `WCS` (to 10.076), `test_gltf` (`--bad` nodes), `test_plans` (EG rooms, Bad area, north openings 5 → 4), `test_room_dims` (Bad Großeltern 204.8 × 381.7, no WC Großeltern), `test_tour` (leaves 2 → 1), e2e `bad`, `dims` (EG 13 → 12), `offline`, `preview` (labels).
 
 ## 08:40 — #135: the five points of the text built; the sketch's "Schieb" mark on the opening to the bedroom asked, not built {#run-2026-12-03-0816-3}
 
@@ -832,6 +833,7 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the text is clear on the five points; a sliding door changes what the user sees in the bedroom and the room's privacy, two readings (narrowed opening vs. whole width).
 - **Alternatives:** build option A right away.
 - **Consequences:** the PR says `Refs #135`; when the answer comes, a follow-up commit on the branch and a new re-freeze.
+  As built: the shower and WC area keep the depth to the old wall's north face (1.42: shower 90 × 142, entry 67, limestone and WC tiles to 1.42, oak beyond); the double basin 120 from house y 10.10 (56 south of the window, 64 in front of it); mirror 50 × 85 with two Wandlampen on the wall piece south of the window; west window 10.656 .. 11.77; Schrankwand 172.5 × 60 × 2.385 (two bays of two doors); "WC Großeltern" leaves `PLAN_ROOMS` (one room now, EG 13 → 12 plan rooms); route and tour golden unchanged.
 
 ## 08:40 — #136: the basket cupboard's length halved (south half kept), the washer tower into the freed NW corner behind the open door {#run-2026-12-03-0816-4}
 

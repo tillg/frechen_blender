@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 import { choose } from './menu.js';
 
 const LIST = JSON.parse(readFileSync(new URL('../public/versionen.json', import.meta.url)));
-// the house's rooms per storey: PLAN_ROOMS of code/house_core.py (13 on the EG, 10 on the OG)
-const EG = 13, OG = 10, ANBAU = 2;      // the Elektroraum and Heizung of the Anbau have no OG above them
+// the house's rooms per storey: PLAN_ROOMS of code/house_core.py (12 on the EG since #135, 10 on the OG)
+const EG = 12, OG = 10, ANBAU = 2;      // the Elektroraum and Heizung of the Anbau have no OG above them
 const EG_EXTRA = 1;                    // #131: the Essen's Speis wall .. Stube wall (ROOM_DIMS_EXTRA)
 const TOP = 'cam=7.4,6.5,40&at=7.4,6.4,0';        // from straight above, the whole house in view
 const SWITCH = (page) => page.getByRole('group', { name: 'Maße', exact: true });
@@ -64,7 +64,7 @@ test('Maße: no label floats through the roof or into the film capture', async (
   expect(await shown(page)).toBe(0);
 });
 
-// per room (PLAN_ROOMS index, EG 0-12, OG 13-22): how many of its two labels are shown
+// per room (PLAN_ROOMS index, EG 0-11, OG 12-21): how many of its two labels are shown
 const perRoom = (page) => page.evaluate(() => {
   const n = {};
   for (const e of document.querySelectorAll('.fl-dim:not([hidden])')) n[e.dataset.room] = (n[e.dataset.room] ?? 0) + 1;
