@@ -800,6 +800,7 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the only open issues, written the morning after the meeting; precedent for a re-freeze: `4d0e1cc`, `6382fa2` (decision run-2026-12-01-1752-11). The cache of `versionen.py build` is keyed by the archive's hash, so no stale glb.
 - **Alternatives:** a new version 2026-12-03 (the user named the existing one); re-freeze on `main` (needs a merge, not allowed in `/work`).
 - **Consequences:** the snapshot must be rebuilt again if a review or the answer to a question changes one of the three rooms. Merge order: #134 → #135 → #136 → the re-freeze.
+  Done at 10:25 on `version/2026-12-02-nach-treffen-mit-alex` (from `542d2b2`, the tip of #136): `tests/test_versionen.py` and `e2e/versions.spec.js` green, `?v=2026-12-02` shows the new Master-Bad (`tmp/web/version_1202_elternbad.png`).
 
 ## 08:40 — #134: along the north wall from the east WC, bidet, shower 1, shower 2; double basin on the south wall west of the window; a glazed sliding leaf parking north on the east wall {#run-2026-12-03-0816-2}
 
