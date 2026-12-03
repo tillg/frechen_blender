@@ -85,6 +85,7 @@ Choices made while nobody was there to ask are logged here
   - [11:55 — #148: layers added beside the stages (stage = preset, layer switches override); Haus / Einbauten / Möbel / Wasser; drains as points, not geometry](#run-2026-12-03-0816-7)
   - [12:50 — #148: `stages.spec.js` "Skizze is hidden-line" measures the rendering with the page's controls hidden](#run-2026-12-03-0816-8)
   - [13:55 — #156: the Tafel on the south wall between the Werkstattofen and the Büro door; its two Wandlampen flank it; LOW bugs after the owner's new issue](#run-2026-12-03-0816-9)
+  - [16:10 — Retro, second half: CLAUDE.md's plan-PNG path; the quick check's 60 s; false positives of the bug hunts](#run-2026-12-03-0816-10)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -897,3 +898,13 @@ Choices made while nobody was there to ask are logged here
 - **Why:** "gegenüber vom Schreibtisch" is the wall the person at the desk has across the room; the north wall has only 2.17 m free. Lamps beside a board light it; removing them would darken the room's south side. LOW bugs are cosmetic; the owner's issue is a request.
 - **Alternatives:** the west wall (2.5 m free, but not opposite the desk); remove the two lamps; a narrower board between the lamps (1.0 m).
 - **Consequences:** branch `issue/156-tafel` stacked on #151; PR says `Refs #156` until the lamp question is answered.
+
+## 16:10 — Retro, second half: CLAUDE.md's plan-PNG path; the quick check's 60 s; false positives of the bug hunts {#run-2026-12-03-0816-10}
+
+- **Status:** open
+- **Context:** since the first retro (decision 6): (1) CLAUDE.md named `input/grundriss_eg/og.png`; the files are in `input/2026-11-03 input/` (a hunter had to search). (2) `check.sh quick` took 71–77 s every time, over the 60 s that CLAUDE.md sets. (3) Hunters reported four false positives by comparing the wrong object or a convention: the desk's "42" (casing vs pane), the Regal's "Luft" (lever vs leaf), the Traufe level (wall/roof intersection is the convention), the Kitchen window (a hole by design). (4) A worker ran `git stash; git stash apply` by mistake (no loss).
+- **Question:** which mechanical fixes?
+- **Decision:** (1) the path in CLAUDE.md fixed. (2) not fixed: reported in the run report (a test-speed change is the user's call). (3) and (4) no file change: hunt briefs now ask for a check against the object that carries the material/label, and worker briefs keep "no stash" — brief rules, not project files.
+- **Why:** the most mechanical fix per item; (2)–(4) have no small project-level fix.
+- **Alternatives:** raise the 60 s target in CLAUDE.md (hides the drift); a stash-blocking hook (a plugin-level change).
+- **Consequences:** committed on the stack's tip (`issue/168-desk-mass`); no `code/` change.
