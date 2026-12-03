@@ -195,7 +195,7 @@ test('Bibliothek - Ecke hinten rechts puts the camera at its spot, looking at it
   await open(page);
   await choose(page, 'Standpunkt', 'Bibliothek - Ecke hinten rechts');
   expect(distTo(await camAt(page), [13.7, 12.05, 1.6])).toBeLessThan(0.01);
-  const c = await page.evaluate(() => window.__fl.project(9.2, 9.4, 1.0));       // the target sits mid-screen
+  const c = await page.evaluate(() => window.__fl.project(9.75, 9.72, 1.0));     // the target sits mid-screen (#151: off the wall stub)
   const vp = page.viewportSize();
   expect(Math.abs(c.x - vp.width / 2)).toBeLessThan(2);
   expect(Math.abs(c.y - vp.height / 2)).toBeLessThan(2);

@@ -140,16 +140,16 @@ SPOTS = [
     ("Stube", "Erdgeschoss", ("haus", "eg"), (12.6, 0.75, EYE), (10.0, 5.0, 1.0), SEE),
     ("Küche", "Erdgeschoss", ("haus", "eg"), (5.35, 2.5, EYE), (2.8, 2.0, 0.9), SEE),   # into the U (#66)
     ("Speis", "Erdgeschoss", ("haus", "eg"), (6.4, 4.8, EYE), (2.8, 4.8, 1.2), SEE),     # through its door (#66)
-    ("Bibliothek - Ecke hinten rechts", "Erdgeschoss", ("haus", "eg"), (13.7, 12.05, EYE), (9.2, 9.4, 1.0), SEE),  # behind the desk
+    ("Bibliothek - Ecke hinten rechts", "Erdgeschoss", ("haus", "eg"), (13.7, 12.05, EYE), (9.75, 9.72, 1.0), SEE),  # behind the desk; the target in the room, not in the wall stub (#151)
     ("Bibliothek - Klavierspieler", "Erdgeschoss", ("haus", "eg"), (8.12, 11.94, 1.25), (9.12, 10.21, 0.32), SEE),  # on the piano bench, over the keys
     ("Oma & Opa", "Erdgeschoss", ("haus", "eg"), (5.7, 9.45, EYE), (2.8, 11.9, 1.0), SEE),
-    ("Nadine & Till", "1. Stock", ("haus", "og"), (13.95, 0.9, OG), (9.12, 3.44, Z_OG + 1.0), SEE),
+    ("Nadine & Till", "1. Stock", ("haus", "og"), (13.95, 0.9, OG), (9.17, 3.41, Z_OG + 1.0), SEE),   # the target off the wall (#151)
     ("Waschküche", "1. Stock", ("haus", "og"), (7.6, 3.35, OG), (5.9, 4.9, Z_OG + 1.0), SEE),    # across the room to the cupboard and the tower behind the door (#136)
     ("Saschi", "1. Stock", ("haus", "og"), (3.7, 5.2, OG), (5.0, 0.8, Z_OG + 1.0), SEE),
     ("Bichlach", "1. Stock", ("haus", "og"), (9.6, 12.1, OG), (13.8, 9.4, Z_OG + 1.0), SEE),
     ("Jugend", "1. Stock", ("haus", "og"), (7.6, 12.2, OG), (7.6, 9.0, Z_OG + 1.0), SEE),
     ("Yoga", "1. Stock", ("haus", "og"), (5.6, 9.4, OG), (1.5, 11.8, Z_OG + 1.0), SEE),
-    ("Bad Nadine & Till", "1. Stock", ("haus", "og"), (8.7, 1.115, OG), (6.6, 2.62, Z_OG + 1.0), SEE),   # in the door, at toilet, bidet and the two showers (#134)
+    ("Bad Nadine & Till", "1. Stock", ("haus", "og"), (8.7, 1.115, OG), (6.6, 2.5, Z_OG + 1.0), SEE),   # the target off the wall face (#151); in the door, at toilet, bidet and the two showers (#134)
     ("Flur oben - Bauernschrank", "1. Stock", ("haus", "og"), (6.4, 8.15, OG), (6.01, 6.6, Z_OG + 1.1), SEE),
     ("Gästebad", "1. Stock", ("haus", "og"), (2.2, 8.0, OG), (0.31, 7.3, Z_OG + 1.0), SEE),   # just inside the door: tub ahead, shower and WC left, basin right
 ]

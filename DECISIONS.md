@@ -831,6 +831,7 @@ Choices made while nobody was there to ask are logged here
   #136: `test_waschkueche_dryer_on_the_washer_and_table_along_the_back_wall` (west and north wall instead of the east wall; the table-gap and door-clearance checks moved into the new tower test), `test_waschkueche_basin` (the distances to the tower gone, no machine on the east wall), `test_waschkueche_open_cupboard_with_laundry_baskets_on_the_west_wall` (half length, 6 baskets), `test_tour` `test_waschkueche_spot_sees_past_the_washer_tower` → `…_sees_the_cupboard_and_the_tower`.
   #147: `test_submodel_pages_build_the_wandlampen_of_their_room` — the Gäste-WC page's rect takes the back hall too, 2 → 3 lamps.
   #152: `test_bad_submodel` and `test_gltf.py::test_bad_export` — the expected object set gains `Bad_Schwelle` (the floor strip in the east opening); `test_bad_submodel`'s "no part outside the room" excludes `Bad_Schwelle` like the walls (it lies in the wall's opening). The Regal's exterior french door got no strip: `test_submodel_pages_lay_their_own_floor` keeps the floor inside the room's north face.
+  #151: `web/e2e/nav.spec.js` "Bibliothek - Ecke hinten rechts …" — the target it projects to mid-screen follows the spot's moved target (9.2, 9.4 → 9.75, 9.72).
 
 ## 08:40 — #135: the five points of the text built; the sketch's "Schieb" mark on the opening to the bedroom asked, not built {#run-2026-12-03-0816-3}
 
