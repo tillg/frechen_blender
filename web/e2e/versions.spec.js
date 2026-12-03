@@ -65,3 +65,17 @@ test('a sub-model page has no Version drop-down', async ({ page }) => {
   await page.waitForFunction(() => window.__ofen?.ready === true, null, { timeout: 60_000 });
   await expect(page.getByRole('button', { name: 'Version', exact: true })).toHaveCount(0);
 });
+
+// #158: the Version button lies inside the title box, at every listed version, desktop and phone
+for (const size of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+  for (const v of LIST) {
+    test(`version ${v.id}: the Version button fits the title box at ${size.width}x${size.height}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await open(page, `/?m=haus&v=${v.id}`);
+      const btn = await page.getByRole('button', { name: 'Version', exact: true }).boundingBox();
+      const box = await page.locator('.fl-title').boundingBox();
+      expect(btn.x).toBeGreaterThanOrEqual(box.x);
+      expect(btn.x + btn.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+    });
+  }
+}
