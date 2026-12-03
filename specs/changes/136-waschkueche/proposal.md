@@ -10,7 +10,7 @@ edited: 2026-12-03
 
 ## What
 
-After the issue's sketch (#136, `tmp/issues/136.png`):
+After the issue's sketch (#136, the sketch in the issue):
 
 - The basket cupboard on the west wall is half as long and stays near the table (y 3.612 .. 4.781).
 - The washer + dryer tower moves from the east wall to the NW corner behind the room door (west wall, front east).

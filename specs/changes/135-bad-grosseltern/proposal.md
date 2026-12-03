@@ -10,7 +10,7 @@ edited: 2026-12-03
 
 ## What
 
-The EG Bad Großeltern (code/bad.py) is rebuilt after the issue's sketch (issue #135, `tmp/issues/135.png`):
+The EG Bad Großeltern (code/bad.py) is rebuilt after the issue's sketch (issue #135, the sketch in the issue):
 
 - The 12 cm wall between WC / shower and the room is gone; the room is one.
 - The west window is 25 % narrower from its south end (111.4 wide, north edge kept).
