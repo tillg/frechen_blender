@@ -1714,7 +1714,7 @@ def test_wandlampen_eg_placements():
             ((11.72, 8.576), L, s), ((6.334, 8.576), L, s), ((3.4965, 8.576), L, s),   # 15-17 Flur, north
             ((3.7813, 6.349), 2.2, n), ((4.9057, 6.349), 2.2, n),         # 18, 19 Flur, south: over the Garderobe (#61)
             ((8.285, 6.349), L, n),                                       # 20
-            ((10.5497, 8.876), L, n), ((11.7483, 8.876), L, n), ((8.7015, 8.876), L, n),   # 21-23 Bibliothek
+            ((9.7479, 8.876), L, n), ((12.7835, 8.876), L, n), ((8.7015, 8.876), L, n),   # 21-23 Bibliothek (21, 22 flank the Tafel, #156)
             ((6.174, 9.89), L, e), ((6.174, 10.904), L, e), ((8.4515, 12.473), L, s),       # 24-26
             ((2.657, 9.366), L, e), ((3.2615, 12.473), L, s),             # 27, 28 Oma & Opa
             ((0.31, 10.2531), S, e), ((0.31, 10.5031), S, e),             # Bad (#135): over the mirror on the west wall,
@@ -1741,6 +1741,40 @@ def test_wandlampen_eg_placements():
     near = lambda pts, xs: all(any(math.dist(p[:2], (x + 0.5 * f[0], y + 0.5 * f[1])) < 0.002 for p in pts) for (x, y), _, f in xs)
     assert near(BP.wall_lights, both)
     assert "Wandlampen" in house_core.PLAN["skip_words"]
+
+
+def test_tafel_on_the_buero_south_wall_opposite_the_desk():
+    """Issue #156: a blackboard 2.50 x 1.50 (frame included) on the Bibliothek's south wall, facing north, 10 cm
+    clear of the Werkstattofen, clear of the Bürotür's casing; the pane is an object of its own whose material
+    carries the chalk image and the pane's size, mapped from its pivot (lower corner of the east edge, turned 180).
+    The Wandlampen 21, 22 flank it, 3 cm clear (shade 16 across); the lamp count stays."""
+    wall = 8.876
+    fv = BP.geo[("EG", "EG_Tafelrahmen")]["v"]
+    x0, x1 = min(p[0] for p in fv), max(p[0] for p in fv)
+    z0, z1 = min(p[2] for p in fv if p[2] > 0.5), max(p[2] for p in fv)
+    assert abs((x1 - x0) - 2.50) < 0.02 and abs((z1 - z0) - 1.50) < 0.02 and z1 <= 2.40 - 0.05 + 1e-9
+    assert all(p[1] > wall + 0.005 for p in fv)                                   # off the wall, in the room
+    stove = [p for p in BP.geo[("EG", "EG_Werkstattofen")]["v"] if p[2] > 0.5]
+    assert x0 >= max(p[0] for p in stove) + 0.10 - 1e-6
+    casing = min(p[0] for p in BP.geo[("EG", "EG_Innentueren")]["v"] if 12.5 < p[0] < 13.0 and wall < p[1] < wall + 0.06)
+    assert x1 <= casing - 0.20
+    pv = BP.geo[("EG", "EG_Tafel")]["v"]
+    assert all(wall < p[1] < wall + 0.03 for p in pv) and max(p[1] for p in pv) - min(p[1] for p in pv) <= 0.01
+    (m,) = set(BP.geo[("EG", "EG_Tafel")]["m"])
+    d = BP.mat_def[m]
+    w, h = d["size"]
+    assert d["image"] == "textures/tafel.jpg" and (CODE.parent / "web" / "public" / d["image"]).exists()
+    assert abs(w - 2.45) < 0.03 and abs(h - 1.45) < 0.03 and d["rgba"][0] < 0.2 and not d.get("emit")
+    loc = [house_core.local(p, BP.pivot["EG_Tafel"], BP.turn["EG_Tafel"]) for p in pv]
+    assert abs(min(p[0] for p in loc)) < 1e-9 and abs(max(p[0] for p in loc) - w) < 1e-9
+    assert abs(min(p[2] for p in loc)) < 1e-9 and abs(max(p[2] for p in loc) - h) < 1e-9
+    assert BP.layers["EG_Tafel"] == "einbauten" and BP.layers["EG_Tafelrahmen"] == "einbauten"
+    assert "EG_Tafel" not in BP.furniture and "EG_Tafelrahmen" not in BP.furniture
+    lamps = sorted(x for (x, y), z, f in _rosettes(BP, ("EG", "EG_Wandlampen")) if abs(y - wall) < 1e-3 and f == (0, 1))
+    assert len(lamps) == 3                                                         # 21, 22, 23: the count stays
+    left, right = [x for x in lamps if x < x0], [x for x in lamps if x > x1]
+    assert len(left) == 2 and len(right) == 1                                      # 23 and 21 | 22
+    assert max(left) + 0.08 <= x0 - 0.03 and right[0] - 0.08 >= x1 + 0.03 and right[0] + 0.08 <= casing - 0.03
 
 
 def test_eg_lamps_clear():

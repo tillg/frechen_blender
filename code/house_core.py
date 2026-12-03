@@ -124,6 +124,10 @@ MAT_DEF = {
     # image: screenshot under web/public/ (2560 x 1440, made once from input/2026-11-06 input/ with
     # sips: downscaled, padded to 16:9); size: the pane's w, h in metres. The pane is its own object
     # with the pivot at its lower-left corner; object-space x/w, z/h map to the image
+    "Tafel":              dict(rgba=(0.12, 0.14, 0.13, 1), image="textures/tafel.jpg", size=(2.45, 1.45), rough=0.9),   # #156: slate + chalk
+    "Kreide":             dict(rgba=(0.92, 0.92, 0.88, 1), rough=0.95),
+    "Tafel":              dict(rgba=(0.12, 0.14, 0.13, 1), image="textures/tafel.jpg", size=(2.45, 1.45), rough=0.9),   # #156: slate + chalk
+    "Kreide":             dict(rgba=(0.92, 0.92, 0.88, 1), rough=0.95),
     "Bildschirm_A12":     dict(rgba=(0.55, 0.60, 0.66, 1), image="textures/screen_a12.jpg", size=(0.697, 0.392), emit=0.8, rough=0.2),
     "Bildschirm_Pilcrow": dict(rgba=(0.70, 0.72, 0.70, 1), image="textures/screen_pilcrow.jpg", size=(0.697, 0.392), emit=0.8, rough=0.2),
 }
@@ -750,6 +754,7 @@ def build_eg():
     restream(st, ofen.OLD_DRAWS)                            # #61: the corner stove's draws
     ofen.werkstattofen("EG", 9.351 + 0.10 + 0.21 * 2 ** 0.5, 8.876 + 0.10 + 0.21 * 2 ** 0.5, 0.0, -45)   # Bibliothek:
     # corner of the Flur wall and the wall stub, turned 45° to face the room (request 2026-11-08)
+    tafel("EG")                                             # the blackboard opposite the desk (#156)
     ofen.werkstattofen("EG", 2.657 + 0.10 + 0.21 * 2 ** 0.5, 12.473 - 0.10 - 0.21 * 2 ** 0.5, 0.0, -135,
                        "Werkstattofen_Grosseltern", random.Random(17))   # Oma & Opa: the same stove in
     # the corner of the north wall and the stub north of the Bad opening, facing the room (issue #4)
@@ -786,6 +791,28 @@ def build_eg():
 
 
 # ---------------------------------------------------------------- sanitary (positions from the plans)
+def tafel(c):
+    """The blackboard on the Bibliothek's south wall, facing north (#156): a spruce frame 2.5 cm deep, 3 cm wide, 1 cm
+    off the wall, round a 9 mm slate pane with chalk writing (own object <c>_Tafel, PIVOT at the lower corner of its east
+    edge and turned 180 deg, so the image reads left to right from the room), a chalk tray with three chalks along the
+    bottom. Own random.Random(156): no global draw."""
+    rng, o, p = random.Random(156), c + "_Tafelrahmen", c + "_Tafel"
+    (x0, x1), (z0, z1), f, w = TAFEL_X, TAFEL_Z, TAFEL_FRAME, 8.876
+    ya, yb, r = w + 0.010, w + 0.035, rng.random()
+    box(c, o, "FichteZ", x0, x0 + f, ya, yb, z0, z1, r)                      # stiles
+    box(c, o, "FichteZ", x1 - f, x1, ya, yb, z0, z1, r)
+    box(c, o, "FichteX", x0 + f, x1 - f, ya, yb, z0, z0 + f, r)              # rails
+    box(c, o, "FichteX", x0 + f, x1 - f, ya, yb, z1 - f, z1, r)
+    box(c, o, "FichteX", x0 + 0.02, x1 - 0.02, ya, w + 0.080, z0 - 0.005, z0 + 0.015, rng.random())   # tray
+    box(c, o, "FichteX", x0 + 0.02, x1 - 0.02, w + 0.074, w + 0.080, z0 + 0.015, z0 + 0.030, rng.random())  # its lip
+    for xa, ln in ((x0 + 0.40, 0.07), (x0 + 0.52, 0.05), (x1 - 0.60, 0.08)):                       # chalks
+        box(c, o, "Kreide", xa, xa + ln, w + 0.040, w + 0.050, z0 + 0.015, z0 + 0.025, rng.random())
+    e = 0.005                                                                # the pane reaches 5 mm under the frame
+    px0, px1, pz0, pz1 = x0 + f - e, x1 - f + e, z0 + f - e, z1 - f + e
+    box(c, p, "Tafel", px0, px1, w + 0.015, w + 0.024, pz0, pz1, rng.random())
+    PIVOT[p], TURN[p] = (px1, w + 0.015, pz0), 180.0
+
+
 def restream(state, n):
     """Set the global random stream to `state`, then draw n: the count a rebuilt builder's former parts drew (#61), so
     every later part keeps its rnd."""
@@ -1926,6 +1953,13 @@ def _third(a, b, k):
     return a + (b - a) * k / 3
 
 
+# The Tafel (#156) on the Bibliothek's south wall, opposite the desk: outer 2.50 x 1.50, 10 cm east of the Werkstattofen's
+# top plate (x 10.045), 26.7 cm west of the Bürotür's casing (x 12.917); the Wandlampen 21, 22 flank it
+TAFEL_X = (10.15, 12.65)
+TAFEL_Z = (0.80, 2.30)
+TAFEL_FRAME = 0.03
+TAFEL_LAMPEN = (9.351 + 0.10 + 0.21 * 2 ** 0.5, (TAFEL_X[1] + regal.TUER[0] - 0.10) / 2)   # stove's axis, mid-gap to the casing
+
 WANDLAMPEN_EG = [
     (_mid(13.324, 13.825), 6.349, 0, 1, WANDLAMPE_H),        # 1 Windfang: open Windfang leaf .. front door's leaf (film)
     (_mid(14.145, 14.575), 8.576, 0, -1, WANDLAMPE_H),       # 2 Windfang: Bürotür's architrave .. NE corner
@@ -1954,8 +1988,8 @@ WANDLAMPEN_EG = [
     (_third(2.657, 6.03, 1), 6.349, 0, 1, garderobe.LAMPE_H),  # 18, 19 Flur: back Windfang's wall .. Küche door,
     (_third(2.657, 6.03, 2), 6.349, 0, 1, garderobe.LAMPE_H),  # over the Garderobe's hat shelf (#61)
     (_mid(7.03, 9.54), 6.349, 0, 1, WANDLAMPE_H),            # 20 Flur: Küche door .. the Ofen's back door
-    (_third(9.351, 12.947, 1), 8.876, 0, 1, WANDLAMPE_H),      # 21, 22 Bibliothek: stub behind the Werkstattofen .. Bürotür
-    (_third(9.351, 12.947, 2), 8.876, 0, 1, WANDLAMPE_H),
+    (TAFEL_LAMPEN[0], 8.876, 0, 1, WANDLAMPE_H),             # 21, 22 Bibliothek (#156): flanking the Tafel, 21 over the
+    (TAFEL_LAMPEN[1], 8.876, 0, 1, WANDLAMPE_H),             # Werkstattofen (1.05 high, no flue), 22 between Tafel and the Bürotür's casing
     (_mid(8.352, 9.051), 8.876, 0, 1, WANDLAMPE_H),          # 23 Bibliothek: left of the door to the Flur
     (6.174, _third(8.876, 11.918, 1), 1, 0, WANDLAMPE_H),      # 24, 25 Bibliothek: west wall .. the vitrine
     (6.174, _third(8.876, 11.918, 2), 1, 0, WANDLAMPE_H),
@@ -2961,7 +2995,7 @@ def layer_of(name, collection):
     if collection == "Umgebung":
         return None
     if name.endswith(("_Sanitaer", "_Kueche", "_Herd", "_Speis", "_Wandlampen")) or "Ofen" in name \
-            or "Werkstattofen" in name or name == "EG_Garderobe":
+            or "Werkstattofen" in name or name == "EG_Garderobe" or name.startswith("EG_Tafel"):
         return "einbauten"
     return "haus"
 
