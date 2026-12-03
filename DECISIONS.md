@@ -81,6 +81,7 @@ Choices made while nobody was there to ask are logged here
   - [08:40 — #135: the five points of the text built; the sketch's "Schieb" mark on the opening to the bedroom asked, not built](#run-2026-12-03-0816-3)
   - [08:40 — #136: the basket cupboard's length halved (south half kept), the washer tower into the freed NW corner behind the open door](#run-2026-12-03-0816-4)
   - [09:40 — #134: the #33 layout's test assertions rewritten to the new layout](#run-2026-12-03-0816-5)
+  - [10:50 — Retro: e2e dimension labels checked in the quick check; the eye-height Show recipe in CLAUDE.md](#run-2026-12-03-0816-6)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -847,3 +848,13 @@ Choices made while nobody was there to ask are logged here
 - **Alternatives:** the tower against the north wall right behind the leaf, front south.
 - **Consequences:** the east wall south of the sink is free.
   As built: the cupboard y 3.612 .. 4.781, two baskets 52 wide per shelf; the tower x 5.592 .. 6.21, y 5.44 .. 6.058 (`machine(face=1)`: door and panel east), 0.9 m from the open leaf, 0.66 m north of the cupboard; no lamp moved; the Standpunkt "Waschküche" retargeted to frame cupboard and tower; route and tour golden unchanged.
+
+## 10:50 — Retro: e2e dimension labels checked in the quick check; the eye-height Show recipe in CLAUDE.md {#run-2026-12-03-0816-6}
+
+- **Status:** open
+- **Context:** retro of this run. (1) #134's worker updated the dimension tests in `tests/` but not the labels in `web/e2e/elternbad.spec.js` and `web/e2e-preview/preview.spec.js`; only the full check (12 min) caught it. (2) Eye-height house shots took several tries (the URL's z, `cut`, `fov`); #134's PR pictures of the sub-model came out as wireframe. (3) A worker edited `specs/system/` (digested at archive); reverted, and later briefs say so.
+- **Question:** which mechanical fixes?
+- **Decision:** (1) `tests/test_e2e_dim_labels.py` (pure Python, quick check): every `.dim` label an e2e spec expects visible must be part of a sub-model's dimension text; checked that it fails on a stale label. (2) one line in `CLAUDE.md` › Show with the eye-height URL and `&look=full`. (3) no file change (a brief rule).
+- **Why:** the most mechanical fix per item: a test before a doc line.
+- **Alternatives:** run the sub-model e2e specs in the quick check (slower, needs the server).
+- **Consequences:** committed on the stack's tip (`version/2026-12-02-nach-treffen-mit-alex`, PR #141); no `code/` or `plans/` change, so the frozen snapshot is unaffected.
