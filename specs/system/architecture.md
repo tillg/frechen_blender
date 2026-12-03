@@ -1,7 +1,7 @@
 ---
 title: "Architecture: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-02
+edited: 2026-12-03
 ---
 
 # Architecture: Frechenlehen house model
@@ -126,19 +126,28 @@ flowchart LR
   `_Boden`, laid with `tiles(…, rng)`); the house leaves the room (`BAD_EG`) out of the EG's
   `floor_cover()`. The outer walls and the shortened bedroom wall (ending at `BAD_AT[1] + NICHE`) stay in `build_eg()`.
 - **Küche.** `code/kueche.py` the same way: `kueche_neu(c, x0, y0)` builds the U in the Essen's SW corner after
-  `input/2026-11-30 input/kueche_optionen.svg` (hand sketch `kueche_skizze.png`) and `input/2026-12-01 input/kueche_u_v2.svg` (generators beside them) straight into
+  `input/2026-12-02 input/kueche_v3.svg` (earlier `kueche_u_v2.svg`, `kueche_optionen.svg`; generators beside them) straight into
   collection `c` with the room's inner SW corner (Heizraum wall × terrace wall) at (x0, y0) (`EG` at `KUECHE_AT`
   (2.772, 0.415), or `Kueche` at the origin, so the sub-model lies at x, y ≥ 0): fronts 60 from the walls (`XF`, `YF`, `YN`),
-  granite 62; the Westzeile to the Speis's drywall (`YB`: drawers, the cooktop `KOCHFELD` with its Muldenlüfter, a downdraft vent
-  between the burners, in `_Kueche`; no hood; a built-under oven to `WEST_END`, a filler, the blind corner), the Südzeile to `SUED_END` (blind corner,
-  dishwasher, the sink centred under the south window `FENSTER`, drawers) and the Nordzeile along the drywall to `SUED_END` (three 60 placeholder doors); no wall cabinets. Positions are written in
-  house coordinates and shifted; own `random.Random(14)`. The old kitchen in the NE is gone with the Wamsler
-  (`ofen.wamsler` removed, no fire in `FIRES` for it); `house_core` keeps its Besenschrank (`besenschrank()`, `BESEN`,
-  furniture in `EG_Moebel`) and the Abzug (`ABZUG`, `EG_Waende`). The room's walls, the kitchen door and the Speis stay
+  granite 62; the Westzeile to the Speis's drywall (`YB`: drawers, the cooktop 90 `KOCHFELD` on its unit `WK` in the
+  run's middle with its Muldenlüfter, a downdraft vent between the burners, in `_Kueche`; no hood; drawers, the blind
+  corner), the Südzeile to `SUED_END` (blind corner, drawers, the sink centred under the south window `FENSTER`, the
+  dishwasher east of it) and the Nordzeile along the drywall (one base unit, the tall cabinet `XS` with the oven at
+  `Z_OVEN`, the fridge `XK` to `Z_FRIDGE` with a cabinet over it; both to `ZH` 2.385, under `room_parts`' ceiling
+  test, so they divide no room); no wall cabinets. Positions are written in house coordinates and shifted; own
+  `random.Random(14)`. `wamsler(c, xm, yw, xk, zc, rng)` builds the wood range (object `<c>_Herd`, not furniture,
+  its fire in `FIRES`) facing south against a wall at y = yw, its flue east into the Kaminschacht at x = xk;
+  `build_eg()` calls it at `WAMSLER_X` on the Flur wall with `random.Random(131)` (house only). `house_core` keeps the
+  old kitchen's Besenschrank (`besenschrank()`, `BESEN`, furniture in `EG_Moebel`) and the Abzug (`ABZUG`, `EG_Waende`). The room's walls, the kitchen door and the Speis stay
   in `house_core`: `speis()` (own `random.Random(9)`: the shelves `SPEIS_REGALE` A along the Flur wall and B on the
   drywall, both along x from the Heizraum wall to the Küche wall, the aisle 92 between them, stocked by `vorrat()`), `speis_essen()` (own `random.Random(25)`: the closed drywall
   `TROCKENWAND` as the Speis's south wall, one plastered box in `EG_Waende`) and the Speistür `SPEISTUER` (90, y 4.349 .. 5.249, over the aisle): a door entry of the Speis/Küche wall's
-  `interior()`, hinged south, open flat into the old Küche. The dining table and its chairs stand on the U's axis (`kueche.YF`, `kueche.YN`), 20 cm east of where the L left them.
+  `interior()`, hinged south, open flat into the old Küche. The dining table and its chairs stand 20 cm south of the
+  U's axis (`kueche.YF`, `kueche.YN`); `table(…, ax="y", name=…)` and `chair(…, name)` build its variant north-south
+  (`ESSTISCH_GROSS`, objects `EG_Tisch_Gross`, `EG_Stuehle_Gross`, furniture) between `random.getstate()` and
+  `restream(st, 0)`, so it draws nothing. `SWAP` (object → (group, alternative?)) → `Blueprint.swap` → glTF node
+  extras `swap`/`swap_alt`; the viewer shows one side (`web/src/swap.js`). The Essen's Bauernschrank
+  (`BAUERNSCHRANK_EG`) stands on the Stube wall, its one global draw burnt the same way.
 - **Duschbad (sub-model Gäste-WC).** `code/gaeste_wc.py` the same way: `gaeste_wc_neu(c, x0, y0, walls=False)` builds the
   Duschbad by the back hall (one room, the north wall at `YN`/`YF`) into collection `c` with the room's inner SW
   corner at (x0, y0) (`EG` at `WC_AT`, or `GaesteWC` at the origin), after
@@ -314,7 +323,13 @@ radians about y), `lift` (`LIFT`: object → metres straight up to its other sta
 lift moves; glTF `extras.crank` = [glTF axis, radians]), `fold` (`FOLD`: object → (hinge, axis,
 degrees) about its own hinge in its turning frame meanwhile; glTF `extras.fold` = [hinge relative to
 the pivot, glTF axis, radians]). `panel_door(…, leaf=)` puts a single leaf opened at 90° into its own object,
-hinged at the lining's corner, with the `SWING` that closes it.
+hinged at the lining's corner, with the `SWING` that closes it. `swap` (`SWAP`, house only: object → (group,
+alternative?); glTF node `extras.swap`, `extras.swap_alt`) names objects of which the viewer shows one side.
+`room_dims` (house only) is `room_dims(GEO, PARTS, FURNITURE)`: per `PLAN_ROOMS` room an E-W and an N-S line
+(storey, p0, p1, cm text), wall face to wall face through its label point, measured with rays on the section of
+`room_parts()` (the plan sheets' walls and ceiling-high parts) at `ROOM_CUT`, openings closed as the plan's room
+regions close them; then one line along x per `ROOM_DIMS_EXTRA` entry (room, storey, x, y); `room_dims_rooms()`
+gives each line's room (glTF `extras.room_dims_room`). A room whose anchor sees no wall raises `ValueError`.
 
 ### `build_house.py` — Blender backend (dormant)
 
@@ -479,6 +494,16 @@ sequenceDiagram
   emit, image (`texture()` over `positionLocal` / `size`, loaded in the background; a missing
   file is logged). The colour is `mix(paper, clay, …)` → `mix(clay, detail, uDetail)`. In Skizze the
   surfaces are paper and write depth, so the ink lines are hidden-line.
+- **`roomdims.js`** + **`dimlines.js`** + **`occlusion.js`** (Maße). The `dim` entry of `main.js`' `features`
+  table (`viewstate.js` `FLAGS`, default off): per `scene.extras.room_dims` line a line group drawn twice (solid,
+  depth-tested; faint, without depth test) and a label (`data-room` from `room_dims_room`, else `i >> 1`); a label
+  takes the first visible point of 10 … 90 % along its line (preferred 30 % E-W / 70 % N-S, raised by `RAISED_BY`
+  2.2 m when none on the floor), tested against triangles baked from the core's `room_dims_occluders`
+  (`occlusion.js`; a swinging door by the Raycaster); placed only when camera, stage, cutaway, switch, window or a
+  door changed. Labels yield to the Vorlagen links, the toolbar, the title box and the Rundgang bar.
+- **`swap.js`** (#131). `swapGroups(objects)`: per `extras.swap` group which side shows (`shown(o)` feeds
+  `applyVisibility`); `main.js` swaps a group on a click (press and release within 6 px and 500 ms) whose first
+  visible ray hit belongs to it.
 - **`markers.js`** (Vorlagen). One `<a target="_blank">` per anchored Bereich of
   `scene.extras.vorlagen`, placed by a CSS transform at its projected anchor; `update(camera, state)`
   runs right before each `renderer.render` (so after every view change, resize, cutaway or stage
@@ -745,6 +770,10 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 | Vorlagen **markers as DOM links** over the canvas, hidden by a ray against the wall objects | Sprites in the scene | Real links (href, new tab, cursor, testable in the production build), no click-vs-orbit handling; furniture does not hide a marker. |
 | **Every raster image of `input/` assigned**, copies ≤ 1600 px committed | An exclusion list; originals; Pillow at build | "Alle Fotos" without a list to maintain; the originals sum to ~150 MB; CI has no `sips`. |
 | **A3, 1:100**, one view per sheet, mm `viewBox`; **model-state hash**, no date | The architect's 1:128 sheet; a date or git SHA | True scale at 100 %; a date breaks determinism, the SHA is unknown before the commit. |
+| **Room dimensions measured with rays on the plan's room section** (`room_parts`, `ROOM_CUT`), 3 cm over the floor | Bounding boxes of wall Parts; floor + 1 cm | Non-box walls and L-shaped rooms; one wall definition shared with the plan sheets; the floor coverings end at 1.8 cm. |
+| Maße labels: **baked-triangle occlusion** (`occlusion.js`), placed only on change; the switch **global**, read at page load | three.js `Raycaster` per frame; per-entry state like the light | 0.7 … 2 ms instead of 80 … 600 ms per placement; changing the Modell entry never flips it. |
+| **Tall kitchen cabinets end 1.5 cm under the ceiling** (`kueche.ZH` 2.385) | To the ceiling face | A Part reaching `CEIL − 0.01` divides rooms in `room_parts`; the Küche's room and its dimensions would split. |
+| **Swap groups** (`SWAP`) for a variant shown by a click, the alternative built with **no global draws** | A plan version per variant; a second house | One house, one film; every other Part keeps its `rnd`; the plans and the Rundgang see the base side. |
 
 ## Data
 
