@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { uniform } from 'three/tsl';
 import { cutLevel, loadBlueprint } from './blueprint.js';
 import { createFire } from './fire.js';
+import { createDrains, layerOf, layerShown } from './layers.js';
 import { buildGarden, indoors } from './garden.js';
 import { inkLines } from './ink.js';
 import { createPlanView, PLANS } from './plans.js';
@@ -15,7 +16,7 @@ import { liftingNodes, slidingNodes, swingingNodes } from './slides.js';
 import { swapGroups } from './swap.js';
 import { createTour, drawDue, LOOK } from './tour.js';
 import { createUI } from './ui.js';
-import { cleanView, FLAGS, flagQuery, flagValue, hasView, initialQuery, read, remove, safeStorage, storageKey, write } from './viewstate.js';
+import { cleanView, FLAGS, flagQuery, flagValue, hasView, initialQuery, LAYERS, layerQuery, layerValue, read, remove, safeStorage, storageKey, write } from './viewstate.js';
 import { dataBase, loadVersions, pick, versionHref } from './versions.js';
 import './offline.js';
 
@@ -106,6 +107,17 @@ const flagApi = Object.fromEntries(FLAGS.map(([k]) => [k, {
   set: (on) => { flags[k] = on; dirty = true; saveView(); },
 }]));
 
+// the layers (layers.js, viewstate.js LAYERS): Haus, Einbauten, Möbel (null: the stage decides), Wasser. They add to the stage:
+// untouched, every view is the stage's own. Einbauten and Wasser are unavailable in a plan version without them.
+const drains = createDrains(bp.extras.drains);
+scene.add(drains.group);
+const LAYER_DEFAULTS = Object.fromEntries(LAYERS.map(([k, , d]) => [k, d])), layers = { ...LAYER_DEFAULTS };
+const layersHave = { haus: true, moebel: true, einbauten: bp.objects.some((o) => o.userData.layer), wasser: drains.available };
+const layerApi = Object.fromEntries(LAYERS.map(([k]) => [k, {
+  get: () => (k === 'moebel' ? layers.moebel ?? stageAt(progress) === 'furnished' : layers[k]), enabled: () => layersHave[k],
+  set: (on) => { layers[k] = on; applyVisibility(); applyLineVisibility(); dirty = true; saveView(); },
+}]));
+
 let progress = 0, cut = 'all', sun = null;               // sun: null = follow the stage, else forced dusk 0/1
 // drawn on demand: a frame only when something changed (dirty), a fire in view flickers, or the tour runs
 let dirty = true;
@@ -123,6 +135,7 @@ function setProgress(p) {
   uInk.value = w.sketch + w.massing;
   ink.group.visible = uInk.value > 0.001;
   applyVisibility();
+  applyLineVisibility();
   dirty = true;
   saveView();
 }
@@ -132,9 +145,18 @@ const HIDE = { all: [], noroof: ['roof'], eg: ['roof', 'og'] };
 function applyVisibility() {
   const furnished = stageAt(progress) === 'furnished';
   for (const o of bp.objects) {
-    if (!o.userData.hidden) o.visible = !HIDE[cut].includes(cutLevel(o)) && (!o.userData.furniture || furnished) && swaps.shown(o);
+    if (!o.userData.hidden) o.visible = !HIDE[cut].includes(cutLevel(o)) && layerShown(layerOf(o.userData), layers, furnished) && swaps.shown(o);
   }
-  for (const g of fire.group.children) g.visible = !HIDE[cut].includes(cutLevel(g));   // the OG stove's fire goes with the OG
+  // the OG stove's fire goes with the OG; the fires are the stoves': Einbauten
+  for (const g of fire.group.children) g.visible = !HIDE[cut].includes(cutLevel(g)) && layers.einbauten;
+  drains.group.visible = layers.wasser && layersHave.wasser;
+  // only the top shown storey's: the dots are drawn over everything, so the EG's would show through the OG floor
+  for (const d of drains.group.children) d.visible = d.userData.level === (cut === 'eg' ? 'base' : 'og');
+}
+// the Skizze lines follow the cutaway and their layer
+function applyLineVisibility() {
+  if (layers.moebel) ink.addFurniture();                 // Möbel on by hand: it needs its outlines in Skizze
+  for (const l of ink.group.children) l.visible = !HIDE[cut].includes(l.userData.level) && layerShown(l.userData.layer, layers, false) && swaps.shown(l);
 }
 // a click (press and release within 6 px and 500 ms) on a shown object of a swap group swaps the group (#131)
 const clickRay = new THREE.Raycaster();
@@ -150,12 +172,13 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   if (!group) return;
   swaps.swap(group);
   applyVisibility();
+  applyLineVisibility();
   dirty = true;
 });
 function setCutaway(c) {
   cut = c;
   applyVisibility();
-  for (const l of ink.group.children) l.visible = !HIDE[c].includes(l.userData.level);
+  applyLineVisibility();
   dirty = true;
   saveView();
 }
@@ -185,7 +208,7 @@ function flushView() {
   clearTimeout(saveTimer);
   saveTimer = 0;
   const view = `?cam=${zup(camera.position)}&at=${zup(controls.target)}&p=${+progress.toFixed(3)}&cut=${cut}`
-    + (viewFov !== FOV ? `&fov=${viewFov}` : '') + (sun !== null ? `&sun=${sun}` : '') + flagQuery(flags);   // sun: Tag/Abend set by hand
+    + (viewFov !== FOV ? `&fov=${viewFov}` : '') + (sun !== null ? `&sun=${sun}` : '') + flagQuery(flags) + layerQuery(layers);   // sun: Tag/Abend set by hand
   // the entry's default (Reset) is kept as no saved view and a bare URL
   const std = standard(model), home = view === `?cam=${std.cam}&at=${std.at}&p=0&cut=${cutOf(model)}`;
   const extra = [plan && `plan=${plan}`, hires && 'hires=on', version && `v=${version.id}`].filter(Boolean);
@@ -226,6 +249,9 @@ function applyView(q) {                                             // camera an
   if (q.has('sun')) { sun = Number(q.get('sun')); lights.setDusk(sun); }   // after the stage, which resets it
 }
 applyView(query);
+for (const [k] of LAYERS) if (layersHave[k]) layers[k] = layerValue(query, k);                // likewise the layers; an unavailable one keeps its default
+applyVisibility();                                                  // the stage was set before the layers were read
+applyLineVisibility();
 for (const [k] of FLAGS) if (features[k].available) flags[k] = flagValue(query, k);           // the switches are global: read at the start only, not per entry (switchModel)
 controls.addEventListener('end', flushView);                        // pointer released: the URL follows at once, the debounce only for damping/wheel
 controls.addEventListener('change', () => {
@@ -289,9 +315,10 @@ const ui = createUI({
   setCutaway,
   onModel: switchModel,
   onSpot: (v) => (v.startsWith('route:') ? tour.enter(Number(v.slice(6))) : goSpot(v.slice(5))),
-  onReset: () => { setPlan(null); setProgress(0); ui.refresh(); goSpot(standard(model).name); },
+  onReset: () => { setPlan(null); Object.assign(layers, LAYER_DEFAULTS); setProgress(0); ui.refresh(); goSpot(standard(model).name); },
   isDusk,
   flags: flagApi,
+  layers: layerApi,
   toggleSun: () => { sun = isDusk() ? 0 : 1; lights.setDusk(sun); dirty = true; saveView(); },
   versions: VERSIONS,
   version,
@@ -396,6 +423,8 @@ if (import.meta.env.MODE !== 'production') {
     setProgress,
     setCutaway,
     visible: (name) => bp.byName[name].visible,
+    get layers() { return { ...layers }; },                                     // the switches (Möbel null: the stage decides)
+    drains: () => (drains.group.visible ? drains.group.children.filter((d) => d.visible).map((d) => [d.position.x, -d.position.z, d.position.y].map((v) => +v.toFixed(3))) : []),   // shown drain dots, model coords
     inks: () => ink.group.children.filter((l) => l.visible).map((l) => l.name),   // shown Skizze line groups
     get spot() { return spot; },                                               // the Standpunkt's name, or null
     setSurfaces: (on) => { surfaces.forEach((m) => { m.visible = on; }); dirty = true; },

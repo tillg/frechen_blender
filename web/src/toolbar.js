@@ -2,11 +2,11 @@
 // Darstellung / Standpunkt, then the light switch Tag | Abend (house only; the current one pressed, so it
 // reads as the state, not as the action; an empty slot of its width elsewhere,
 // so the drop-downs sit at the same place on every page), the on/off switches (viewstate.js FLAGS: Maße, Fotos; Aus | An,
-// the same) and Reset. The drop-downs are our own (button +
+// the same), the layers (viewstate.js LAYERS: Haus, Einbauten, Möbel, Wasser; one toggle each, pressed = shown) and Reset. The drop-downs are our own (button +
 // listbox) so they always open below the box; a native macOS <select> opens over the chosen entry,
 // i.e. upwards when that entry is far down the list.
 // Relative URLs: they work under the Pages base (/frechen_blender/) too.
-import { FLAGS } from './viewstate.js';
+import { FLAGS, LAYERS } from './viewstate.js';
 import './ui.css';
 
 // the model entries: the house entries switch the cutaway in place, the sub-models are pages, listed by storey
@@ -110,7 +110,7 @@ export function dropdown(name, onChoose) {
 
 // cfg: { model (current entry key), levels [{value, label}], spots (items), onModel(key) (house
 // entries, house page only), onLevel(value), onSpot(value), onReset(), sun (house: {toggle(),
-// isDusk(), enabled()}), flags (house: {<FLAGS key>: {get(), set(on), enabled()}}) }. Returns the three
+// isDusk(), enabled()}), flags (house: {<FLAGS key>: {get(), set(on), enabled()}}), layers (house: {<LAYERS key>: {get(), set(on), enabled()}}) }. Returns the three
 // drop-downs and refresh() for the sun and flag buttons.
 export function createToolbar(cfg) {
   const onHouse = !!cfg.onModel;
@@ -163,12 +163,28 @@ export function createToolbar(cfg) {
     }
     return slot;
   });
+  // the layers (house only): one toggle per LAYERS entry (pressed = shown), a second row under the toolbar (ui.css)
+  const layerButtons = [];
+  const layerSlot = el('div', { className: 'fl-layers' });
+  if (cfg.layers) {
+    const seg = el('div', { className: 'fl-fseg' });
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', 'Ebenen');
+    for (const [key, caption] of LAYERS) {
+      const f = cfg.layers[key], b = el('button', { type: 'button' }, caption);
+      b.dataset.layer = key;
+      b.onclick = () => { f.set(!f.get()); refresh(); };
+      layerButtons.push({ b, f });
+      seg.append(b);
+    }
+    layerSlot.append(el('span', {}, 'Ebenen'), seg);
+  }
   const reset = el('button', { type: 'button', className: 'fl-reset' }, '↺ Reset');
   reset.title = 'Niedrigste Darstellung, Standard-Standpunkt';
   reset.onclick = () => cfg.onReset();
 
   const tools = el('div', { className: 'fl-tools' });
-  tools.append(model.field, level.field, spot.field, el('span', { className: 'fl-sep' }), sun, ...flagSlots, reset);
+  tools.append(model.field, level.field, spot.field, el('span', { className: 'fl-sep' }), sun, ...flagSlots, ...(cfg.layers ? [layerSlot] : []), reset);
   document.body.append(tools);
   // narrow screens wrap the toolbar (ui.css); the title box sits below it
   const place = () => {                                       // --tools-left: the title box stops short of the toolbar (wide screens)
@@ -182,6 +198,10 @@ export function createToolbar(cfg) {
   function refresh() {
     for (const { b, f, on } of flagButtons) {
       b.setAttribute('aria-pressed', String(f.enabled() ? f.get() === on : !on));   // unavailable: shown as Aus
+      b.disabled = !f.enabled();
+    }
+    for (const { b, f } of layerButtons) {
+      b.setAttribute('aria-pressed', String(f.enabled() && f.get()));
       b.disabled = !f.enabled();
     }
     if (!cfg.sun) return;

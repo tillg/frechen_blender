@@ -391,3 +391,15 @@ def test_no_layout_extras(glb):
     gltf = glb["gltf"]
     assert not [n["name"] for n in gltf["nodes"] if "variant" in n.get("extras", {})]
     assert "wall_light_variant" not in gltf["scenes"][0]["extras"]
+
+
+def test_layers_and_drains_in_the_house_export(glb):
+    """#148: node extras.layer (absent = outside the layers), scene extras.drains (points, not meshes)."""
+    assert node(glb, "EG_Moebel")["extras"]["layer"] == "moebel"
+    assert node(glb, "EG_Sanitaer")["extras"]["layer"] == "einbauten"
+    assert node(glb, "EG_Waende")["extras"]["layer"] == "haus"
+    assert "layer" not in node(glb, "Gelaende")["extras"]
+    drains = glb["gltf"]["scenes"][0]["extras"]["drains"]
+    assert len(drains) == len(BP.drains) == 20
+    assert {"kind", "at", "level"} <= set(drains[0])
+    assert all("Drain" not in n["name"] for n in house_nodes(glb))

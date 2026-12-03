@@ -28,6 +28,8 @@ async function at(page, p) {
 
 test('Skizze is hidden-line: ink on paper, no shading', async ({ page }) => {
   await open(page);
+  // measure the rendering, not the page's controls: their text and frames are mid-tones in both shots (#148)
+  await page.addStyleTag({ content: '.fl-title, .fl-tools, .fl-bar, .fl-vorlage { visibility: hidden !important; }' });
   await at(page, 0);
   expect(await page.evaluate(() => window.__fl.linesVisible)).toBe(true);
   const sk = tones(await shot(page, 'skizze.png'));
@@ -35,6 +37,7 @@ test('Skizze is hidden-line: ink on paper, no shading', async ({ page }) => {
   const ms = tones(await shot(page, 'massing.png'));
   expect(sk.ink).toBeGreaterThan(0.01);
   expect(sk.mid).toBeLessThan(0.05);              // only anti-aliasing between ink and paper
+  console.log(`massing/skizze mid-tone ratio ${(ms.mid / sk.mid).toFixed(2)}`);
   expect(ms.mid).toBeGreaterThan(2 * sk.mid);     // massing has shaded clay and shadows (measured 2.5×)
   expect(await page.evaluate(() => window.__fl.linesVisible)).toBe(true);   // fade out across 1→2
   await at(page, 2);

@@ -46,6 +46,7 @@ def briol(c, z, rng):
     K(-w, w, 0.0, lw, top - L, top)                                                # back,
     K(-w, w, d - lw, d, top - L, top)                                              # front
     vd = d / 2
+    hc.drain("briol", *M(0, vd), z + zb + e)
     T((0, vd, zb + e), (0, vd, zb + e + 0.003), 0.03)                              # drain
     T((0, e, top - 0.09), (0, e + 0.003, top - 0.09), 0.014)                       # overflow
     T((0, vd, zb), (0, vd, 0.42), 0.016)                                           # waste pipe

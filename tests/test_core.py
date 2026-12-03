@@ -3351,3 +3351,38 @@ def test_gaeste_wc_page_shows_the_back_halls_wandlampe():
     sub = house_core.build_gaeste_wc()
     house_core.build()                                                     # restore the registries
     assert len(sub.wall_lights) == len(want)
+
+
+# ---------------------------------------------------------------- layers and drains (#148)
+def test_drains_one_per_fixture_each_inside_its_room_at_its_storey():
+    """DRAINS (like FIRES): a point per toilet, bidet, basin (taps=2 is still one bowl), shower, tub, Briol sink,
+    kitchen sink and the washer. Not geometry: no rnd drawn, nothing on the plan sheets."""
+    kinds = sorted(d["kind"] for d in BP.drains)
+    assert kinds == sorted(["wc"] * 5 + ["bidet"] + ["waschbecken"] * 5 + ["dusche"] * 5 + ["wanne", "briol", "spuele", "waschmaschine"])
+    eg = [d for d in BP.drains if d["level"] == "EG"]
+    assert sorted(d["kind"] for d in eg) == sorted(["wc", "wc", "dusche", "dusche", "waschbecken", "waschbecken", "spuele"])
+    for d in BP.drains:
+        x, y, z = d["at"]
+        zf = house_core.Z_OG if d["level"] == "OG" else 0.0
+        assert 0.0 < x < house_core.W_OUT and 0.0 < y < house_core.D_OUT
+        assert zf < z < zf + 1.0, d            # bowl bottom / floor drain: under a metre above its floor
+    assert len({tuple(d["at"]) for d in BP.drains}) == len(BP.drains)
+
+
+def test_drains_are_not_geometry_and_leave_the_random_stream_alone():
+    assert all("Drain" not in n for _, n in BP.geo)
+    assert house_core.build().drains == BP.drains          # deterministic
+    for build in (house_core.build_bad, house_core.build_gaestebad):
+        build()
+    assert house_core.build().drains == BP.drains          # the sub-models' builds leave nothing behind
+
+
+def test_layers_every_object_one_layer_moebel_is_the_furniture_set():
+    assert set(BP.layers) == {n for _, n in BP.geo}
+    assert {n for n, layer in BP.layers.items() if layer == "moebel"} == BP.furniture
+    assert set(BP.layers.values()) <= {"haus", "einbauten", "moebel", None}
+    for n in ("EG_Sanitaer", "OG_Sanitaer", "EG_Kueche", "EG_Herd", "EG_Garderobe", "EG_Speis", "OG_Wandlampen"):
+        assert BP.layers[n] == "einbauten", n
+    for n in ("EG_Waende", "Dach", "EG_Haustuer", "EG_Treppe", "OG_Boden"):
+        assert BP.layers[n] == "haus", n
+    assert BP.layers["Gelaende"] is None and BP.layers["Terrasse"] is None   # the surroundings: outside the layers
