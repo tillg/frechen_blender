@@ -40,7 +40,7 @@ def test_plan_room_anchors_lie_inside_the_footprint_and_outside_every_wall():
     eg = [r[0] for r in rooms if r[1] == "EG"]
     og = [r[0] for r in rooms if r[1] == "OG"]
     assert len(eg) + len(og) == len(rooms)
-    assert {"Großeltern", "Bad Großeltern", "WC Großeltern", "Flur", "Duschbad", "Bibliothek",
+    assert {"Großeltern", "Bad Großeltern", "Flur", "Duschbad", "Bibliothek",
             "Neuer Windfang", "Küche", "Speis", "Stube", "Elektroraum", "Heizung"} == set(eg)
     assert {"Schlafen bzw. Yoga", "Schlafen", "Bad", "WC", "Flur", "Hauswirtschaftsraum"} == set(og)
     rects = list(house_core.FOOT) + [house_core.ANNEX]
@@ -428,14 +428,14 @@ def test_a_sub_model_build_leaves_no_door_records_behind():
         house_core.build()                      # module state (OPENINGS, LEAVES …) as the other tests expect
 
 
-def test_bad_grosseltern_area_is_its_inner_dimensions_without_the_niche():
-    """bad.py: W x D, the niche (NICHE deep) apart behind its front wall (#66: closed, a door); the shaft in the NE
+def test_bad_grosseltern_area_is_its_inner_dimensions():
+    """bad.py: W x D, one room with its WC / shower niche since #135 (the front wall is gone); the shaft in the NE
     corner."""
     import bad
     regions, anchors = ROOMS["EG"]
     k = next(k for k, r in enumerate(BP.plan_rooms) if r[0] == "Bad Großeltern")
     shaft = (2.358 - 2.04) * (12.471 - 12.12)
-    assert abs(regions[anchors[k]]["area"] - (bad.W * (bad.D - bad.NICHE) - shaft)) <= 0.01
+    assert abs(regions[anchors[k]]["area"] - (bad.W * bad.D - shaft)) <= 0.01
 
 
 def test_the_area_label_uses_a_decimal_comma_and_two_decimals(sheets):
@@ -473,7 +473,7 @@ def test_the_eg_overall_chains_are_w_out_and_d_out():
 def test_the_north_opening_chain_has_the_edges_of_the_north_openings():
     north = [o for o in house_core.OPENINGS if o["ax"] == "x" and abs(o["face"] - house_core.D_OUT) < 1e-6
              and o["sill"] < house_core.Z_OG - 0.1]
-    assert len(north) == 5
+    assert len(north) == 4                                                      # #135: the Bad's north window is gone
     assert set(CHAINS["EG"]["N"][0]) == {ep.half_cm(v) for o in north for v in (o["a"], o["b"])} | \
         set(CHAINS["EG"]["N"][2])
 

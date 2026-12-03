@@ -689,8 +689,9 @@ def stube_niche():
 def build_eg():
     c, z0, z1 = "EG", 0.0, Z_EG_TOP
     # exterior walls (segments = PDF vector wall fills, gaps = openings)
-    wall(c, 0, W_OUT, 12.473, D_OUT, z0, z1, [
-        bad.FENSTER, (3.866, 4.765, 0, 2.0, "FD", 1),            # Bad Großeltern: a window (2026-11-25)
+    random.random()                                          # the Bad Großeltern's north window (#135) is gone: its
+    wall(c, 0, W_OUT, 12.473, D_OUT, z0, z1, [               # draw is burnt, so later parts keep their rnd
+        (3.866, 4.765, 0, 2.0, "FD", 1),
         (6.953, 7.852, 1.0, 2.0, "W", 1), (10.020, 10.919, 0, 2.0, "FD", 1),
         regal.BALKONTUER], out=+1)
     wall(c, 2.358, W_OUT, 0, 0.415, z0, z1, [
@@ -717,7 +718,7 @@ def build_eg():
     interior(c, 0.31, 2.358, 8.506, 8.656)              # Flur / WC Großeltern: door closed up (plan)
     gaeste_wc.gaeste_wc_neu(c, *gaeste_wc.WC_AT)           # Duschbad (#61) with its north wall, the hall's doors
     garderobe.garderobe_neu(c)                              # the Garderobe on the Flur's south wall (#61)
-    # Großeltern: the Bad is open to the bedroom from its niche front (code/bad.py) to the shaft
+    # Großeltern: the Bad is open to the bedroom from the end of its WC / shower zone (code/bad.py) to the shaft
     interior(c, 2.358, 2.657, 6.349, 12.473, [(7.408, 8.506), (bad.BAD_AT[1] + bad.NICHE, 12.33)])   # back Windfang (its door: code/gaeste_wc.py)
     interior(c, 2.358, 10.804, 5.849, 6.349, [(6.10, 6.96, -1, "a", False)],   # Küche door as built (photo,
              # speis_kueche_v6.svg): hinged west, opened 90 deg into the Küche beside the Besenschrank
@@ -733,7 +734,7 @@ def build_eg():
     speis_essen()                                           # the drywall (#5, #61, #65, #66)
     interior(c, 9.051, 9.351, 8.876, 9.585)                 # offener Kamin – wall ends
     interior(c, 9.051, 9.351, 12.213, 12.473)
-    bad.bad_neu(c, *bad.BAD_AT)                             # Bad Großeltern with its WC / shower niche (#63)
+    bad.bad_neu(c, *bad.BAD_AT)                             # Bad Großeltern with its WC / shower niche (#63, #135)
     interior(c, 12.25, 12.38, 6.349, 8.576, [(6.5, 8.45, 1, "ab", False, "glazed")])  # Windfang
     st = random.getstate()
     ofen.ofen_im_haus()
@@ -2597,10 +2598,11 @@ ROOM_NAMES = [
 
 # the architect's room names for the plan sheets (export_plans.py): (name, storey, anchor x, y). The
 # room is the region round its anchor in a section just below the ceiling; its area is computed there.
-# Where the model changed a room, the model's room wins: the Duschbad by the back hall (#61), the Bad Großeltern's
-# niche (its WC = "WC Großeltern"), and Musikraum + Büro are one open room, "Bibliothek" (2026-11-11)
+# Where the model changed a room, the model's room wins: the Duschbad by the back hall (#61), the Bad Großeltern with its
+# WC / shower niche one room since #135 (the architect's "WC Großeltern" is part of it), and Musikraum + Büro are one open
+# room, "Bibliothek" (2026-11-11)
 PLAN_ROOMS = [
-    ("Großeltern", "EG", 4.3, 10.8), ("Bad Großeltern", "EG", 1.7, 10.6), ("WC Großeltern", "EG", 1.40, 9.66),
+    ("Großeltern", "EG", 4.3, 10.8), ("Bad Großeltern", "EG", 1.7, 10.6),
     ("Flur", "EG", 1.75, 7.5), ("Duschbad", "EG", 0.95, 6.3), ("Flur", "EG", 5.0, 7.4),
     ("Neuer Windfang", "EG", 13.5, 7.5), ("Bibliothek", "EG", 12.9, 10.7), ("Küche", "EG", 4.4, 2.3),
     ("Speis", "EG", 4.006, 4.79), ("Stube", "EG", 11.7, 3.2), ("Elektroraum", "EG", 0.35, 3.9),
@@ -2974,13 +2976,12 @@ def build_kueche():
 
 
 def build_bad():
-    """The Bad Großeltern sub-model alone (web/bad.html): the room's fixtures, niche and its own
-    wall at the origin (the room's inner SW corner), plus its dimension lines."""
+    """The Bad Großeltern sub-model alone (web/bad.html): the room's fixtures and its four walls
+    at the origin (the room's inner SW corner), plus its dimension lines."""
     GEO.clear(); PARTS.clear(); FIRES.clear(); SMOOTH.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear()
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = bad.bad_neu(walls=True)
-    build_cross_boards(("Bad",))
     wandlampen_der(WANDLAMPEN_EG, "Bad", bad.BAD_AT, BAD_EG)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), {}, MAT_DEF, PAINT,
                      [], None, set(), dims, slide=dict(SLIDE), wall_lights=list(WALL_LIGHTS))
