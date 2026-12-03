@@ -3197,13 +3197,13 @@ def _part_boxes(bp, key):
 def test_submodel_pages_build_the_wandlampen_of_their_room():
     """#99: the Wandlampen of a room are on its sub-model page (same data as the house, shifted by the page's
     origin): the Küche's 8 of the U (#131; the Stube wall has no wall there), the Bad's cistern lamp,
-    the Gäste-WC's mirror and cistern lamps, the Schrankbett's Yoga lamp. The check is against the house's own lamp lights."""
+    the Gäste-WC's mirror and cistern lamps and the back hall's (#147), the Schrankbett's Yoga lamp. The check is against the house's own lamp lights."""
     import bad, gaeste_wc as g, kueche, schrankbett as sb
     z_og = house_core.Z_OG
     pages = {
         "build_kueche": ((*kueche.KUECHE_AT, 0), (kueche.KUECHE_AT[0], kueche.SUED_END, 0.415, house_core.TROCKENWAND[2]), 0.0, 8),
         "build_bad": ((*bad.BAD_AT, 0), house_core.BAD_EG, 0.0, 3),
-        "build_gaeste_wc": ((*g.WC_AT, 0), house_core.GAESTE_WC_EG, 0.0, 2),
+        "build_gaeste_wc": ((*g.WC_AT, 0), (g.WI, house_core.CORRIDOR_EG[1][1], g.YS, house_core.CORRIDOR_EG[1][3]), 0.0, 3),   # + the back hall (#147)
         "build_schrankbett": ((*sb.SCHRANKBETT_AT, z_og), (0.31, 2.60, 10.94, 12.485), z_og, 1),
     }
     try:
@@ -3338,3 +3338,16 @@ def test_bad_and_gaeste_wc_pages_build_their_four_walls():
                 assert reach >= a1 - 1e-6, (b, ax, at, ivs)
     finally:
         house_core.build()
+
+
+def test_gaeste_wc_page_shows_the_back_halls_wandlampe():
+    """#147: the Gäste-WC page builds the back hall (floor CORRIDOR_EG[1], its west wall, shoe rack, doors), so it
+    shows that hall's Wandlampe too (house: x 0.31, y 7.1655), as many lamps as the house has in room and hall."""
+    def spots(rects):
+        return [l for l in house_core.WANDLAMPEN_EG
+                if any(r[0] < l[0] + 0.05 * l[2] < r[1] and r[2] < l[1] + 0.05 * l[3] < r[3] for r in rects)]
+    want = spots((house_core.GAESTE_WC_EG, house_core.CORRIDOR_EG[1]))
+    assert any(abs(l[1] - 7.1655) < 1e-6 for l in want)
+    sub = house_core.build_gaeste_wc()
+    house_core.build()                                                     # restore the registries
+    assert len(sub.wall_lights) == len(want)
