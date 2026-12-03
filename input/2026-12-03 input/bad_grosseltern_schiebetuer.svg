@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2295" height="772" viewBox="0 0 2295 772">
+<rect width="100%" height="100%" fill="#fff"/>
+<g transform="translate(0 40)">
+<rect x="150.0" y="24.4" width="46.5" height="673.0" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="150.0" y="24.4" width="398.5" height="47.1" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="196.5" y="644.1" width="307.2" height="22.5" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="503.7" y="431.1" width="44.8" height="266.4" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="503.7" y="71.5" width="44.8" height="21.5" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="154.5" y="177.0" width="37.5" height="167.1" fill="#cfeefc" fill-opacity="1" stroke="#2a7ab0" stroke-width="2"/>
+<rect x="196.5" y="449.1" width="135.0" height="195.0" fill="#dbe7f3" fill-opacity="1" stroke="none" stroke-width="1"/>
+<text x="264.0" y="562.5" font-size="11" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Dusche</text>
+<line x1="331.5" y1="644.1" x2="331.5" y2="531.6" stroke="#2a7ab0" stroke-width="4"/>
+
+<text x="417.6" y="592.5" font-size="11" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">WC</text>
+<rect x="196.5" y="254.1" width="75.0" height="180.0" fill="#fff" fill-opacity="1" stroke="#333" stroke-width="1.2"/>
+<text x="234.0" y="344.1" font-size="10" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 234.0 344.1)">HWB 120</text>
+<rect x="196.5" y="71.5" width="258.8" height="90.0" fill="#e9dcc4" fill-opacity="1" stroke="#e07a10" stroke-width="2"/>
+<text x="325.5" y="121.0" font-size="11" text-anchor="middle" fill="#000" font-weight="bold" font-family="Helvetica, Arial">Schrankwand</text>
+<text x="645.0" y="262.5" font-size="11" text-anchor="middle" fill="#666" font-weight="normal" font-family="Helvetica, Arial">Schlafzimmer</text>
+<rect x="503.7" y="277.5" width="44.8" height="153.6" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="503.7" y="93.0" width="44.8" height="34.5" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="493.2" y="274.5" width="6.0" height="156.0" fill="#bfe3f5" fill-opacity="1" stroke="#2a7ab0" stroke-width="2"/>
+<line x1="496.2" y1="270.0" x2="496.2" y2="135.0" stroke="#2a7ab0" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="566.6" y1="277.5" x2="566.6" y2="127.5" stroke="#c00" stroke-width="1"/><line x1="563.6" y1="280.5" x2="569.6" y2="274.5" stroke="#c00" stroke-width="1"/><line x1="563.6" y1="130.5" x2="569.6" y2="124.5" stroke="#c00" stroke-width="1"/><text x="562.6" y="202.5" font-size="11" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 562.6 202.5)">100</text>
+</g>
+<text x="10" y="24" font-size="15" font-weight="bold" font-family="Helvetica, Arial">A (empfohlen): Öffnung auf 100 verkleinert, Glas-Schiebetür</text>
+<g transform="translate(0 40)">
+<rect x="915.0" y="24.4" width="46.5" height="673.0" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="915.0" y="24.4" width="398.5" height="47.1" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="961.5" y="644.1" width="307.2" height="22.5" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="1268.7" y="431.1" width="44.8" height="266.4" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="1268.7" y="71.5" width="44.8" height="21.5" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="919.5" y="177.0" width="37.5" height="167.1" fill="#cfeefc" fill-opacity="1" stroke="#2a7ab0" stroke-width="2"/>
+<rect x="961.5" y="449.1" width="135.0" height="195.0" fill="#dbe7f3" fill-opacity="1" stroke="none" stroke-width="1"/>
+<text x="1029.0" y="562.5" font-size="11" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Dusche</text>
+<line x1="1096.5" y1="644.1" x2="1096.5" y2="531.6" stroke="#2a7ab0" stroke-width="4"/>
+
+<text x="1182.6" y="592.5" font-size="11" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">WC</text>
+<rect x="961.5" y="254.1" width="75.0" height="180.0" fill="#fff" fill-opacity="1" stroke="#333" stroke-width="1.2"/>
+<text x="999.0" y="344.1" font-size="10" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 999.0 344.1)">HWB 120</text>
+<rect x="961.5" y="71.5" width="258.8" height="90.0" fill="#e9dcc4" fill-opacity="1" stroke="#e07a10" stroke-width="2"/>
+<text x="1090.5" y="121.0" font-size="11" text-anchor="middle" fill="#000" font-weight="bold" font-family="Helvetica, Arial">Schrankwand</text>
+<text x="1410.0" y="262.5" font-size="11" text-anchor="middle" fill="#666" font-weight="normal" font-family="Helvetica, Arial">Schlafzimmer</text>
+<rect x="1258.2" y="259.1" width="6.0" height="175.0" fill="#bfe3f5" fill-opacity="1" stroke="#2a7ab0" stroke-width="2"/>
+<rect x="1250.7" y="90.0" width="6.0" height="175.0" fill="#bfe3f5" fill-opacity="1" stroke="#2a7ab0" stroke-width="2"/>
+<line x1="1331.5" y1="431.1" x2="1331.5" y2="93.0" stroke="#c00" stroke-width="1"/><line x1="1328.5" y1="434.1" x2="1334.5" y2="428.1" stroke="#c00" stroke-width="1"/><line x1="1328.5" y1="96.0" x2="1334.5" y2="90.0" stroke="#c00" stroke-width="1"/><text x="1327.5" y="262.0" font-size="11" text-anchor="middle" fill="#c00" font-family="Helvetica, Arial" transform="rotate(-90 1327.5 262.0)">225.4</text>
+</g>
+<text x="775" y="24" font-size="15" font-weight="bold" font-family="Helvetica, Arial">B: ganze Öffnung 225, 2 Glas-Schiebeflügel</text>
+<g transform="translate(0 40)">
+<rect x="1680.0" y="24.4" width="46.5" height="673.0" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="1680.0" y="24.4" width="398.5" height="47.1" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="1726.5" y="644.1" width="307.2" height="22.5" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="2033.7" y="431.1" width="44.8" height="266.4" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="2033.7" y="71.5" width="44.8" height="21.5" fill="#9a9a9a" fill-opacity="1" stroke="#333" stroke-width="1"/>
+<rect x="1684.5" y="177.0" width="37.5" height="167.1" fill="#cfeefc" fill-opacity="1" stroke="#2a7ab0" stroke-width="2"/>
+<rect x="1726.5" y="449.1" width="135.0" height="195.0" fill="#dbe7f3" fill-opacity="1" stroke="none" stroke-width="1"/>
+<text x="1794.0" y="562.5" font-size="11" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">Dusche</text>
+<line x1="1861.5" y1="644.1" x2="1861.5" y2="531.6" stroke="#2a7ab0" stroke-width="4"/>
+
+<text x="1947.6" y="592.5" font-size="11" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial">WC</text>
+<rect x="1726.5" y="254.1" width="75.0" height="180.0" fill="#fff" fill-opacity="1" stroke="#333" stroke-width="1.2"/>
+<text x="1764.0" y="344.1" font-size="10" text-anchor="middle" fill="#000" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 1764.0 344.1)">HWB 120</text>
+<rect x="1726.5" y="71.5" width="258.8" height="90.0" fill="#e9dcc4" fill-opacity="1" stroke="#e07a10" stroke-width="2"/>
+<text x="1855.5" y="121.0" font-size="11" text-anchor="middle" fill="#000" font-weight="bold" font-family="Helvetica, Arial">Schrankwand</text>
+<text x="2175.0" y="262.5" font-size="11" text-anchor="middle" fill="#666" font-weight="normal" font-family="Helvetica, Arial">Schlafzimmer</text>
+<line x1="2056.2" y1="431.1" x2="2056.2" y2="93.0" stroke="#c00" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="2101.0" y="262.0" font-size="10" text-anchor="middle" fill="#c00" font-weight="normal" font-family="Helvetica, Arial" transform="rotate(-90 2101.0 262.0)">offen 225.4</text>
+</g>
+<text x="1540" y="24" font-size="15" font-weight="bold" font-family="Helvetica, Arial">C: offen lassen wie heute</text>
+</svg>
