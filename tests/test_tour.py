@@ -560,3 +560,19 @@ def test_route_never_stares_at_a_surface_from_close_by():
                     bad.append((name, run[0], round(x, 2), round(y, 2)))
                 run = []
     assert not bad, bad
+
+
+def test_interior_spots_look_at_a_point_in_the_room():
+    """Issue #151: an inside Standpunkt's look target (the orbit pivot) lies in the room, not inside a wall Part."""
+    bp = house_core.build()
+    boxes = []
+    for (coll, obj), parts in bp.parts.items():
+        if not obj.endswith("_Waende"):
+            continue
+        g = bp.geo[(coll, obj)]
+        for first, n in parts:
+            vs = [g["v"][i] for f in g["f"][first:first + n] for i in f]
+            boxes.append(([min(p[k] for p in vs) for k in range(3)], [max(p[k] for p in vs) for k in range(3)]))
+    inside = lambda p: any(all(lo[k] <= p[k] <= hi[k] for k in range(3)) for lo, hi in boxes)
+    assert inside((9.2, 9.4, 1.0))                                            # the wall stub of #151 is among them
+    assert [s[0] for s in tour.SPOTS if s[1] in ("Erdgeschoss", "1. Stock") and inside(s[4])] == []
