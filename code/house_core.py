@@ -1626,6 +1626,14 @@ def room_floor(c, rects, limestone, seed):
             tiles(c, c + "_Bodenbelag", "Eiche", x0, x1, y0, y1, 0.002, 0.014, [0.2], (1.2, 2.4), 0.003, (), rng)
 
 
+def schwelle(c, x0, x1, y0, y1, limestone, seed):
+    """A sub-model page's threshold (#152): the floor through a door opening of the page's walls, from the room's edge to the
+    wall's outer face, one solid <c>_Schwelle up to the top of the room's floor (limestone 1.8 cm, oak 1.4 cm), abutting the
+    room's pieces; the house has the next room's floor there."""
+    box(c, c + "_Schwelle", "Kalkstein" if limestone else "Eiche", x0, x1, y0, y1, 0.0, 0.018 if limestone else 0.014,
+        random.Random(seed).random())
+
+
 def build_slabs():
     slab("EG", "EG_Bodenplatte", "Decke", -0.30, 0.0)
     slab("EG", "EG_Boden", "Fuge", 0.0, 0.01, inset=0.2)
@@ -3022,6 +3030,7 @@ def build_bad():
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = bad.bad_neu(walls=True)
+    schwelle("Bad", bad.W, 2.657 - bad.BAD_AT[0], bad.NICHE, 12.33 - bad.BAD_AT[1], False, 78)    # the east opening (#152)
     wandlampen_der(WANDLAMPEN_EG, "Bad", bad.BAD_AT, BAD_EG)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), {}, MAT_DEF, PAINT,
                      [], None, set(), dims, slide=dict(SLIDE), wall_lights=list(WALL_LIGHTS))
@@ -3035,7 +3044,9 @@ def build_gaeste_wc():
     random.seed(22)
     dims = gaeste_wc.gaeste_wc_neu(walls=True)
     ax, ay = gaeste_wc.WC_AT
-    room_floor("GaesteWC", [(x0 - ax, x1 - ax, y0 - ay, y1 - ay) for x0, x1, y0, y1 in (GAESTE_WC_EG, CORRIDOR_EG[1])], True, 77)
+    room_floor("GaesteWC", [(x0 - ax, x1 - ax, y0 - ay, y1 - ay) for x0, x1, y0, y1 in (GAESTE_WC_EG, CORRIDOR_EG[1])]
+               + [(gaeste_wc.DA - ax, gaeste_wc.DB - ax, gaeste_wc.YN - ay, gaeste_wc.YF - ay),
+                (-gaeste_wc.WC_AT[0], 0.0, 7.408 - ay, 8.377 - ay)], True, 77)     # + the doorway, the back door's opening (#152)
     for rect in (GAESTE_WC_EG, CORRIDOR_EG[1]):                            # the room and the back hall (#147)
         wandlampen_der(WANDLAMPEN_EG, "GaesteWC", gaeste_wc.WC_AT, rect)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
@@ -3051,7 +3062,9 @@ def build_regal():
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear()
     random.seed(22)
     dims = regal.regal_neu(walls=True)
-    room_floor("Regal", [(regal.X0 - regal.REGAL_AT[0], 0.0, regal.FS - regal.REGAL_AT[1], regal.FN - regal.REGAL_AT[1])], False, 74)
+    room_floor("Regal", [(regal.X0 - regal.REGAL_AT[0], 0.0, regal.FS - regal.REGAL_AT[1], regal.FN - regal.REGAL_AT[1]),
+                         (regal.TUER[0] - regal.REGAL_AT[0], regal.TUER[1] - regal.REGAL_AT[0],           # + the Büro door (#152)
+                          regal.FSS - regal.REGAL_AT[1], regal.FS - regal.REGAL_AT[1])], False, 74)
     build_cross_boards(("Regal",))
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, set(), dims, swing=dict(SWING))
@@ -3065,7 +3078,9 @@ def build_gaestebad():
     random.seed(22)
     dims = gaestebad.gaestebad_neu(walls=True)
     room_floor("Gaestebad", [(gaestebad.WI - gaestebad.GAESTEBAD_AT[0], gaestebad.WO - gaestebad.GAESTEBAD_AT[0],
-                              gaestebad.YS - gaestebad.GAESTEBAD_AT[1], gaestebad.YN - gaestebad.GAESTEBAD_AT[1])], True, 76)
+                              gaestebad.YS - gaestebad.GAESTEBAD_AT[1], gaestebad.YN - gaestebad.GAESTEBAD_AT[1]),
+                             (gaestebad.WO - gaestebad.GAESTEBAD_AT[0], 2.71 - gaestebad.GAESTEBAD_AT[0],         # + the door (#152)
+                              gaestebad.TUER[0] - gaestebad.GAESTEBAD_AT[1], gaestebad.TUER[1] - gaestebad.GAESTEBAD_AT[1])], True, 76)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, set(), dims, wall_lights=list(WALL_LIGHTS))
 
@@ -3077,6 +3092,8 @@ def build_elternbad():
     LEAVES.clear(); SWING.clear(); DOORS.clear(); OPENINGS.clear(); WALL_LIGHTS.clear()
     random.seed(22)
     dims = elternbad.elternbad_neu(walls=True)
+    schwelle("Elternbad", elternbad.WO - elternbad.WI, 8.72 - elternbad.ELTERNBAD_AT[0],         # the sliding door's opening (#152)
+             elternbad.TUER[0] - elternbad.ELTERNBAD_AT[1], elternbad.TUER[1] - elternbad.ELTERNBAD_AT[1], True, 79)
     build_cross_boards(("Elternbad",))
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, set(), dims, slide=dict(SLIDE), wall_lights=list(WALL_LIGHTS))
