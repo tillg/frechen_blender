@@ -384,7 +384,7 @@ if (import.meta.env.MODE !== 'production') {
     cameraAt: () => [camera.position.x, -camera.position.z, camera.position.y].map((v) => +v.toFixed(3)),
     fire: () => fire.group.visible && fire.group.children[0].children[0].scale.y,   // a flame's height (0: off)
     fires: () => fire.group.children.filter((g) => g.visible).map((g) => g.userData.collection),   // shown fires' collections
-    slides: slides.state,                                                       // sliding leaves (none since #66)
+    slides: slides.state,                                                       // sliding leaves (the Elternbad's, #134)
     doors: swings.state,                                                        // the doors by the back hall
     swaps: swaps.alt,                                                           // #131: swap group -> alternative shown?
     lift: lifts.state,                                                          // the Büro desk (code/desk.py)

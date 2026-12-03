@@ -824,6 +824,30 @@ def toilet(coll, wx, wy, fx, fy, z=0.0):
     xy_prism(coll, o, "Metall", rect(0.215, 0.27, 0.16, 0.17), z + 0.73, z + 0.745)
 
 
+def bidet(coll, wx, wy, fx, fy, z=0.0, rng=None):
+    """Floor-standing bidet (#134) to match toilet(): the same foot and pedestal, an open oval bowl 36 x 56 with a rim
+    (top 40 above the floor, as the toilet's seat) and a chrome deck mixer with a spout over a drain, no cistern, no
+    lid; stands on the WC tiles with its back against them, centred on the wall point (wx, wy), facing (fx, fy). Own
+    random stream (rng, else a new Random(17)): one draw for all its ceramic parts, one for the metal."""
+    rng = rng or random.Random(17)
+    r, rm = rng.random(), rng.random()
+    o, M = coll + "_Sanitaer", at_wall(wx + fx * WC_TILE_T, wy + fy * WC_TILE_T, fx, fy)
+    rect = lambda u0, u1, v0, v1: [M(u0, v0), M(u1, v0), M(u1, v1), M(u0, v1)]
+    P = lambda u, v, h: (*M(u, v), z + h)
+    out, inn = rounded(M, 0.36, 0.56, 0.0), rounded(M, 0.29, 0.385, 0.14)      # outer rim; the opening, 14 of deck behind it
+    n = len(out)
+    v = [(*p, z + 0.34) for p in inn] + [(*p, z + 0.40) for p in inn] + [(*p, z + 0.34) for p in out] + [(*p, z + 0.40) for p in out]
+    ring = lambda a, b: [(a + i, a + (i + 1) % n, b + (i + 1) % n, b + i) for i in range(n)]
+    add(coll, o, "Keramik", v, ring(n, 3 * n) + ring(2 * n, 3 * n) + ring(0, n) + ring(0, 2 * n), r)   # the rim, a hollow ring
+    xy_prism(coll, o, "Keramik", inn, z + 0.30, z + 0.34, r)                                  # the bowl's floor
+    xy_prism(coll, o, "Keramik", rounded(M, 0.26, 0.42, 0.13), z + 0.014, z + 0.05, r)       # foot
+    xy_prism(coll, o, "Keramik", rounded(M, 0.20, 0.36, 0.16), z + 0.05, z + 0.30, r)        # pedestal, under the bowl's floor
+    xy_prism(coll, o, "Metall", rect(-0.025, 0.025, 0.30, 0.35), z + 0.34, z + 0.342, rm)    # drain, in the bowl
+    turned(coll, o, "Metall", P(0, 0.06, 0.40), P(0, 0.06, 0.52), [(0.018, 0), (0.016, 1)], rnd=rm)       # mixer on the deck
+    turned(coll, o, "Metall", P(0, 0.06, 0.51), P(0, 0.18, 0.48), [(0.009, 0), (0.008, 1)], rnd=rm)       # its spout
+    turned(coll, o, "Metall", P(0, 0.06, 0.52), P(0, 0.03, 0.57), [(0.006, 0), (0.005, 1)], rnd=rm)       # lever
+
+
 def waschbecken(coll, wx, wy, fx, fy, w, d, taps, z=0.0, tile=0.0, rng=None):
     """Waschbecken after input/2026-11-12 input/waschbecken_einzeln.jpeg / _doppelt.jpg on the
     Waschbeckenständer of waschbecken_staender.png: a rectangular ceramic basin w x d (centred on
@@ -889,7 +913,8 @@ def wc_mirror(coll, wx, wy, fx, fy, z=0.0):
 
 def shower(coll, x0, x1, y0, y1, glass, head, z=0.0, tray=True):
     """Shower tray, glass panels [(xa, ya, xb, yb) along an open edge], head on wall `head`
-    = (wx, wy, fx, fy). tray=False: walk-in, the room's floor runs through (drain and glass on its 0.018 top)."""
+    = (wx, wy, fx, fy) (None: no wall head, the caller hangs one from the ceiling). tray=False: walk-in, the room's
+    floor runs through (drain and glass on its 0.018 top)."""
     o = coll + "_Sanitaer"
     zb = z + 0.045 if tray else z + 0.018
     if tray:
@@ -899,6 +924,8 @@ def shower(coll, x0, x1, y0, y1, glass, head, z=0.0, tray=True):
     for xa, ya, xb, yb in glass:
         box(coll, o, "Glas", xa - 0.004, xb + 0.004, ya - 0.004, yb + 0.004, zb, z + 2.0)
         box(coll, o, "Metall", xa - 0.012, xb + 0.012, ya - 0.012, yb + 0.012, z + 2.0, z + 2.02)
+    if not head:
+        return
     M = at_wall(*head)
     (xa, ya), (xb, yb) = M(-0.012, 0.0), M(0.012, 0.03)
     box(coll, o, "Metall", xa, xb, ya, yb, z + 1.0, z + 2.05)                      # riser
@@ -1397,7 +1424,8 @@ def build_og():
     interior(c, 5.59, 8.59, 2.62, 2.79, (), z0, z1,                  # HWR / Bad (new), the Oberlicht (#30)
              ops=[(*elternbad.OBERLICHT, z0 + elternbad.SILL, z1, "I")])
     elternbad.oberlicht(c, 0.0, 0.0, z0, z1)
-    interior(c, 8.59, 8.72, 0.40, 6.06, [(*elternbad.TUER, -1, "a", False)], z0, z1, H)   # Bad Nadine & Till (code/elternbad.py)
+    interior(c, 8.59, 8.72, 0.40, 6.06, [elternbad.TUER], z0, z1, H)   # Bad Nadine & Till: bare opening, its sliding leaf comes
+    restream(random.getstate(), elternbad.OLD_DOOR_DRAWS)                  # with the Bad (code/elternbad.py); the old leaf's draws (#134)
     interior(c, 9.92, 10.07, 3.84, 6.06, (), z0, z1)                 # WC 2,30: 1.20 wide (plan)
     interior(c, 8.72, 9.92, 3.84, 3.98, (), z0, z1)
     box(c, "OG_Waende", "Putz", 11.48, 11.63, 0.98, 3.98, z0, z0 + 1.20)   # Schlafen SE: wall behind the bed head
@@ -3009,7 +3037,7 @@ def build_elternbad():
     dims = elternbad.elternbad_neu(walls=True)
     build_cross_boards(("Elternbad",))
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
-                     [], None, set(), dims, wall_lights=list(WALL_LIGHTS))
+                     [], None, set(), dims, slide=dict(SLIDE), wall_lights=list(WALL_LIGHTS))
 
 
 def build_schrankbett():

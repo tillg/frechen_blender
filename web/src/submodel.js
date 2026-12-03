@@ -21,7 +21,7 @@ const yup = ([x, y, z]) => new THREE.Vector3(x, z, -y);        // model z-up -> 
 // cfg: glb (file under public/), views {name: [label, cam, target]} (model coords; the first is
 // the default Standpunkt), colors {object: line colour}, walls [[w, h, centre, rotation about the vertical]],
 // grid [x, y] (centre of the 4 x 4 m floor), sun [position, target], hook (window.<hook>).
-// Objects with extras.slide (sliding leaves; none since #66, older plan versions) roll there and back, those with extras.swing
+// Objects with extras.slide (sliding leaves: the Elternbad's, #134) roll there and back, those with extras.swing
 // (the doors by the back hall) swing open and shut about their hinge (slides.js).
 const LOOKS = [['wire', 'Drahtmodell'], ['mass', 'Masse'], ['full', 'Gerendert']];   // Darstellung, lowest first
 

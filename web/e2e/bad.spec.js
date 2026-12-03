@@ -34,13 +34,13 @@ test('Bad page draws the bathroom with the core dimensions, without errors', asy
   expect(errors).toEqual([]);
 });
 
-test('no sliding leaf (#66): neither on the Bad page nor in the house', async ({ page }) => {
+test('no sliding leaf on the Bad page (#66); the house has only the Elternbad\'s (#134)', async ({ page }) => {
   await page.goto('/bad.html');
   await page.waitForFunction(() => window.__bad?.ready === true);
   expect(await page.evaluate(() => window.__bad.slides())).toEqual({});
   await page.goto('/?cam=3.9,10.4,1.7&at=1.2,9.9,0.9&p=4&cut=eg');                 // bedroom, the niche ahead
   await page.waitForFunction(() => window.__fl?.ready === true);
-  expect(await page.evaluate(() => window.__fl.slides())).toEqual({});
+  expect(Object.keys(await page.evaluate(() => window.__fl.slides()))).toEqual(['OG_Schiebetuer']);
 });
 
 test('the house links to the Bad page and back', async ({ page }) => {

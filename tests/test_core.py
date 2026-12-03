@@ -1465,7 +1465,7 @@ def test_wcs_have_green_tiles_to_hip_height():
     assert ("OG", "OG_Fliesen") in BP.geo
     assert all(_part_at(("OG", "OG_Fliesen"), x, y, zo + 0.6) is None
                for x, y in ((1.0, 8.562), (7.0, 0.408)))                               # Gästebad, Bad S
-    assert _part_at(("OG", "OG_Fliesen"), 5.598, 1.5, zo + 0.6) in ("Fuge", "Kalkstein")   # Bad S west wall: showers (#33)
+    assert _part_at(("OG", "OG_Fliesen"), 5.598, 2.2, zo + 0.6) in ("Fuge", "Kalkstein")   # Bad S west wall: the 2nd shower (#33, #134)
 
 
 def test_wc_fixtures_after_the_photo():
@@ -1666,8 +1666,8 @@ def test_wandlampen_og_placements():
                                                                                          # #30: under the glazing
                       + [((8.59, 4.70), S, (-1, 0))],                                    # #29: over the basin's mirror
         "Saschi": [((5.44, m(3.37, 6.06)), L, (-1, 0))],                                 # nightstand .. Flur wall
-        "Bad Nadine & Till": [((8.59, round(2.14 + d, 3)), S, (-1, 0)) for d in (-0.20, 0.20)]
-                             + [((m(7.72, 8.59), 0.40), L, (0, 1))],                # #33: mirror (east wall), window
+        "Bad Nadine & Till": [((round(6.14 + d, 3), 0.40), S, (0, 1)) for d in (-0.25, 0.25)]
+                             + [((m(7.72, 8.59), 0.40), L, (0, 1))],                # #134: mirror (south wall, west of the window), window
     }
     got = sorted(_rosettes(BP, ("OG", "OG_Wandlampen")))
     flat = sorted((w, round(zo + h, 3), f) for room in want.values() for w, h, f in room)
@@ -2090,104 +2090,161 @@ def test_gaestebad_submodel():
 
 
 def test_elternbad_layout():
-    """Issue #3, Bad Nadine & Till (OG, x 5.59 .. 8.59, y 0.40 .. 2.62; code/elternbad.py): the door to the
-    Schlafzimmer at the south end of the east wall (0.65 .. 1.58, hinged south, open 90 deg into the Bad), the old
-    opening is wall. Issue #33: two walk-in showers on one strip 90 deep along the back wall (west, opposite the
-    door): heads in the back corners (SW, NW), one pane each from its side wall, 60 clear between them in the
-    middle; limestone on the strip's walls, on the north wall (the Waschküche partition, #30 glazes its top, #61
-    its top half metre) only to 1.70. The toilet on the north wall between glass and basin (≥ 20 free each side, ≥ 60 in front), the
-    basin (single 60) with a wood mirror 80 x 85 and two Wandlampen on the east wall north of the door, a lamp
-    left of the window; Taubenblau tiles on the north wall from the glass and on the east wall down to the door.
-    Nothing on the north wall above 1.70; the open leaf touches nothing; the passage is free."""
+    """Issue #134 (after #3, #33), Bad Nadine & Till (OG, x 5.59 .. 8.59, y 0.40 .. 2.62; code/elternbad.py): the door to
+    the Schlafzimmer at the south end of the east wall (0.65 .. 1.58) is a sliding leaf (test_elternbad_sliding_door); the
+    old opening is wall. Entering and walking west, along the right-hand (north) wall from the east: the toilet (axis
+    40 from the east wall), the bidet 60 west of it, 20 free to the first shower's glass at x 7.21, the second glass at
+    6.40 (two showers of equal width, 90 deep, walk-in, heads: the second on the west wall, the first in the ceiling),
+    the second shower in the NW corner. Limestone in the showers (north wall to 1.70, west wall to 2.0 in the second),
+    Taubenblau tiles on the north wall from the first glass and on the east wall down to the door. A Waschbecken doppelt
+    100 on the south wall west of the window (15 cm clear of its reveal) under a mirror 100 x 85 with two Wandlampen, one
+    more lamp left of the window; nothing on the east wall's old basin place. Nothing on the north wall above 1.70
+    (the Oberlicht) but the glass ends; the passages are free."""
     zo, T = house_core.Z_OG, house_core.WC_TILE_T
     near = lambda a, b: all(abs(p - q) < 1e-6 for p, q in zip(a, b))
     box = lambda lo, hi: (tuple(lo), tuple(hi))
-    # door
+    # door: no hinged leaf, the opening is bare wall (the sliding leaf is its own object)
     wk = ("OG", "OG_Waende")
     assert all(_part_at(wk, 8.65, y, zo + h) == "Putz" for y in (1.7, 2.1, 2.5) for h in (0.5, 1.5))   # old opening
     assert all(_part_at(wk, 8.65, y, zo + 1.0) is None for y in (0.7, 1.0, 1.4))                     # new one
-    doors = [d for d in BP.doors if d["c"] == "OG" and abs(d["hinge"][0] - 8.59) < 0.01 and d["hinge"][1] < 2.62]
-    assert len(doors) == 1 and near(doors[0]["hinge"], (8.59, 0.675)) and near(doors[0]["open"], (-1, 0))
-    leaf = [(lo, hi) for m, lo, hi in _parts(BP, ("OG", "OG_Innentueren")) if 7.6 < lo[0] and hi[0] < 8.6
-            and 0.6 < lo[1] and hi[1] < 0.85 and lo[2] > zo]
-    assert leaf and min(lo[0] for lo, hi in leaf) < 7.75                              # 90 deg: along x
+    assert not [d for d in BP.doors if d["c"] == "OG" and abs(d["hinge"][0] - 8.59) < 0.01 and d["hinge"][1] < 2.62]
     san = list(_parts(BP, ("OG", "OG_Sanitaer")))
     room = lambda lo, hi: 5.58 < lo[0] and hi[0] < 8.6 and 0.38 < lo[1] and hi[1] < 2.64 and lo[2] > zo - 1e-6
-    # the strip: walk-in (no tray), the room's limestone runs through; one drain per shower
-    assert not [1 for m, lo, hi in san if m == "Keramik" and room(lo, hi) and hi[0] < 6.5 and hi[2] < zo + 0.1]
-    assert {_floor_at("OG", x, y) for x in (5.8, 6.3) for y in (0.6, 1.5, 2.4)} - {None} == {"Kalkstein"}
+    # two walk-in showers (no tray: the room's limestone runs through), 90 deep from the north wall, equal width
+    assert not [1 for m, lo, hi in san if m == "Keramik" and room(lo, hi) and 1.6 < lo[1] and hi[0] < 7.3 and hi[2] < zo + 0.1]
+    assert {_floor_at("OG", x, y) for x in (5.8, 6.3, 6.8, 7.1) for y in (1.8, 2.2, 2.5)} - {None} == {"Kalkstein"}
     drain = sorted(box(lo, hi) for m, lo, hi in san if m == "Metall" and room(lo, hi) and hi[2] < zo + 0.05)
-    assert len(drain) == 2 and all(abs(lo[2] - (zo + 0.018)) < 1e-6 and hi[0] < 6.49 for lo, hi in drain)
-    assert drain[0][1][1] < 1.51 < drain[1][0][1]                                     # one each side of the middle
-    # glass: one pane per shower at x 6.49 (from the floor, to 2.0), from its side wall; 60 clear between their Parts
+    assert len(drain) == 2 and all(abs(lo[2] - (zo + 0.018)) < 1e-6 for lo, hi in drain)
+    assert near([(lo[0] + hi[0]) / 2 for lo, hi in drain], (5.995, 6.805)) and near([(lo[1] + hi[1]) / 2 for lo, hi in drain], (2.17, 2.17))
     glass = sorted(box(lo, hi) for m, lo, hi in san if m == "Glas" and room(lo, hi))
     assert len(glass) == 2 and all(abs(lo[2] - (zo + 0.018)) < 1e-6 and abs(hi[2] - (zo + 2.0)) < 1e-6 for lo, hi in glass)
-    assert all(near((lo[0], hi[0]), (6.49 - 0.004, 6.49 + 0.004)) for lo, hi in glass)
-    assert glass[0][0][1] <= 0.40 and glass[1][1][1] >= 2.62                          # side wall to side wall
-    pane = [box(lo, hi) for m, lo, hi in san if room(lo, hi) and lo[0] < 6.49 < hi[0] and lo[1] < 2.62 and hi[2] > zo + 1.0]
-    a, b = max(hi[1] for lo, hi in pane if hi[1] < 1.51), min(lo[1] for lo, hi in pane if lo[1] > 1.51)
-    assert abs(b - a - 0.60) < 1e-6 and abs((a + b) / 2 - 1.51) < 1e-6, (a, b)       # the passage: 60, in the middle
-    passage = ((6.49 - 0.60, a, zo + 0.019), (6.49 + 0.60, b, zo + 2.0))              # free 60 deep on both sides
-    # heads: risers on the west wall's slabs, 30 from the south and north wall
-    riser = sorted(box(lo, hi) for m, lo, hi in san if m == "Metall" and abs(lo[2] - zo - 1.0) < 1e-6 and room(lo, hi))
-    assert len(riser) == 2 and all(abs(lo[0] - (5.59 + 0.012)) < 1e-6 for lo, hi in riser)
-    assert near([(lo[1] + hi[1]) / 2 for lo, hi in riser], (0.70, 2.32))
-    # toilet: on the north wall's tiles, ≥ 20 free to the glass and the basin, nothing within 60 in front
-    toilet = [(m, lo, hi) for m, lo, hi in san if m in ("Keramik", "Metall") and 6.6 < lo[0] and hi[0] < 7.8
-              and 1.8 < lo[1] and room(lo, hi) and hi[2] < zo + 0.85]                     # (in the room: #29)
+    assert [round((lo[0] + hi[0]) / 2, 6) for lo, hi in glass] == [6.40, 7.21]
+    assert all(near((lo[1], hi[1]), (1.72 - 0.004, 2.62 + 0.004)) for lo, hi in glass)   # from the north wall, 90 deep
+    assert abs((6.40 - 5.59) - (7.21 - 6.40)) < 0.02                                  # equal widths
+    # heads: the second shower's riser on the west wall's slabs, 30 from the north wall; the first one has none on a wall:
+    # a rain head in the ceiling over its middle; nothing at all up the north wall
+    riser = [box(lo, hi) for m, lo, hi in san if m == "Metall" and abs(lo[2] - zo - 1.0) < 1e-6 and room(lo, hi)]
+    assert len(riser) == 1 and abs(riser[0][0][0] - (5.59 + 0.012)) < 1e-6 and abs((riser[0][0][1] + riser[0][1][1]) / 2 - 2.32) < 1e-6
+    rain = [(lo, hi) for m, lo, hi in san if m == "Metall" and room(lo, hi) and lo[2] > zo + 2.1 and 6.4 < lo[0] and hi[0] < 7.21]
+    assert rain and abs(max(hi[2] for lo, hi in rain) - (zo + 2.20)) < 1e-6          # hangs from the ceiling
+    assert abs((min(lo[0] for lo, hi in rain) + max(hi[0] for lo, hi in rain)) / 2 - 6.805) < 1e-6   # over the middle
+    # toilet (axis 40 from the east wall) and bidet (axis 60 further west), both on the north wall's tiles
+    ker = lambda x0, x1: [(m, lo, hi) for m, lo, hi in san if m in ("Keramik", "Metall") and x0 < lo[0] and hi[0] < x1
+                          and 1.8 < lo[1] and room(lo, hi) and hi[2] < zo + 0.85]
+    toilet, bidet = ker(7.9, 8.5), ker(7.3, 7.9)
     cistern = [(lo, hi) for m, lo, hi in toilet if m == "Keramik" and near((lo[2], hi[2]), (zo + 0.42, zo + 0.78))]
-    assert len(cistern) == 1
-    (lo, hi), = cistern
-    assert abs((lo[0] + hi[0]) / 2 - 7.15) < 1e-6 and abs(hi[1] - (2.62 - T)) < 1e-6
+    assert len(cistern) == 1 and abs((cistern[0][0][0] + cistern[0][1][0]) / 2 - 8.19) < 1e-6
+    assert abs(cistern[0][1][1] - (2.62 - T)) < 1e-6
+    bk = [(lo, hi) for m, lo, hi in bidet if m == "Keramik"]
+    assert bk and max(hi[2] for lo, hi in bk) < zo + 0.45 and abs(max(hi[2] for lo, hi in bk) - (zo + 0.40)) < 1e-6   # no cistern
+    assert abs((min(lo[0] for lo, hi in bk) + max(hi[0] for lo, hi in bk)) / 2 - 7.59) < 1e-6
+    assert abs(max(hi[1] for lo, hi in bk) - (2.62 - T)) < 1e-6 and min(lo[1] for lo, hi in bk) < 2.15   # faces south
+    assert [1 for m, lo, hi in bidet if m == "Metall" and lo[2] > zo + 0.40]          # a deck tap
     tx0, tx1 = min(lo[0] for m, lo, hi in toilet), max(hi[0] for m, lo, hi in toilet)
-    ty0 = min(lo[1] for m, lo, hi in toilet)
-    assert ty0 < 2.15                                                                 # faces south
-    # basin on the east wall's tiles, centred between the door's architrave + 1 cm and the north wall
-    basin = _waschbecken(("OG", "OG_Sanitaer"), (8.59, 2.14, -1, 0), 0.60, 0.47, 1, zo, T)
-    bx0 = min(lo[0] for m, lo, hi in basin)
-    assert tx0 - 6.494 >= 0.20 and bx0 - tx1 >= 0.20, (tx0, tx1, bx0)
-    _clear([(m, lo, hi) for m, lo, hi in san if room(lo, hi)], [((tx0, ty0 - 0.60, zo + 0.02), (tx1, ty0 - 1e-6, zo + 2.0))],
-           "in front of the toilet")
-    # mirror 80 x 85 in a 10 cm frame over the basin, bottom at 1.17
-    frame = [(lo, hi) for m, lo, hi in _parts(BP, ("OG", "OG_Spiegel")) if m == "Kiefer" and lo[0] > 8.5 and 0.4 < lo[1] < 2.62]
-    assert len(frame) == 4
-    assert near((min(lo[1] for lo, hi in frame), max(hi[1] for lo, hi in frame)), (2.14 - 0.40, 2.14 + 0.40))
+    bx0, bx1 = min(lo[0] for lo, hi in bk), max(hi[0] for lo, hi in bk)
+    assert 7.21 + 0.004 + 0.19 <= bx0 and tx0 - bx1 >= 0.20 and 8.59 - tx1 >= 0.10, (bx0, bx1, tx0, tx1)
+    fy = min(lo[1] for m, lo, hi in toilet + bidet)
+    _clear([(m, lo, hi) for m, lo, hi in san if room(lo, hi)], [((bx0, fy - 0.60, zo + 0.02), (tx1, fy - 1e-6, zo + 2.0))],
+           "in front of toilet and bidet")
+    # the way along the showers' fronts is free 60 deep; no third shower in the SW
+    front = ((5.60, 1.72 - 0.60, zo + 0.02), (7.20, 1.72 - 0.005, zo + 2.0))   # (the glass ends 4 mm before)
+    _clear([(m, lo, hi) for o in ("Sanitaer", "Fliesen", "Spiegel", "Wandlampen") for m, lo, hi in _parts(BP, ("OG", "OG_" + o))
+            if room(lo, hi)], [front], "in front of the showers")
+    assert not [1 for m, lo, hi in san if room(lo, hi) and lo[1] > 0.9 and hi[1] < 1.7 and hi[2] > zo + 0.1]
+    # Waschbecken doppelt 100 on the south wall west of the window, centred at x 6.14 (5.64 .. 6.64)
+    basin = _waschbecken(("OG", "OG_Sanitaer"), (6.14, 0.40, 0, 1), 1.00, 0.47, 2, zo)
+    assert max(hi[0] for m, lo, hi in basin) <= 6.84 - 0.15 + 1e-6 and min(lo[0] for m, lo, hi in basin) >= 5.59
+    frame = [(lo, hi) for m, lo, hi in _parts(BP, ("OG", "OG_Spiegel")) if m == "Kiefer" and lo[1] < 0.5 and 5.5 < lo[0] < 6.9]
+    assert len(frame) == 4                                                            # mirror 100 x 85, 10 cm frame
+    assert near((min(lo[0] for lo, hi in frame), max(hi[0] for lo, hi in frame)), (5.64, 6.64))
     assert near((min(lo[2] for lo, hi in frame), max(hi[2] for lo, hi in frame)), (zo + 1.17, zo + 2.02))
-    # tiles: north wall from the glass to the east wall, east wall down to the door; limestone on the strip
+    assert not [1 for m, lo, hi in _parts(BP, ("OG", "OG_Spiegel")) if lo[0] > 8.5 and 0.4 < lo[1] < 2.62]   # old east mirror
+    # tiles: north wall from the first glass to the east wall, east wall down to the door; limestone in the showers only
     fk = ("OG", "OG_Fliesen")
     tile = lambda x, y, h, dx, dy: "Fliese" in {_part_at(fk, x + k * dx, y + k * dy, zo + h) for k in (0, 0.04)}
-    assert all(tile(x, 2.62 - 0.008, h, 1, 0) for x in (6.55, 7.5, 8.3) for h in (0.3, 0.6))      # 4 cm apart: never two joints
+    assert all(tile(x, 2.62 - 0.008, h, 1, 0) for x in (7.3, 7.9, 8.3) for h in (0.3, 0.6))     # 4 cm apart: never two joints
     assert all(tile(8.59 - 0.008, y, h, 0, 1) for y in (1.67, 2.0, 2.5) for h in (0.3, 0.6))
     assert all(_part_at(fk, 8.59 - 0.008, y, zo + h) is None for y in (1.0, 1.4, 1.64) for h in (0.3, 0.6, 0.9))
     stone = lambda x, y, h, dx, dy: "Kalkstein" in {_part_at(fk, x + k * dx, y + k * dy, zo + h) for k in (0, 0.03, 0.06)}
-    assert all(stone(5.59 + 0.009, y, h, 0, 1) for y in (0.45, 1.0, 1.5, 2.0, 2.55) for h in (0.1, 1.0, 1.95))   # west
-    assert all(stone(x, 0.40 + 0.009, h, 1, 0) for x in (5.65, 6.0, 6.4) for h in (0.1, 1.0, 1.95))           # south
-    assert all(stone(x, 2.62 - 0.009, h, 1, 0) for x in (5.65, 6.0, 6.4) for h in (0.1, 1.0))                  # north
+    assert all(stone(5.59 + 0.009, y, h, 0, 1) for y in (1.8, 2.2, 2.55) for h in (0.1, 1.0, 1.95))     # west, 2nd shower
+    assert all(_part_at(fk, 5.60, y, zo + 1.0) is None for y in (0.6, 1.0, 1.4, 1.65))               # plaster elsewhere
+    assert all(stone(x, 2.62 - 0.009, h, 1, 0) for x in (5.7, 6.1, 6.7, 7.1) for h in (0.1, 1.0, 1.6))   # north, both showers
+    assert not any(_part_at(fk, x, 2.62 - 0.009, zo + 1.8) for x in (5.7, 6.7, 7.1))                  # not above 1.70
+    assert all(_part_at(fk, x, 0.40 + 0.009, zo + 1.0) is None for x in (5.65, 6.0, 6.4))             # south wall: plaster
     slabs = [(lo, hi) for m, lo, hi in _parts(BP, fk) if m == "Kalkstein" and room(lo, hi)]
-    assert max(hi[0] for lo, hi in slabs) < 6.49 - 0.004 and max(hi[2] for lo, hi in slabs) <= zo + 2.0 + 1e-6
+    assert max(hi[0] for lo, hi in slabs) < 7.21 - 0.004 and max(hi[2] for lo, hi in slabs) <= zo + 2.0 + 1e-6
     # #30: nothing on the north wall (the Waschküche partition) above its sill (1.70, #61), but the panes' ends
     for o in ("Fliesen", "Sanitaer", "Spiegel", "Wandlampen"):
         on = [(m, lo, hi) for m, lo, hi in _parts(BP, ("OG", "OG_" + o)) if room(lo, hi) and lo[1] > 2.62 - 0.03
-              and hi[2] > zo + 1.70 + 1e-6 and not lo[0] < 6.49 < hi[0]]
+                and hi[2] > zo + 1.70 + 1e-6 and not (lo[0] < 6.40 < hi[0] or lo[0] < 7.21 < hi[0])]
         assert not on, (o, on)
-    # lamps: two over the mirror, one left of the window (seen from inside)
+    # lamps: two over the mirror, one left of the window (seen from inside); none on the east wall any more
     S, L = round(zo + house_core.WANDLAMPE_SPIEGEL_H, 3), round(zo + house_core.WANDLAMPE_H, 3)
     got = [r for r in _rosettes(BP, ("OG", "OG_Wandlampen")) if 5.5 < r[0][0] < 8.6 and r[0][1] < 2.7]
-    want = [((8.59, round(2.14 + d, 3)), S, (-1, 0)) for d in (-0.20, 0.20)] + [((round((7.72 + 8.59) / 2, 3), 0.40), L, (0, 1))]
+    want = [((round(6.14 + d, 3), 0.40), S, (0, 1)) for d in (-0.25, 0.25)] + [((round((7.72 + 8.59) / 2, 3), 0.40), L, (0, 1))]
     same = lambda a, b: math.dist(a[0], b[0]) < 0.002 and a[1:] == b[1:]
     assert len(got) == len(want) and all(any(same(g, w) for g in got) for w in want), (got, want)
-    # the open leaf clears lamps, toilet, basin, showers; nothing stands in the passage
+    # the leaf (open: parked north) touches no fixture; nothing stands in the way of the shower fronts or the basin's 60 in front
+    leaf = list(_parts(BP, ("OG", "OG_Schiebetuer")))
     lamps = [(lo, hi) for m, lo, hi in _parts(BP, ("OG", "OG_Wandlampen")) if room(lo, hi)]
-    _clear([("leaf", lo, hi) for lo, hi in leaf], lamps + [(lo, hi) for m, lo, hi in toilet + basin] + drain + glass + riser, "leaf")
+    _clear(leaf, lamps + [(lo, hi) for m, lo, hi in toilet + bidet + basin] + drain + glass + riser, "leaf")
     _clear([(m, lo, hi) for o in ("Sanitaer", "Fliesen", "Spiegel", "Wandlampen") for m, lo, hi in _parts(BP, ("OG", "OG_" + o))
-            if room(lo, hi)], [passage], "passage")
+            if room(lo, hi)], [((5.60, 0.40 + 0.47 + 0.30, zo + 0.02), (6.70, 1.1, zo + 2.0))], "in front of the basin")
+
+
+def test_elternbad_sliding_door():
+    """Issue #134: the door of the Bad Nadine & Till (east wall, 0.65 .. 1.58) is a sliding leaf of Milchglas in a pine
+    frame (after the Windfang doors, without levers), 97 wide, on a rail above the opening on the Bad's side of the wall.
+    Built open, parked north over the wall (y 1.59 .. 2.56), SLIDE rolls it 0.96 south over the opening (1 cm over each
+    edge, 2 cm in front of the casing) for the viewer; as its own object it is no hinged door (no swing in DOORS), clear of
+    toilet, tiles, lamps and the lining in both positions; the pulls sit flush on the wall side."""
+    zo = house_core.Z_OG
+    assert set(BP.slide) == {"OG_Schiebetuer"} and all(abs(p - q) < 1e-9 for p, q in zip(BP.slide["OG_Schiebetuer"], (0.0, -0.96, 0.0)))
+    leaf = list(_parts(BP, ("OG", "OG_Schiebetuer")))
+    assert leaf and {m for m, lo, hi in leaf} >= {"Innentuer", "Milchglas", "Eisen"}
+    lo = [min(l[1][k] for l in leaf) for k in range(3)]; hi = [max(l[2][k] for l in leaf) for k in range(3)]
+    assert 8.50 < lo[0] and hi[0] < 8.58 and abs(lo[1] - 1.59) < 1e-6 and abs(hi[1] - 2.56) < 1e-6    # parked north
+    assert zo + 0.02 < lo[2] and hi[2] < zo + 2.10
+    assert not [d for d in BP.doors if d["c"] == "OG" and abs(d["hinge"][0] - 8.59) < 0.01 and d["hinge"][1] < 2.62]
+    closed = [(m, (a[0], a[1] - 0.96, a[2]), (b[0], b[1] - 0.96, b[2])) for m, a, b in leaf]
+    assert min(a[1] for m, a, b in closed) <= 0.65 - 0.01 and max(b[1] for m, a, b in closed) >= 1.58 + 0.01   # covers the opening
+    assert max(b[1] for m, a, b in closed) < 1.62                                                       # not into the wall's jamb zone
+    pulls = [(a, b) for m, a, b in leaf if m == "Eisen"]
+    assert pulls and all(b[0] <= 8.575 for a, b in pulls)                                               # flush on the wall side
+    ob = [(a, b) for m, a, b in _parts(BP, ("OG", "OG_Innentueren")) if m == "Metall" and a[0] > 8.5 and b[1] - a[1] > 1.9]
+    assert len(ob) == 1 and ob[0][0][1] < 0.65 and ob[0][1][1] > 2.55 and ob[0][1][2] < zo + 2.15   # the rail, below the cut (2.15)
+    room = lambda a, b: 5.58 < a[0] and b[0] < 8.6 and 0.38 < a[1] and b[1] < 2.64 and a[2] > zo - 1e-6
+    fix = [(a, b) for o in ("Sanitaer", "Fliesen", "Spiegel", "Wandlampen") for m, a, b in _parts(BP, ("OG", "OG_" + o)) if room(a, b)]
+    _clear(leaf, fix, "leaf parked")
+    _clear(closed, fix, "leaf closed")
+    lining = [(a, b) for m, a, b in _parts(BP, ("OG", "OG_Innentueren")) if m == "Innentuer" and 8.57 < a[0] and b[0] < 8.72
+              and 0.5 < a[1] and b[1] < 1.7]
+    assert lining                                                                                       # lining and casing stay
+    _clear(closed, lining, "lining")
+    _clear(leaf, lining, "lining")
+    # the sub-model page: the same leaf as an object of its own with the same travel
+    sub = house_core.build_elternbad()
+    house_core.build()                                                                                  # restore the registries
+    assert set(sub.slide) == {"Elternbad_Schiebetuer"} and sub.slide["Elternbad_Schiebetuer"] == BP.slide["OG_Schiebetuer"]
+    assert not [d for d in (sub.doors or []) if d["c"] == "Elternbad"]                               # no swing symbol
+
+
+def test_umbau_134_keeps_the_rnd_of_later_parts():
+    """Issue #134: the Bad's door (7 draws of the old hinged leaf) and its fixtures (22) are burnt (restream), so every part
+    built after them keeps its rnd (values from main at 28f4fa7)."""
+    r = lambda c, o, i=0: BP.geo[(c, o)]["r"][i]
+    assert r("Dach", "Dach_Sparren") == pytest.approx(0.846392514163397, abs=1e-12)
+    assert r("OG", "OG_Bodenbelag") == pytest.approx(0.8321332667309882, abs=1e-12)
+    assert r("OG", "OG_Waende", -1) == pytest.approx(0.4181314192130591, abs=1e-12)
+    assert r("OG", "OG_Moebel", -1) == pytest.approx(0.376962302390386, abs=1e-12)
+    assert r("EG", "EG_Moebel", -1) == pytest.approx(0.6636879721501958, abs=1e-12)
 
 
 def test_oberlicht_bad_waschkueche():
     """Issue #30: the partition between the Bad Nadine & Till and the Waschküche (y 2.62 .. 2.79) is glazed in its
     top half metre (#61: half as high as the first metre, at the ceiling): a pine lining of the full wall depth from
     its sill at 1.70 up to the 2.20 ceiling, 10 cm short of the
-    side walls, three panes of Milchglas between two mullions, one of them on the shower glass line (x 6.49);
+    side walls, three panes of Milchglas between two mullions, on the two shower glass lines (x 6.40 and 7.21, #134);
     plaster below and in the piers. Nothing of either room reaches into the glazing but the north shower pane and
     its rail, which end on that mullion; the same in the sub-model (web/elternbad.html). The plans still part the
     two rooms on the wall line (areas about 3.00 x 2.22 and 3.00 x 3.27)."""
@@ -2201,13 +2258,15 @@ def test_oberlicht_bad_waschkueche():
     assert abs(max(hi[2] for m, lo, hi in own) - (zo + 2.20)) < 1e-6                  # its top at the ceiling
     assert abs(min(lo[0] for m, lo, hi in own) - 5.69) < 1e-6 and abs(max(hi[0] for m, lo, hi in own) - 8.49) < 1e-6
     assert all(abs((lo[1] + hi[1]) / 2 - 2.705) < 1e-6 and hi[1] - lo[1] < 0.01 for lo, hi in glass)   # in the middle
-    assert any(m == "Innentuer" and abs(lo[1] - 2.62) < 1e-6 and abs(hi[1] - 2.79) < 1e-6 and lo[0] < 6.49 - 0.012
-               and hi[0] > 6.49 + 0.012 for m, lo, hi in own)                         # mullion on the glass line
-    post = [(lo, hi) for m, lo, hi in own if m == "Innentuer" and lo[0] < e.XG < hi[0] and hi[0] - lo[0] < 0.1]
-    end = [(lo, hi) for m, lo, hi in _parts(BP, ("OG", "OG_Sanitaer")) if lo[0] < e.XG < hi[0] and 2.5 < hi[1] < 2.64
-           and hi[2] > zo + 1.70]                                             # the north pane and its rail, above the sill
-    assert len(post) == 1 and len(end) == 2
-    assert all(post[0][0][0] <= lo[0] and hi[0] <= post[0][1][0] and post[0][0][1] <= hi[1] for lo, hi in end)  # end on it
+    assert e.PFOSTEN == (6.40, 7.21)
+    assert all(any(m == "Innentuer" and abs(lo[1] - 2.62) < 1e-6 and abs(hi[1] - 2.79) < 1e-6 and lo[0] < x - 0.012
+                   and hi[0] > x + 0.012 for m, lo, hi in own) for x in e.PFOSTEN)    # a mullion on each glass line
+    for x in e.PFOSTEN:
+        post = [(lo, hi) for m, lo, hi in own if m == "Innentuer" and lo[0] < x < hi[0] and hi[0] - lo[0] < 0.1]
+        end = [(lo, hi) for m, lo, hi in _parts(BP, ("OG", "OG_Sanitaer")) if lo[0] < x < hi[0] and 2.5 < hi[1] < 2.64
+               and hi[2] > zo + 1.70]                                         # the pane and its rail, above the sill
+        assert len(post) == 1 and len(end) == 2
+        assert all(post[0][0][0] <= lo[0] and hi[0] <= post[0][1][0] and post[0][0][1] <= hi[1] for lo, hi in end)  # end on it
     wk = ("OG", "OG_Waende")
     assert all(_part_at(wk, x, 2.70, zo + h) is None for x in (6.0, 7.0, 8.0) for h in (1.75, 1.95, 2.15))
     assert all(_part_at(wk, x, 2.70, zo + h) == "Putz" for x in (6.0, 7.0, 8.0) for h in (0.6, 1.15, 1.65))
@@ -2217,7 +2276,8 @@ def test_oberlicht_bad_waschkueche():
     for key in BP.geo:
         if key[0] == "OG":
             _clear([(m, lo, hi) for m, lo, hi in _parts(BP, key) if not (key == ft and wall(lo, hi))
-                    and not (key[1] == "OG_Sanitaer" and lo[0] < e.XG < hi[0] and hi[1] < 2.64 and hi[2] <= zo + 2.02 + 1e-6)],
+                    and not (key[1] == "OG_Sanitaer" and any(lo[0] < x < hi[0] for x in e.PFOSTEN) and hi[1] < 2.64
+                             and hi[2] <= zo + 2.02 + 1e-6)],
                    [box], key)
     # the four lamps over the Waschküche table hang under it
     lamps = [hi for m, lo, hi in _parts(BP, ("OG", "OG_Wandlampen")) if 5.59 < lo[0] < 8.5 and 2.79 <= lo[1] < 3.1]
@@ -2252,8 +2312,9 @@ def test_elternbad_submodel():
     house = lambda n: {tuple(sorted({(round(v[0], 5), round(v[1], 5), round(v[2], 5)) for f in g_["f"][a:a + k] for i in f
                                      for v in [g_["v"][i]]}))
                        for g_ in [BP.geo[("OG", "OG_" + n)]] for a, k in BP.parts[("OG", "OG_" + n)]}
-    for n in ("Sanitaer", "Fliesen", "Spiegel"):                          # the lamps: by their lights below
+    for n in ("Sanitaer", "Fliesen", "Spiegel", "Schiebetuer"):           # the lamps: by their lights below
         assert sub(n) <= house(n), n
+    assert bp.slide == {"Elternbad_Schiebetuer": BP.slide["OG_Schiebetuer"]}   # the sliding door rolls on the page too (#134)
     assert len(bp.wall_lights) == 3 and len(bp.parts[("Elternbad", "Elternbad_Wandlampen")]) == 3 * 8
     for x, y, z in bp.wall_lights:
         assert any(math.dist((x + x0, y + y0, z + house_core.Z_OG), q) < 1e-6 for q in BP.wall_lights), (x, y, z)
@@ -2266,7 +2327,8 @@ def test_elternbad_submodel():
     assert 0.95 * (e.WO - e.WI) * (e.YN - e.YS) < area <= (e.WO - e.WI) * (e.YN - e.YS) + 1e-6    # the whole room
     assert min(lo[0] for m, lo, hi in fl) >= -1e-6 and max(hi[0] for m, lo, hi in fl) <= e.WO - e.WI + 1e-6
     labels = [d[2] for d in bp.dims]
-    for t in ("Duschen 90", "Glas 79.8", "Durchgang 60", "Waschbecken 60", "Spiegel 80 × 85", "Tür 93", "Fenster 88"):
+    for t in ("Dusche 2 81", "Dusche 1 81", "Tiefe 90", "Bidet 36", "WC 40", "Doppelwaschbecken 100", "Spiegel 100 × 85", "UK 117",
+              "Tür 93", "Fenster 88", "Raumbreite 300", "Raumtiefe 222"):
         assert t in labels, (t, labels)
 
 
@@ -2367,8 +2429,9 @@ def test_speis_v6():
 
 
 def test_no_sliding_leaves_in_the_house():
-    """Issue #66: the Speistür's sliding leaf (#65) and the Bad's (#63) are gone; the house has no sliding leaf."""
-    assert BP.slide == {}
+    """Issue #66: the Speistür's sliding leaf (#65) and the Bad's (#63) are gone; #134: the house's one sliding leaf is the
+    Bad Nadine & Till's (OG), none in the EG."""
+    assert set(BP.slide) == {"OG_Schiebetuer"}
     assert not [k for k in BP.geo if k[1] in ("EG_Speistuer", "EG_Schiebetuer")]
     assert not [p for p in _parts(BP, ("EG", "EG_Innentueren")) if p[0] == "Metall" and p[2][0] - p[1][0] > 0.8
                 and p[1][2] > 1.9]                                                         # no rail

@@ -95,7 +95,7 @@ test('update() moves the pool to the sites nearest the camera, storey-aware indo
   L.setDusk(1);
   const rooms = [...L.roomLights], outs = [...L.outsideLights];
   L.update(new THREE.Vector3(33, 13, 24), false);                     // default camera, outside
-  expect(sorted(L.roomLights.map((l) => zup(l.position)))).toEqual(sorted([33, 20, 21, 68, 66, 32].map(roomSite)));   // 32, 33: Stube (#22); 68, 66: Elternbad (#33: window, mirror; #87: two later than before; #131: four earlier)
+  expect(sorted(L.roomLights.map((l) => zup(l.position)))).toEqual(sorted([33, 20, 21, 68, 32, 22].map(roomSite)));   // 32, 33: Stube (#22); 68: Elternbad's window lamp (#87: two later than before; #131: four earlier); 22: an OG lamp; its two mirror lamps (66, 67) moved to the south wall west of the window, further away (#134)
   expect(sorted(L.outsideLights.map((l) => zup(l.position)))).toEqual(sorted([2, 3].map(outSite)));
   for (const l of L.outsideLights) expect(l.target.position.toArray()).toEqual(l.position.clone().setY(l.position.y - 1).toArray());
   L.update(new THREE.Vector3(11.7, 1.6, -3.2), true);                 // Stube: all EG, its Wandlampen (#22)
@@ -120,8 +120,8 @@ test('a pooled light fades to 0 at the cut-off (FADE 1.0 m)', () => {
   const dCut = new THREE.Vector3(x, z, -y).distanceTo(cam);           // the 7th nearest site: first one left out
   expect(at(33).intensity).toBeCloseTo(2 * 0.5, 5);                   // the nearest, a Wandlampe (Stube, #22), full
   expect(at(20).intensity).toBeCloseTo(2 * 0.5, 5);                   // an OG Wandlampe, full
-  expect(at(32).intensity).toBeCloseTo(2 * 0.5 * (dCut - d(32)), 5);  // the 6th, a Wandlampe (Stube), nearly out
-  expect(at(32).intensity).toBeLessThan(2 * 0.5 * 0.3);
+  expect(at(22).intensity).toBeCloseTo(2 * 0.5 * (dCut - d(22)), 5);  // the 6th, an OG Wandlampe (the Flur's), nearly out (#134)
+  expect(at(22).intensity).toBeLessThan(2 * 0.5 * 0.3);
 });
 
 test('prewarm() compiles with the pool in the render list, then restores day/dusk', async () => {
