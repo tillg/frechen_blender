@@ -36,6 +36,7 @@ export function createUI(api) {
     version.field.classList.add('fl-version');
     version.setItems([{ value: '', label: 'Aktuell' }, ...api.versions.map((v) => ({ value: v.id, label: versionLabel(v) }))]);
     version.set(api.version?.id ?? '');
+    version.field.querySelector('.fl-dd').title = versionLabel(api.version ?? { id: 'Aktuell', name: '' }).trim();   // the full name when the box cuts it
     title.append(version.field);
     title.classList.toggle('fl-frozen', !!api.version);
   }
