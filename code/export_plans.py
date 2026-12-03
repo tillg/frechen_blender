@@ -42,7 +42,7 @@ def model_state(bp):
     for k in sorted(bp.geo):
         g = bp.geo[k]
         h.update(repr((k, g["v"], g["f"], g["m"])).encode())
-    h.update(repr((bp.doors, bp.sliding, bp.plan_rooms, bp.plan, bp.stairs, CUT, ROOM_CUT, FLOOR, CEIL)).encode())
+    h.update(repr((bp.doors, bp.french, bp.sliding, bp.plan_rooms, bp.plan, bp.stairs, CUT, ROOM_CUT, FLOOR, CEIL)).encode())
     return h.hexdigest()[:12]
 
 
@@ -443,7 +443,7 @@ def label_obstacles(bp, st, T, sec, items):
     for _, Ls in sec["walls"] + sec["cut"]:
         sg += [(T(l[k - 1]), T(l[k])) for l in Ls for k in range(len(l))]
     sg += [(T(p), T(q)) for _, uv, ss in items for p, q in ss]
-    for d in bp.doors:
+    for d in list(bp.doors) + list(bp.french):
         if d["c"] != st:
             continue
         h, w = d["hinge"], d["w"]
@@ -700,6 +700,7 @@ def plan_body(bp, faces, st):
     out.append(f'<path class="o" d="{segs(T, sec["outline"])}"/>')
     out.append(stair_symbols(bp, st, T))
     out.append(door_swings(bp, st, T))
+    out.append(door_swings(bp, st, T, bp.french, "french", "0.13"))
     out.append(sliding_symbols(bp, st, T))
     out.append(room_labels(bp, st, T, sec, items))
     out.append(dim_chains(bp, st, sec, T, bbox([p for _, uv, _ in items for p in uv] +
@@ -737,11 +738,11 @@ def stair_symbols(bp, st, T):
     return "".join(out) + "</g>"
 
 
-def door_swings(bp, st, T):
+def door_swings(bp, st, T, doors=None, gid="doors", sw="0.18"):
     """Türaufschlag: each hinged leaf of the storey drawn opened 90 deg into its room, with the
-    quarter arc from its closed position (DOORS)."""
-    out = ['<g id="doors" fill="none" stroke="#000" stroke-width="0.18">']
-    for d in bp.doors:
+    quarter arc from its closed position (DOORS; the french doors' leaves, FRENCH, thinner)."""
+    out = [f'<g id="{gid}" fill="none" stroke="#000" stroke-width="{sw}">']
+    for d in (bp.doors if doors is None else doors):
         if d["c"] != st:
             continue
         h, w = d["hinge"], d["w"]

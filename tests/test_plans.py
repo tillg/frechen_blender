@@ -435,6 +435,24 @@ def test_the_sliding_leaf_has_a_core_record_and_a_symbol_not_a_wall_cut(sheets):
     assert min(n[1::2]) <= min(ys) + 0.01 and max(n[1::2]) >= max(ys) - 0.01
 
 
+def test_every_french_door_has_two_half_width_leaves_opening_into_its_room(sheets):
+    """#142: the 13 exterior french doors (wall() kind FD) get a swing symbol: two leaves, each half the
+    clear opening, hinged at the jambs, opened 90 deg into the room (FRENCH, drawn as the group `french`)."""
+    fds = [o for o in house_core.build().french]
+    assert len(fds) == 26
+    rects = list(house_core.FOOT)
+    inside = lambda p: any(x0 < p[0] < x1 and y0 < p[1] < y1 for x0, x1, y0, y1 in rects)
+    for d in fds:
+        assert set(d) == {"c", "hinge", "w", "closed", "open"}
+        assert 0.3 < d["w"] < 0.6
+        assert abs(d["closed"][0] * d["open"][0] + d["closed"][1] * d["open"][1]) < 1e-9
+        tip = (d["hinge"][0] + d["w"] * d["open"][0], d["hinge"][1] + d["w"] * d["open"][1])
+        assert inside(tip), d                                            # opens into the room, not onto the balcony
+    for st in ("EG", "OG"):
+        g = ET.parse(sheets / f"{st.lower()}.svg").getroot().find(f".//{SVG}g[@id='french']")
+        assert len(list(g.iter(f"{SVG}path"))) == len([d for d in fds if d["c"] == st]), st
+
+
 def test_a_sub_model_build_leaves_no_door_records_behind():
     try:
         for sub in (house_core.build_ofen, house_core.build_desk):
