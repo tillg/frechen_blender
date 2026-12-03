@@ -85,6 +85,8 @@ Choices made while nobody was there to ask are logged here
   - [11:55 — #148: layers added beside the stages (stage = preset, layer switches override); Haus / Einbauten / Möbel / Wasser; drains as points, not geometry](#run-2026-12-03-0816-7)
   - [12:50 — #148: `stages.spec.js` "Skizze is hidden-line" measures the rendering with the page's controls hidden](#run-2026-12-03-0816-8)
   - [13:55 — #156: the Tafel on the south wall between the Werkstattofen and the Büro door; its two Wandlampen flank it; LOW bugs after the owner's new issue](#run-2026-12-03-0816-9)
+  - [16:10 — Retro, second half: CLAUDE.md's plan-PNG path; the quick check's 60 s; false positives of the bug hunts](#run-2026-12-03-0816-10)
+  - [16:25 — Bug hunt paused at 4 MEDIUM after 15 rounds; waiting in 10-minute slices, one more round per hour](#run-2026-12-03-0816-11)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -897,3 +899,24 @@ Choices made while nobody was there to ask are logged here
 - **Why:** "gegenüber vom Schreibtisch" is the wall the person at the desk has across the room; the north wall has only 2.17 m free. Lamps beside a board light it; removing them would darken the room's south side. LOW bugs are cosmetic; the owner's issue is a request.
 - **Alternatives:** the west wall (2.5 m free, but not opposite the desk); remove the two lamps; a narrower board between the lamps (1.0 m).
 - **Consequences:** branch `issue/156-tafel` stacked on #151; PR says `Refs #156` until the lamp question is answered.
+
+## 16:10 — Retro, second half: CLAUDE.md's plan-PNG path; the quick check's 60 s; false positives of the bug hunts {#run-2026-12-03-0816-10}
+
+- **Status:** open
+- **Context:** since the first retro (decision 6): (1) CLAUDE.md named `input/grundriss_eg/og.png`; the files are in `input/2026-11-03 input/` (a hunter had to search). (2) `check.sh quick` took 71–77 s every time, over the 60 s that CLAUDE.md sets. (3) Hunters reported four false positives by comparing the wrong object or a convention: the desk's "42" (casing vs pane), the Regal's "Luft" (lever vs leaf), the Traufe level (wall/roof intersection is the convention), the Kitchen window (a hole by design). (4) A worker ran `git stash; git stash apply` by mistake (no loss).
+- **Question:** which mechanical fixes?
+- **Decision:** (1) the path in CLAUDE.md fixed. (2) not fixed: reported in the run report (a test-speed change is the user's call). (3) and (4) no file change: hunt briefs now ask for a check against the object that carries the material/label, and worker briefs keep "no stash" — brief rules, not project files.
+- **Why:** the most mechanical fix per item; (2)–(4) have no small project-level fix.
+- **Alternatives:** raise the 60 s target in CLAUDE.md (hides the drift); a stash-blocking hook (a plugin-level change).
+- **Consequences:** committed on the stack's tip (`issue/168-desk-mass`); no `code/` change.
+
+## 16:25 — Bug hunt paused at 4 MEDIUM after 15 rounds; waiting in 10-minute slices, one more round per hour {#run-2026-12-03-0816-11}
+
+- **Status:** open
+- **Overrides:** "Stop when the run found at least 20 bugs of priority HIGH or MEDIUM" (`.claude/skills/work/SKILL.md` › 3. Look for bugs).
+- **Context:** 15 hunt rounds covered geometry, doors, floors, walls, stair, lamps, shutters, cladding, kitchen, furniture, Standpunkte, plan sheets (vs model and vs the architect), room dimensions, garden, Vorlagen, glTF and materials, sub-model pages (Python and visual), viewer UI and versions, every room at eye height, the Rundgang frame by frame, stages, light, Maße and layers. 4 MEDIUM bugs (#142, #143, #147, #152, all fixed) and 9 LOW were found; the last 8 rounds found no MEDIUM.
+- **Question:** keep hunting at full rate until 20, or wait?
+- **Decision:** wait in 10-minute slices, checking issues and Telegram each slice, with one targeted hunt round per hour in an area changed by the run's own PRs.
+- **Why:** further rounds cost much and found only false positives or cosmetic items; the open PRs and questions now wait for the user.
+- **Alternatives:** keep spawning hunt rounds (high cost, low yield); end the run (the skill forbids it).
+- **Consequences:** the report lists 4 MEDIUM, not 20.

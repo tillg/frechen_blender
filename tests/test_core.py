@@ -3500,3 +3500,16 @@ def test_submodel_floors_run_through_the_door_openings():
             assert top(room_pt) > 0.01
             assert all(top(p) == top(room_pt) for p in pts), (c, [top(p) for p in pts], top(room_pt))   # no step
     house_core.build()                                                     # restore the registries
+
+
+def test_desk_dimension_lines_clear_the_chair():
+    """Issue #168: no dimension line of the desk page runs through the chair (its footprint, x/y)."""
+    bp = house_core.build_desk()
+    g = bp.geo[("Desk", "Desk_Holzstuhl")]
+    lo = [min(v[k] for v in g["v"]) for k in range(2)]
+    hi = [max(v[k] for v in g["v"]) for k in range(2)]
+    house_core.build()                                                     # restore the registries
+    for a, b, text in bp.dims:
+        hits = [t for t in (i / 50 for i in range(51))
+                if all(lo[k] < a[k] + (b[k] - a[k]) * t < hi[k] for k in range(2))]
+        assert not hits, text

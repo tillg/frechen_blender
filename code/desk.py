@@ -301,7 +301,7 @@ def desk_neu(c="Desk", x0=0.0, y0=0.0, z=0.0):
     zt = H + MON_LIFT + MON_H
     (l0, e, _), (r0, er, _) = monitors()
     re = (r0[0] + MON_W * er[0] + 0.05, r0[1] + MON_W * er[1] - 0.01)                  # right monitor's outer end
-    return [((0, -f, 0), (W, -f, 0), "Tisch 190"),
+    return [((0, D + f, 0), (W, D + f, 0), "Tisch 190"),                          # behind the desk: the chair stands in front (#168)
             ((W + f, 0, 0), (W + f, D, 0), "100"),
             ((W + f, -f, 0), (W + f, -f, H), "75–105"),
             ((LEG_X[0], -f / 2, 0), (LEG_X[1] + LEG_T, -f / 2, 0), "Gestell 150 (angenommen)"),
