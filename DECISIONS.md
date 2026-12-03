@@ -798,7 +798,7 @@ Choices made while nobody was there to ask are logged here
 
 ## 08:40 — "The new changes" = issues #134, #135, #136; built as a stack, then the plan version 2026-12-02 re-frozen on the stack's tip in a PR of its own {#run-2026-12-03-0816-1}
 
-- **Status:** open
+- **Status:** confirmed
 - **Overrides:** `CLAUDE.md` › Other scripts — never edit a committed snapshot (`versionen/`).
 - **Context:** the version 2026-12-02 „Nach Treffen mit Alex" was frozen at `2ce79cc`; `code/` and `plans/` have not changed since. The user filed #134 (Master-Bad), #135 (Bad Großeltern), #136 (Waschküche) on 2026-12-03 between 07:06 and 07:11, each with a marked viewer screenshot.
 - **Question:** which changes, and how to get them into an existing version without merging?
@@ -811,7 +811,7 @@ Choices made while nobody was there to ask are logged here
 
 ## 08:40 — #134: along the north wall from the east WC, bidet, shower 1, shower 2; double basin on the south wall west of the window; a glazed sliding leaf parking north on the east wall {#run-2026-12-03-0816-2}
 
-- **Status:** open
+- **Status:** confirmed
 - **Context:** #134's text and its marked screenshot (south up): "rechts" on entering through the east door (walking west) is the north wall (Waschküche, Oberlicht above 1.70). The sketch marks T and B where the basin and the east part of the north wall are, a red line through the old toilet (shower 1's glass), D east of the existing NW shower, the SW shower head crossed out and "WB" at the south (outer) wall west of the window, "Schieb" on the east wall's piece north of the door.
 - **Question:** sizes and places the text leaves open.
 - **Decision:** WC axis 40 from the east wall, bidet 60 west of it; shower 1's east pane 20 cm west of the bidet; the pane between the showers so both are about as wide; both 90 deep from the north wall, entered from the south; shower 2 keeps its head on the west wall, shower 1 gets a ceiling head (no fitting above 1.70 on the north wall); the Oberlicht's mullions on the two glass lines; the SW shower gone, a Waschbecken doppelt with mirror and two Wandlampen on the south wall between the west wall and the window; the door opening stays, its leaf a glazed sliding leaf in the style of the Windfang door, on the Bad side, parking north (1.58 .. 2.62), animated with `SLIDE`.
@@ -822,7 +822,7 @@ Choices made while nobody was there to ask are logged here
 
 ## 09:40 — #134: the #33 layout's test assertions rewritten to the new layout {#run-2026-12-03-0816-5}
 
-- **Status:** open
+- **Status:** confirmed
 - **Overrides:** `CLAUDE.md` › Working rules — never make tests pass by changing/removing them without explicit permission.
 - **Context:** #134 moves every fixture of the Bad Nadine & Till; the tests pinned the #33 layout.
 - **Question:** rewrite the old assertions?
@@ -839,7 +839,7 @@ Choices made while nobody was there to ask are logged here
 
 ## 08:40 — #135: the five points of the text built; the sketch's "Schieb" mark on the opening to the bedroom asked, not built {#run-2026-12-03-0816-3}
 
-- **Status:** open
+- **Status:** confirmed
 - **Context:** #135's text and its marked screenshot (north up). The text has five points; the sketch also writes "Schieb" beside a bracket on the east side, which is open to the bedroom today (house y 10.076 .. 12.33).
 - **Question:** what goes where the text is silent?
 - **Decision:** the front wall goes (limestone up to its old north face, oak beyond); the west window cut 25 % from its south end ("links" seen from inside), the north edge kept: 148.5 → 111.4; a Waschbecken doppelt 120 on the west wall, its middle on the window's new south edge (half under the window, half south of it; the sill stays 0.75, the basin stands in front of the glass as agreed in v3), the mirror and its lamps only south of the window; the north window closed; a Schrankwand (pine, as the Schrank) from the west wall to the shaft, 60 deep, full height. The opening to the bedroom: asked on #135 (options A/B/C, drawing on `question/135-bad-grosseltern`), built as C (unchanged) until the answer.
@@ -850,7 +850,7 @@ Choices made while nobody was there to ask are logged here
 
 ## 08:40 — #136: the basket cupboard's length halved (south half kept), the washer tower into the freed NW corner behind the open door {#run-2026-12-03-0816-4}
 
-- **Status:** open
+- **Status:** confirmed
 - **Context:** #136's text and its marked screenshot (south up): the arrow runs from the tower on the east wall to the north end of the cupboard's east face, west of the door leaf (open 90° at x 7.15).
 - **Question:** which dimension is "schmäler", and where exactly "hinter die Türe"?
 - **Decision:** the cupboard keeps its south end near the table and half its length along the west wall (y 3.612 .. ~4.78); the tower (washer + dryer) stands against the west wall in the NW corner, its front east, as deep as the cupboard; the Briol sink, its tiles, mirror and lamp stay on the east wall.
@@ -871,17 +871,17 @@ Choices made while nobody was there to ask are logged here
 
 ## 11:55 — #148: layers added beside the stages (stage = preset, layer switches override); Haus / Einbauten / Möbel / Wasser; drains as points, not geometry {#run-2026-12-03-0816-7}
 
-- **Status:** open
+- **Status:** confirmed
 - **Context:** issue #148 (filed during the run) asks for a layer logic: house, fixed interiors, furniture, and a test layer "Vassa" with a dot at every drain; later a look per layer (house as grid, furniture rendered). Rundgang, film, Standpunkte, `p=` links and most e2e tests hang on the five stages.
 - **Question:** replace the stages or add layers; what goes in which layer; what is "Vassa"; how are drains drawn?
 - **Decision:** layers are added: with no layer parameter every URL renders as today; a layer switch overrides the stage for its layer. Einbauten = sanitary, kitchen, stove, Garderobe, Wandlampen and built-in cupboards; Möbel = today's `FURNITURE`, unchanged. "Vassa" = Wasser. Drains are a registry (`DRAINS`, like `FIRES`) exported as points in `scene.extras`, not as Parts. House page only. Questions 1 (replace vs. add) and 2 (which grid look) asked on #148; built with the recommended answers, PR says `Refs #148` until answered.
 - **Why:** replacing the stages would break the Rundgang, the film and every saved link; points instead of Parts keep `rnd`, the plan sheets and the tour clearance untouched.
 - **Alternatives:** replace the stage slider by layers (asked); drains as small Parts (would draw `rnd` and show in the plans).
-- **Consequences:** branch `issue/148-layer`, stacked on #147. The question goes to Telegram only after #135's is answered (one open question on the channel). Built: 20 drains (the double basins are one bowl each, the washer has one, the dishwasher none); the dots are drawn over the walls, only the top shown storey's; the garden belongs to no layer; Möbel is three-state (no URL key: the stage decides); the per-layer look (grid vs rendered) not built: about a day (per-layer materials and uniforms), asked on #148.
+- **Consequences:** branch `issue/148-layer`, stacked on #147. The question goes to Telegram only after #135's is answered (one open question on the channel). Built: 20 drains (the double basins are one bowl each, the washer has one, the dishwasher none); the dots are drawn over the walls, only the top shown storey's; the garden belongs to no layer; Möbel is three-state (no URL key: the stage decides); the per-layer look (grid vs rendered) not built: about a day (per-layer materials and uniforms), asked on #148. Promoted to specs/architecture/adr-006-qvmh-layers-beside-stages.md.
 
 ## 12:50 — #148: `stages.spec.js` "Skizze is hidden-line" measures the rendering with the page's controls hidden {#run-2026-12-03-0816-8}
 
-- **Status:** open
+- **Status:** confirmed
 - **Overrides:** "Never make tests pass by changing/removing them without explicit permission" (`CLAUDE.md` › Working rules).
 - **Context:** the test compares the share of mid-tone pixels of a whole-page screenshot in Massenmodell vs Skizze (`> 2×`). The toolbar's text and frames are mid-tones in both shots; on the base it measured 2.01 with the layers row hidden. Any visible layer switch (five layouts tried) drops it to 1.99, while the rendering is unchanged.
 - **Question:** change the toolbar until the ratio passes, or measure what the test means?

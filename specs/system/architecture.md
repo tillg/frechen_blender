@@ -101,7 +101,7 @@ flowchart LR
 
 - **Stoves.** `code/ofen.py` holds the Ofen sub-model (`ofen_neu()`: a triangular stove in the NW corner, legs `OFEN_A` = 1.00 along
   the Flur and west wall, its front on the hypotenuse; benches from `BANK_AT`, a straight bed `OFEN_BED_W` × `OFEN_BED_L` = 0.70 × 1.90), its placement in the Stube
-  (`ofen_im_haus()`) and `werkstattofen()`; `house_core` imports it and calls them, `build_ofen()`
+  (`ofen_im_haus()`: in the house the bed `BED_PARTS` stands `BED_OFF` = 1.5 cm further off the Flur wall, clear of the Stube door's casing, #150; the page is unchanged) and `werkstattofen()`; `house_core` imports it and calls them, `build_ofen()`
   stays in `house_core`. `ofen.py` uses the primitives and `GEO`/`PARTS` through `house_core` (the two
   modules import each other). Its materials are entries of `MAT_DEF`.
 - **Desk.** `code/desk.py` the same way: the plain table builder `desk()` (OG laundry table),
@@ -120,11 +120,10 @@ flowchart LR
   object space by both backends (`local()` stores the mesh unturned).
 - **Bad Großeltern.** `code/bad.py` the same way: `bad_neu(c, x0, y0, walls=False)` builds the bathroom (`walls=True`, the sub-model, #99: also its four walls via `waende()`, the shutter cross boards built by `build_bad()`; its viewer page has no wall planes any more) into
   collection `c` with the room's inner SW corner at (x0, y0) (`EG` at `BAD_AT`, or `Bad` at the
-  origin), after `input/2026-11-08 input/grosseltern_v4.svg`, variant B of `input/2026-11-28 input/bad_grosseltern_optionen.svg` and, since #66, `input/2026-12-01 input/bad_grosseltern_v3.svg`: its own wall, the niche's 12 cm front wall (`NICHE` 1.42 to its north face, 1.30 clear), an `house_core.interior()` wall over the room's width closed but for the door `DA`..`DB` (86, 10 cm jamb to the east wall, hinged east, open 90° north, `flat=False`; in `LEAVES` and `DOORS`); no sliding leaf. The niche is one room: the walk-in shower 90 × 130 in the west (`XS`, no tray, limestone via `house_core.limestone()` to `CLAD` round the WC window `WCF`, which stays free; head on the south wall; glass `GL` 75 from the south wall on its east side), east of it the toilet (`TX`) + WC tiles (`toilet()`, `wainscot()`, south and east wall). On the front wall's north face the Waschbecken einzeln 60 × 47 at `BX`
-  (`waschbecken(…, rng=random.Random(rng.random()))`: one draw from its stream) under a wood-framed mirror 80 × 85 (`MW`, `MH`, `MF`, `MZ`) with two `wandlampe()` at `WANDLAMPE_SPIEGEL_H`; on the north wall `schrank()` 60 × 60 × 2.00 in the NW corner and `kommode()` 100 × 45 × 0.85 under the north window (axis `KX`: its centre, but 5 mm west of the shaft `SCHACHT_X`, #74) (pine, object `<c>_Moebel`, furniture). `FENSTER` (the north window, defined here and used by `build_eg()`) and `WESTFENSTER` (the 148.5 wide west window, house y 10.285 .. 11.77, sill 0.75 to the ceiling, with larch cladding trims; built by `build_eg()`) are taken from here. Own `random.Random(5)`; the global stream is set back and the former bathroom's draws burnt (`OLD_DRAWS`, `hc.restream()`). Its floor too, last
-  and from its own `random.Random(7)` (`floor()`: limestone in the niche and a strip along the west wall, oak, none under the front wall but in its door, a `Fuge` base in
+  origin), after `input/2026-11-08 input/grosseltern_v4.svg`, variant B of `input/2026-11-28 input/bad_grosseltern_optionen.svg` and, since #66, `input/2026-12-01 input/bad_grosseltern_v3.svg` and, since #135, the sketch in issue #135: no wall of its own any more (the 12 cm front wall and its door are gone; the east opening to the bedroom stays bare, a sliding door there is an open question on #135). `NICHE` 1.42 is where that wall's north face stood: the stone floor, the shower's and WC's depth (`YI`) and the east wall's tile run end there. The room is one: the walk-in shower 90 × 142 in the west (`XS`, no tray, limestone via `house_core.limestone()` to `CLAD` round the WC window `WCF`, which stays free; head on the south wall; glass `GL` 75 from the south wall on its east side, entry 67), east of it the toilet (`TX`) + WC tiles (`toilet()`, `wainscot()`, south and east wall). On the west wall the Waschbecken doppelt 120 × 47 (`waschbecken(…, taps=2)`; `BS` its south end 10.10, `BW`, `BD`; the north part stands in front of the window's lower part) and, on the wall piece south of the window, a wood-framed mirror 50 × 85 (`MW`, `MH`, `MF`, `MZ`) over the southern mixer with two `wandlampe()` at `WANDLAMPE_SPIEGEL_H`; along the north wall from the west wall to the shaft (`SCHACHT_X`, 5 mm clear) one `schrankwand()` `SWW` 172.5 × `SD` 60 × `SH` 2.385 (pine, two bays of two doors with raised panels and knobs, object `<c>_Moebel`, furniture, sides from z 0.014). `WESTFENSTER` (111.4 wide, house y 10.656 .. 11.77: 25 % off the #66 window's south end, sill 0.75 to the ceiling, with larch cladding trims) is built by `build_eg()`; the north window is gone (`build_eg()` closes the wall and burns that `wall()`'s one draw). Own `random.Random(5)`; the global stream is set back and the former bathroom's draws burnt (`OLD_DRAWS`, `hc.restream()`). Its floor too, last
+  and from its own `random.Random(7)` (`floor()`: limestone to `NICHE` and a strip along the west wall, oak elsewhere, a `Fuge` base in
   `_Boden`, laid with `tiles(…, rng)`); the house leaves the room (`BAD_EG`) out of the EG's
-  `floor_cover()`. The outer walls and the shortened bedroom wall (ending at `BAD_AT[1] + NICHE`) stay in `build_eg()`.
+  `floor_cover()`. The outer walls and the bedroom wall stay in `build_eg()`. `PLAN_ROOMS` has the one room "Bad Großeltern" (the architect's "WC Großeltern" is part of it).
 - **Küche.** `code/kueche.py` the same way: `kueche_neu(c, x0, y0)` builds the U in the Essen's SW corner after
   `input/2026-12-02 input/kueche_v3.svg` (earlier `kueche_u_v2.svg`, `kueche_optionen.svg`; generators beside them) straight into
   collection `c` with the room's inner SW corner (Heizraum wall × terrace wall) at (x0, y0) (`EG` at `KUECHE_AT`
@@ -172,7 +171,15 @@ flowchart LR
   seed)`: a `<c>_Boden` base (`Fuge`) and `<c>_Bodenbelag` pieces from `tiles()` (limestone slabs in the Gästebad and the
   Duschbad incl. its back hall, oak planks elsewhere: Ofen `ofen.ROOM`, desk `desk.ROOM`, Küche, Regal, Schrankbett), the
   page's own `random.Random(seed)` (71 .. 77), so only the joints differ from the house, whose floors, walls and `rnd` stay
-  bit-identical. Bad and Elternbad keep the floor they lay in their own builder.
+  bit-identical. Bad and Elternbad keep the floor they lay in their own builder. Door openings of a page's own walls
+  (#152): `room_floor()` pages add rects through them, and `schwelle(c, x0, x1, y0, y1, limestone, seed)` lays one solid
+  `<c>_Schwelle` (limestone 1.8 cm, oak 1.4 cm, own `random.Random(seed)`) from the room's edge to the wall's outer face where the
+  house has the next room's floor (Bad: the east opening to the bedroom, seed 78; Elternbad: the sliding door's opening).
+- **Tafel.** `house_core.tafel(c)` (#156, `EG`, own `random.Random(156)`, no global draw) builds the Bibliothek's blackboard on the
+  south wall (`TAFEL_X` = (10.15, 12.65), `TAFEL_Z` = (0.80, 2.30), `TAFEL_FRAME` 0.03): the spruce frame, chalk tray and three chalks in
+  `EG_Tafelrahmen` (a built-in: layer Einbauten) and a 9 mm pane `EG_Tafel` (`Tafel` material, `image` `textures/tafel.jpg`, `size`) with a `PIVOT` at the
+  lower corner of its east edge and a `TURN` of 180°, so the image reads left to right from the room (the same image mapping as the desk's screens).
+  The Wandlampen 21 and 22 (`TAFEL_LAMPEN`) flank it.
 - **Schrank im Büro.** `code/regal.py` the same way: `regal_neu(c, x0, y0, walls=False)` builds the
   Tegernsee bookcase around the Bibliothek's east window into collection `c` with the room's inner
   SE corner at (x0, y0) (`EG` at `REGAL_AT` into `EG_Moebel`, i.e. furniture; or `Regal` at the
@@ -224,18 +231,26 @@ flowchart LR
   corner at (x0, y0) on floor z (`OG` at `ELTERNBAD_AT` = (5.59, 0.40), called last in `build_sanitary()`
   so the other Wandlampen keep their order in `WALL_LIGHTS`; or `Elternbad` at the origin, `walls=True`
   adding the pieces of its four walls, the window with its shutters and the limestone floor via
-  `waende()`). The door `TUER` = (0.65, 1.58) in the east wall (hinged south, `flat=False`: 90° into the
-  Bad; 25 cm off the corner so the leaf with its levers clears the window lamp), the room `ROOM` and the
-  south window `FENSTER` are defined here; `build_og()` and `BATHS_OG` use them. Along the west wall
-  (opposite the door) two walk-in showers on one strip to `XG` = 6.49 (`shower(…, tray=False)` twice, one
-  half of the wall each: the floor runs through, drain and glass on its 0.018 top; a pane from each side
-  wall to `PA`/`PB`, whose rails leave 60 clear around `YM`; the heads on the west wall's slabs `HU` = 0.30
-  from the side walls; `limestone()` on the west wall and the strip's south-wall piece to 2.0, its
-  north-wall piece to `SILL` = 1.70: the north wall is the Waschküche partition with the Oberlicht above), the toilet at `TX` = 7.15 on the north wall facing south with `wainscot` on the
-  north and east wall (`sides="ne"`); on the east wall north of the door the Waschbecken einzeln 60 on the
-  tiles and `wood_mirror()` 80 × 85 on `BY`, two Wandlampen over it, one east of the window. Own `random.Random(3)` for mirror and cladding,
-  `random.Random(4)` for the sub-model floor. It returns its dimension lines. The Oberlicht: `OBERLICHT` =
-  (5.69, 8.49), `PFOSTEN` = (`XG`, `XG` + 1.0); `build_og()` and `waende()` both cut the north wall with a `wall()`
+  `waende()`). Rebuilt in #134. The opening `TUER` = (0.65, 1.58) at the south end of the east wall, the room `ROOM` and the
+  south window `FENSTER` are defined here; `build_og()` (bare opening, then burns `OLD_DOOR_DRAWS` = 7) and `BATHS_OG` use them.
+  The door is a sliding leaf: `tuer()` builds the lining, casing (7 × 1.5 cm) and a rail over the east wall (`<c>_Innentueren`,
+  one rnd) and the leaf as the object `<c>_Schiebetuer` (pine stiles and rails, Milchglas in 2 × 4 fields, flush pulls, two
+  hangers; built open, parked north over the wall, 1 cm past the opening) with `SLIDE` = `SLIDE_BY` (negative y: rolls
+  south over the opening); in `LEAVES` and `SLIDING` (the plan sheets' symbol), not in `DOORS` (no swing); `build_elternbad()`
+  passes `slide`, `main.js` / `submodel.js` animate it in Eingerichtet through `slides.js` like the SWING doors. Along the north
+  wall from the east wall: the toilet at `TX` = `WO` − 0.40 facing south, the bidet (`hc.bidet()`, `BIX` = `TX` − 0.60, 36 wide: floor-standing, the
+  toilet's foot and pedestal, an open oval bowl, a deck mixer, no cistern; own `random.Random(17)`), `wainscot` behind both
+  (north and east wall, `sides="ne"`), then two walk-in showers to the west wall (`hc.shower(…, tray=False)` twice, `SD` = 0.90
+  deep from the north wall, the floor runs through, drain and glass on its 0.018 top): the first to the glass `GE` (20 clear
+  of the bidet), the second to the glass `GM` and the west wall (equal widths), the second's head on the west wall (`HU` =
+  0.30 from the north wall), the first `head=None` plus a rain head hung from the ceiling, so the north wall stays free above
+  `SILL`; `limestone()` on the west wall (`CLAD` 2.0) and the north wall to `SILL` = 1.70: the north wall is the Waschküche
+  partition with the Oberlicht above. On the south wall west of the window the `hc.waschbecken(taps=2)` doppelt `BW` 100 (15 cm clear of the
+  reveal) at `BX` under a `wood_mirror()` 100 × 85 (`MZ` 1.17) with two Wandlampen, one more left of the window (`LX`). Own
+  `random.Random(3)` for mirror and cladding, `random.Random(134)` for the door,
+  `random.Random(4)` for the sub-model floor; the fixtures of #33 drew 22 global values, burnt (`OLD_DRAWS`, `hc.restream()`).
+  It returns its dimension lines (Raumbreite, Raumtiefe, …). The Oberlicht: `OBERLICHT` =
+  (`WI` + 0.10, `WO` − 0.10), `PFOSTEN` = (`GM`, `GE`); `build_og()` and `waende()` both cut the north wall with a `wall()`
   kind `I` op from `SILL` to the ceiling (one random draw, as the plain wall; the Oberlicht half a metre high under the 2.20 room height) and call `oberlicht(c, dx, dy, z0, z1)`:
   a pine (`Innentuer`) lining of the full wall depth (sill and jambs 5 cm, mullions 6 cm, a 7 cm head board under the
   ceiling), Milchglas 8 mm in the wall's middle, beads 2 × 2 cm on both sides, one rnd (`random.Random(30)`), in
@@ -245,10 +260,11 @@ flowchart LR
 - **Waschküche.** `code/waschkueche.py` (house only, no sub-model): `waschkueche_neu(c, z)`, called last in
   `build_sanitary()`, builds the basin of the OG Waschküche (x 5.59 .. 8.59, y 2.79 .. 6.06); the room's floor is the core's
   limestone (`ROOM` = (5.59, 8.59, 2.79, 6.06) in `BATHS_OG`, issue #28: the whole Waschküche tiled like the OG baths, none under
-  its walls, top at the bathroom floors' 0.018). `basket_cupboard(…, n)` (baskets per shelf, width ≤ 0.66) runs from the
-  table to y 5.95, three per shelf (`build_furniture()`); the room door opens 90° (`flat=False`, leaf at x 7.15). The
-  draws of a removed shower cabin are burnt here (`SHOWER_DRAWS`) and the cupboard's old count (103) in `build_furniture()`. On the east wall north of the washer tower (`machine()` × 2 in `build_furniture()`, y 3.632 .. 4.252, 4 cm from the
-  table) the Briol sink (`briol()`: deep ceramic sink 60 × 45 after `waschbecken-briol.jpeg`, rim 0.85, 30 high, lip all round, hung on the tiles, waste pipe to the wall, two wall taps with cross handles 24 cm over the rim) on `BY` = 4.70 (tiles 3 cm, basin 15 cm from the tower; away from the door) on `wainscot(sides="e")` tiles 12 cm wider each side, `wood_mirror()` 80 × 85 above; its Wandlampe
+  its walls, top at the bathroom floors' 0.018). Since #136 `basket_cupboard(…, n)` (baskets per shelf, width ≤ 0.66) is half as
+  long, y 3.612 .. 4.781 near the table, two baskets per shelf (`build_furniture()`), and the washer + dryer tower
+  (`machine(…, face=1)`: front east; `face` default −1 keeps the old signature) stands in the NW corner behind the room door, x 5.592 .. 6.21,
+  y 5.44 .. 6.058 (62 × 62, 2 mm off the walls); the room door opens 90° (`flat=False`, leaf at x 7.15). The
+  draws of a removed shower cabin are burnt here (`SHOWER_DRAWS`) and the cupboard's old count (103, `restream(st, 103)` kept) in `build_furniture()`. On the east wall the Briol sink (`briol()`: deep ceramic sink 60 × 45 after `waschbecken-briol.jpeg`, rim 0.85, 30 high, lip all round, hung on the tiles, waste pipe to the wall, two wall taps with cross handles 24 cm over the rim) on `BY` = 4.70 (tiles 3 cm; it stayed where it was when the tower left the east wall) on `wainscot(sides="e")` tiles 12 cm wider each side, `wood_mirror()` 80 × 85 above; its Wandlampe
   is the `WANDLAMPEN_OG` entry (an entry may carry a 5th value, its height: here `WANDLAMPE_SPIEGEL_H`). Nothing on
   the south wall above 1.70 (the Bad's Oberlicht). Own `random.Random(29)`.
 - **Limestone cladding.** `limestone(coll, along_x, face, n, ua, ub, z0, top, rng, dx, dy)` clads a
@@ -301,11 +317,11 @@ flowchart LR
   point, facing, height; the EG list after `input/2026-11-14 input/lampen_eg_v1.svg`, drawn from
   it by `lampen_eg_svg.py`, without its lamps 8, 11, 12, 13 and 14, whose places the Küche U's 13 lamps take: 4 on the drywall `TROCKENWAND`
   and 4 on the Heizraum wall evenly over the run (the inner two 13 cm beside `KOCHFELD`), 2 beside the south window, 3 evenly on the
-  Stube wall between the Stube passage and the Abzug; 7 on the Flur wall of the old Küche stays; 18, 19 over the Garderobe's hat shelf; the Duschbad's 32, 35) into `OG_Wandlampen` and `EG_Wandlampen`. Over mirrors: `bad.py` (its own two; 29 is gone), `gaestebad.py`, `elternbad.py`, the Waschküche's in `WANDLAMPEN_OG`;
+  Stube wall between the Stube passage and the Abzug; 7 on the Flur wall of the old Küche stays; 21, 22 flank the Tafel (`TAFEL_LAMPEN`, #156); 18, 19 over the Garderobe's hat shelf; the Duschbad's 32, 35) into `OG_Wandlampen` and `EG_Wandlampen`. Over mirrors: `bad.py` (its own two; 29 is gone), `gaestebad.py`, `elternbad.py`, the Waschküche's in `WANDLAMPEN_OG`;
   over the Ofen bed: `ofen.py` (its light moved with the Ofen by `ofen_im_haus()`). The sub-model pages show the lamps of
   their room from the same lists (#99): `wandlampen_der(list, coll, origin, rect)` builds those whose spot lies in `rect`,
   shifted by the page's origin (Küche: the 10 of the U on its walls, without the 3 on the Stube wall; Bad: the cistern's;
-  Gäste-WC: 32, 35; Schrankbett: the Yoga room's north wall lamp; the page's `wall_lights` carry their lights). "Wandlampen" in `PLAN["skip_words"]`
+  Gäste-WC: 32, 35 and the back hall's (#147); Schrankbett: the Yoga room's north wall lamp; the page's `wall_lights` carry their lights). "Wandlampen" in `PLAN["skip_words"]`
   keeps them off the Grundriss (the Ansichten show them through openings).
 - **Randomness.** `build()` clears every registry and seeds `random` with 22, so builds are
   repeatable and both backends get the same `rnd` values. The clump uses
@@ -316,15 +332,24 @@ flowchart LR
 `build()` returns the **Blueprint**: `geo`, `parts`, `smooth`, `pivot`, `mat_def`, `paint`,
 `room_lights`, `wall_lights`, `garden`, `furniture` (objects shown only in the viewer stage "Eingerichtet"),
 `dims` (sub-models only), `turn` (`TURN`: object → yaw in degrees about its pivot), `slide`
-(`SLIDE`: object → (dx, dy, dz) to its other end of travel; empty for the house; older plan versions still carry sliding leaves; glTF node `extras.slide`), `swing` (`SWING`: object → degrees about its pivot from
+(`SLIDE`: object → (dx, dy, dz) to its other end of travel; the house's one sliding leaf since #134 is the Bad Nadine & Till's `_Schiebetuer`, and older plan versions carry others; glTF node `extras.slide`), `sliding` (`SLIDING`: the plan symbol of each sliding leaf, storey, parked leaf rectangle and closing travel `by`, #143) and `french` (`FRENCH`: every french door leaf of `wall()` kind `FD`, storey, hinge, width, closed / open direction, #142; both for `export_plans.py`), `swing` (`SWING`: object → degrees about its pivot from
 as built to its other state; the back hall's three door leaves; glTF node `extras.swing` in
 radians about y), `lift` (`LIFT`: object → metres straight up to its other state; glTF
 `extras.lift`) and `crank` (`CRANK`: object → (axis, degrees) turned about its pivot while the
 lift moves; glTF `extras.crank` = [glTF axis, radians]), `fold` (`FOLD`: object → (hinge, axis,
 degrees) about its own hinge in its turning frame meanwhile; glTF `extras.fold` = [hinge relative to
 the pivot, glTF axis, radians]). `panel_door(…, leaf=)` puts a single leaf opened at 90° into its own object,
-hinged at the lining's corner, with the `SWING` that closes it. `swap` (`SWAP`, house only: object → (group,
+hinged at the lining's corner, with the `SWING` that closes it; `gap=` (#153: the Windfang leaf 3 cm) stands the open leaf that far off the wall,
+so its levers clear it, and moves the `PIVOT` to the point the `SWING` turn maps the open hinge onto the lining's corner (the closed leaf is unchanged). `swap` (`SWAP`, house only: object → (group,
 alternative?); glTF node `extras.swap`, `extras.swap_alt`) names objects of which the viewer shows one side.
+`layers` (house only, #148: `{name: layer_of(name, collection)}`, `"haus"` | `"einbauten"` | `"moebel"`, `None` = outside the layers; glTF node
+`extras.layer`) and `drains` (`DRAINS`: dict(kind, at = (x, y, z), level = `"EG"` | `"OG"`); glTF `scene.extras.drains`).
+`layer_of(name, collection)`: `moebel` = exactly `FURNITURE`; the collection `Umgebung` none; `einbauten` by name suffix
+(`_Sanitaer`, `_Kueche`, `_Herd`, `_Speis`, `_Wandlampen`), `Ofen` / `Werkstattofen` in the name, `EG_Garderobe` and `EG_Tafel*`;
+`haus` the rest. `DRAINS` is a registry like `FIRES`, filled by `drain(kind, x, y, z)` (level `OG` when z > `Z_OG` − 0.3) from
+the fixture builders (toilet, bidet, basin (one per bowl, `taps=2` is one bowl), walk-in shower, tub, Briol sink, kitchen sink, the washer
+`waschmaschine` low on its back; the dishwasher has none; 20 in the house) and cleared in every `build*()`: points, not Parts, so they
+draw no `rnd`, add nothing to `GEO` and never reach the plan sheets or the tour's clearance.
 `room_dims` (house only) is `room_dims(GEO, PARTS, FURNITURE)`: per `PLAN_ROOMS` room an E-W and an N-S line
 (storey, p0, p1, cm text), wall face to wall face through its label point, measured with rays on the section of
 `room_parts()` (the plan sheets' walls and ceiling-high parts) at `ROOM_CUT`, openings closed as the plan's room
@@ -353,14 +378,15 @@ Standard library only ([ADR-002-MLQS](../architecture/adr-002-mlqs-gltf-own-writ
 - **One node per GEO object.** The name is the object name, `translation` is the pivot,
   `rotation` the `TURN` yaw.
   `extras.collection` holds the collection; `extras.smooth` marks `SMOOTH` objects,
-  `extras.furniture` the `FURNITURE` objects.
+  `extras.furniture` the `FURNITURE` objects, `extras.layer` the viewer layer (house only; omitted for `None`, the
+  surroundings).
 - **One primitive per material**, with `POSITION`, `NORMAL` (flat, or averaged within a
   Part for smooth objects), `_RND` and uint32 indices. Accessor `min`/`max` are the stored
   float32 values.
 - **Materials** `FL_<name>`: a `pbrMetallicRoughness` approximation. The full `MAT_DEF` entry,
   `kind` and paint go in `extras`. Materials of open Parts are `doubleSided`.
 - **`scene.extras`:** `room_lights`, `ROOM_LIGHT_H`, `wall_lights`, `outside_lights`, `Z_OG`, `W_OUT`, `D_OUT`, `RIDGE_Z`,
-  the garden layout and (house only, not the Ofen) `tour = {fps, frames}`, the camera keys of
+  the garden layout, `drains` (house only: the `DRAINS` points, omitted when empty) and (house only, not the Ofen) `tour = {fps, frames}`, the camera keys of
   `tour.build_tour()` as JSON, `routes = [{name, frames}]` (the viewer's shorter routes, i.e.
   `ROUTES[1:]`) and `spots = [{name, group, entries, cam, at, fov}]` (`SPOTS`).
 - **Hidden node `GA_Grasbuschel`:** the grass clump, with `_H` (0 at the root … 1 at the tip).
@@ -383,14 +409,18 @@ and writes `eg.svg`, `og.svg` (Grundrisse) and `nord.svg`, `ost.svg`, `sued.svg`
 - **Section (Grundriss).** Every closed Part of the storey is sliced at its cut height (`CUT`: EG
   1.80, OG 1.55 above `Z_OG`; a test asserts every opening spans it). Wall loops are hatched and
   get one heavy outline, the union boundary (no seams between abutting boxes); other cut Parts a
-  thin outline. Loose furniture (`FURNITURE`), door leaves as built (their `DOORS` box) and the
-  `PLAN` stair objects are neither cut nor projected.
+  thin outline. Loose furniture (`FURNITURE`), door leaves as built (their `DOORS` and `SLIDING` box; a sliding leaf is
+  no wall cut) and the `PLAN` stair objects are neither cut nor projected.
 - **Projection.** One hidden-line routine for plans (from the cut height down) and elevations (one
   facade, all non-furniture house geometry, no ground): faces oriented outward per Part
   (`mesh_ops`), back faces culled, painted far to near as white-filled polygons with a thin
   stroke (glass opaque), a 2 cm occupancy raster drops covered faces, coplanar same-material edges
   are not stroked.
-- **Annotation.** Door swings: the conventional 90° leaf and quarter arc from `DOORS`. The stair
+- **Annotation.** Door swings: the conventional 90° leaf and quarter arc from `DOORS` (`<g id="doors">`, stroke 0.18);
+  the french doors' leaves from `FRENCH` the same way, thinner (`<g id="french">`, 0.13, #142; their sectors also
+  count for the dimension scan's door arcs); the sliding door as `<g id="sliding">` (`sliding_symbols()`, #143): from `SLIDING` the leaf as parked,
+  a thin white-filled rectangle, and an arrow in its plane from its near end by the closing travel `by`. `DOORS`, `FRENCH` and
+  `SLIDING` are part of the sheet's model-state hash. The stair
   as in the architect's plan, in every storey it serves (`STAIRS`): outline, a line at each riser,
   the walking line from a circle at the bottom step to an arrow at the top, in its bottom storey
   "15 STG 18.0/25.5". Room labels from `PLAN_ROOMS` with the net area of the region round the
@@ -474,6 +504,7 @@ sequenceDiagram
     participant Li as lighting.js
     participant U as toolbar.js
     participant S as stages.js
+    participant Ly as layers.js
     M->>M: versionen.json, ?v= (versions.js)
     M->>L: load BASE_URL [+ v/<id>/] + frechenlehen.glb
     L-->>M: {root, objects, byName, extras}
@@ -484,11 +515,20 @@ sequenceDiagram
     U->>S: progress p (Darstellung drop-down)
     S-->>M: weights {sketch, massing, detail, built, furnished}
     M->>M: uPaper, uDetail, uInk, dusk from the weights
+    U->>M: layer switches {haus, einbauten, moebel, wasser}
+    M->>Ly: layerShown(layerOf(node), switches, furnished) per node and ink group; createDrains(extras.drains)
+    Ly-->>M: visibility per node; Wasser dots (blue, over everything)
     M->>Li: before each draw: update(camera, indoors)
 ```
 
 - **`stages.js`.** `weights(p)` gives five weights that sum to 1, with a smoothstep blend
   between neighbouring stages. `stageAt(p)` gives the nearest stage. No three.js.
+- **`layers.js`** (#148, [ADR-006-QVMH](../architecture/adr-006-qvmh-layers-beside-stages.md)). `layerOf(userData)` = `extras.layer`, else (a
+  plan version without it) `Umgebung` → `null`, furniture → `moebel`, the rest → `haus`; `layerShown(layer, state, furnished)`: `null` is always shown,
+  `moebel` is `state.moebel ?? furnished` (three-state), the others `state[layer] !== false`. `drainDots(drains)` maps the
+  `scene.extras.drains` points to y-up dots with their cutaway level; `createDrains(drains)` builds one `THREE.Group` `Wasser` of
+  `MeshBasicMaterial` spheres (r 7 cm, `0x1e88e5`, `depthTest` off, `renderOrder` 10, no shadow, no clicks), hidden by default;
+  `available` is false for a version without drains. Pure parts are Vitest-tested.
 - **`materials.js`.** One `MeshStandardNodeMaterial` per `FL_*` material, built from the
   extras: plain, wood (noise along the grain, ramp, `_rnd` variation), speck, bump, alpha,
   emit, image (`texture()` over `positionLocal` / `size`, loaded in the background; a missing
@@ -538,12 +578,16 @@ sequenceDiagram
     `InstancedBufferAttribute`.
 - **Visibility.** `main.js` feeds materials, lights and garden a merged view
   (`built + furnished`), so Eingerichtet looks like Gebaut. One `applyVisibility()` (on
-  progress and cutaway changes) shows an object iff the cutaway does not hide it, for
-  `extras.furniture` the stage is Eingerichtet. The Skizze lines (`ink.js`) are grouped by collection
-  and level (`Ink_EG_base`) and follow the same rule.
+  progress, cutaway and layer changes) shows an object iff the cutaway does not hide it and its layer is shown
+  (`layerShown()`: Möbel = the stage is Eingerichtet unless the switch says otherwise); the fire follows Einbauten; the Wasser dots show
+  iff the switch is on and the version has drains, only those of the topmost shown storey (`cut=eg`: `base`, else `og`). The Skizze lines
+  (`ink.js`) are grouped by collection, level and layer (`Ink_EG_base`; a swap alternative's lines a group of its own, filtered by `swaps.shown`) and
+  follow the same rule; the furniture's lines are built only when Möbel is forced on below Eingerichtet (`ink.addFurniture()`).
 - **`toolbar.js`.** The one navigation panel of every page (house and sub-models): three custom
   drop-downs (button + `role="listbox"`, always open below; keys ↑ ↓ Enter Esc), Reset and, on
-  the house, the light switch (Tag | Abend, `aria-pressed` on the current half). Modell (house entries Ganzes Haus / Erdgeschoss / 1. Stock, a
+  the house, the light switch (Tag | Abend, `aria-pressed` on the current half) and the **Ebenen** group (house only: one toggle per
+  `viewstate.js` `LAYERS` entry, `aria-pressed` = shown, `data-layer`; a second row under the toolbar from 1280 px, `ui.css`; a layer the
+  loaded version lacks is disabled; Reset restores the defaults). Modell (house entries Ganzes Haus / Erdgeschoss / 1. Stock, a
   separator, the sub-model pages grouped by storey under the headings Erdgeschoss and 1. Stock: `PAGES`
   entries carry `eg` / `og`), Darstellung (levels) and Standpunkt (group headings; "Eigene
   Ansicht" appears after a camera move). A page passes its entries, levels, spots, routes and
@@ -552,7 +596,7 @@ sequenceDiagram
 - **`ui.js`.** The house page's title and its toolbar wiring (stage labels as levels, light switch
   enabled from p 1.5). `body.dataset.stage`/`cutaway` mirror the state. With a non-empty version
   list the title box holds the drop-down **Version** (`toolbar.js` `dropdown()`: Aktuell, then the
-  versions as "<id> <name>"); a frozen version adds `fl-frozen` (tinted box). Choosing navigates
+  versions as "<id> <name>"; the button stays inside the box: a long name is cut with an ellipsis and carries a `title` tooltip, #158); a frozen version adds `fl-frozen` (tinted box). Choosing navigates
   (`main.js` flushes the view, then `versionHref`).
 - **`versions.js`.** Pure, no three.js: `loadVersions(base)` (`versionen.json`, `[]` when missing),
   `pick(list, search)` (the `?v=` entry, else `null` = Aktuell, also for an unknown id),
@@ -565,13 +609,16 @@ sequenceDiagram
   the stored one, else the default; reads and writes tolerate a missing or throwing storage.
   `cleanView(search)` drops malformed view keys (cam/at not three finite numbers, p not finite, fov
   outside 10…90, a broken %-escape) before use and before saving. An entry's default view is
-  never stored; Reset removes the entry's key. The house also stores the last-used entry
+  never stored; Reset removes the entry's key. `LAYERS` = `[key, label, default]` (`haus` true, `einbauten` true, `moebel` `null`, `wasser` false)
+  with `layerValue(q, key)` (absent key = the default) and `layerQuery(layers)` (writes only values that differ from it, `&key=0|1`); the
+  keys are view keys, valid only as `0` / `1`. The house also stores the last-used entry
   (`frechenlehen:index:last`), which a bare URL opens.
 - **Standpunkte.** On the house, `main.js` lists `extras.spots` (filtered by entry) as the
   Standpunkte and `extras.tour` (first, labelled "Um und durch das Haus" in `main.js`) plus `extras.routes`
   as the Routen group. An outside spot restores orbiting; an inside spot (eye level inside the house footprint
   and below a storey's ceiling) uses the paused-route look-around: orbit target `LOOK` (5 cm)
-  ahead, `maxPolarAngle` π, zoom and pan off. A house entry with nothing saved opens at its
+  ahead, `maxPolarAngle` π, zoom and pan off; an inside spot's look-at target is a point in its room, not inside a
+  wall Part (`test_interior_spots_look_at_a_point_in_the_room`, #151). A house entry with nothing saved opens at its
   standard Standpunkt and keeps the current Darstellung.
 - **`tour.js`.** The Rundgang: `createTour` takes the list of routes and plays the chosen one (it
   has no start button; the toolbar's Routen group calls `enter(i)`); it builds its own tour bar
@@ -600,7 +647,8 @@ sequenceDiagram
   moves them too, in stage Eingerichtet outside the Rundgang (else as built), and draws while
   they move and their travel is in view, throttled like a fire. `submodel.js` builds the same
   `toolbar.js` panel on every sub-model page: the page config `views` (`{key: [label, cam, at]}`)
-  are its Standpunkte, the three looks its Darstellung (one constant in `submodel.js`).
+  are its Standpunkte, the three looks its Darstellung (one constant in `submodel.js`). A lamp piece
+  cut down to no triangle is set invisible, not drawn with 0 indices (#159; the hook's `empty()` lists meshes drawn with nothing in them).
 - **View in the URL.** `main.js` and `submodel.js` read `?cam=&at=` (model coordinates) plus
   `p`/`cut` (house; `plan`, `hires` and `v` kept beside the view) or `look` (sub-models) on load (`viewstate.initialQuery`) and write them back
   with `history.replaceState`, debounced to 300 ms, on every controls change, stage, cutaway or look
@@ -633,7 +681,7 @@ sequenceDiagram
   and `icon-180.png` (192 and 512 in the manifest). The Playwright project `preview` blocks
   service workers except in `e2e-preview/offline.spec.js`.
 - **Test hook.** `window.__fl` (`setProgress`, `setCutaway`, `setSurfaces`, `lookFrom`,
-  `project`, state getters incl. `lights` (visible room / outside lights), `hires`, `pixelRatio`,
+  `project`, state getters incl. `lights` (visible room / outside lights), `layers` (the switches, Möbel `null` = the stage decides), `drains()` (the visible dots), `hires`, `pixelRatio`,
   `tour`, `tourKey`, `slides`, `doors`), only outside production builds; `window.__ofen`
   / `window.__desk` / `window.__bad` / `window.__kueche` / `window.__gaeste_wc` / `window.__regal` / `window.__schrankbett` / `window.__gaestebad` / `window.__elternbad` on the sub-model pages.
 
@@ -679,7 +727,8 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 [ADR-002-MLQS](../architecture/adr-002-mlqs-gltf-own-writer.md) (own glTF writer),
 [ADR-003-SKGB](../architecture/adr-003-skgb-webgpu-tsl.md) (WebGPURenderer + TSL),
 [ADR-004-CTPY](../architecture/adr-004-ctpy-offline-precache-service-worker.md) (offline web app),
-[ADR-005-JXWL](../architecture/adr-005-jxwl-plan-versions-source-snapshots.md) (plan versions).
+[ADR-005-JXWL](../architecture/adr-005-jxwl-plan-versions-source-snapshots.md) (plan versions),
+[ADR-006-QVMH](../architecture/adr-006-qvmh-layers-beside-stages.md) (layers beside the stages).
 
 | Decision | Alternatives considered | Why |
 |---|---|---|
@@ -687,12 +736,13 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 | The **parity test** pinned the Blender build to `tests/golden/blender_snapshot.json` (per object: counts, bbox, materials, `rnd` hash) and checked the saved `.blend`; removed with the Blender backend going dormant (below), last green at `7805879` | Visual checks only | Moving code between core and backends can change the output silently. Deliberate changes regenerated the golden. |
 | The **Blender backend is dormant** (issue #35): scripts kept, compiled by `tests/test_blender_scripts.py`; no rebuild, save, still or parity test; `frechenlehen.blend` frozen at `7805879` | Keep maintaining both outputs; delete the Blender scripts | Faster dev cycles (no Blender rebuild per change, two Blender starts less per full check); kept code makes re-enabling cheap. The compile check catches only syntax rot, not API drift against the core; the Blender BVH camera-clearance check is dormant too ([decision](../../DECISIONS.md#run-2026-11-15-1633-4)). |
 | Stages change by **crossfade** | Construction build-up | Smaller scope; build-up is a later candidate. |
-| A sub-model may bring **its own walls** (`bad.py`: niche front wall with its door; `gaeste_wc.py`: the Duschbad's north wall) | Walls in `build_eg()`, only fixtures in the module | The sub-model page must show them; one place describes the room (ADR-001-XEWL). Outer walls stay in `build_eg()`. |
+| A sub-model may bring **its own walls** (`gaeste_wc.py`: the Duschbad's north wall; `bad.py` did with the niche front wall until #135 removed it) | Walls in `build_eg()`, only fixtures in the module | The sub-model page must show them; one place describes the room (ADR-001-XEWL). Outer walls stay in `build_eg()`. |
 | Speis shelves and drywall are **built-ins** (`EG_Speis`, `EG_Waende`, stage Gebaut); the OG's Bauernschränke are **furniture** (`EG_Moebel`, Eingerichtet) | All built-ins | The shelves and the drywall are floor-to-ceiling joinery of the house like the kitchen; a freestanding wooden cupboard is movable. |
-| The house has **no sliding leaves**: the Speistür and the Bad's niche door are hinged `interior()` doors; `SLIDE`, `Blueprint.slide` and `slides.js` stay for older plan versions. The Besenschrank is **furniture** in `house_core`, the Abzug a wall in `EG_Waende` | Keep sliding leaves; both stay in `kueche.py` | Hinged doors get lining, levers, `LEAVES` and the plan symbol from `interior()`; the viewer must keep animating the slides of frozen versions (`versionen/`). The Besenschrank belongs to the furnishing and the Abzug is a wall of the old Küche, far from the U. |
-| The Bad's niche front wall is an **`hc.interior()` wall with a door** (`bad.py`), its Schrank and Kommode own small builders (`schrank()`, `kommode()`) | Own boxes + `panel_door()`; `hc.bauernschrank()` scaled to 60 wide | `interior()` gives lining, architraves, levers, `LEAVES` and `DOORS` (plan symbol) for free; the farmhouse wardrobe's middle pilaster and two doors leave 17 cm leaves at 60 wide. |
+| The house's **one sliding leaf** is the Bad Nadine & Till's door (#134): `<c>_Schiebetuer` built parked open, `SLIDE` / `Blueprint.slide` / `slides.js` roll it shut in the viewer; its plan sign is `SLIDING` (no swing in `DOORS`, no wall cut). The Speistür is a hinged `interior()` door. The Besenschrank is **furniture** in `house_core`, the Abzug a wall in `EG_Waende` | A hinged leaf (all other doors); a swing symbol | Frosted-glass leaf after the Windfang doors that must not swing into the Bad's fixtures; built open so the Rundgang walks through; the viewer keeps animating the slides of frozen versions (`versionen/`). The Besenschrank belongs to the furnishing and the Abzug is a wall of the old Küche, far from the U. |
+| The Bad Großeltern's north wall is one **`schrankwand()`** (172.5 × 60 × 2.385, two bays, 5 mm clear of the shaft) with the north window closed; the opening to the bedroom stays bare (#135) | Keep Schrank and Kommode; `hc.bauernschrank()` | The sketch of #135 wants one closed run of cupboard from the west wall to the shaft; its sliding door is an open question. |
+| **Layers beside the stages**; drains as points, not Parts ([ADR-006-QVMH](../architecture/adr-006-qvmh-layers-beside-stages.md), #148) | Layers replacing the stages; drains as small Parts | The Rundgang, film, Standpunkte, `p=` links and e2e tests hang on the five stages; points draw no `rnd` and never reach the plan sheets or the tour clearance. |
 | The Küche's lamps sit evenly over each wall's run, the Heizraum wall's inner two 13 cm beside the cooktop (`WANDLAMPEN_EG`) | All four evenly spaced | Two evenly spaced lamps would hang with their edge over the cooktop. |
-| The Rundgang and the Standpunkte Küche / Speis enter the U north of the table and see the Speis from the old Küche through its east door; the Bad is entered north of the niche door's leaf | Keep the old route | The old one looked through the now closed drywall and walked through the open Bad door's leaf. |
+| The Rundgang and the Standpunkte Küche / Speis enter the U north of the table and see the Speis from the old Küche through its east door; the Bad is entered from the bedroom through the bare opening (since #135 one room: no niche wall, no leaf; the route looks at the Schrankwand) | Keep the old route | The old one looked through the now closed drywall and walked through the open Bad door's leaf. |
 | One **navigation panel** (`toolbar.js`: Modell, Darstellung, Standpunkt, Reset) on every page | Per-page buttons; a link per sub-model | The same controls at the same place everywhere; one page list in one place. |
 | Routes are a **group inside the Standpunkt drop-down** | A 4th "Routen" drop-down | Three drop-downs everywhere. |
 | The **cutaway is the house entries** of the Modell drop-down (Ganzes Haus `all`, Erdgeschoss `eg`, 1. Stock `noroof`) | Separate cut buttons | Today's `cut=` values stay, so `show.py`, `shot.js` and every URL stay valid. |

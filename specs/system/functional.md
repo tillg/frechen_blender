@@ -42,10 +42,10 @@ edited: 2026-12-03
   - open stair with turned railing, also around the OG stairwell
   - floors: limestone in the EG corridor (running through the door to the back Windfang, no
     threshold), the Bäder (the Gästebad with its WC, shower and tub, the Bad Nadine & Till with its two showers) and
-    all four WCs (the back hall's Duschbad too); in the Bad Großeltern the whole niche (WC, shower, its door),
-    oak planks elsewhere (#86: all of the Bad north of the niche)
+    all four WCs (the back hall's Duschbad too); in the Bad Großeltern the southern 1.42 m strip (WC, shower),
+    oak planks elsewhere (#86: all of the Bad north of it)
   - Ofenbett in the Stube: a plastered triangular stove in the NW corner (legs 1.00 along the Flur and west wall, front 1.41 on the hypotenuse
-    facing the room at 45°, 1.15 high) with the fire behind a 65 cm glass door in that front, two benches, a straight bed above (70 × 190) with a thin cream mattress and a red-white checked blanket, one corner turned back;
+    facing the room at 45°, 1.15 high) with the fire behind a 65 cm glass door in that front, two benches, a straight bed above (70 × 190) with a thin cream mattress and a red-white checked blanket, one corner turned back (in the house the bed stands 1.5 cm off the Flur wall, clear of the Stube door's casing, #150);
     a fire window in the Flur wall shows the fire from the corridor too
   - small black workshop stove after `input/2026-11-03 input/werkstattofen.jpeg` (40 × 40 × 105 cm,
     fire behind glass), three times, each in a room corner 10 cm off both walls and turned 45° to
@@ -90,7 +90,13 @@ edited: 2026-12-03
     a closed MacBook Pro partly under the left one with a softly lit logo, white Magic Keyboard
     and Magic Trackpad. In the viewer (house in Eingerichtet, outside the Rundgang, and the
     Schreibtisch sub-model) the top with everything on it cranks up 30 cm in 3 s, rests 4 s and
-    comes down, the hand wheel turning 4 times per stroke; Blender and the film keep it at 75 cm
+    comes down, the hand wheel turning 4 times per stroke; Blender and the film keep it at 75 cm. On the
+    Schreibtisch page the dimension "Tisch 190" runs behind the desk, not through the chair (#168)
+  - Tafel in the Bibliothek (#156, built-in, layer Einbauten): a blackboard 2.50 × 1.50 (x 10.15 .. 12.65, z 0.80 ..
+    2.30) on the south wall, facing the desk across the room, between the Werkstattofen and the Büro door:
+    a spruce frame 3 cm wide, 2.5 cm deep, a slate pane with chalk mathematics (texture
+    `web/public/textures/tafel.jpg`, mapped like the desk's screens), a chalk tray with three chalks; the two
+    Wandlampen 21 and 22 flank it (21 over the Werkstattofen's axis, 22 between the Tafel and the Büro door's casing)
   - the dining chairs are board chairs after stuhl.png: thick plank
     seat on battens, four splayed stick legs without stretchers, one tall backrest board leaning
     back with a pointed heart cut out
@@ -106,20 +112,24 @@ edited: 2026-12-03
   - every sub-model page with a bath, toilet or shower (Bad Großeltern, Gäste-WC, Gästebad, Bad Nadine &
     Till) dimensions the room's width (west–east, "Raumbreite") and depth (south–north, "Raumtiefe") from
     wall face to wall face (2026-11-25)
+  - every sub-model page lays its floor through its door openings up to the wall's outer face (a Schwelle,
+    #152; the house has the next room's floor there) and draws no piece that was cut down to nothing (#159)
   - Bad Großeltern after `input/2026-11-08 input/grosseltern_v4.svg`, variant B of
-    `input/2026-11-28 input/bad_grosseltern_optionen.svg` and `input/2026-12-01 input/bad_grosseltern_v3.svg`
-    (also a sub-model page), open to the bedroom: in the south a niche 1.30 m clear behind a closed 12 cm front
-    wall, one room like the Duschbad: a walk-in shower 90 × 130 in the west (no tray, the limestone floor runs
-    through; limestone on its walls to 2.0, the WC window in the west wall left free, head on the south wall), a
-    glass pane 75 from the south wall on its east side, the entry 55; east of it the toilet (Taubenblau tiles on the
-    south and east wall, a Wandlampe over its cistern). The front wall has one hinged door (opening 86, 10 cm from
-    the east wall, hinged east, standing open at 90° into the Bad). On the front wall's north face a Waschbecken
-    einzeln 60 × 47 under a mirror 80 × 85 in an 8 cm wooden frame with two Wandlampen; on the north wall a pine
-    Schrank 60 × 60 × 2.00 (one door with two raised panels) in the NW corner and a pine Kommode 100 × 45 × 0.85
-    (three drawers) under the north window (sill 1.00), 2.35 cm west of its centre so it stands 5 mm clear of the shaft (#74); in the west wall a big window (1.485 wide, sill
-    0.75, up to the ceiling, larch cladding trims); floor:
-    limestone in the whole niche, oak elsewhere (#86), part of the sub-model. The
-    bedroom wall ends at the niche's front wall. Schrank and Kommode are furniture (stage Eingerichtet)
+    `input/2026-11-28 input/bad_grosseltern_optionen.svg`, `input/2026-12-01 input/bad_grosseltern_v3.svg` and,
+    since #135, the sketch in issue #135 (also a sub-model page), open to the bedroom: one room, no wall to the
+    WC / shower zone any more. In the south, 1.42 m deep, the walk-in shower 90 × 142 in the west (no tray, the
+    limestone floor runs through; limestone on its walls to 2.0, the WC window in the west wall left free, head on
+    the south wall), a glass pane 75 from the south wall on its east side, the entry 67; east of it the toilet
+    (Taubenblau tiles on the south and east wall, the east wall's to the same depth, a Wandlampe over its cistern).
+    On the west wall a Waschbecken doppelt 120 × 47 (its south end 10.10 from the house's south edge, so partly
+    in front of the window's lower part) and, on the wall piece south of the window, a mirror 50 × 85 in a wooden
+    frame over the southern mixer with two Wandlampen; the west window is 111.4 wide (25 % off the former one's
+    south end, sill 0.75, up to the ceiling, larch cladding trims). The north window is gone (wall closed, no
+    shutters); along the whole north wall from the west wall to the shaft (5 mm clear of it) one pine
+    Schrankwand 172.5 × 60 × 2.385 (two bays of two doors with raised panels, knobs; furniture, stage
+    Eingerichtet). Floor: limestone in the southern 1.42 m, oak elsewhere (#86), part of the sub-model. The east
+    opening to the bedroom stays bare: a sliding door there (the sketch's "Schieb") waits for the owner's answer on
+    #135. The plan room is "Bad Großeltern" (no separate "WC Großeltern")
   - Duschbad by the back hall (sub-model page Gäste-WC; after `input/2026-11-27 input/hintereingang_optionen.svg`,
     variant B): one room 204.8 × 129.9, in the east a walk-in shower 90 × 130 on the room's limestone floor
     (limestone walls to 2.0, head on the east wall, glass 75 from the south wall, the entry 55 north of
@@ -127,7 +137,8 @@ edited: 2026-12-03
     einzeln 40 × 28 on the west wall north of the window under a mirror 40 × 60 in a pine frame. The 76 cm
     door in the north wall (west part) opens outward into the back hall, hinged east, standing open at 90°.
     In the back hall east of the door a shoe rack 80 × 33, 2 m high with nine levels, about half full of
-    shoes (furniture, stage Eingerichtet, not on the plan sheets). Back door, Duschbad door and Windfang door swing to show where they get in each other's
+    shoes (furniture, stage Eingerichtet, not on the plan sheets); the page shows the back hall's Wandlampe too
+    (#147). Standing open the Windfang door's leaf is 3 cm off the wall, so its handles clear it (#153). Back door, Duschbad door and Windfang door swing to show where they get in each other's
     way: every 3 s one, picked at random, opens or closes in 3 s, on the sub-model page and in
     the house in stage Eingerichtet; the film and the Rundgang see them as built (Duschbad and Windfang
     door open, back door closed)
@@ -180,10 +191,10 @@ edited: 2026-12-03
     chair to the south; furniture. The Rundgang walks in through the new door
   - the five washbasins, all one design after `input/2026-11-12 input/`: a rectangular, bright
     white ceramic Waschbecken (top 85 cm) on a chrome Waschbeckenständer (front legs, rail at
-    52 cm, side rails to balls on wall rosettes, bottle trap); einzeln in the Bad Großeltern
-    (60 × 47 under a mirror 80 × 85), in the Duschbad (40 × 28), the OG WC 2,30 (50 × 40) (the OG Flur's went
-    on 2026-11-25 for the Bauernschrank), the Gästebad and the Bad Nadine & Till (60 × 47 under a mirror 80 × 85 in the
-    wooden frame)
+    52 cm, side rails to balls on wall rosettes, bottle trap); einzeln in the Duschbad (40 × 28), the OG WC 2,30 (50 × 40) (the OG Flur's went
+    on 2026-11-25 for the Bauernschrank) and the Gästebad (60 × 47 under a mirror 80 × 85 in the
+    wooden frame); doppelt in the Bad Großeltern (120 × 47 under a mirror 50 × 85) and the Bad Nadine & Till (100 × 47
+    under a mirror 100 × 85)
   - Gästebad at the end of the OG Flur (NW; also a sub-model page with its four walls and
     dimensions): from the Flur door one faces the back (west, outer) wall; on the left the walk-in
     shower 101 × 141 in the SW corner on the room's limestone floor, its back and side wall in
@@ -197,17 +208,21 @@ edited: 2026-12-03
     60 on the north wall between tub and door under a mirror 80 × 85 in a 10 cm wooden frame from
     1.17
   - Bad Nadine & Till (OG, S, between Waschküche and Schlafzimmer; also a sub-model page with its
-    four walls, its limestone floor and dimensions): the door at the south end of the east wall,
-    open 90° into the Bad; opposite, along the west (back) wall, two walk-in showers on one strip
-    90 deep over the wall's full 2.22 (no tray: the limestone floor runs through, a drain each), a
-    head in each back corner, a glass 80 per shower from its side wall and a 60 passage between them
-    in the middle; the strip's walls in limestone slabs to 2 m like the Bad Großeltern's, on the north
-    wall (the Waschküche partition) only to 1.70; above it, up to the ceiling, the Oberlicht (half a metre high): Milchglas
-    in three fields in a pine lining of the full wall depth, 10 cm short of the corners, a mullion on
-    the back shower's glass line, where that pane ends, so the Bad's window lights the Waschküche; the toilet on the north wall between glass and basin on Taubenblau tiles
-    (north and east wall); the Waschbecken einzeln 60 on the east wall north of the door under the
-    wood-framed mirror 80 × 85 with two Wandlampen, one more left of the window
-  - the four WCs (the WC in the Bad Großeltern's niche, the Duschbad's, the WC 2,30 and the Gästebad's WC, tiled on its south and east wall only), after
+    four walls, its limestone floor and dimensions; replanned in #134): the door at the south end of the
+    east wall is a sliding leaf of Milchglas in a pine frame (2 × 4 fields, flush pulls, hangers on a rail
+    over the east wall), built open and parked north over the wall; in the viewer (sub-model page and house in
+    Eingerichtet, outside the Rundgang) it rolls over the opening and back. Entering and walking west, along the
+    right-hand (north) wall: the toilet (40 from the east wall, Taubenblau tiles on the north and east wall), the
+    bidet 60 further west (floor-standing, like the toilet), then two walk-in showers to the west wall, 90 deep,
+    of equal width (no tray: the limestone floor runs through, a drain each), a glass pane 20 clear of the bidet
+    and one between the showers; the second shower's head on the west wall, the first one's a rain head hung
+    from the ceiling, so the north wall stays free above 1.70; the strip's walls in limestone slabs to 2 m like
+    the Bad Großeltern's, on the north wall (the Waschküche partition) only to 1.70; above it, up to the ceiling,
+    the Oberlicht (half a metre high): Milchglas in three fields in a pine lining of the full wall depth, 10 cm
+    short of the corners, the mullions on the two glass lines, so the Bad's window lights the Waschküche; on the
+    south (outer) wall west of the window the Waschbecken doppelt 100 under the wood-framed mirror 100 × 85 with
+    two Wandlampen, one more left of the window
+  - the four WCs (the WC in the Bad Großeltern's southern strip, the Duschbad's, the WC 2,30 and the Gästebad's WC, tiled on its south and east wall only), after
     `input/2026-11-08 input/bad_mallnitz.jpeg`: subway tiles in RAL 5014 Taubenblau about 1.1 m high with a cap
     row, floor-standing toilet with a close-coupled cistern; in the WC 2,30 (next to the
     Waschküche) a Waschbecken einzeln 50 × 40 under a mirror in a black frame, clear of the open
@@ -218,12 +233,12 @@ edited: 2026-12-03
     wide, 60 deep (the Rundgang passes it along the stair rail, 0.33 m clear), 2.05 high: plinth with a moulding,
     corner and middle pilasters, two doors with two raised panels each, iron escutcheons, knobs and
     strap hinges, a cornice stepping out three times; the wall behind plain white plaster
-  - Waschküche: a washer tower at the east wall (a dryer stacked on the front loader), 4 cm from the table; a table
+  - Waschküche (rearranged in #136): a table
     0.80 m deep the full width of the back (south) wall, with two stacks of folded clothes; on the
-    right wall from the door (west) an open spruce cupboard, 2.0 m high, continuous shelves
-    without dividers, three coarsely woven wicker laundry baskets (stakes and weavers) per shelf, running
-    up to the NW corner (the room door opens 90°); on the east wall north of
-    the tower (15 cm from it) the deep ceramic sink of the Briol (`waschbecken-briol.jpeg`: 60 × 45, rim at 85, 30 high,
+    right wall from the door (west) an open spruce cupboard, 2.0 m high, 1.17 long near the table, continuous shelves
+    without dividers, two coarsely woven wicker laundry baskets (stakes and weavers) per shelf; north of it, in the
+    NW corner behind the room door (which opens 90°), the washer tower (a dryer stacked on the front loader, 62 × 62,
+    front east, 2 mm off both walls); on the east wall the deep ceramic sink of the Briol (`waschbecken-briol.jpeg`: 60 × 45, rim at 85, 30 high,
     hung on the wall, two wall taps with cross handles) on Taubenblau tiles under a mirror 80 × 85 in a 10 cm
     wooden frame with one Wandlampe; the south wall's top half metre is the Bad's Oberlicht, the four
     Wandlampen over the table hang under it (rosettes at 1.10)
@@ -242,11 +257,14 @@ change; the same model always gives byte-identical files.
 - **Grundriss EG / OG:** section at 1.80 m (EG) / 1.55 m (OG) above the floor, above every sill
   and below every head. Walls hatched inside one heavy outline, the west larch cladding cut thin,
   the built-ins below the cut in thin lines (kitchen, sanitary, stoves, Speis, cabinets); loose
-  furniture left out. Doors with the conventional swing (leaf at 90° and quarter arc). The stair
+  furniture left out. Doors with the conventional swing (leaf at 90° and quarter arc); the french doors
+  with the same symbol, thinner, two leaves opening inward (#142); a sliding door (the Bad Nadine & Till's)
+  as a symbol, not a wall cut: the leaf as parked drawn as a thin rectangle and an arrow along its plane
+  to where it stands closed (#143). The stair
   as in the architect's plan in both storeys: all 15 risers, walking line from a circle at the
   bottom step to an arrow up, in EG "15 STG 18.0/25.5". Every room labelled with the architect's
   name and its net area computed from the model (Musikraum and Büro are one room, "Bibliothek";
-  the Bad Großeltern's niche (WC with shower) is "WC Großeltern"). Dimension chains on all four sides in the
+  the Bad Großeltern is one room, "Bad Großeltern", since #135). Dimension chains on all four sides in the
   architect's style (ticks, cm below 1 m, superscript 5 for half centimetres): openings, walls
   and rooms, overall; on the EG's south side two more chains for the annex (its width, overall length including it).
 - **Ansicht Nord / Ost / Süd / West:** hidden-line elevation of the facade (walls, windows,
@@ -272,8 +290,8 @@ Blender backend. What the scripts make:
   (`EYE`, 1.60 m above the floor) are one variable each:
   1. orbit outside, enter at the east door, which swings open
   2. EG: Stube round the sofa to the seating corner (turn, pause at the sofa and Ofen), Essen at the end of the table (turn,
-     pause), Küche: into the U (south of the table), through the Speistür down the Speis aisle, out through the Küche door, Großeltern: into their Bad (look at the Schrank, the Kommode and the west window, then through the niche door into the WC and
-     the shower in the niche, pause at each), then turn at the wall beside the balcony door,
+     pause), Küche: into the U (south of the table), through the Speistür down the Speis aisle, out through the Küche door, Großeltern: into their Bad (look at the Schrankwand and the west window, then on to the WC and
+     the shower, pause at each), then turn at the wall beside the balcony door,
      back door (turn, pause), Bibliothek back corner (turn, pause at the piano)
   3. up the stairs; OG: peeks into the first room on the right and the Waschküche, Schlafen SE
      back corner (turn, pause at the Kamin), into its Bad through the door to the west wall, turns
@@ -299,7 +317,10 @@ Blender backend. What the scripts make:
   turns it dark: "Update bereit – neu laden". The dev pages store nothing.
 - **Plan versions** (house page): the title box under "Vom Strich zum Haus" has the drop-down
   **Version**: Aktuell (the live model, default) and every frozen version as "<date> <name>", e.g.
-  "2026-11-25 Nach Vincent & Silvia-Ideen". A frozen version shows its own house (3D, Standpunkte,
+  "2026-11-25 Nach Vincent & Silvia-Ideen" (the button stays inside the title box: a long name is cut with an
+  ellipsis and shown whole as a tooltip, #158). The newest version, 2026-12-02 "Nach Treffen mit Alex", was
+  re-frozen on 2026-12-03 and holds the Bad Nadine & Till (#134), Bad Großeltern (#135), Waschküche (#136) and
+  the sliding-door and french-door plan symbols (#142, #143). A frozen version shows its own house (3D, Standpunkte,
   Rundgang, Vorlagen markers) and its six plan sheets; the title box is tinted then. Choosing
   reloads the page with `?v=<id>`, the view kept; an unknown id shows Aktuell. Sub-models, Fotos &
   Vorlagen, image textures (desk screens) and the film exist only in their live state. Freezing:
@@ -328,10 +349,11 @@ Blender backend. What the scripts make:
     Flur at the Bauernschrank, Gästebad: just inside the door, tub ahead, shower and WC left, basin right),
     each inside group at eye height (1.6 m) in the room, except Klavierspieler: seated on
     the piano bench (eye 1.25 m), looking over the keys and the piano into the room; listed in
-    Ganzes Haus and its own storey. Sub-models list their own views (Schräg, Von oben, …). A group Routen (Ganzes Haus only) lists "Um und durch das Haus" and "Durch die
+    Ganzes Haus and its own storey; every inside Standpunkt looks at a point inside its room, not into a wall
+    (#151: "Bibliothek - Ecke hinten rechts" looks across the room). Sub-models list their own views (Schräg, Von oben, …). A group Routen (Ganzes Haus only) lists "Um und durch das Haus" and "Durch die
     Stube & Küche". After the user moves the camera the drop-down shows "Eigene Ansicht".
-  - **Reset:** forgets the entry's saved view; lowest Darstellung (Skizze / Drahtmodell) and the
-    entry's standard Standpunkt.
+  - **Reset:** forgets the entry's saved view; lowest Darstellung (Skizze / Drahtmodell), the
+    entry's standard Standpunkt and (house) the layer switches at their defaults.
   - **Each model entry remembers** its Darstellung and camera in the browser (`localStorage`), so
     reopening shows the same view; a bare house URL opens the last-used house entry. A URL with a
     view (`?cam=…`) wins over the stored one. A malformed view in a URL (cam/at not three numbers,
@@ -345,6 +367,22 @@ Blender backend. What the scripts make:
     own storey first). By day all off.
   - **Eingerichtet:** like Gebaut, plus the furniture (nodes with `extras.furniture`), which no
     other stage shows. The cutaway still applies: Erdgeschoss hides the OG furniture.
+- **Ebenen** (house toolbar group of four switches: Haus, Einbauten, Möbel, Wasser; a second row under the
+  toolbar from 1280 px width, so the title box keeps its room; #148,
+  [ADR-006](../architecture/adr-006-qvmh-layers-beside-stages.md)). They add to the stages: with none touched every
+  view is the stage's own (so every saved link, the Rundgang and the film look as before); a switch overrides the
+  stage for its layer. Haus and Einbauten are on, Wasser is off by default; **Möbel is three-state**: the stage
+  decides (furniture from Eingerichtet) until the switch forces it on (furniture also in Skizze, with its ink
+  lines) or off (none even in Eingerichtet; both dining-table variants follow it). Einbauten are the fixed
+  interiors: sanitary, kitchen, stoves, Speis, Garderobe, the Tafel, built-in cupboards and the Wandlampen; Möbel
+  are exactly the objects of Eingerichtet (the wood mirrors and the Bad Großeltern's Schrankwand count as
+  Möbel, as before). **Wasser** draws a blue dot at each of the 20 drains over everything (no depth test, no
+  shadow, no ink, no click); only the topmost shown storey's dots (Erdgeschoss hides the OG's; from above in the
+  OG the EG's do not shine through the floor). The garden and the surroundings belong to no layer. The URL
+  carries a layer only when it differs from its default (`haus=0`, `einbauten=0`, `moebel=0|1`, `wasser=1`) and
+  the saved view keeps it. A plan version without layer data falls back (furniture → Möbel, the rest → Haus);
+  one without drains has Wasser disabled. Not built: a look per layer (house as a grid, furniture rendered),
+  asked on #148.
 - **Orbit** with the mouse (drag, scroll) around an outside Standpunkt. At an inside Standpunkt
   the mouse looks around in place instead (no orbit, zoom or pan).
 - **Sun toggle:** day or dusk, from Detailmodell on.
@@ -360,7 +398,8 @@ Blender backend. What the scripts make:
 - **The view lives in the URL** (and in the saved view), written as it changes: house `?cam=x,y,z&at=x,y,z&p=…&cut=…`
   (model coordinates; optional `&fov=…`, vertical field of view in degrees, default 28, `&sun=0|1`, Tag/Abend
   set by hand with the light switch, and `&hires=on`, full quality), sub-model
-  pages `?cam=…&at=…&look=wire|mass|full`. A reload or a shared link opens the same view.
+  pages `?cam=…&at=…&look=wire|mass|full`. A reload or a shared link opens the same view. (House: the
+  layer switches `haus=0`, `einbauten=0`, `moebel=0|1`, `wasser=1`, only when not at their default.)
 - **Light on the GPU:** a frame is drawn only when something changes (camera, stage, cutaway,
   sun, window size); a burning fire in view is redrawn at most 30 times a second. In fast mode
   (the default, Rundgang included) the pixel ratio is capped at 1.5, only the light pool lights
@@ -462,9 +501,9 @@ sequenceDiagram
 
 The model has no runtime state. In Blender (dormant) the one animated part is the entrance door
 (`EG_Haustuer`), which `film.py` rotates 90° around its pivot during the film. In the viewer,
-the back hall's three doors and the Büro door move on their own clocks (each one at its
+the back hall's three doors, the Büro door and the Bad Nadine & Till's sliding door move on their own clocks (each one at its
 built or its other state, or on the way); otherwise the state is the model entry (cutaway all / noroof / eg or a sub-model), the Darstellung
-(house progress `p` 0–4), the Standpunkt (or Eigene Ansicht), a forced dusk value from the light
+(house progress `p` 0–4), the four layer switches (Haus, Einbauten, Wasser on / off; Möbel stage / on / off), the Standpunkt (or Eigene Ansicht), a forced dusk value from the light
 switch (cleared by any stage change, saved with the entry's view), the saved view per entry, the Rundgang
 (off / playing / paused, its time and the loop flag; `body.dataset.tour`) and the `hires` mode
 (fixed per page load) and the plan version shown (`?v=`, fixed per page load).
