@@ -726,6 +726,23 @@ def test_ofen_back_door_to_the_flur():
         assert not (lo[0] < (min(xs) + max(xs)) / 2 < hi[0] and lo[1] < 6.1 < hi[1] and lo[2] < 0.68 < hi[2])
 
 
+def test_ofen_bed_clears_the_stube_door_casing():
+    """#150: the bed above the Ofen (frame, rim, mattress) stands clear of the Stube door's casing and of the walls."""
+    bp = house_core.build()
+    def boxes(coll, names):
+        for n in names:
+            g = bp.geo[(coll, n)]
+            for first, cnt in bp.parts[(coll, n)]:
+                ps = [g["v"][i] for f in g["f"][first:first + cnt] for i in f]
+                yield n, [(min(p[k] for p in ps), max(p[k] for p in ps)) for k in range(3)]
+    bed = list(boxes("EG", ["EG_Ofen_Bett", "EG_Ofen_Bettrand", "EG_Ofen_Bettzeug"]))
+    others = list(boxes("EG", ["EG_Innentueren", "EG_Waende"]))
+    assert bed and others
+    bad = [(a, b) for a, ab in bed for b, bb in others
+           if all(min(h1, h2) - max(l1, l2) > 0.001 for (l1, h1), (l2, h2) in zip(ab, bb))]
+    assert not bad, bad[:3]
+
+
 def test_ofen_bed_wandlampe():
     """Issue #22: over the Ofen bed's head end hangs the house's standard Wandlampe (it replaces the small
     gooseneck reading lamp), rosette at 2.10 on the head-end wall; in the house on the Stube's west wall
