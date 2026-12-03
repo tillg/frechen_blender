@@ -418,6 +418,23 @@ def test_text_escapes_ampersand_and_angle_brackets():
     assert ">A &amp; B &lt;C&gt;</text>" in ep.text(0, 0, "A & B <C>")
 
 
+def test_the_sliding_leaf_has_a_core_record_and_a_symbol_not_a_wall_cut(sheets):
+    """#143: the Elternbad's parked sliding leaf is not cut like a wall (it read as a wall stub); the OG sheet
+    draws it thin with an arrow along its travel over the opening, from the core's SLIDING record."""
+    (sl,) = BP.sliding
+    assert sl["c"] == "OG" and abs(sl["by"][0]) < 1e-9 and -1.2 < sl["by"][1] < -0.8
+    (x0, y0), (x1, y1) = sl["leaf"]
+    assert x1 - x0 < 0.1 and 0.9 < y1 - y0 < 1.1
+    for _, L in SECTIONS["OG"]["walls"] + SECTIONS["OG"]["cut"]:
+        assert not any(x0 - 1e-6 <= x <= x1 + 1e-6 and y0 - 1e-6 <= y <= y1 + 1e-6 for l in L for x, y in l)
+    T = ep.plan_to_sheet()
+    g = ET.parse(sheets / "og.svg").getroot().find(f".//{SVG}g[@id='sliding']")
+    d = " ".join(p.get("d") for p in g.iter(f"{SVG}path"))
+    n = [float(v) for v in re.findall(r"-?\d+\.\d+", d)]
+    ys = [T((x0, y0 + sl["by"][1]))[1], T((x0, y0))[1]]          # the arrow spans the leaf's travel
+    assert min(n[1::2]) <= min(ys) + 0.01 and max(n[1::2]) >= max(ys) - 0.01
+
+
 def test_a_sub_model_build_leaves_no_door_records_behind():
     try:
         for sub in (house_core.build_ofen, house_core.build_desk):

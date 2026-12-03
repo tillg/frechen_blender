@@ -42,7 +42,7 @@ def model_state(bp):
     for k in sorted(bp.geo):
         g = bp.geo[k]
         h.update(repr((k, g["v"], g["f"], g["m"])).encode())
-    h.update(repr((bp.doors, bp.plan_rooms, bp.plan, bp.stairs, CUT, ROOM_CUT, FLOOR, CEIL)).encode())
+    h.update(repr((bp.doors, bp.sliding, bp.plan_rooms, bp.plan, bp.stairs, CUT, ROOM_CUT, FLOOR, CEIL)).encode())
     return h.hexdigest()[:12]
 
 
@@ -183,7 +183,7 @@ def plan_objects(bp, st):
 def in_leaf(bp, st, pts):
     """Whether the points (x, y[, z]) all lie in the box of one of the storey's door leaves as built:
     the plan draws every door with the conventional 90 deg symbol instead (door_swings)."""
-    for d in bp.doors:
+    for d in list(bp.doors) + list(bp.sliding):
         (x0, y0), (x1, y1) = d["leaf"]
         if d["c"] == st and all(x0 - 1e-6 <= p[0] <= x1 + 1e-6 and y0 - 1e-6 <= p[1] <= y1 + 1e-6 for p in pts):
             return True
@@ -700,6 +700,7 @@ def plan_body(bp, faces, st):
     out.append(f'<path class="o" d="{segs(T, sec["outline"])}"/>')
     out.append(stair_symbols(bp, st, T))
     out.append(door_swings(bp, st, T))
+    out.append(sliding_symbols(bp, st, T))
     out.append(room_labels(bp, st, T, sec, items))
     out.append(dim_chains(bp, st, sec, T, bbox([p for _, uv, _ in items for p in uv] +
                                                [p for _, L in sec["walls"] + sec["cut"] for l in L for p in l])))
@@ -750,6 +751,25 @@ def door_swings(bp, st, T):
         sweep = 1 if (cx - hx) * (oy - hy) - (cy - hy) * (ox - hx) > 0 else 0   # on the sheet, y runs down
         r = num(w * S)
         out.append(f'<path d="M{pt(T, o)}L{pt(T, h)}M{pt(T, c)}A{r} {r} 0 0 {sweep} {pt(T, o)}"/>')
+    return "".join(out) + "</g>"
+
+
+def sliding_symbols(bp, st, T):
+    """Schiebetür: the leaf as built (parked) as a thin rectangle, and an arrow in its plane from its
+    near end to where that end stands when the leaf is closed (SLIDING)."""
+    out = ['<g id="sliding" fill="none" stroke="#000" stroke-width="0.13">']
+    for s in bp.sliding:
+        if s["c"] != st:
+            continue
+        (x0, y0), (x1, y1) = s["leaf"]
+        out.append(f'<path fill="#fff" d="M{pt(T, (x0, y0))}L{pt(T, (x1, y0))}L{pt(T, (x1, y1))}L{pt(T, (x0, y1))}Z"/>')
+        xm = (x0 + x1) / 2
+        (bx, by), (tx, ty) = T((xm, y0)), T((xm + s["by"][0], y0 + s["by"][1]))
+        n = math.hypot(tx - bx, ty - by)
+        ux, uy = (tx - bx) / n, (ty - by) / n
+        a, w = 1.6, 0.8                                                    # arrowhead length, half width (mm)
+        out.append(f'<path d="M{num(bx)} {num(by)}L{num(tx)} {num(ty)}M{num(tx - a * ux - w * uy)} {num(ty - a * uy + w * ux)}'
+                   f'L{num(tx)} {num(ty)}L{num(tx - a * ux + w * uy)} {num(ty - a * uy - w * ux)}"/>')
     return "".join(out) + "</g>"
 
 
