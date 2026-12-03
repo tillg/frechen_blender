@@ -26,7 +26,7 @@ CODE = Path(__file__).resolve().parent.parent / "code"
 def test_paint_and_room_lights_live_in_the_core():
     ral9010, ral5014 = (241, 236, 225), (99, 125, 150)
     assert house_core.PAINT == {"Putz": ral9010, "Rahmen": ral9010, "Laden": ral5014, "Front": ral5014}
-    assert len(house_core.ROOM_LIGHTS) == 1 and len(BP.wall_lights) == 29 + 39   # OG (#33, #32, 2026-11-25: Flur mirror's 2 gone), EG (#22, #34; #61: 29 Wandlampen + the Ofen bed's; #65: 13 gone; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8 and 14; #87: 2 in the annex; #131: 4 of the Küche/Essen gone)
+    assert len(house_core.ROOM_LIGHTS) == 1 and len(BP.wall_lights) == 29 + 41   # OG (#33, #32, 2026-11-25: Flur mirror's 2 gone), EG (#22, #34; #61: 29 Wandlampen + the Ofen bed's; #65: 13 gone; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8 and 14; #87: 2 in the annex; #131: 4 of the Küche/Essen gone; 2026-12-03: 4 over the Tafel for 21, 22)
     assert BP.paint == house_core.PAINT and BP.room_lights == house_core.ROOM_LIGHTS
     assert "RAL =" not in (CODE / "paint.py").read_text()
     assert "ROOM_LIGHTS =" not in (CODE / "film.py").read_text()
@@ -1731,7 +1731,8 @@ def test_wandlampen_eg_placements():
             ((11.72, 8.576), L, s), ((6.334, 8.576), L, s), ((3.4965, 8.576), L, s),   # 15-17 Flur, north
             ((3.7813, 6.349), 2.2, n), ((4.9057, 6.349), 2.2, n),         # 18, 19 Flur, south: over the Garderobe (#61)
             ((8.285, 6.349), L, n),                                       # 20
-            ((9.7479, 8.876), L, n), ((12.7835, 8.876), L, n), ((8.7015, 8.876), L, n),   # 21-23 Bibliothek (21, 22 flank the Tafel, #156)
+            ((8.7015, 8.876), L, n),                                      # 23 Bibliothek (21, 22 gone: 4 over the Tafel)
+            ((10.4625, 8.876), S, n), ((11.0875, 8.876), S, n), ((11.7125, 8.876), S, n), ((12.3375, 8.876), S, n),
             ((6.174, 9.89), L, e), ((6.174, 10.904), L, e), ((8.4515, 12.473), L, s),       # 24-26
             ((2.657, 9.366), L, e), ((3.2615, 12.473), L, s),             # 27, 28 Oma & Opa
             ((0.31, 10.2531), S, e), ((0.31, 10.5031), S, e),             # Bad (#135): over the mirror on the west wall,
@@ -1754,22 +1755,23 @@ def test_wandlampen_eg_placements():
     same = lambda a, b: math.dist(a[0], b[0]) < 0.0015 and abs(a[1] - b[1]) < 0.0015 and a[2] == b[2]
     got = [((x, y), z, f) for (x, y), z, f in _rosettes(BP, ("EG", "EG_Wandlampen"))]
     miss = ([g for g in got if not any(same(g, x) for x in both)], [x for x in both if not any(same(g, x) for g in got)])
-    assert len(got) == len(both) == 38 and miss == ([], []), miss
+    assert len(got) == len(both) == 40 and miss == ([], []), miss
     near = lambda pts, xs: all(any(math.dist(p[:2], (x + 0.5 * f[0], y + 0.5 * f[1])) < 0.002 for p in pts) for (x, y), _, f in xs)
     assert near(BP.wall_lights, both)
     assert "Wandlampen" in house_core.PLAN["skip_words"]
 
 
 def test_tafel_on_the_buero_south_wall_opposite_the_desk():
-    """Issue #156: a blackboard 2.50 x 1.50 (frame included) on the Bibliothek's south wall, facing north, 10 cm
-    clear of the Werkstattofen, clear of the Bürotür's casing; the pane is an object of its own whose material
-    carries the chalk image and the pane's size, mapped from its pivot (lower corner of the east edge, turned 180).
-    The Wandlampen 21, 22 flank it, 3 cm clear (shade 16 across); the lamp count stays."""
+    """Issue #156: a blackboard 2.50 x 1.35 (frame included; the user 2026-12-03: 15 cm lower, 15 cm less high, so
+    0.65 .. 2.00) on the Bibliothek's south wall, facing north, 10 cm clear of the Werkstattofen, clear of the Bürotür's
+    casing; the pane is an object of its own whose material carries the chalk image and the pane's size, mapped from
+    its pivot (lower corner of the east edge, turned 180). Over it 4 Wandlampen evenly (each centred on its quarter of
+    the width) at WANDLAMPE_SPIEGEL_H, the rosette clear of the frame; 21, 22 beside it are gone."""
     wall = 8.876
     fv = BP.geo[("EG", "EG_Tafelrahmen")]["v"]
     x0, x1 = min(p[0] for p in fv), max(p[0] for p in fv)
     z0, z1 = min(p[2] for p in fv if p[2] > 0.5), max(p[2] for p in fv)
-    assert abs((x1 - x0) - 2.50) < 0.02 and abs((z1 - z0) - 1.50) < 0.02 and z1 <= 2.40 - 0.05 + 1e-9
+    assert abs((x1 - x0) - 2.50) < 0.02 and abs(z0 - 0.65) < 0.01 and abs(z1 - 2.00) < 1e-9
     assert all(p[1] > wall + 0.005 for p in fv)                                   # off the wall, in the room
     stove = [p for p in BP.geo[("EG", "EG_Werkstattofen")]["v"] if p[2] > 0.5]
     assert x0 >= max(p[0] for p in stove) + 0.10 - 1e-6
@@ -1781,17 +1783,18 @@ def test_tafel_on_the_buero_south_wall_opposite_the_desk():
     d = BP.mat_def[m]
     w, h = d["size"]
     assert d["image"] == "textures/tafel.jpg" and (CODE.parent / "web" / "public" / d["image"]).exists()
-    assert abs(w - 2.45) < 0.03 and abs(h - 1.45) < 0.03 and d["rgba"][0] < 0.2 and not d.get("emit")
+    assert abs(w - 2.45) < 0.03 and abs(h - 1.30) < 0.03 and d["rgba"][0] < 0.2 and not d.get("emit")
     loc = [house_core.local(p, BP.pivot["EG_Tafel"], BP.turn["EG_Tafel"]) for p in pv]
     assert abs(min(p[0] for p in loc)) < 1e-9 and abs(max(p[0] for p in loc) - w) < 1e-9
     assert abs(min(p[2] for p in loc)) < 1e-9 and abs(max(p[2] for p in loc) - h) < 1e-9
     assert BP.layers["EG_Tafel"] == "einbauten" and BP.layers["EG_Tafelrahmen"] == "einbauten"
     assert "EG_Tafel" not in BP.furniture and "EG_Tafelrahmen" not in BP.furniture
-    lamps = sorted(x for (x, y), z, f in _rosettes(BP, ("EG", "EG_Wandlampen")) if abs(y - wall) < 1e-3 and f == (0, 1))
-    assert len(lamps) == 3                                                         # 21, 22, 23: the count stays
-    left, right = [x for x in lamps if x < x0], [x for x in lamps if x > x1]
-    assert len(left) == 2 and len(right) == 1                                      # 23 and 21 | 22
-    assert max(left) + 0.08 <= x0 - 0.03 and right[0] - 0.08 >= x1 + 0.03 and right[0] + 0.08 <= casing - 0.03
+    lamps = sorted((x, z) for (x, y), z, f in _rosettes(BP, ("EG", "EG_Wandlampen")) if abs(y - wall) < 1e-3 and f == (0, 1))
+    over = [(x, z) for x, z in lamps if x0 < x < x1]
+    assert len(lamps) == 5 and len(over) == 4                                      # 23 west of it, 4 over it
+    for k, (x, z) in enumerate(over):
+        assert abs(x - (x0 + (x1 - x0) * (k + 0.5) / 4)) < 0.0015 and z == house_core.WANDLAMPE_SPIEGEL_H   # rosettes: mm
+        assert z - 0.042 >= z1 + 0.05                                              # rosette (r 4.2) over the frame
 
 
 def test_eg_lamps_clear():

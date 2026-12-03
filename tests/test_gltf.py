@@ -120,7 +120,7 @@ def test_garden_extras(glb):
     assert len(ex["garden"]["no_grass"]) == len(lay.no_grass) and len(ex["garden"]["windrose"]) == 5
     assert len(ex["garden"]["shrubs"]) == len(lay.shrubs)
     assert ex["garden"]["DENSITY"] == house_core.DENSITY and ex["garden"]["FAR_DENS"] == house_core.FAR_DENS
-    assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 68 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer, #65: 1, #66: 12 more, #87: 2 more, #131: 4 fewer
+    assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 70 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer, #65: 1, #66: 12 more, #87: 2 more, #131: 4 fewer, the Tafel's 4 for 2
     assert ex["ROOM_LIGHT_H"] == house_core.ROOM_LIGHT_H
     assert ex["outside_lights"] == [list(p) for p in BP.outside_lights] and len(ex["outside_lights"]) == 8
     assert "lamp_lights" not in ex                                        # no always-on lamps (#22)
@@ -213,7 +213,7 @@ def test_tafel_pane_node_carries_image_and_size(glb):
     assert pane["translation"] == pytest.approx([x, z, -y])
     assert pane["rotation"] == pytest.approx([0, 1, 0, 0], abs=1e-9)           # yaw 180: sin 90, cos 90
     m = g["materials"][g["meshes"][pane["mesh"]]["primitives"][0]["material"]]
-    assert m["extras"]["image"] == "textures/tafel.jpg" and m["extras"]["size"] == [2.45, 1.45]
+    assert m["extras"]["image"] == "textures/tafel.jpg" and m["extras"]["size"] == [2.45, 1.30]
 
 
 def test_desk_export(tmp_path):

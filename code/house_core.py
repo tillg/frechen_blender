@@ -124,9 +124,9 @@ MAT_DEF = {
     # image: screenshot under web/public/ (2560 x 1440, made once from input/2026-11-06 input/ with
     # sips: downscaled, padded to 16:9); size: the pane's w, h in metres. The pane is its own object
     # with the pivot at its lower-left corner; object-space x/w, z/h map to the image
-    "Tafel":              dict(rgba=(0.12, 0.14, 0.13, 1), image="textures/tafel.jpg", size=(2.45, 1.45), rough=0.9),   # #156: slate + chalk
+    "Tafel":              dict(rgba=(0.12, 0.14, 0.13, 1), image="textures/tafel.jpg", size=(2.45, 1.30), rough=0.9),   # #156: slate + chalk
     "Kreide":             dict(rgba=(0.92, 0.92, 0.88, 1), rough=0.95),
-    "Tafel":              dict(rgba=(0.12, 0.14, 0.13, 1), image="textures/tafel.jpg", size=(2.45, 1.45), rough=0.9),   # #156: slate + chalk
+    "Tafel":              dict(rgba=(0.12, 0.14, 0.13, 1), image="textures/tafel.jpg", size=(2.45, 1.30), rough=0.9),   # #156: slate + chalk
     "Kreide":             dict(rgba=(0.92, 0.92, 0.88, 1), rough=0.95),
     "Bildschirm_A12":     dict(rgba=(0.55, 0.60, 0.66, 1), image="textures/screen_a12.jpg", size=(0.697, 0.392), emit=0.8, rough=0.2),
     "Bildschirm_Pilcrow": dict(rgba=(0.70, 0.72, 0.70, 1), image="textures/screen_pilcrow.jpg", size=(0.697, 0.392), emit=0.8, rough=0.2),
@@ -1961,12 +1961,13 @@ def _third(a, b, k):
     return a + (b - a) * k / 3
 
 
-# The Tafel (#156) on the Bibliothek's south wall, opposite the desk: outer 2.50 x 1.50, 10 cm east of the Werkstattofen's
-# top plate (x 10.045), 26.7 cm west of the Bürotür's casing (x 12.917); the Wandlampen 21, 22 flank it
+# The Tafel (#156) on the Bibliothek's south wall, opposite the desk: outer 2.50 x 1.35 (the user, 2026-12-03: 15 cm
+# lower, 15 cm less high), 10 cm east of the Werkstattofen's top plate (x 10.045), 26.7 cm west of the Bürotür's casing
+# (x 12.917); 4 Wandlampen evenly over it (each centred on its quarter), at the mirrors' height
 TAFEL_X = (10.15, 12.65)
-TAFEL_Z = (0.80, 2.30)
+TAFEL_Z = (0.65, 2.00)
 TAFEL_FRAME = 0.03
-TAFEL_LAMPEN = (9.351 + 0.10 + 0.21 * 2 ** 0.5, (TAFEL_X[1] + regal.TUER[0] - 0.10) / 2)   # stove's axis, mid-gap to the casing
+TAFEL_LAMPEN = [TAFEL_X[0] + (TAFEL_X[1] - TAFEL_X[0]) * (k + 0.5) / 4 for k in range(4)]
 
 WANDLAMPEN_EG = [
     (_mid(13.324, 13.825), 6.349, 0, 1, WANDLAMPE_H),        # 1 Windfang: open Windfang leaf .. front door's leaf (film)
@@ -1996,8 +1997,7 @@ WANDLAMPEN_EG = [
     (_third(2.657, 6.03, 1), 6.349, 0, 1, garderobe.LAMPE_H),  # 18, 19 Flur: back Windfang's wall .. Küche door,
     (_third(2.657, 6.03, 2), 6.349, 0, 1, garderobe.LAMPE_H),  # over the Garderobe's hat shelf (#61)
     (_mid(7.03, 9.54), 6.349, 0, 1, WANDLAMPE_H),            # 20 Flur: Küche door .. the Ofen's back door
-    (TAFEL_LAMPEN[0], 8.876, 0, 1, WANDLAMPE_H),             # 21, 22 Bibliothek (#156): flanking the Tafel, 21 over the
-    (TAFEL_LAMPEN[1], 8.876, 0, 1, WANDLAMPE_H),             # Werkstattofen (1.05 high, no flue), 22 between Tafel and the Bürotür's casing
+    *[(x, 8.876, 0, 1, WANDLAMPE_SPIEGEL_H) for x in TAFEL_LAMPEN],   # Bibliothek (#156): 4 over the Tafel (21, 22 gone)
     (_mid(8.352, 9.051), 8.876, 0, 1, WANDLAMPE_H),          # 23 Bibliothek: left of the door to the Flur
     (6.174, _third(8.876, 11.918, 1), 1, 0, WANDLAMPE_H),      # 24, 25 Bibliothek: west wall .. the vitrine
     (6.174, _third(8.876, 11.918, 2), 1, 0, WANDLAMPE_H),

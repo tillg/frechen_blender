@@ -1,9 +1,10 @@
-// Issue #156: the chalk image of the Büro's blackboard (web/public/textures/tafel.jpg, 2000 x 1184 = the pane's 2.45 x 1.45).
+// Issue #156: the chalk image of the Büro's blackboard (web/public/textures/tafel.jpg, 2000 x 1061 = the pane's 2.45 x 1.30;
+// the content is laid out on 2000 x 1184 (the pane of 1.45 before 2026-12-03) and scaled evenly, centred).
 // Regenerate:  node "input/2026-12-03 input/tafel_textur.mjs" && sips -s format jpeg -s formatOptions 80 tmp/tafel.png --out web/public/textures/tafel.jpg
 import { chromium } from '/Users/tgartner/git/frechen_blender/web/node_modules/@playwright/test/index.mjs';
 import fs from 'node:fs';
 
-const W = 2000, H = 1184;
+const W = 2000, H = 1061;
 const page_html = `<html><body style="margin:0"><canvas id=c width=${W} height=${H}></canvas></body></html>`;
 
 const draw = ([W, H]) => {
@@ -82,7 +83,9 @@ const draw = ([W, H]) => {
     line(cx - w / 2, y, cx + w / 2, y, c, 4); return cx + w / 2;
   };
 
-  // ---------- content ----------
+  // ---------- content ---------- (laid out on 2000 x 1184, scaled evenly to the pane's height, centred)
+  const s = H / 1184, ox = (W - 2000 * s) / 2;
+  g.setTransform(s, 0, 0, s, ox, 0);
   // heading and Euler
   T('Mathe für Frechenlehen', 50, 90, 46, YEL); line(50, 106, 560, 103, YEL, 4);
   T('e^{iπ} + 1 = 0', 800, 110, 80, WHITE); line(800, 140, 1370, 136, PNK, 4);
@@ -149,7 +152,7 @@ const draw = ([W, H]) => {
   // wiped smudge over part of the chalk
   for (let i = 0; i < 18; i++) {
     ctx.save(); ctx.globalAlpha = 0.03 + rnd() * 0.03;     ctx.strokeStyle = '#e6e6de'; ctx.lineWidth = 60 + rnd() * 50; ctx.lineCap = 'round';
-    const x = 1750 + jit(150), y = 1000 + jit(150); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 100 + rnd() * 150, y - 40 + rnd() * 30); ctx.stroke(); ctx.restore();
+    const x = ox + (1750 + jit(150)) * s, y = (1000 + jit(150)) * s; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 100 + rnd() * 150, y - 40 + rnd() * 30); ctx.stroke(); ctx.restore();
   }
   return cv.toDataURL('image/png');
 };

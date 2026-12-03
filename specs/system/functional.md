@@ -92,11 +92,11 @@ edited: 2026-12-03
     Schreibtisch sub-model) the top with everything on it cranks up 30 cm in 3 s, rests 4 s and
     comes down, the hand wheel turning 4 times per stroke; Blender and the film keep it at 75 cm. On the
     Schreibtisch page the dimension "Tisch 190" runs behind the desk, not through the chair (#168)
-  - Tafel in the Bibliothek (#156, built-in, layer Einbauten): a blackboard 2.50 × 1.50 (x 10.15 .. 12.65, z 0.80 ..
-    2.30) on the south wall, facing the desk across the room, between the Werkstattofen and the Büro door:
+  - Tafel in the Bibliothek (#156, built-in, layer Einbauten): a blackboard 2.50 × 1.35 (x 10.15 .. 12.65, z 0.65 ..
+    2.00; 2026-12-03: 15 cm lower and 15 cm less high) on the south wall, facing the desk across the room, between the Werkstattofen and the Büro door:
     a spruce frame 3 cm wide, 2.5 cm deep, a slate pane with chalk mathematics (texture
-    `web/public/textures/tafel.jpg`, mapped like the desk's screens), a chalk tray with three chalks; the two
-    Wandlampen 21 and 22 flank it (21 over the Werkstattofen's axis, 22 between the Tafel and the Büro door's casing)
+    `web/public/textures/tafel.jpg`, mapped like the desk's screens), a chalk tray with three chalks; 4
+    Wandlampen hang evenly over it at 2.10 (rosette centre; each centred on its quarter of the width; 21 and 22 beside it are gone)
   - the dining chairs are board chairs after stuhl.png: thick plank
     seat on battens, four splayed stick legs without stretchers, one tall backrest board leaning
     back with a pointed heart cut out

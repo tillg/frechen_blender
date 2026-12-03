@@ -176,10 +176,10 @@ flowchart LR
   `<c>_Schwelle` (limestone 1.8 cm, oak 1.4 cm, own `random.Random(seed)`) from the room's edge to the wall's outer face where the
   house has the next room's floor (Bad: the east opening to the bedroom, seed 78; Elternbad: the sliding door's opening).
 - **Tafel.** `house_core.tafel(c)` (#156, `EG`, own `random.Random(156)`, no global draw) builds the Bibliothek's blackboard on the
-  south wall (`TAFEL_X` = (10.15, 12.65), `TAFEL_Z` = (0.80, 2.30), `TAFEL_FRAME` 0.03): the spruce frame, chalk tray and three chalks in
+  south wall (`TAFEL_X` = (10.15, 12.65), `TAFEL_Z` = (0.65, 2.00) since 2026-12-03, `TAFEL_FRAME` 0.03): the spruce frame, chalk tray and three chalks in
   `EG_Tafelrahmen` (a built-in: layer Einbauten) and a 9 mm pane `EG_Tafel` (`Tafel` material, `image` `textures/tafel.jpg`, `size`) with a `PIVOT` at the
   lower corner of its east edge and a `TURN` of 180°, so the image reads left to right from the room (the same image mapping as the desk's screens).
-  The Wandlampen 21 and 22 (`TAFEL_LAMPEN`) flank it.
+  Over it hang 4 Wandlampen evenly (`TAFEL_LAMPEN`, each centred on its quarter, at `WANDLAMPE_SPIEGEL_H`; 21 and 22 beside it are gone).
 - **Schrank im Büro.** `code/regal.py` the same way: `regal_neu(c, x0, y0, walls=False)` builds the
   Tegernsee bookcase around the Bibliothek's east window into collection `c` with the room's inner
   SE corner at (x0, y0) (`EG` at `REGAL_AT` into `EG_Moebel`, i.e. furniture; or `Regal` at the
@@ -317,7 +317,7 @@ flowchart LR
   point, facing, height; the EG list after `input/2026-11-14 input/lampen_eg_v1.svg`, drawn from
   it by `lampen_eg_svg.py`, without its lamps 8, 11, 12, 13 and 14, whose places the Küche U's 13 lamps take: 4 on the drywall `TROCKENWAND`
   and 4 on the Heizraum wall evenly over the run (the inner two 13 cm beside `KOCHFELD`), 2 beside the south window, 3 evenly on the
-  Stube wall between the Stube passage and the Abzug; 7 on the Flur wall of the old Küche stays; 21, 22 flank the Tafel (`TAFEL_LAMPEN`, #156); 18, 19 over the Garderobe's hat shelf; the Duschbad's 32, 35) into `OG_Wandlampen` and `EG_Wandlampen`. Over mirrors: `bad.py` (its own two; 29 is gone), `gaestebad.py`, `elternbad.py`, the Waschküche's in `WANDLAMPEN_OG`;
+  Stube wall between the Stube passage and the Abzug; 7 on the Flur wall of the old Küche stays; 4 over the Tafel (`TAFEL_LAMPEN`, #156, 2026-12-03; 21, 22 gone); 18, 19 over the Garderobe's hat shelf; the Duschbad's 32, 35) into `OG_Wandlampen` and `EG_Wandlampen`. Over mirrors: `bad.py` (its own two; 29 is gone), `gaestebad.py`, `elternbad.py`, the Waschküche's in `WANDLAMPEN_OG`;
   over the Ofen bed: `ofen.py` (its light moved with the Ofen by `ofen_im_haus()`). The sub-model pages show the lamps of
   their room from the same lists (#99): `wandlampen_der(list, coll, origin, rect)` builds those whose spot lies in `rect`,
   shifted by the page's origin (Küche: the 10 of the U on its walls, without the 3 on the Stube wall; Bad: the cistern's;
