@@ -1840,10 +1840,10 @@ def test_bad_submodel():
     house_core.build()                                                    # restore the registries
     assert {c for c, _ in bp.geo} == {"Bad"} and bp.garden is None
     assert {n for _, n in bp.geo} == {"Bad_Waende", "Bad_Sanitaer", "Bad_Fliesen", "Bad_Spiegel", "Bad_Bodenbelag",
-                                      "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel", "Bad_Fenster_Tueren"}   # + windows (#99)
+                                      "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel", "Bad_Fenster_Tueren", "Bad_Schwelle"}   # + windows (#99), threshold (#152)
     W, D, H = 2.048, 3.817, 2.40
     assert all(-1e-9 <= x <= W + 1e-9 and -1e-9 <= y <= D + 1e-9 and -1e-9 <= z <= H + 1e-9
-               for k, g in bp.geo.items() if k[1] not in ("Bad_Waende", "Bad_Fenster_Tueren")
+               for k, g in bp.geo.items() if k[1] not in ("Bad_Waende", "Bad_Fenster_Tueren", "Bad_Schwelle")
                for x, y, z in g["v"])                # no part outside the room (but the page's four walls, #99)
     assert bp.slide == {} and not leaves and not doors                         # no sliding leaf, no door at all
     wal = ("Bad", "Bad_Waende")
@@ -3386,3 +3386,47 @@ def test_layers_every_object_one_layer_moebel_is_the_furniture_set():
     for n in ("EG_Waende", "Dach", "EG_Haustuer", "EG_Treppe", "OG_Boden"):
         assert BP.layers[n] == "haus", n
     assert BP.layers["Gelaende"] is None and BP.layers["Terrasse"] is None   # the surroundings: outside the layers
+
+
+def test_submodel_floors_run_through_the_door_openings():
+    """Issue #152: on a sub-model page the floor also covers every door opening of its walls (a threshold as wide as the
+    opening and as deep as the wall, ending at the wall's outer face), at the height of the room's floor, exactly one
+    floor piece on top at each point (no overlap, no step)."""
+    import bad, gaeste_wc, gaestebad, elternbad, regal
+    gwc = lambda x: x - gaeste_wc.WC_AT[0]
+    ey, ex = elternbad.ELTERNBAD_AT[1], elternbad.WO - elternbad.WI
+    gy = gaestebad.GAESTEBAD_AT[1]
+    mid = lambda a, b: (a + b) / 2
+    # page: (builder, collection, [(room-side point, [points across the opening, wall face to wall face])])
+    cases = [
+        (house_core.build_gaeste_wc, "GaesteWC",
+         [((mid(gwc(gaeste_wc.DA), gwc(gaeste_wc.DB)), gaeste_wc.YN - gaeste_wc.WC_AT[1] - 0.05),
+           [(mid(gwc(gaeste_wc.DA), gwc(gaeste_wc.DB)), y) for y in (gaeste_wc.YN - gaeste_wc.WC_AT[1] + 0.01,
+                                                                    mid(gaeste_wc.YN, gaeste_wc.YF) - gaeste_wc.WC_AT[1],
+                                                                    gaeste_wc.YF - gaeste_wc.WC_AT[1] - 0.01)]),
+          ((0.05, 7.89 - gaeste_wc.WC_AT[1]), [(x, 7.89 - gaeste_wc.WC_AT[1]) for x in (-0.01, -0.15, -0.29)])]),   # back door, west wall
+        (house_core.build_bad, "Bad",
+         [((bad.W - 0.05, mid(bad.NICHE, bad.D)), [(bad.W + 0.01, mid(bad.NICHE, bad.D)), (bad.W + 0.15, mid(bad.NICHE, bad.D)),
+                                                    (bad.W + 0.29, mid(bad.NICHE, bad.D))])]),
+        (house_core.build_gaestebad, "Gaestebad",
+         [((gaestebad.WO - gaestebad.WI - 0.05, mid(*gaestebad.TUER) - gy),
+           [(gaestebad.WO - gaestebad.WI + d, mid(*gaestebad.TUER) - gy) for d in (0.01, 0.07, 0.13)])]),
+        (house_core.build_elternbad, "Elternbad",
+         [((ex - 0.05, mid(*elternbad.TUER) - ey), [(ex + d, mid(*elternbad.TUER) - ey) for d in (0.01, 0.065, 0.12)])]),
+        (house_core.build_regal, "Regal",
+         [((mid(regal.TUER[0], regal.TUER[1]) - regal.REGAL_AT[0], 0.05),
+           [(mid(regal.TUER[0], regal.TUER[1]) - regal.REGAL_AT[0], y) for y in (-0.01, -0.15, -0.29)])]),
+    ]
+    for build, c, doors in cases:
+        bp = build()
+        floor = [p for n in bp.geo if n[0] == c and n[1].startswith(c + "_Bod") or n == (c, c + "_Schwelle")
+                 for p in _parts(bp, n)]
+        at = lambda x, y: [hi[2] for m, lo, hi in floor if lo[0] < x < hi[0] and lo[1] < y < hi[1]]
+        top = lambda p: max(max(at(p[0] + a, p[1] + b), default=0.0) for a in (-0.01, 0, 0.01) for b in (-0.01, 0, 0.01))
+        for room_pt, pts in doors:
+            for x, y in [room_pt] + pts:
+                assert at(x, y), (c, x, y)                                         # a floor (at least the dark base)
+                assert len([t for t in at(x, y) if t > 0.0021]) <= 1, (c, x, y)   # nothing on top of another
+            assert top(room_pt) > 0.01
+            assert all(top(p) == top(room_pt) for p in pts), (c, [top(p) for p in pts], top(room_pt))   # no step
+    house_core.build()                                                     # restore the registries
