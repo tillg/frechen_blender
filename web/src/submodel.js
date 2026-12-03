@@ -230,13 +230,18 @@ export async function startSubmodel(cfg) {
       w.visible = !((s < 0 && face <= roomBox[a][0] + SLACK) || (s > 0 && face >= roomBox[a][1] - SLACK));
     }
     for (const l of lamps) l.hidden = (want[l.a] < 0 && l.side === 0) || (want[l.a] > 0 && l.side === 1);
-    for (const p of lampPieces) p.m.geometry.setIndex(p.tris.filter((t) => !t.lamp?.hidden).flatMap((t) => [t.i, t.i + 1, t.i + 2].map((i) => p.all[i])));
+    for (const p of lampPieces) {
+      const keep = p.tris.filter((t) => !t.lamp?.hidden).flatMap((t) => [t.i, t.i + 1, t.i + 2].map((i) => p.all[i]));
+      p.m.geometry.setIndex(keep);
+      p.m.visible = keep.length > 0;                           // nothing left: not drawn (a draw of 0 indices warns, #159)
+    }
     for (const p of pieces) {
       const beyond = (lo, hi) => want.some((s, a) => (s < 0 && hi[a] <= room[a][0] + SLACK) || (s > 0 && lo[a] >= room[a][1] - SLACK));
       if (p.loose) continue;
       if (p.swing) { p.own.visible = !beyond(p.lo, p.hi); continue; }
       const keep = want[0] || want[1] ? p.tris.filter((t) => !beyond(t.lo, t.hi)).flatMap((t) => [t.i, t.i + 1, t.i + 2].map((i) => p.all[i])) : p.all;
       p.m.geometry.setIndex(keep);
+      p.m.visible = keep.length > 0;                           // nothing left: not drawn (a draw of 0 indices warns, #159)
     }
   }
   // test hook: the triangles drawn of one object that lie wholly beyond the room on the camera's side, and the
@@ -350,6 +355,7 @@ export async function startSubmodel(cfg) {
   });
   if (import.meta.env.DEV) window[cfg.hook] = { ready: true, view, setLook, visibleBox, cut: () => sides, wallsShown: () => walls.filter((w) => w.visible).map((w) => [w.userData.axis, w.userData.at]), look: () => look, edges, dims: bp.extras.dims.length,
     textures: () => textures,                                                  // image textures loaded
+    empty: () => meshes.filter((m) => { for (let o = m; o; o = o.parent) if (!o.visible) return false; return (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) === 0; }).map((m) => m.name || m.parent?.name),   // meshes drawn with nothing in them (#159)
     slides: slides.state,
     doors: swings.state,                                                       // the swinging doors
     lift: lifts.state,                                                         // the desk cranking up and down
