@@ -885,7 +885,8 @@ def test_og_flur_bauernschrank_between_the_two_doors():
 
 def test_waschkueche_dryer_on_the_washer_and_table_along_the_back_wall():
     """Waschküche (OG, x 5.59 .. 8.59, y 2.79 .. 6.06, door in the north wall): a dryer stands on
-    the washing machine at the east wall, and a table 0.80 m deep runs the full width
+    the washing machine (#136: at the west wall's north end, behind the door, front facing east; it stood
+    at the east wall 4 cm from the table), and a table 0.80 m deep runs the full width
     of the back (south) wall, with two stacks of neatly folded clothes on it; it replaces the low
     cupboard that stood in the SE corner. The user (follow-up to #29): „In der Waschküche reichen zwei
     Waschmaschinen … behalte den Turm … nimm die dritte, die daneben steht weg. Dadurch können die beiden
@@ -898,14 +899,13 @@ def test_waschkueche_dryer_on_the_washer_and_table_along_the_back_wall():
     washer, dryer = enamel
     assert dryer[1][:2] == washer[1][:2] and dryer[2][:2] == washer[2][:2]     # same footprint
     assert abs(dryer[1][2] - washer[2][2]) < 0.002                            # stands on it
-    assert 8.59 - washer[2][0] < 0.01                                         # against the east wall
+    assert washer[1][0] - 5.59 < 0.01                                         # against the west wall (#136)
+    assert 6.06 - washer[2][1] < 0.01                                         # in the NW corner, on the north wall
     top = [p for p in room if p[0] == "FichteX" and p[2][2] > zo + 0.7]
     assert len(top) == 1
     _, lo, hi, _ = top[0]
     assert lo[0] - 5.59 < 0.01 and 8.59 - hi[0] < 0.01 and lo[1] - 2.79 < 0.01   # full width, on the back wall
-    assert 0.03 <= washer[1][1] - hi[1] <= 0.05                               # the tower 3–5 cm from the table
     assert hi[1] - lo[1] > 0.78                                               # deep enough to fold on
-    assert enamel[-1][2][1] < 5.5                                             # machines clear of the door
     cloth = [p for p in room if p[0] in ("Leinen", "Bettwaesche", "Creme", "Jeans", "Wolle")
              and abs(p[1][2] - hi[2]) < 0.30 and lo[0] <= p[1][0] and p[2][0] <= hi[0] and p[2][1] <= hi[1]]
     assert cloth and min(p[1][2] for p in cloth) >= hi[2] - 0.001             # on the table top
@@ -921,10 +921,31 @@ def test_waschkueche_dryer_on_the_washer_and_table_along_the_back_wall():
                 and p[1][0] > 7.9 and p[2][1] < 3.4]                          # SE corner cupboard gone
 
 
+def test_waschkueche_tower_behind_the_door_facing_east():
+    """Issue #136 („der Turm bestehend aus Waschmaschine & Trockner kommt hinter die Türe“): the tower stands in the
+    NW corner on the west wall, its fronts (door ring, glass, panel) facing east into the room, ≥ 0.5 m clear of the
+    cupboard's north end and of the open door leaf's sweep (the leaf stands at x 7.15 from the north wall)."""
+    zo = house_core.Z_OG
+    room = [p for p in part_list(("OG", "OG_Moebel")) if 5.59 <= p[1][0] and p[2][0] <= 8.7 and 2.79 <= p[1][1] and p[2][1] <= 6.06]
+    body = [p for p in room if p[0] == "Emaille"]
+    assert len(body) == 2
+    lo = [min(p[1][k] for p in body) for k in range(3)]
+    hi = [max(p[2][k] for p in body) for k in range(3)]
+    assert 0.55 < hi[0] - lo[0] < 0.70 and 0.55 < hi[1] - lo[1] < 0.70 and hi[2] - lo[2] > 1.6
+    fronts = [p for p in room if p[0] in ("Metall", "Eisen") and lo[1] <= p[1][1] and p[2][1] <= hi[1] and p[1][2] > lo[2]]
+    assert len(fronts) == 6 and all(p[2][0] > hi[0] and p[1][0] >= hi[0] - 0.006 for p in fronts)   # all on the east face
+    leaf = [l for c, l in house_core.LEAVES if c == "OG" and 7.0 < max(l[0][0], l[1][0]) < 7.3
+            and 5.0 < min(l[0][1], l[1][1]) < 6.06][0]
+    assert min(leaf[0][0], leaf[1][0]) - max(p[2][0] for p in fronts) > 0.5
+    cup = [p for p in room if p[0] in ("FichteY", "FichteZ") and p[2][0] < 6.3 and p[1][1] > 3.6]
+    assert lo[1] - max(p[2][1] for p in cup) > 0.5                              # clear of the cupboard's north end
+    assert not [1 for (x, y), z, f in _rosettes(BP, ("OG", "OG_Wandlampen")) if 5.5 < x < 6.6 and 4.5 < y < 6.1]   # no lamp hidden
+
+
 def test_waschkueche_ohne_dusche():
     """Issue #61: the shower cabin of #29 in the Waschküche's NW corner is gone: no glass, no shower head or drain,
-    no limestone on the west and north walls; the floor stays the room's limestone (#28); the basket cupboard runs
-    again up to y 5.95 (as before #29) and the room door's leaf (open 90°) stays clear of it."""
+    no limestone on the west and north walls; the floor stays the room's limestone (#28); the basket cupboard ran
+    again up to y 5.95 (as before #29; #136: halved, see its test) and the room door's leaf (open 90°) stays clear."""
     zo, (x0, x1, y0, y1) = house_core.Z_OG, waschkueche.ROOM
     assert not hasattr(waschkueche, "DUSCHE") and not hasattr(waschkueche, "dusche")
     room = lambda lo, hi: x0 - 0.05 < lo[0] and hi[0] < x1 + 0.05 and y0 - 0.05 < lo[1] and hi[1] < y1 + 0.05
@@ -936,7 +957,7 @@ def test_waschkueche_ohne_dusche():
 
 
 def test_waschkueche_basin():
-    """Issue #29: a basin on the Waschküche's east wall north of the washer tower, on Taubenblau tiles 84 wide
+    """Issue #29: a basin on the Waschküche's east wall (#136: the washer tower is gone from it), on Taubenblau tiles 84 wide
     (12 beyond it each side) on the wall behind it, a mirror 80 x 85 in a 10 cm wooden frame above (bottom 1.17),
     the tower's Wandlampe centred over it at 2.10; ≥ 5 cm outside the room door leaf's sweep, 60 cm free in front,
     clear of the machines. The user's follow-up („das Waschbecken kann auch noch etwas in diese Richtung und von der
@@ -966,13 +987,11 @@ def test_waschkueche_basin():
     assert "Fliese" in {_part_at(fl, 8.582, by + d, zo + 0.5) for d in (-0.28, -0.23)}
     tiles = [(lo, hi) for m, lo, hi in _parts(BP, fl) if lo[0] > 8.5 and hi[0] < 8.6 and 3.6 < lo[1] and hi[1] < 6.06 and lo[2] < zo + 1.2]
     assert abs(min(lo[1] for lo, hi in tiles) - (by - 0.42)) < 0.01 and abs(max(hi[1] for lo, hi in tiles) - (by + 0.42)) < 0.01
-    tower = max(hi[1] for m, lo, hi in _parts(BP, ("OG", "OG_Moebel")) if m == "Emaille" and lo[0] > 7.9)
-    assert 0.02 <= min(lo[1] for lo, hi in tiles) - tower <= 0.04                # the tiles 3 cm from the tower
-    assert 0.13 <= min(lo[1] for m, lo, hi in parts) - tower <= 0.17             # the basin about 15 cm from it
     frame = [(lo, hi) for m, lo, hi in _parts(BP, ("OG", "OG_Spiegel")) if m == "Kiefer" and lo[0] > 8.5 and 3.6 < lo[1] < 6.0]
     assert len(frame) == 4
     assert abs(min(lo[1] for lo, hi in frame) - (by - 0.40)) < 1e-6 and abs(max(hi[1] for lo, hi in frame) - (by + 0.40)) < 1e-6
     assert abs(min(lo[2] for lo, hi in frame) - (zo + 1.17)) < 1e-6 and abs(max(hi[2] for lo, hi in frame) - (zo + 2.02)) < 1e-6
+    assert not [1 for m, lo, hi in _parts(BP, ("OG", "OG_Moebel")) if m == "Emaille" and lo[0] > 7.9]   # #136: no tower here
     assert ((8.59, by), round(zo + house_core.WANDLAMPE_SPIEGEL_H, 3), (-1, 0)) in \
         [((round(x, 3), round(y, 3)), z, f) for (x, y), z, f in _rosettes(BP, ("OG", "OG_Wandlampen"))]
     door, = [d for d in BP.doors if d["c"] == "OG" and abs(d["hinge"][1] - 6.06) < 0.01 and 7.1 < d["hinge"][0] < 7.2]
@@ -980,8 +999,6 @@ def test_waschkueche_basin():
     r = max(math.dist(h, p[:2]) for p in door["leaf"])
     corners = lambda lo, hi: [(x, y) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])]
     assert all(math.dist(h, p) >= r + 0.05 for m, lo, hi in parts for p in corners(lo, hi))   # outside the sweep
-    machines = [(lo, hi) for m, lo, hi in _parts(BP, ("OG", "OG_Moebel")) if m == "Emaille" and lo[0] > 7.9]
-    _clear(parts, machines, "machines")
     bl, bh = [min(lo[k] for m, lo, hi in parts) for k in range(3)], [max(hi[k] for m, lo, hi in parts) for k in range(3)]
     front = ((bl[0] - 0.60, bl[1], zo + 0.05), (bl[0], bh[1], zo + 1.8))
     for o in ("Moebel", "Sanitaer", "Fliesen", "Spiegel", "Wandlampen"):
@@ -990,8 +1007,9 @@ def test_waschkueche_basin():
 
 def test_waschkueche_open_cupboard_with_laundry_baskets_on_the_west_wall():
     """Waschküche: on the right-hand wall seen from the door (west, x 5.59) an open spruce
-    cupboard, 2.0 m high, from the table to y 5.95 (#61: the shower cabin of #29 gone, as before it): two sides,
-    continuous shelves without dividers, three coarsely woven wicker laundry baskets per shelf."""
+    cupboard, 2.0 m high, from near the table (y 3.612) and, since #136 (the washer tower stands in the freed NW
+    corner: „der Schrank wird um die Hälfte schmäler, steht weiterhin nah am Tisch“), half as long as the 2.338 of #61
+    (to 4.781): two sides, continuous shelves without dividers, two coarsely woven wicker laundry baskets per shelf."""
     zo = house_core.Z_OG
     room = [p for p in part_list(("OG", "OG_Moebel")) if 5.59 <= p[1][0] and p[2][0] <= 8.59 and 2.79 <= p[1][1] and p[2][1] <= 6.06]
     table = [p for p in room if p[0] == "FichteX" and p[2][2] > zo + 0.7][0]
@@ -1003,15 +1021,15 @@ def test_waschkueche_open_cupboard_with_laundry_baskets_on_the_west_wall():
     leaf = [l for c, l in house_core.LEAVES if c == "OG" and 7.0 < max(l[0][0], l[1][0]) < 7.3
             and 5.0 < min(l[0][1], l[1][1]) < 6.06][0]                       # (open 90°, #29)
     assert table[2][1] < lo[1] and hi[0] < min(leaf[0][0], leaf[1][0])        # clear of table and leaf
-    assert abs(hi[1] - 5.95) < 1e-6                                           # to 5.95 (#61)
+    assert abs(lo[1] - 3.612) < 0.03 and abs((hi[1] - lo[1]) - 2.338 / 2) < 0.03   # near the table, half as long (#136)
     uprights = [p for p in carcass if p[0] == "FichteZ" and p[2][0] - p[1][0] > 0.3]
     assert len(uprights) == 2                                                 # the two sides, no dividers
     boards = [p for p in carcass if p[0] == "FichteY" and p[2][2] - p[1][2] < 0.03]
     assert len(boards) == 4 and all(b[2][1] - b[1][1] > hi[1] - lo[1] - 0.05 for b in boards)   # continuous
     baskets = [p for p in room if p[0] == "Weide"]
     bottoms = [p for p in baskets if p[2][2] - p[1][2] < 0.02]
-    assert len(bottoms) == 9
-    assert len(baskets) > 9 * 100                                             # woven from strands
+    assert len(bottoms) == 6                                                  # 2 per shelf (#136; 3 before)
+    assert len(baskets) > 6 * 100                                             # woven from strands
     front = [p for p in baskets if 0.02 < p[2][2] - p[1][2] < 0.04 and p[1][2] - bottoms[0][1][2] < 0.2
              and abs(p[2][0] - bottoms[0][2][0]) < 0.015 and p[2][1] - p[1][1] > p[2][0] - p[1][0]]
                                                                               # weavers along the fronts

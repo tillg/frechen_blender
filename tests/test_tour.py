@@ -128,7 +128,7 @@ def test_routes_and_spots_clear_the_gaestebad():
 def test_routes_and_spots_clear_the_waschkueche():
     """Issue #29: every camera key of every route and every Standpunkt keeps 0.25 m from the Parts the Waschküche's
     shower cabin and basin bring (glass, rails, grips, head, limestone, basin, tiles, mirror, its lamp) and from
-    the washer tower (moved 58 cm towards the table in the follow-up)."""
+    the washer tower (#136: now in the NW corner)."""
     bp = house_core.build()
     boxes = []
     for o in ("Sanitaer", "Fliesen", "Spiegel", "Wandlampen", "Moebel"):
@@ -218,23 +218,16 @@ def inside(p):
     return 0 < p[0] < house_core.W_OUT and 0 < p[1] < house_core.D_OUT
 
 
-def test_waschkueche_spot_sees_past_the_washer_tower():
-    """Follow-up to #29: the washer tower (1.69 m) moved south to the table; the Waschküche Standpunkt must not
-    look into its side: every corner of the tower lies outside the spot's horizontal field of view (16:9)."""
-    bp = house_core.build()
+def test_waschkueche_spot_sees_the_cupboard_and_the_tower():
+    """#136 (the washer tower stands in the NW corner behind the door, the cupboard south of it on the west wall):
+    the Waschküche Standpunkt looks across the room so that the tower's front (east face) and the cupboard's north
+    end both lie inside the spot's horizontal field of view (16:9)."""
     name, _, _, cam, at, fov = next(s for s in tour.SPOTS if s[0] == "Waschküche")
     half = math.atan(math.tan(math.radians(fov) / 2) * 16 / 9)
     view = math.atan2(at[1] - cam[1], at[0] - cam[0])
-    g = bp.geo[("OG", "OG_Moebel")]
-    tower = []
-    for first, n in bp.parts[("OG", "OG_Moebel")]:
-        vs = [g["v"][i] for f in g["f"][first:first + n] for i in f]
-        if g["m"][first] == "Emaille" and min(v[0] for v in vs) > 7.9:
-            tower += vs
-    assert tower
-    for x, y, z in tower:
+    for x, y in ((6.21, 5.44), (6.21, 6.058), (6.19, 4.781), (6.19, 3.612)):    # tower front corners, cupboard front ends
         d = (math.atan2(y - cam[1], x - cam[0]) - view + math.pi) % (2 * math.pi) - math.pi
-        assert abs(d) > half, (x, y, math.degrees(d))
+        assert abs(d) < half, (x, y, math.degrees(d))
 
 
 def test_the_first_route_is_the_films():

@@ -2248,14 +2248,16 @@ def ngon_x(c, o, m, xa, xb, yc, zc, r, k=20):
     add(c, o, m, v, f)
 
 
-def machine(c, x0, x1, y0, y1, z):
-    """Front loader (washer or dryer) against an east wall, door facing west."""
+def machine(c, x0, x1, y0, y1, z, face=-1):
+    """Front loader (washer or dryer), door facing west (face=-1: against an east wall) or east (face=1: against a
+    west wall, #136)."""
     o = c + "_Moebel"
     box(c, o, "Emaille", x0, x1, y0, y1, z + 0.012, z + 0.85)
-    yc = (y0 + y1) / 2
-    ngon_x(c, o, "Metall", x0 - 0.02, x0, yc, z + 0.45, 0.20)
-    ngon_x(c, o, "Eisen", x0 - 0.025, x0 - 0.02, yc, z + 0.45, 0.15)
-    box(c, o, "Eisen", x0 - 0.005, x0, y0 + 0.05, y1 - 0.05, z + 0.74, z + 0.82)    # control panel
+    yc, xf = (y0 + y1) / 2, x0 if face < 0 else x1
+    ab = lambda a, b: tuple(sorted((xf + face * a, xf + face * b)))
+    ngon_x(c, o, "Metall", *ab(0.02, 0), yc, z + 0.45, 0.20)
+    ngon_x(c, o, "Eisen", *ab(0.025, 0.02), yc, z + 0.45, 0.15)
+    box(c, o, "Eisen", *ab(0.005, 0), y0 + 0.05, y1 - 0.05, z + 0.74, z + 0.82)     # control panel
 
 
 def wicker_basket(c, o, x0, x1, y0, y1, z, h=0.35):
@@ -2564,14 +2566,14 @@ def build_furniture():
     bed("OG", 3.37, 5.438, 1.01, 2.87, "E", zo, n=2)
     nightstand("OG", 5.02, 5.438, 2.89, 3.37, zo)
     nightstand("OG", 5.02, 5.438, 0.53, 0.99, zo)
-    machine("OG", 7.97, 8.588, 3.632, 4.252, zo)                       # the tower only, 4 cm from the table
-    machine("OG", 7.97, 8.588, 3.632, 4.252, zo + 0.838)               # dryer on the washer
+    machine("OG", 5.592, 6.21, 5.44, 6.058, zo, 1)                     # the tower (#136): NW corner behind the door,
+    machine("OG", 5.592, 6.21, 5.44, 6.058, zo + 0.838, 1)             # front east; dryer on the washer
     desk.desk("OG", 5.592, 8.588, 2.792, 3.592, zo)                     # full width of the back wall
     folded_stack("OG", 6.45, 3.20, zo + 0.75, ("Jeans", "Jeans", "Wolle", "Bettwaesche", "Creme", "Leinen"))
     folded_stack("OG", 7.15, 3.20, zo + 0.75, ("Bettwaesche", "Creme", "Bettwaesche", "Leinen", "Bettwaesche"))
     st = random.getstate()
-    basket_cupboard("OG", 5.59, 6.19, 3.612, 5.95, zo)                  # right wall from the door (#61: to 5.95 again,
-    restream(st, 103)                                                   # the shower gone); the draws of the #29 one
+    basket_cupboard("OG", 5.59, 6.19, 3.612, 4.781, zo, 2)             # west wall, near the table (#136: half as long,
+    restream(st, 103)                                                   # 2 baskets per shelf); the draws of the #29 one
     bed("OG", 11.63, 13.69, 1.57, 3.43, "W", zo, n=2)
     nightstand("OG", 11.65, 12.02, 3.45, 3.94, zo)
     nightstand("OG", 11.65, 12.02, 1.08, 1.55, zo)
