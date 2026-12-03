@@ -823,6 +823,7 @@ Choices made while nobody was there to ask are logged here
 - **Alternatives:** none (the old layout is gone).
 - **Consequences:** later occurrences in this run (#135, #136) are appended here.
   #135: `test_bad_submodel` (rewritten), `test_bad_windows` (no north window, west 111.4), `test_bad_built_into_the_grosseltern` (no front wall, no leaf), `test_wandlampen_eg_placements` (mirror lamps), `WCS` (to 10.076), `test_gltf` (`--bad` nodes), `test_plans` (EG rooms, Bad area, north openings 5 → 4), `test_room_dims` (Bad Großeltern 204.8 × 381.7, no WC Großeltern), `test_tour` (leaves 2 → 1), e2e `bad`, `dims` (EG 13 → 12), `offline`, `preview` (labels).
+  #136: `test_waschkueche_dryer_on_the_washer_and_table_along_the_back_wall` (west and north wall instead of the east wall; the table-gap and door-clearance checks moved into the new tower test), `test_waschkueche_basin` (the distances to the tower gone, no machine on the east wall), `test_waschkueche_open_cupboard_with_laundry_baskets_on_the_west_wall` (half length, 6 baskets), `test_tour` `test_waschkueche_spot_sees_past_the_washer_tower` → `…_sees_the_cupboard_and_the_tower`.
 
 ## 08:40 — #135: the five points of the text built; the sketch's "Schieb" mark on the opening to the bedroom asked, not built {#run-2026-12-03-0816-3}
 
@@ -844,3 +845,4 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the arrow's tip; a cupboard along a wall is "schmäler" along the wall; nothing in the text moves the sink.
 - **Alternatives:** the tower against the north wall right behind the leaf, front south.
 - **Consequences:** the east wall south of the sink is free.
+  As built: the cupboard y 3.612 .. 4.781, two baskets 52 wide per shelf; the tower x 5.592 .. 6.21, y 5.44 .. 6.058 (`machine(face=1)`: door and panel east), 0.9 m from the open leaf, 0.66 m north of the cupboard; no lamp moved; the Standpunkt "Waschküche" retargeted to frame cupboard and tower; route and tour golden unchanged.

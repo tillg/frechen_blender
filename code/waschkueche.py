@@ -1,7 +1,8 @@
 """Frechenlehen – the basin in the Waschküche im 1. Stock (issue #29). The room (x 5.59 .. 8.59, y 2.79 .. 6.06, no
-window) holds the table along the whole south wall, the basket cupboard on the west wall, the washer tower (washer +
-dryer, 4 cm from the table) on the east wall and the door in the north wall (opened 90°, its leaf at x 7.15); its floor
-the limestone of the OG baths (#28). Added here: on the east wall north of the tower the deep ceramic sink of the Briol
+window) holds the table along the whole south wall, the basket cupboard on the west wall (#136: half as long, from
+the table to y 4.781), the washer tower (washer + dryer, front east) in the NW corner behind the door in the north wall
+(opened 90°, its leaf at x 7.15); its floor the limestone of the OG baths (#28). Added here: on the east wall the deep
+ceramic sink of the Briol
 (waschbecken-briol.jpeg, 60 x 45, two wall taps) on Taubenblau tiles under a mirror 80 x 85 in a 10 cm wooden frame.
 The shower cabin #29 put in the NW corner is gone (#61). The south wall's top half metre is the Bad's Oberlicht (#30,
 #61; elternbad.oberlicht()): the four Wandlampen over the table hang under it (LAMPE_H).
@@ -14,8 +15,8 @@ import house_core as hc
 
 WI, WO, YS, YN = 5.59, 8.59, 2.79, 6.06      # room: west, east, south (the Bad partition) and north (Flur) faces
 ROOM = (WI, WO, YS, YN)                      # its limestone floor (#28): house_core's floor cover, BATHS_OG
-BY = 4.70                                    # basin, tiles, mirror, lamp: their axis on the east wall, north of
-                                             # the washer tower (4.252): tiles 3 cm, basin 15 cm from it
+BY = 4.70                                    # basin, tiles, mirror, lamp: their axis on the east wall (#136: the
+                                             # washer tower left it for the NW corner)
 BW, BD = 0.60, 0.45                          # the Briol sink (deep, wall-hung)
 MW, MH, MF, MZ = 0.80, 0.85, 0.10, 1.17      # mirror: outer width x height, frame width, bottom
 LAMPE_H = 1.10                               # the four Wandlampen over the table (south wall): under #30's glazing
