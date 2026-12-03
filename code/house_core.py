@@ -434,7 +434,7 @@ def interior(coll, x0, x1, y0, y1, doors=(), z0=0.0, z1=Z_EG_TOP, head=DOOR_H, o
 
 
 # ---------------------------------------------------------------- doors
-def panel_door(coll, ax, a, b, t0, t1, z0, head, swing, hinge, flat=True, style="panel", mat="Innentuer", leaf=None):
+def panel_door(coll, ax, a, b, t0, t1, z0, head, swing, hinge, flat=True, style="panel", mat="Innentuer", leaf=None, gap=0.0):
     """Interior door after door_inside_1st_floor.jpg: pine, six panels (2 small on top,
     2 tall, 2 lower), lining + architraves. The leaf is opened fully and lies flat against
     the room-side wall face next to the hinge jamb, so the walkthrough camera passes freely;
@@ -442,7 +442,9 @@ def panel_door(coll, ax, a, b, t0, t1, z0, head, swing, hinge, flat=True, style=
     hinge "ab" = double door (one leaf on each jamb). style "glazed" = Windfang door after
     door_windfang.jpg: frosted 2 x 2 panes above, two raised panels below, heavy head casing.
     leaf: an object of its own for the (single, flat=False) leaf, its origin at the hinge (PIVOT) and
-    SWING the turn that closes it into the lining (the viewer opens and closes it)."""
+    SWING the turn that closes it into the lining (the viewer opens and closes it). gap (#153): the open leaf
+    stands this far off the wall (its levers clear it); PIVOT is then not the hinge but the point the SWING turn
+    maps the open hinge onto the lining's corner, so the closed leaf is unchanged."""
     P, o, lin, arc, LT = frame(ax), coll + "_Innentueren", 0.025, 0.07, 0.04
     # thick walls keep a plaster reveal; the frame only lines the room-side 12 cm
     d = min(t1 - t0, 0.12)
@@ -471,14 +473,20 @@ def panel_door(coll, ax, a, b, t0, t1, z0, head, swing, hinge, flat=True, style=
             L = lambda w, d, uh=uh, su=su, off=off: (uh + su * w, tf + swing * (off + d))
         else:
             uh, su = (a + lin, 1) if hg == "a" else (b - lin, -1)
+            u0 = uh                                               # the lining's corner
+            uh += su * gap
             L = lambda w, d, uh=uh, su=su: (uh + su * (d + LT / 2), tf + swing * w)
 
         ol = o
         if leaf:                                                  # own object, hinged at the lining's corner
             assert not flat and hinge != "ab"
             ol, wo, wc = leaf, P(0, swing, 0), P(su, 0, 0)        # open / closed direction of the leaf
-            PIVOT[leaf] = P(uh, tf, z0)
             SWING[leaf] = math.degrees(math.atan2(wo[0] * wc[1] - wo[1] * wc[0], wo[0] * wc[0] + wo[1] * wc[1]))
+            sw = math.radians(SWING[leaf])
+            (qx, qy), (cx, cy), (cs, sn) = P(uh, tf, 0)[:2], P(u0, tf, 0)[:2], (math.cos(sw), math.sin(sw))
+            rx, ry = cx - (cs * qx - sn * qy), cy - (sn * qx + cs * qy)    # (I - R) p = c - R q
+            k = (1 - cs) ** 2 + sn ** 2
+            PIVOT[leaf] = (((1 - cs) * rx - sn * ry) / k, (sn * rx + (1 - cs) * ry) / k, z0)
 
         def part(w0, w1, d0, d1, za, zb, r=rl, m=mat, L=L, ol=ol):   # leaf-local: w from hinge, d across
             (ua, ta), (ub, tb) = L(w0, d0), L(w1, d1)

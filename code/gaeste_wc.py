@@ -67,7 +67,7 @@ def gaeste_wc_neu(c="GaesteWC", x0=0.0, y0=0.0, walls=False):
                                                          c + "_WC_Tuer")])
     hc.back_door(c, dx, dy)
     hc.panel_door(c, "y", 7.408 + dy, 8.506 + dy, WO + dx, 2.657 + dx, 0.0, hc.DOOR_H, -1, "b", False, "glazed",
-                  leaf=c + "_Windfangtuer")
+                  leaf=c + "_Windfangtuer", gap=0.03)
 
     # WC part: toilet on the south wall, Taubenblau tiles on its walls (door left free), the basin with its mirror
     hc.toilet(c, TX + dx, YS + dy, 0, 1)
