@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drainDots, envLook, furnished, inkShown, layerList, layerOf, layerShown, lookOf, shown } from './layers.js';
+import { drainDots, envLook, environment, furnished, inkShown, layerList, layerOf, lookOf, shown, tourLooks } from './layers.js';
 
 describe('layers (#148)', () => {
   it('the exported layer wins; an old plan version falls back: furniture -> moebel, surroundings -> none, else haus', () => {
@@ -8,23 +8,6 @@ describe('layers (#148)', () => {
     expect(layerOf({ collection: 'EG' })).toBe('haus');
     expect(layerOf({ collection: 'Dach' })).toBe('haus');
     expect(layerOf({ collection: 'Umgebung' })).toBeNull();
-  });
-
-  it('by default (no switch touched) only the stage decides: furniture in Eingerichtet, the rest always', () => {
-    const state = { haus: true, einbauten: true, moebel: null, wasser: false };
-    expect(layerShown('haus', state, false)).toBe(true);
-    expect(layerShown('einbauten', state, false)).toBe(true);
-    expect(layerShown('moebel', state, false)).toBe(false);
-    expect(layerShown('moebel', state, true)).toBe(true);
-    expect(layerShown(null, state, false)).toBe(true);
-  });
-
-  it('a switch overrides the stage: Möbel on below Eingerichtet, off in it; Haus off hides the house, not the surroundings', () => {
-    expect(layerShown('moebel', { moebel: true }, false)).toBe(true);
-    expect(layerShown('moebel', { moebel: false }, true)).toBe(false);
-    expect(layerShown('haus', { haus: false }, true)).toBe(false);
-    expect(layerShown('einbauten', { haus: false, einbauten: true }, true)).toBe(true);
-    expect(layerShown(null, { haus: false, einbauten: false, moebel: false }, true)).toBe(true);
   });
 
   it('drain dots: one per drain at its point (y-up), its storey as the cutaway level; an old file has none', () => {
@@ -67,5 +50,33 @@ describe('looks per layer (#148)', () => {
     expect(furnished({ moebel: 'detail' })).toBe(true);
     expect(furnished({ moebel: 'aus' })).toBe(false);
     expect(furnished({})).toBe(false);
+  });
+
+  it('environment: the garden follows the Haus look (none when Aus), the fire Einbauten Detail, dusk only Abend with Haus Detail', () => {
+    const env = (looks, sun = 0) => environment({ haus: 'skizze', einbauten: 'skizze', ...looks }, sun);
+    expect(env({}).garden).toEqual({ sketch: 1, massing: 0, detail: 0 });
+    expect(env({ haus: 'massen' }).garden).toEqual({ sketch: 0, massing: 1, detail: 0 });
+    expect(env({ haus: 'detail' }).garden).toEqual({ sketch: 0, massing: 0, detail: 1 });
+    expect(env({ haus: 'aus' }).garden).toBeNull();
+    expect(env({ einbauten: 'detail' }).fire).toBe(true);
+    expect(env({ haus: 'detail', einbauten: 'massen' }).fire).toBe(false);
+    expect(environment({ haus: 'detail' }, 0).fire).toBe(true);           // an old plan version has no Einbauten: the Haus look decides
+    expect(env({ haus: 'detail' }, 1).dusk).toBe(1);
+    expect(env({ haus: 'detail' }, 0).dusk).toBe(0);
+    expect(env({ haus: 'massen' }, 1).dusk).toBe(0);                      // Abend is chosen but only Detail shows it
+    expect(env({ haus: 'massen' }, 1).light).toBe(false);
+    expect(env({ haus: 'detail' }, 0).light).toBe(true);
+  });
+});
+
+describe('the Rundgang preset (#148)', () => {
+  const LIST = [
+    { key: 'haus', default: 'skizze', looks: ['skizze', 'massen', 'detail'] },
+    { key: 'moebel', default: 'aus', looks: ['skizze', 'massen', 'detail'] },
+    { key: 'wasser', default: 'aus', looks: ['ein'] },
+  ];
+  it('every layer with a Detail look goes to Detail, the others (Wasser) stay as the user had them', () => {
+    expect(tourLooks(LIST, { haus: 'aus', moebel: 'massen', wasser: 'ein' })).toEqual({ haus: 'detail', moebel: 'detail', wasser: 'ein' });
+    expect(tourLooks(LIST, {})).toEqual({ haus: 'detail', moebel: 'detail' });
   });
 });

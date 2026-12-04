@@ -92,6 +92,7 @@ Choices made while nobody was there to ask are logged here
   - [08:40 — #135 B: two telescopic glass leaves on the Bad side, closing against the shaft, parked together south in front of the WC wall](#run-2026-12-04-0808-2)
   - [08:40 — #135 built in a worktree from `main` while #167's full check runs; rebased onto #167 before its push](#run-2026-12-04-0808-3)
   - [09:00 — #148: the layers replace the stages on the house page; the layer list comes from the glTF; looks Aus / Skizze / Massenmodell / Detail; the old stages map onto layer presets](#run-2026-12-04-0808-4)
+  - [10:30 — #148: the gaps the decision left, filled while building (old p= without Möbel, Licht only with Haus Detail, accordion menu, Rundgang keeps what the user changes)](#run-2026-12-04-0808-5)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -974,3 +975,13 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the owner's words for the menu, the looks and the data-driven list; every other point keeps today's pictures (start view, Rundgang, film, old links, versions) as close as possible.
 - **Alternatives:** keep the stages as presets inside the Ebenen menu (the owner said the Darstellung menu goes); one global look with layers only on/off (not what was asked); Wasser with four looks that all look the same.
 - **Consequences:** a spec change `specs/changes/148-ebenen/`; ADR-006 superseded by a new ADR at archive; the e2e tests of the Darstellung menu on the house page and of the stages are rewritten to the layer menu (the feature they test is removed at the owner's request); `show.py` writes `ebenen=` instead of `p=4`.
+
+## 10:30 — #148: the gaps the decision left, filled while building (old p= without Möbel, Licht only with Haus Detail, accordion menu, Rundgang keeps what the user changes) {#run-2026-12-04-0808-5}
+
+- **Status:** open
+- **Context:** decision 4 fixed the frame; writing the spec and building steps 1–8 met points it did not settle.
+- **Question:** how to fill them?
+- **Decision:** (1) old `p=0..3` leave Möbel Aus (those stages never showed furniture), only `p=4` turns it on; old `haus=`/`moebel=`… apply on top; a fractional `p` rounds. (2) Massenmodell keeps its ink lines (as stage 1 had). (3) The Licht switch works only while Haus is Detail (as from the Detailmodell stage on); an explicit `sun=` in an old link wins over the `p` table. (4) Haus Aus hides the garden; the fires follow Einbauten Detail. (5) The Ebenen menu is a drop-down captioned "Ansicht" whose layer rows open their looks inline (an accordion, so it works on a phone); it stays open after a choice, Escape or an outside click closes it. (6) The plan sheets are a group "Pläne" in the Modell menu, on every page (a sub-model page opens `./?plan=<key>`). (7) At Beenden the Rundgang restores every layer the user did not touch during the route and keeps the ones they changed, the Licht choice too. (8) Looks and Licht are read once from the URL at start; switching between house entries (EG/OG/…) keeps them. (9) `show.py` keeps `--p n` as a shorthand for the old table. (10) `window.__fl` loses `progress`/`setProgress`/`layers`, gains `looks`/`setLook`/`setLooks`/`doorOpen`.
+- **Why:** each keeps today's pictures and old links where the owner's answer did not ask for a change, and keeps the menu usable on a phone.
+- **Alternatives:** (1) Möbel on for every old link; (5) a side fly-out per layer (cut off on a phone); (7) always restore everything (the user's change during the route would be lost).
+- **Consequences:** the change's architecture.md lists them; the PR names them for review.

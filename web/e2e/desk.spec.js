@@ -74,8 +74,8 @@ test('the desk cranks up 30 cm in 3 s with all on it, rests 4 s, cranks down; th
   expect(Date.now() - t0).toBeGreaterThan(3900);                                         // rest + stroke
 });
 
-test('in the house the desk cranks up too: in Eingerichtet, drawn while it moves; not in the Rundgang', async ({ page }) => {
-  await page.goto('/?cam=11.9,9.4,1.6&at=11.9,12.0,0.9&p=4&cut=eg');                   // Bibliothek, onto the desk
+test('in the house the desk cranks up too: with Möbel on, drawn while it moves; not in the Rundgang', async ({ page }) => {
+  await page.goto('/?cam=11.9,9.4,1.6&at=11.9,12.0,0.9&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=eg');                   // Bibliothek, onto the desk
   await page.waitForFunction(() => window.__fl?.ready === true);
   const at = () => page.evaluate(() => window.__fl.lift());
   expect(Object.keys(await at()).sort()).toEqual(['EG_Bildschirm_L', 'EG_Bildschirm_R', 'EG_Geraete', 'EG_Handrad', 'EG_Schreibtisch',
@@ -84,7 +84,7 @@ test('in the house the desk cranks up too: in Eingerichtet, drawn while it moves
   const d0 = await page.evaluate(() => window.__fl.draws);
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.__fl.draws)).toBeGreaterThan(d0 + 3);        // drawn while it moves
-  await page.evaluate(() => window.__fl.setProgress(3));                                // Gebaut: as built
+  await page.evaluate(() => window.__fl.setLook('moebel', 'aus'));                       // Möbel off: as built
   await page.waitForTimeout(100);
   expect(Object.values(await at()).map((s) => s.pos)).toEqual([0, 0, 0, 0, 0, 0, 0]);
   await choose(page, 'Modell', 'Ganzes Haus');                                         // the routes are listed there

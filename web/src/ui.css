@@ -38,19 +38,6 @@ div.fl-sun { display: flex; flex-direction: column; gap: 2px; }
 .fl-tools .fl-flag { width: 90px; flex: none; box-sizing: border-box; }   /* an empty slot of it on the sub-models */
 span.fl-flag { align-self: stretch; }
 div.fl-flag { display: flex; flex-direction: column; gap: 2px; }
-/* the layers (house only): four toggles, a layer on is bold and underlined, off plain (the dark fill of the Aus | An switches is
-   for exclusive halves). From 1280 px up they sit in a second row under the single toolbar row, at its right (the title box
-   keeps its room); below that they wrap with the other controls */
-.fl-tools .fl-layers { width: 262px; flex: none; box-sizing: border-box; }
-div.fl-layers { display: flex; flex-direction: column; gap: 2px; }
-.fl-layers button { flex: 1; font: inherit; color: inherit; background: transparent; border: 0; border-radius: 0; padding: 0 6px; height: 24px; cursor: pointer; }
-.fl-layers button:hover { background: rgba(43,41,38,.08); }
-.fl-layers button[aria-pressed="true"] { font-weight: 600; box-shadow: inset 0 -3px 0 #2b2926; }
-.fl-layers button:disabled { opacity: .4; cursor: default; }
-@media (min-width: 1280px) {
-  .fl-tools .fl-layers { position: absolute; top: calc(100% + 6px); right: 0; padding: 6px 8px 8px; border-radius: 10px;
-    background: rgba(243, 239, 230, .86); box-shadow: 0 1px 6px rgba(0,0,0,.12); }
-}
 .fl-fseg { display: flex; border: 1px solid rgba(43,41,38,.3); border-radius: 6px; overflow: hidden; }
 .fl-tools .fl-fseg button { flex: 1; border: 0; border-radius: 0; padding: 0 6px; height: 24px; }
 .fl-tools .fl-fseg button:hover { background: rgba(43,41,38,.08); }
@@ -58,9 +45,25 @@ div.fl-layers { display: flex; flex-direction: column; gap: 2px; }
 .fl-tools .fl-fseg button:disabled { opacity: .4; }
 .fl-sep { width: 1px; height: 26px; background: rgba(43,41,38,.25); margin: 0 4px; }
 
+/* Ebenen (house page): a menu of the layers; a row opens its looks below it (radios). On narrow screens the list spans the toolbar */
+.fl-ebenen .fl-list { min-width: 240px; }
+.fl-list li.fl-layeritem { padding: 0; cursor: default; }
+.fl-tools .fl-list button { display: flex; width: 100%; justify-content: space-between; gap: 16px; text-align: left; border: 0; border-radius: 5px;
+  padding: 5px 10px 5px 22px; position: relative; }
+.fl-tools .fl-list button:hover, .fl-tools .fl-list button:focus-visible { background: #2b2926; color: #f3efe6; outline: 0; }
+.fl-layer .fl-look { opacity: .7; }
+.fl-layer[aria-expanded="true"] { font-weight: 600; }
+.fl-looks { padding: 0 0 4px 12px; }
+.fl-tools .fl-looks button { padding-left: 22px; justify-content: flex-start; }
+.fl-looks button[aria-checked="true"]::before { content: '●' / ''; position: absolute; left: 8px; font-size: 9px; top: 8px; }
+@media (max-width: 1279px) {
+  .fl-field.fl-ebenen { position: static; }
+  .fl-ebenen .fl-list { left: 12px; right: 12px; min-width: 0; top: calc(100% + 4px); }
+}
+
 /* the drop-downs: caption above, button with the chosen entry, list always below */
 .fl-field { position: relative; display: flex; flex-direction: column; gap: 2px; }
-.fl-field > span, div.fl-sun > span, div.fl-flag > span, div.fl-layers > span { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .75; padding-left: 2px; }
+.fl-field > span, div.fl-sun > span, div.fl-flag > span { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .75; padding-left: 2px; }
 .fl-tools .fl-dd { width: 150px; text-align: left; padding: 4px 24px 4px 8px; position: relative;
   border-color: rgba(43,41,38,.3); overflow: hidden; text-overflow: ellipsis; }
 .fl-tools .fl-field:nth-child(3) .fl-dd { width: 200px; }                     /* Standpunkt: longer names */

@@ -1,12 +1,13 @@
 // The one toolbar of every page (house and sub-models), top right: three drop-downs, Modell /
-// Darstellung / Standpunkt, then the light switch Tag | Abend (house only; the current one pressed, so it
-// reads as the state, not as the action; an empty slot of its width elsewhere,
-// so the drop-downs sit at the same place on every page), the on/off switches (viewstate.js FLAGS: Maße, Fotos; Aus | An,
-// the same), the layers (viewstate.js LAYERS: Haus, Einbauten, Möbel, Wasser; one toggle each, pressed = shown) and Reset. The drop-downs are our own (button +
-// listbox) so they always open below the box; a native macOS <select> opens over the chosen entry,
-// i.e. upwards when that entry is far down the list.
+// Darstellung / Standpunkt (the house page: Modell / Ebenen / Standpunkt; Modell also lists the plan sheets), then the light
+// switch Tag | Abend (house only; the current one pressed, so it reads as the state, not as the action; an empty slot of its
+// width elsewhere, so the drop-downs sit at the same place on every page), the on/off switches (viewstate.js FLAGS: Maße, Fotos;
+// Aus | An, the same) and Reset. Ebenen (house only) is a menu of the layers; a layer opens its looks (Aus / Skizze / ...). The
+// drop-downs are our own (button + listbox) so they always open below the box; a native macOS <select> opens over the chosen
+// entry, i.e. upwards when that entry is far down the list.
 // Relative URLs: they work under the Pages base (/frechen_blender/) too.
-import { FLAGS, LAYERS } from './viewstate.js';
+import { PLANS } from './plans.js';
+import { FLAGS } from './viewstate.js';
 import './ui.css';
 
 // the model entries: the house entries switch the cutaway in place, the sub-models are pages, listed by storey
@@ -108,22 +109,111 @@ export function dropdown(name, onChoose) {
   };
 }
 
-// cfg: { model (current entry key), levels [{value, label}], spots (items), onModel(key) (house
-// entries, house page only), onLevel(value), onSpot(value), onReset(), sun (house: {toggle(),
-// isDusk(), enabled()}), flags (house: {<FLAGS key>: {get(), set(on), enabled()}}), layers (house: {<LAYERS key>: {get(), set(on), enabled()}}) }. Returns the three
-// drop-downs and refresh() for the sun and flag buttons.
+const LOOK_LABELS = { aus: 'Aus', skizze: 'Skizze', massen: 'Massenmodell', detail: 'Detail', ein: 'Ein' };
+export const lookLabel = (look) => LOOK_LABELS[look] ?? look;
+
+// The Ebenen menu: a button, a list with a row per layer (title, current look); a row opens its looks as radios below it
+// (Aus plus the layer's own: Skizze / Massenmodell / Detail, Wasser: Ein). api: { list (layers.js layerList), get(key) -> look,
+// set(key, look), enabled(key) }. Stays open after a choice (Escape, an outside click or another drop-down close it).
+function ebenenMenu(api) {
+  const field = el('div', { className: 'fl-field fl-ebenen' });
+  const btn = el('button', { type: 'button', className: 'fl-dd' }, 'Ebenen');
+  btn.setAttribute('aria-label', 'Ebenen');
+  btn.setAttribute('aria-haspopup', 'menu');
+  btn.setAttribute('aria-expanded', 'false');
+  const list = el('ul', { className: 'fl-list', hidden: true });
+  list.setAttribute('role', 'menu');
+  list.setAttribute('aria-label', 'Ebenen');
+  field.append(el('span', {}, 'Ansicht'), btn, list);
+  let expanded = null;                                     // the layer key whose looks are shown
+  const rows = [];                                         // {li, row, key, radios}
+  function build() {
+    list.replaceChildren();
+    rows.length = 0;
+    for (const layer of api.list) {
+      const row = el('button', { type: 'button', className: 'fl-layer' });
+      row.setAttribute('role', 'menuitem');
+      row.setAttribute('aria-haspopup', 'menu');
+      row.dataset.layer = layer.key;
+      row.disabled = !api.enabled(layer.key);
+      row.append(el('span', {}, layer.title), el('span', { className: 'fl-look' }, lookLabel(api.get(layer.key))));
+      const sub = el('div', { className: 'fl-looks', hidden: true });
+      sub.setAttribute('role', 'group');
+      sub.setAttribute('aria-label', layer.title);
+      const radios = ['aus', ...layer.looks].map((look) => {
+        const r = el('button', { type: 'button', className: 'fl-lookopt' }, lookLabel(look));
+        r.setAttribute('role', 'menuitemradio');
+        r.dataset.look = look;
+        r.onclick = () => { api.set(layer.key, look); refresh(); };
+        sub.append(r);
+        return r;
+      });
+      row.onclick = () => { expanded = expanded === layer.key ? null : layer.key; refresh(); };
+      const li = el('li', { className: 'fl-layeritem' });
+      li.setAttribute('role', 'presentation');
+      li.append(row, sub);
+      list.append(li);
+      rows.push({ row, sub, key: layer.key, radios });
+    }
+  }
+  function refresh() {
+    if (!rows.length) build();
+    for (const { row, sub, key, radios } of rows) {
+      const look = api.get(key);
+      row.lastChild.textContent = lookLabel(look);
+      row.setAttribute('aria-expanded', String(expanded === key));
+      row.disabled = !api.enabled(key);
+      sub.hidden = expanded !== key;
+      for (const r of radios) r.setAttribute('aria-checked', String(r.dataset.look === look));
+    }
+  }
+  const items = () => [...list.querySelectorAll('button:not(:disabled)')].filter((b) => !b.closest('[hidden]'));
+  function close() {
+    list.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    open.delete(close);
+  }
+  function show() {
+    for (const c of open) c();
+    refresh();
+    list.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    open.add(close);
+  }
+  btn.onclick = () => (list.hidden ? show() : close());
+  field.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); close(); btn.focus(); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    if (list.hidden) { show(); return; }
+    const all = items(), i = all.indexOf(document.activeElement);
+    (all[e.key === 'ArrowDown' ? Math.min(i + 1, all.length - 1) : Math.max(i - 1, 0)] ?? all[0])?.focus();
+  });
+  return { field, refresh: () => rows.length && refresh() };
+}
+
+// cfg: { model (current entry key), levels [{value, label}] (sub-model pages: Darstellung), ebenen (house page: the Ebenen menu's api
+// instead of levels), spots (items), onModel(key) (house entries, house page only), onPlan(key) (a plan sheet, house page only;
+// elsewhere ./?plan=<key> opens it), onLevel(value), onSpot(value), onReset(), sun (house: {toggle(), isDusk(), enabled()}),
+// flags (house: {<FLAGS key>: {get(), set(on), enabled()}}) }. Returns the drop-downs and refresh() for the sun, flag and Ebenen buttons.
 export function createToolbar(cfg) {
   const onHouse = !!cfg.onModel;
   const model = dropdown('Modell', (key) => {
+    if (key.startsWith('plan:')) {
+      if (onHouse) cfg.onPlan(key.slice(5)); else location.href = `./?plan=${key.slice(5)}`;
+      return;
+    }
     const house = HOUSE.find(([k]) => k === key), page = PAGES.find(([k]) => k === key);
     if (house && onHouse) { model.set(key); cfg.onModel(key); }
     else location.href = house ? `./?m=${key}` : page[2];
   });
   model.setItems([...HOUSE.map(([value, label]) => ({ value, label })), { rule: true },
-    ...STOREYS.flatMap(([s, group]) => [{ group }, ...PAGES.filter((p) => p[3] === s).map(([value, label]) => ({ value, label }))])]);
+    ...STOREYS.flatMap(([s, group]) => [{ group }, ...PAGES.filter((p) => p[3] === s).map(([value, label]) => ({ value, label }))]),
+    { rule: true }, { group: 'Pläne' }, ...PLANS.map(([k, label]) => ({ value: `plan:${k}`, label }))]);
   model.set(cfg.model);
-  const level = dropdown('Darstellung', (v) => { level.set(v); cfg.onLevel(v); });
-  level.setItems(cfg.levels);
+  const level = cfg.ebenen ? null : dropdown('Darstellung', (v) => { level.set(v); cfg.onLevel(v); });
+  level?.setItems(cfg.levels);
+  const ebenen = cfg.ebenen ? ebenenMenu(cfg.ebenen) : null;
   const spot = dropdown('Standpunkt', (v) => cfg.onSpot(v));
   spot.setItems(cfg.spots);
 
@@ -163,28 +253,12 @@ export function createToolbar(cfg) {
     }
     return slot;
   });
-  // the layers (house only): one toggle per LAYERS entry (pressed = shown), a second row under the toolbar (ui.css)
-  const layerButtons = [];
-  const layerSlot = el('div', { className: 'fl-layers' });
-  if (cfg.layers) {
-    const seg = el('div', { className: 'fl-fseg' });
-    seg.setAttribute('role', 'group');
-    seg.setAttribute('aria-label', 'Ebenen');
-    for (const [key, caption] of LAYERS) {
-      const f = cfg.layers[key], b = el('button', { type: 'button' }, caption);
-      b.dataset.layer = key;
-      b.onclick = () => { f.set(!f.get()); refresh(); };
-      layerButtons.push({ b, f });
-      seg.append(b);
-    }
-    layerSlot.append(el('span', {}, 'Ebenen'), seg);
-  }
   const reset = el('button', { type: 'button', className: 'fl-reset' }, '↺ Reset');
-  reset.title = 'Niedrigste Darstellung, Standard-Standpunkt';
+  reset.title = cfg.ebenen ? 'Standard-Ebenen, Standard-Standpunkt' : 'Niedrigste Darstellung, Standard-Standpunkt';
   reset.onclick = () => cfg.onReset();
 
   const tools = el('div', { className: 'fl-tools' });
-  tools.append(model.field, level.field, spot.field, el('span', { className: 'fl-sep' }), sun, ...flagSlots, ...(cfg.layers ? [layerSlot] : []), reset);
+  tools.append(model.field, (level ?? ebenen).field, spot.field, el('span', { className: 'fl-sep' }), sun, ...flagSlots, reset);
   document.body.append(tools);
   // narrow screens wrap the toolbar (ui.css); the title box sits below it
   const place = () => {                                       // --tools-left: the title box stops short of the toolbar (wide screens)
@@ -200,10 +274,7 @@ export function createToolbar(cfg) {
       b.setAttribute('aria-pressed', String(f.enabled() ? f.get() === on : !on));   // unavailable: shown as Aus
       b.disabled = !f.enabled();
     }
-    for (const { b, f } of layerButtons) {
-      b.setAttribute('aria-pressed', String(f.enabled() && f.get()));
-      b.disabled = !f.enabled();
-    }
+    ebenen?.refresh();
     if (!cfg.sun) return;
     const dusk = cfg.sun.isDusk(), enabled = cfg.sun.enabled();
     for (const b of lightButtons) {

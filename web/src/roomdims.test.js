@@ -19,13 +19,13 @@ describe('roomDimVisible (the switch Maße, issue #68)', () => {
 
 describe('placementKey (when the labels are placed again)', () => {
   const cam = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 5, 6, 7, 1, 1, 1];
-  const A = { ...S, stage: 'built', motion: false, size: '1280x720' };
+  const A = { ...S, furnished: false, motion: false, size: '1280x720' };
   it('stays the same while nothing changed, so the rays are not cast again', () => {
     expect(placementKey(cam, A)).toBe(placementKey([...cam], { ...A }));
   });
-  it('changes with the camera, the stage, the cutaway, the switch and the window', () => {
+  it('changes with the camera, Möbel on (furnished), the cutaway, the switch and the window', () => {
     const k = placementKey(cam, A);
-    for (const [a, b] of [[cam.map((v, i) => (i === 12 ? 9 : v)), A], [cam, { ...A, stage: 'furnished' }], [cam, { ...A, cut: 'eg' }],
+    for (const [a, b] of [[cam.map((v, i) => (i === 12 ? 9 : v)), A], [cam, { ...A, furnished: true }], [cam, { ...A, cut: 'eg' }],
       [cam, { ...A, on: false }], [cam, { ...A, size: '800x600' }]]) expect(placementKey(a, b)).not.toBe(k);
   });
   it('is new on every frame while a door or leaf moves', () => {

@@ -20,11 +20,11 @@ export function roomDimVisible(storey, s) {
 
 // the key of a placement: everything the labels' places depend on. A new key (or motion: a door or leaf is
 // moving, which can open or close a line of sight) means the search runs again; else it is skipped.
-export const placementKey = (cam, s) => [...cam, s.on, s.touring, s.hires, s.plan, s.cut, s.stage, s.size, s.marks,
+export const placementKey = (cam, s) => [...cam, s.on, s.touring, s.hires, s.plan, s.cut, s.furnished, s.size, s.marks,
   s.motion ? Math.random() : ''].join();
 
 // bp: the loaded blueprint; yup: model -> three.js coords; moving: objects that move (their occlusion is not baked). Returns available (the file has room_dims),
-// update(camera, state) (call where a frame is drawn; state as roomDimVisible's plus stage, motion) and hide().
+// update(camera, state) (call where a frame is drawn; state as roomDimVisible's plus furnished (Möbel on), motion) and hide().
 // What hides a dimension is named by the core (extras.room_dims_occluders), read with a default.
 export function createRoomDims(bp, yup, scene, moving = []) {
   const dims = bp.extras.room_dims ?? [];

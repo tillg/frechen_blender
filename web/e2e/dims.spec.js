@@ -22,7 +22,7 @@ async function open(page, query) {
 }
 
 test('Maße: off by default; on shows two labels per room of the open storeys; the URL carries dim=1', async ({ page }) => {
-  const errors = await open(page, `${TOP}&p=4&cut=eg`);
+  const errors = await open(page, `${TOP}&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=eg`);
   const on = SWITCH(page).getByRole('button', { name: 'An', exact: true }), off = SWITCH(page).getByRole('button', { name: 'Aus', exact: true });
   await expect(off).toHaveAttribute('aria-pressed', 'true');
   expect(await shown(page)).toBe(0);
@@ -43,23 +43,23 @@ test('Maße: off by default; on shows two labels per room of the open storeys; t
   expect(errors).toEqual([]);
 });
 
-test('Maße follows the cutaway and the stage: the OG from above, every stage', async ({ page }) => {
-  await open(page, `${TOP}&p=0&cut=noroof&dim=1`);                      // Skizze, roof off: the OG and the Anbau are in view
+test('Maße follows the cutaway and the looks: the OG from above, Skizze and Möbel Detail', async ({ page }) => {
+  await open(page, `${TOP}&cut=noroof&dim=1`);                      // Haus in Skizze, roof off: the OG and the Anbau are in view
   await expect.poll(() => shown(page)).toBe(2 * (OG + ANBAU));
-  await page.evaluate(() => window.__fl.setProgress(4));                // Eingerichtet
+  await page.evaluate(() => window.__fl.setLooks({ haus: 'detail', einbauten: 'detail', moebel: 'detail' }));   // furnished
   await expect.poll(() => shown(page)).toBe(2 * (OG + ANBAU));
   await page.evaluate(() => window.__fl.setCutaway('eg'));
   await expect.poll(() => shown(page)).toBe(2 * EG + EG_EXTRA);
 });
 
 test('Maße: no label floats through the roof or into the film capture', async ({ page }) => {
-  await open(page, `${TOP}&p=3&cut=eg&dim=1`);                          // roof off: the labels show
+  await open(page, `${TOP}&ebenen=haus.detail,einbauten.detail&sun=1&cut=eg&dim=1`);                          // roof off: the labels show
   await expect.poll(() => shown(page)).toBe(2 * EG + EG_EXTRA);
   await page.evaluate(() => window.__fl.setCutaway('all'));             // the roof on: none through it
   await expect.poll(() => shown(page)).toBe(0);
-  await open(page, `${TOP}&p=3&cut=eg&dim=1`);
+  await open(page, `${TOP}&ebenen=haus.detail,einbauten.detail&sun=1&cut=eg&dim=1`);
   await expect.poll(() => shown(page)).toBe(2 * EG + EG_EXTRA);
-  await open(page, `${TOP}&p=3&cut=eg&dim=1&hires=on`);                 // film capture: none
+  await open(page, `${TOP}&ebenen=haus.detail,einbauten.detail&sun=1&cut=eg&dim=1&hires=on`);                 // film capture: none
   await page.waitForTimeout(500);
   expect(await shown(page)).toBe(0);
 });
@@ -72,10 +72,10 @@ const perRoom = (page) => page.evaluate(() => {
 });
 
 test('Maße from the usual oblique top views: every room of the open storey shows a label', async ({ page }) => {
-  await open(page, 'cam=7.4,-8,22&at=7.4,6.4,0&p=4&cut=eg&dim=1');
+  await open(page, 'cam=7.4,-8,22&at=7.4,6.4,0&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=eg&dim=1');
   await expect.poll(async () => Object.keys(await perRoom(page)).length).toBe(EG);
   expect(Object.keys(await perRoom(page)).map(Number).every((r) => r < EG)).toBe(true);
-  await open(page, 'cam=7.4,-8,26&at=7.4,6.4,2.7&p=4&cut=noroof&dim=1');
+  await open(page, 'cam=7.4,-8,26&at=7.4,6.4,2.7&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=noroof&dim=1');
   await expect.poll(async () => Object.keys(await perRoom(page)).filter((r) => r >= EG).length).toBe(OG);
 });
 
@@ -93,7 +93,7 @@ const covered = (page) => page.evaluate(() => {
   return { hit, markers: blockers.filter((o) => o.classList.contains('fl-vorlage')).length };
 });
 
-for (const [name, url] of [['EG', 'cam=7.4,-8,22&at=7.4,6.4,0&p=4&cut=eg&dim=1'], ['OG', 'cam=7.4,-8,26&at=7.4,6.4,2.7&p=4&cut=noroof&dim=1']]) {
+for (const [name, url] of [['EG', 'cam=7.4,-8,22&at=7.4,6.4,0&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=eg&dim=1'], ['OG', 'cam=7.4,-8,26&at=7.4,6.4,2.7&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=noroof&dim=1']]) {
   test(`Maße (${name}): no label lies under a Vorlagen link, the toolbar or the title box; every room keeps a label`, async ({ page }) => {
     await open(page, url);
     const inStorey = async () => Object.keys(await perRoom(page)).map(Number).filter((r) => (name === 'EG' ? r < EG : r >= EG)).length;
@@ -108,7 +108,7 @@ for (const [name, url] of [['EG', 'cam=7.4,-8,22&at=7.4,6.4,0&p=4&cut=eg&dim=1']
 }
 
 test('Maße: seen from outside, over the roof, through a wall or a door glass, no label shows', async ({ page }) => {
-  await open(page, `cam=26,-22,12&at=7.4,6.4,2&p=3&cut=all&dim=1`);     // the south facade with its glazed doors
+  await open(page, `cam=26,-22,12&at=7.4,6.4,2&ebenen=haus.detail,einbauten.detail&sun=1&cut=all&dim=1`);     // the south facade with its glazed doors
   await page.waitForTimeout(500);
   expect(await shown(page)).toBe(0);
   await page.evaluate(() => { window.__fl.lookFrom(7.4, 6.5, 40); window.__fl.setCutaway('eg'); });   // control: from above, the roof off
@@ -116,7 +116,7 @@ test('Maße: seen from outside, over the roof, through a wall or a door glass, n
 });
 
 test('Maße is global: changing the Modell entry never flips it', async ({ page }) => {
-  await open(page, `${TOP}&p=3&cut=all&dim=1`);
+  await open(page, `${TOP}&ebenen=haus.detail,einbauten.detail&sun=1&cut=all&dim=1`);
   const on = SWITCH(page).getByRole('button', { name: 'An', exact: true }), off = SWITCH(page).getByRole('button', { name: 'Aus', exact: true });
   await choose(page, 'Modell', 'Erdgeschoss');
   await page.waitForTimeout(500);                                      // the Ganzes-Haus view (with dim=1) is saved
@@ -133,7 +133,7 @@ test('Maße is global: changing the Modell entry never flips it', async ({ page 
 
 test('an old plan version has no room dimensions: the switch is disabled, no errors', async ({ page }) => {
   const old = LIST[LIST.length - 1];
-  const errors = await open(page, `m=haus&v=${old.id}&dim=1&${TOP}&p=3&cut=eg`);
+  const errors = await open(page, `m=haus&v=${old.id}&dim=1&${TOP}&ebenen=haus.detail,einbauten.detail&sun=1&cut=eg`);
   await expect(SWITCH(page).getByRole('button')).toHaveCount(2);
   for (const b of await SWITCH(page).getByRole('button').all()) await expect(b).toBeDisabled();
   await expect(SWITCH(page).getByRole('button', { name: 'Aus', exact: true })).toHaveAttribute('aria-pressed', 'true');   // not "An" though the URL says dim=1

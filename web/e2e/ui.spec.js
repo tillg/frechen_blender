@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { choose } from './menu.js';
+import { choose, chooseLook } from './menu.js';
 import { utimesSync } from 'node:fs';
 import { shot } from './pixels.js';
 
@@ -8,14 +8,14 @@ async function open(page) {
   await page.waitForFunction(() => window.__fl?.ready === true);
 }
 
-const stage = (page) => page.evaluate(() => document.body.dataset.stage);
+const looks = (page) => page.evaluate(() => window.__fl.looks);
 const vis = (page, name) => page.evaluate((n) => window.__fl.visible(n), name);
 
-test('clicking "Detailmodell" selects the detail stage', async ({ page }) => {
+test('choosing Detail for the Haus layer sets its look and the Ebenen state', async ({ page }) => {
   await open(page);
-  await choose(page, 'Darstellung', 'Detailmodell');
-  expect(await stage(page)).toBe('detail');
-  expect(await page.evaluate(() => window.__fl.progress)).toBe(2);
+  await chooseLook(page, 'haus', 'Detail');
+  expect((await looks(page)).haus).toBe('detail');
+  expect(await page.evaluate(() => document.body.dataset.ebenen)).toBe('haus.detail');
 });
 
 test('"1. Stock" hides the roof collection, keeps the ground', async ({ page }) => {
@@ -35,7 +35,7 @@ test('"Erdgeschoss" also hides the OG and its balconies', async ({ page }) => {
   for (const n of ['Gelaende', 'EG_Waende', 'Balkon_EG_Nord']) expect(await vis(page, n)).toBe(true);
   // the OG workshop stove's fire goes with the OG (it floated over the EG), the EG fires stay
   expect(await page.evaluate(() => window.__fl.fires())).toEqual(['EG', 'EG', 'EG', 'EG', 'EG']);   // #65: the Wamsler gone, #131: back on the Flur wall
-  await choose(page, 'Darstellung', 'Detailmodell');
+  await chooseLook(page, 'haus', 'Detail');
   await page.waitForTimeout(500);
   await shot(page, 'cutaway_eg.png');                                       // for the eye
   await choose(page, 'Modell', 'Ganzes Haus');
@@ -63,25 +63,25 @@ for (const [w, h] of [[1280, 720], [1920, 1080]])
     await shot(page, `ui_${w}.png`);
   });
 
-test('furniture shows only in Eingerichtet and follows the cutaway', async ({ page }) => {
+test('furniture shows only with Möbel on and follows the cutaway', async ({ page }) => {
   await open(page);
-  const set = (p, c) => page.evaluate(([p, c]) => { window.__fl.setProgress(p); window.__fl.setCutaway(c); }, [p, c]);
-  await set(3, 'all');
+  const set = (moebel, c) => page.evaluate(([m, c]) => { window.__fl.setLooks({ haus: 'detail', einbauten: 'detail', moebel: m }); window.__fl.setCutaway(c); }, [moebel, c]);
+  await set('aus', 'all');
   for (const n of ['OG_Moebel', 'EG_Tisch']) expect(await vis(page, n)).toBe(false);
-  await set(4, 'all');
+  await set('detail', 'all');
   for (const n of ['OG_Moebel', 'EG_Tisch']) expect(await vis(page, n)).toBe(true);
-  await set(4, 'eg');
+  await set('detail', 'eg');
   expect(await vis(page, 'OG_Moebel')).toBe(false);
   expect(await vis(page, 'EG_Moebel')).toBe(true);
-  await set(4, 'all');
+  await set('detail', 'all');
   expect(await vis(page, 'OG_Moebel')).toBe(true);
 });
 
-test('the built-in Ofen shows in every stage, without dimensions, and "Ofen" opens its sub-model', async ({ page }) => {
+test('the built-in Ofen shows in every look, without dimensions, and "Ofen" opens its sub-model', async ({ page }) => {
   await open(page);
   expect(await page.evaluate(() => window.__fl.lineSources)).toContain('EG_Ofen_Koerper');   // Skizze lines
-  for (const p of [0, 1, 2, 3, 4]) {
-    await page.evaluate((q) => window.__fl.setProgress(q), p);
+  for (const [look, moebel] of [['skizze', 'aus'], ['massen', 'aus'], ['detail', 'aus'], ['detail', 'detail']]) {
+    await page.evaluate(([l, m]) => window.__fl.setLooks({ haus: l, einbauten: l, moebel: m }), [look, moebel]);
     expect(await vis(page, 'EG_Ofen_Koerper')).toBe(true);
     expect(await vis(page, 'EG_Ofen_Bett')).toBe(true);
   }
@@ -93,10 +93,10 @@ test('the built-in Ofen shows in every stage, without dimensions, and "Ofen" ope
   await expect(page.locator('.dim', { hasText: 'Bank 160' })).toBeVisible();
 });
 
-test('the stoves burn from the Detailmodell on, and the flames move', async ({ page }) => {
+test('the stoves burn with Einbauten in Detail, and the flames move', async ({ page }) => {
   await open(page);
   expect(await page.evaluate(() => window.__fl.fire())).toBe(false);          // Skizze: no fire
-  await choose(page, 'Darstellung', 'Detailmodell');
+  await chooseLook(page, 'einbauten', 'Detail');
   const a = await page.evaluate(() => window.__fl.fire());
   await page.waitForTimeout(300);
   const b = await page.evaluate(() => window.__fl.fire());
@@ -104,10 +104,10 @@ test('the stoves burn from the Detailmodell on, and the flames move', async ({ p
   expect(b).not.toBe(a);
 });
 
-test('URL ?cam=&at=&p= sets the viewpoint (model coords) and the stage', async ({ page }) => {
-  await page.goto('/?cam=11.7,3.13,1.6&at=10.01,4.895,0.9&p=2');
+test('URL ?cam=&at=&ebenen= sets the viewpoint (model coords) and the looks', async ({ page }) => {
+  await page.goto('/?cam=11.7,3.13,1.6&at=10.01,4.895,0.9&ebenen=haus.detail,einbauten.detail');
   await page.waitForFunction(() => window.__fl?.ready === true);
-  expect(await stage(page)).toBe('detail');
+  expect(await looks(page)).toMatchObject({ haus: 'detail', einbauten: 'detail', moebel: 'aus' });
   const c = await page.evaluate(() => window.__fl.project(10.01, 4.895, 0.9));   // the target sits mid-screen
   const vp = page.viewportSize();
   expect(Math.abs(c.x - vp.width / 2)).toBeLessThan(2);
@@ -119,7 +119,7 @@ test('URL ?fov= sets the vertical field of view (default 28°), kept in the URL 
   await open(page);
   expect(await page.evaluate(() => window.__fl.fov)).toBe(28);
   expect(new URL(page.url()).searchParams.has('fov')).toBe(false);
-  await page.goto('/?cam=8.5,5.97,4.3&at=6.19,4.65,3.75&p=4&fov=60');
+  await page.goto('/?cam=8.5,5.97,4.3&at=6.19,4.65,3.75&ebenen=haus.detail,einbauten.detail,moebel.detail&fov=60');
   await page.waitForFunction(() => window.__fl?.ready === true);
   expect(await page.evaluate(() => window.__fl.fov)).toBe(60);
   await page.evaluate(() => window.__fl.lookFrom(8.4, 5.9, 4.3));         // a view change rewrites the URL
@@ -130,30 +130,30 @@ test('URL ?fov= sets the vertical field of view (default 28°), kept in the URL 
   expect(await page.evaluate(() => window.__fl.fov)).toBe(60);
 });
 
-test('the URL follows the view (camera, target, stage, cutaway); a reload restores it', async ({ page }) => {
+test('the URL follows the view (camera, target, looks, cutaway); a reload restores it', async ({ page }) => {
   await open(page);
   await choose(page, 'Modell', '1. Stock');                          // opens at its own standard Standpunkt
   await page.evaluate(() => window.__fl.lookFrom(-22, 34, 13));
-  await choose(page, 'Darstellung', 'Eingerichtet');
-  await expect.poll(() => new URL(page.url()).searchParams.get('p')).toBe('4');
+  await chooseLook(page, 'moebel', 'Detail');
+  await expect.poll(() => new URL(page.url()).searchParams.get('ebenen')).toBe('moebel.detail');
   expect(new URL(page.url()).searchParams.get('cut')).toBe('noroof');
   const q = new URL(page.url()).searchParams;
   expect(q.get('cam').split(',').map(Number)).toEqual([-22, 34, 13]);
-  expect(q.get('p')).toBe('4');
+  expect(q.has('p')).toBe(false);
   expect(q.get('at')).toBeTruthy();
   const before = await page.evaluate(() => window.__fl.cameraAt());
   await page.reload();
   await page.waitForFunction(() => window.__fl?.ready === true);
   const after = await page.evaluate(() => window.__fl.cameraAt());
   after.forEach((v, i) => expect(Math.abs(v - before[i])).toBeLessThan(0.01));
-  expect(await stage(page)).toBe('furnished');
+  expect((await looks(page)).moebel).toBe('detail');
   expect(await page.evaluate(() => document.body.dataset.cutaway)).toBe('noroof');
   expect(await vis(page, 'Dach')).toBe(false);
 });
 
 test('saving a core file (code/*.py) re-exports the blueprint and reloads the page at the same view', async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto('/?cam=-22,34,13&at=7.4,6.4,3.2&p=4&cut=noroof');
+  await page.goto('/?cam=-22,34,13&at=7.4,6.4,3.2&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=noroof');
   await page.waitForFunction(() => window.__fl?.ready === true);
   await page.evaluate(() => { window.__beforeSave = true; });
   const reloaded = page.waitForEvent('load', { timeout: 60_000 });
@@ -164,6 +164,6 @@ test('saving a core file (code/*.py) re-exports the blueprint and reloads the pa
   expect(await page.evaluate(() => window.__beforeSave)).toBeUndefined();
   const cam = await page.evaluate(() => window.__fl.cameraAt());
   [-22, 34, 13].forEach((v, i) => expect(Math.abs(cam[i] - v)).toBeLessThan(0.01));
-  expect(await stage(page)).toBe('furnished');
+  expect((await looks(page)).moebel).toBe('detail');
   expect(await page.evaluate(() => document.body.dataset.cutaway)).toBe('noroof');
 });

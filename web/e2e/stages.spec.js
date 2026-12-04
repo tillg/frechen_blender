@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { choose } from './menu.js';
+import { choose, chooseLook } from './menu.js';
 import { shot } from './pixels.js';
 
 const luma = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
@@ -21,32 +21,38 @@ async function open(page) {
   await page.waitForFunction(() => window.__fl?.ready === true);
 }
 
-async function at(page, p) {
-  await page.evaluate((p) => window.__fl.setProgress(p), p);
+// the old stages as layer looks: Haus and Einbauten in one look (#148: no blend between looks, a look switches at once)
+async function at(page, look) {
+  await page.evaluate((l) => window.__fl.setLooks({ haus: l, einbauten: l }), look);
   await page.waitForTimeout(400);
 }
+// (__fl.setLooks does not refresh the toolbar: the Licht button is enabled through the menu, as a user does it)
+const abend = async (page) => {
+  await chooseLook(page, 'haus', 'Detail');
+  await page.getByRole('button', { name: '☾ Abend', exact: true }).click();
+};
 
 test('Skizze is hidden-line: ink on paper, no shading', async ({ page }) => {
   await open(page);
   // measure the rendering, not the page's controls: their text and frames are mid-tones in both shots (#148)
   await page.addStyleTag({ content: '.fl-title, .fl-tools, .fl-bar, .fl-vorlage { visibility: hidden !important; }' });
-  await at(page, 0);
+  await at(page, 'skizze');
   expect(await page.evaluate(() => window.__fl.linesVisible)).toBe(true);
   const sk = tones(await shot(page, 'skizze.png'));
-  await at(page, 1);
+  await at(page, 'massen');
   const ms = tones(await shot(page, 'massing.png'));
   expect(sk.ink).toBeGreaterThan(0.01);
   expect(sk.mid).toBeLessThan(0.05);              // only anti-aliasing between ink and paper
   console.log(`massing/skizze mid-tone ratio ${(ms.mid / sk.mid).toFixed(2)}`);
   expect(ms.mid).toBeGreaterThan(2 * sk.mid);     // massing has shaded clay and shadows (measured 2.5×)
-  expect(await page.evaluate(() => window.__fl.linesVisible)).toBe(true);   // fade out across 1→2
-  await at(page, 2);
+  expect(await page.evaluate(() => window.__fl.linesVisible)).toBe(true);   // Massenmodell keeps its lines, Detail has none
+  await at(page, 'detail');
   expect(await page.evaluate(() => window.__fl.linesVisible)).toBe(false);
 });
 
 test('Skizze hides interior lines', async ({ page }) => {
   await open(page);
-  await at(page, 0);
+  await at(page, 'skizze');
   const shown = tones(await shot(page, 'skizze.png')).ink;
   await page.evaluate(() => window.__fl.setSurfaces(false));
   await page.waitForTimeout(400);
@@ -68,7 +74,7 @@ async function patch(page, img, x, y, z) {
 
 test('Detailmodell is coloured: blue shutters, larch cladding', async ({ page }) => {
   await open(page);
-  await at(page, 2);
+  await at(page, 'detail');
   const se = await shot(page, 'detail.png');
   const [r, , b] = await patch(page, se, 3.6, -0.031, 1.5);         // south EG shutter
   expect(b).toBeGreaterThan(r + 15);
@@ -84,17 +90,17 @@ test('Detailmodell is coloured: blue shutters, larch cladding', async ({ page })
   }
 });
 
-test('garden per stage: circles, clay blobs, then grass and leaves', async ({ page }) => {
+test('garden per look: circles, clay blobs, then grass and leaves', async ({ page }) => {
   await open(page);
   const g = () => page.evaluate(() => window.__fl.garden);
-  await at(page, 0);
+  await at(page, 'skizze');
   let s = await g();
   expect(s.shrubs).toBe(s.layoutShrubs);                      // one shrub per layout entry
   // Skizze: only the circles (a paper blob would hide them)
   expect(s).toMatchObject({ grassVisible: false, circlesVisible: true, leavesVisible: false, blobsVisible: false });
-  await at(page, 1);
+  await at(page, 'massen');
   expect(await g()).toMatchObject({ grassVisible: false, leavesVisible: false, blobsVisible: true });
-  await at(page, 2);
+  await at(page, 'detail');
   s = await g();
   expect(s).toMatchObject({ grassVisible: true, leavesVisible: true, circlesVisible: false });
   expect(s.grassCount).toBeGreaterThan(1000);
@@ -113,7 +119,7 @@ test('no grass while the camera is indoors, except with hires=on', async ({ page
   for (const [url, indoor] of [['/', false], ['/?hires=on', true]]) {
     await page.goto(url);
     await page.waitForFunction(() => window.__fl?.ready === true);
-    await at(page, 2);
+    await at(page, 'detail');
     await page.evaluate(() => window.__fl.lookFrom(7.25, 0.6, 1.6));    // Küche
     await page.waitForTimeout(300);
     expect(await grass(), url).toBe(indoor);
@@ -158,29 +164,36 @@ async function greenAround(page, img, [x, y, z], r) {
   return n;
 }
 
-test('shrub leaves stay in the beds mid-transition', async ({ page }) => {
+test('shrub leaves stay in the beds: none in the house footprint, in Massenmodell and Detail', async ({ page }) => {
   await open(page);
-  await at(page, 1.5);                                       // uDetail 0.5: leaves half grown
+  await at(page, 'detail');
   await page.evaluate(() => { window.__fl.setSurfaces(false); window.__fl.lookFrom(7.6, 6.0, 45); });
   await page.waitForTimeout(500);
-  const img = await shot(page, 'leaves_mid.png');
+  const img = await shot(page, 'leaves_detail.png');
   let inside = 0;                                            // no grass, blobs or leaves in the footprint
   for (let x = 1.5; x < 14; x += 1.5) for (let y = 1.5; y < 12; y += 1.5) inside += await greenAround(page, img, [x, y, 0.3], 12);
   expect(inside).toBe(0);
   expect(await greenAround(page, img, [15.32, 9.5, 0.3], 25)).toBeGreaterThan(20);   // east bed
   expect(await greenAround(page, img, [-0.36, 10.7, 0.3], 25)).toBeGreaterThan(20);  // west bed
+  await at(page, 'massen');                                  // clay blobs, no leaves
+  const clay = await shot(page, 'leaves_massen.png');
+  inside = 0;
+  for (let x = 1.5; x < 14; x += 1.5) for (let y = 1.5; y < 12; y += 1.5) inside += await greenAround(page, clay, [x, y, 0.3], 12);
+  expect(inside).toBe(0);
+  expect(await greenAround(page, clay, [15.32, 9.5, 0.3], 25)).toBe(0);
 });
 
-test('Gebaut is darker outside, with warm windows', async ({ page }) => {
+test('Detail + Abend is darker outside, with warm windows', async ({ page }) => {
   await open(page);
   const sky = (img) => {                                   // mean luma of the top 15 % (sky)
     let s = 0, n = 0;
     for (let i = 0; i < img.width * Math.floor(img.height * 0.15) * 4; i += 16, n++) s += luma(img.data, i);
     return s / n;
   };
-  await at(page, 2);
+  await at(page, 'detail');
   const day = await shot(page, 'detail.png');
-  await at(page, 3);
+  await abend(page);
+  await page.waitForTimeout(400);
   const dusk = await shot(page, 'gebaut.png');
   expect(sky(dusk)).toBeLessThan(sky(day) - 40);
   const [r, , b] = await patch(page, dusk, 11.3, 0.2, 1.2);    // Stube glazed doors, light behind
@@ -190,11 +203,12 @@ test('Gebaut is darker outside, with warm windows', async ({ page }) => {
 test('lights: none by day, the nearest few at dusk', async ({ page }) => {
   await open(page);
   const lights = () => page.evaluate(() => window.__fl.lights);     // visible room/outside lights, model coords
-  await at(page, 2);
+  await at(page, 'detail');
   expect(await lights()).toEqual({ room: [], outside: [] });
+  await chooseLook(page, 'haus', 'Detail');
   const ms = await page.evaluate(async () => {                      // the first dusk compiles the pool variant once
     const t = performance.now();
-    window.__fl.setProgress(3);
+    [...document.querySelectorAll('.fl-seg button')].find((b) => b.textContent === '☾ Abend').click();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     return performance.now() - t;
   });
@@ -203,7 +217,7 @@ test('lights: none by day, the nearest few at dusk', async ({ page }) => {
   let L = await lights();
   expect(L.room.length).toBe(6);
   expect(L.outside.length).toBe(2);
-  await page.goto('/?cam=13.1,2.2,1.6&at=9.5,4,1.4&p=3&fov=55');      // the Stube as in the Rundgang
+  await page.goto('/?cam=13.1,2.2,1.6&at=9.5,4,1.4&ebenen=haus.detail,einbauten.detail&sun=1&fov=55');      // the Stube as in the Rundgang
   await page.waitForFunction(() => window.__fl?.ready === true);
   await page.waitForTimeout(400);
   expect((await lights()).room.some(([x, y, z]) => 9.06 < x && x < 14.36 && 0.4 < y && y < 5.85 && z < 2.4)).toBe(true);
@@ -211,7 +225,7 @@ test('lights: none by day, the nearest few at dusk', async ({ page }) => {
 });
 
 test('hires=on keeps every light', async ({ page }) => {
-  await page.goto('/?hires=on&p=3');
+  await page.goto('/?hires=on&ebenen=haus.detail,einbauten.detail&sun=1');
   await page.waitForFunction(() => window.__fl?.ready === true);
   expect(await page.evaluate(() => window.__fl.hires)).toBe(true);
   const L = await page.evaluate(() => window.__fl.lights);

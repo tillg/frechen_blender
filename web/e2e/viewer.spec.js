@@ -20,7 +20,7 @@ test('blueprint is loaded', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => window.__fl?.ready === true);
   expect(await page.evaluate(() => window.__fl.objectCount)).toBe(NODES);
-  await page.evaluate(() => window.__fl.setProgress(1));                 // Massenmodell
+  await page.evaluate(() => window.__fl.setLooks({ haus: 'massen', einbauten: 'massen' }));   // Massenmodell
   await page.waitForTimeout(400);
   const img = await shot(page, 'massing.png');
   // the house fills the centre third: most of it is not background (clay ≈ paper, so count
@@ -44,13 +44,13 @@ test('a still view draws nothing until something changes', async ({ page }) => {
   const d0 = await draws(page);
   await page.waitForTimeout(1000);
   expect(await draws(page)).toBe(d0);
-  await page.evaluate(() => window.__fl.setProgress(1));
+  await page.evaluate(() => window.__fl.setLooks({ haus: 'massen', einbauten: 'massen' }));
   await page.waitForTimeout(200);
   expect(await draws(page)).toBeGreaterThan(d0);
 });
 
 test('a burning fire in view is drawn at a throttled rate', async ({ page }) => {
-  await page.goto('/?cam=13.4,3.0,1.6&at=10.6,6.5,0.8&p=2');          // Stube, the Ofen ahead
+  await page.goto('/?cam=13.4,3.0,1.6&at=10.6,6.5,0.8&ebenen=haus.detail,einbauten.detail');          // Stube, the Ofen ahead
   await page.waitForFunction(() => window.__fl?.ready === true);
   await page.waitForTimeout(1500);
   const [d0, t0] = await page.evaluate(() => [window.__fl.draws, performance.now()]);

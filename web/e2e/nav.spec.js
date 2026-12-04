@@ -1,6 +1,6 @@
-// The toolbar of every page (toolbar.js): Modell / Darstellung / Standpunkt, sun toggle, Reset.
+// The toolbar of every page (toolbar.js): Modell / Ebenen (house) or Darstellung (sub-models) / Standpunkt, sun toggle, Reset.
 import { test, expect } from '@playwright/test';
-import { choose, entries } from './menu.js';
+import { choose, chooseLook, entries } from './menu.js';
 
 const PAGES = [['/', '__fl'], ['/ofen.html', '__ofen'], ['/desk.html', '__desk'], ['/bad.html', '__bad'],
   ['/kueche.html', '__kueche'], ['/gaeste_wc.html', '__gaeste_wc'], ['/regal.html', '__regal'],
@@ -11,12 +11,12 @@ async function open(page, url = '/', hook = '__fl') {
   await page.waitForFunction((h) => window[h]?.ready === true, hook);
 }
 
-const boxes = (page) => page.evaluate(() => ['Modell', 'Darstellung', 'Standpunkt', '↺ Reset'].map((n) => {
-  const b = [...document.querySelectorAll('.fl-tools button')].find((e) => e.getAttribute('aria-label') === n || e.textContent === n);
+const boxes = (page) => page.evaluate(() => ['Modell', 'Ebenen|Darstellung', 'Standpunkt', '↺ Reset'].map((n) => {
+  const b = [...document.querySelectorAll('.fl-tools button')].find((e) => n.split('|').some((m) => e.getAttribute('aria-label') === m || e.textContent === m));
   return b.getBoundingClientRect().toJSON();
 }));
 
-test('the three drop-downs and Reset sit at the same box on the house and every sub-model page', async ({ page }) => {
+test('the three drop-downs (Ebenen on the house, Darstellung on the sub-models) and Reset sit at the same box on the house and every sub-model page', async ({ page }) => {
   await open(page);
   const house = await boxes(page);
   for (const [url, hook] of PAGES.slice(1)) {
@@ -35,15 +35,15 @@ test('Modell lists the house entries, a separator, then the sub-models by storey
     await page.getByRole('button', { name: 'Modell', exact: true }).click();
     expect(await withGroups(page), url).toEqual(['Ganzes Haus', 'Erdgeschoss', '1. Stock', '—',
       '[Erdgeschoss]', 'Ofen', 'Schreibtisch', 'Bad Oma & Opa', 'Küche', 'Gäste-WC', 'Schrank im Büro',
-      '[1. Stock]', 'Schrankbett', 'Gästebad', 'Bad Nadine & Till']);
+      '[1. Stock]', 'Schrankbett', 'Gästebad', 'Bad Nadine & Till',
+      '—', '[Pläne]', 'Grundriss EG', 'Grundriss OG', 'Ansicht Nord', 'Ansicht Ost', 'Ansicht Süd', 'Ansicht West']);
   }
 });
 
-test('Darstellung lists the five stages (Ganzes Haus: then the plan sheets) on the house and the three looks on a sub-model', async ({ page }) => {
+test('Ebenen lists the layers on the house and Darstellung the three looks on a sub-model', async ({ page }) => {
   await open(page);
-  await page.getByRole('button', { name: 'Darstellung', exact: true }).click();
-  expect(await entries(page)).toEqual(['Skizze', 'Massenmodell', 'Detailmodell', 'Gebaut', 'Eingerichtet',
-    'Grundriss EG', 'Grundriss OG', 'Ansicht Nord', 'Ansicht Ost', 'Ansicht Süd', 'Ansicht West']);
+  await page.getByRole('button', { name: 'Ebenen', exact: true }).click();
+  expect(await page.locator('.fl-tools [role="menuitem"][data-layer]').allInnerTexts()).toEqual(['Haus\nSkizze', 'Einbauten\nSkizze', 'Möbel\nAus', 'Wasser\nAus']);
   await open(page, '/ofen.html', '__ofen');
   await page.getByRole('button', { name: 'Darstellung', exact: true }).click();
   expect(await entries(page)).toEqual(['Drahtmodell', 'Masse', 'Gerendert']);
@@ -103,24 +103,26 @@ test('a sub-model: orbiting shows Eigene Ansicht, and picking the view again ret
   expect(await btnText(page, 'Standpunkt')).toBe('Schräg');
 });
 
-test('Erdgeschoss and Ganzes Haus remember their own Darstellung; the bare URL opens the last entry', async ({ page }) => {
+test('the looks are global: they stay across the entries and the bare URL restores them with the last entry', async ({ page }) => {
   await open(page);
-  await choose(page, 'Darstellung', 'Gebaut');
+  await chooseLook(page, 'haus', 'Detail');
   await choose(page, 'Modell', 'Erdgeschoss');
-  await choose(page, 'Darstellung', 'Massenmodell');
+  expect((await page.evaluate(() => window.__fl.looks)).haus).toBe('detail');     // not the entry's own
+  await chooseLook(page, 'haus', 'Massenmodell');
   await page.waitForTimeout(500);
   await page.goto('/');
   await page.waitForFunction(() => window.__fl?.ready === true);
   expect(await btnText(page, 'Modell')).toBe('Erdgeschoss');
-  expect(await page.evaluate(() => document.body.dataset.stage)).toBe('massing');
+  expect((await page.evaluate(() => window.__fl.looks)).haus).toBe('massen');
+  expect(await page.evaluate(() => document.body.dataset.ebenen)).toBe('haus.massen');
   await choose(page, 'Modell', 'Ganzes Haus');
-  expect(await page.evaluate(() => document.body.dataset.stage)).toBe('built');
+  expect((await page.evaluate(() => window.__fl.looks)).haus).toBe('massen');
   expect(await page.evaluate(() => document.body.dataset.cutaway)).toBe('all');
 });
 
-test('the light switch shows the light it is in; set by hand it is kept with the entry, in the URL and over a reload', async ({ page }) => {
-  // request 2026-11-25: the toggle read as where a click leads; now Tag | Abend with the current one pressed,
-  // and Tag/Abend comes back with the entry's view like stage and camera
+test('the light switch shows the light it is in; set by hand it is global, in the URL and over a reload', async ({ page }) => {
+  // request 2026-11-25: the toggle read as where a click leads; now Tag | Abend with the current one pressed
+  // (#148: the light and the looks are global, no longer kept per entry)
   const pressed = () => page.evaluate(() => [...document.querySelectorAll('.fl-seg button')]
     .filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent));
   const tag = page.getByRole('button', { name: '☀ Tag', exact: true });
@@ -128,8 +130,8 @@ test('the light switch shows the light it is in; set by hand it is kept with the
   await open(page);
   await expect(page.getByRole('group', { name: 'Licht' })).toBeVisible();
   expect(await pressed()).toEqual(['☀ Tag']);
-  await expect(abend).toBeDisabled();                                    // Skizze: light does not matter yet
-  await choose(page, 'Darstellung', 'Detailmodell');
+  await expect(abend).toBeDisabled();                                    // Haus in Skizze: light does not matter yet
+  await chooseLook(page, 'haus', 'Detail');
   expect(await pressed()).toEqual(['☀ Tag']);
   expect(await page.evaluate(() => window.__fl.dusk)).toBe(false);
   await abend.click();
@@ -140,21 +142,20 @@ test('the light switch shows the light it is in; set by hand it is kept with the
   await page.waitForTimeout(500);                                        // the view is written after 300 ms
   expect(new URL(page.url()).searchParams.get('sun')).toBe('1');
   await choose(page, 'Modell', 'Erdgeschoss');
+  expect(await pressed()).toEqual(['☾ Abend']);                          // global: the entry keeps it
   await tag.click();
   expect(await pressed()).toEqual(['☀ Tag']);
   await page.waitForTimeout(500);
   await choose(page, 'Modell', 'Ganzes Haus');
-  expect(await pressed()).toEqual(['☾ Abend']);
-  expect(await page.evaluate(() => window.__fl.dusk)).toBe(true);
-  await choose(page, 'Modell', 'Erdgeschoss');
+  expect(await pressed()).toEqual(['☀ Tag']);
   expect(await page.evaluate(() => window.__fl.dusk)).toBe(false);
+  await abend.click();
   await page.waitForTimeout(500);
   await page.goto('/');                                                  // bare URL: the last entry, its view
   await page.waitForFunction(() => window.__fl?.ready === true);
-  expect(await btnText(page, 'Modell')).toBe('Erdgeschoss');
-  expect(await pressed()).toEqual(['☀ Tag']);
-  await choose(page, 'Darstellung', 'Gebaut');                           // a stage chosen: the light follows it again
+  expect(await btnText(page, 'Modell')).toBe('Ganzes Haus');
   expect(await pressed()).toEqual(['☾ Abend']);
+  expect((await page.evaluate(() => window.__fl.looks)).haus).toBe('detail');
 });
 
 test('a ?cam= link wins over the saved view', async ({ page }) => {
@@ -166,7 +167,7 @@ test('a ?cam= link wins over the saved view', async ({ page }) => {
   expect(await page.evaluate(() => window.__ofen.look())).toBe('full');
 });
 
-test('Reset: lowest Darstellung and the standard Standpunkt, and the saved view is gone', async ({ page }) => {
+test('Reset: the lowest Darstellung / the default looks and the standard Standpunkt, and the saved view is gone', async ({ page }) => {
   await open(page, '/ofen.html', '__ofen');
   await choose(page, 'Darstellung', 'Gerendert');
   await choose(page, 'Standpunkt', 'Von oben');
@@ -177,10 +178,10 @@ test('Reset: lowest Darstellung and the standard Standpunkt, and the saved view 
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('frechenlehen:ofen')))).toEqual([]);
   await open(page);
-  await choose(page, 'Darstellung', 'Eingerichtet');
+  await chooseLook(page, 'moebel', 'Detail');
   await page.evaluate(() => window.__fl.lookFrom(-22, 34, 13));
   await page.getByRole('button', { name: '↺ Reset' }).click();
-  expect(await page.evaluate(() => document.body.dataset.stage)).toBe('sketch');
+  expect(await page.evaluate(() => window.__fl.looks)).toEqual({ haus: 'skizze', einbauten: 'skizze', moebel: 'aus', wasser: 'aus' });
   expect(await page.evaluate(() => window.__fl.cameraAt())).toEqual([33, -24, 13]);
   expect(await btnText(page, 'Standpunkt')).toBe('Von Südosten');
   await page.waitForTimeout(500);
@@ -245,7 +246,7 @@ test('orbiting shows Eigene Ansicht; Von Südosten restores orbiting', async ({ 
 });
 
 test('a show.py view from above inside the walls still orbits and zooms (no look-around)', async ({ page }) => {
-  await page.goto('/?cam=11.636,3.269,4.566&at=9.66,5.245,0.575&p=4&cut=eg');        // show.py EG_Ofen_Koerper
+  await page.goto('/?cam=11.636,3.269,4.566&at=9.66,5.245,0.575&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=eg');        // show.py EG_Ofen_Koerper
   await page.waitForFunction(() => window.__fl?.ready === true);
   const d0 = distTo(await camAt(page), [9.66, 5.245, 0.575]);
   await page.mouse.move(640, 360);
@@ -256,7 +257,7 @@ test('a show.py view from above inside the walls still orbits and zooms (no look
 
 // issue #105: the URL follows an orbit at pointer release, not only 300 ms after the last damping step
 test('the view is in the URL right at pointer release', async ({ page }) => {
-  await open(page, '/?cam=33,-24,13&at=11,5,2&p=4&cut=all');
+  await open(page, '/?cam=33,-24,13&at=11,5,2&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=all');
   await page.waitForTimeout(800);
   const before = page.url();
   await page.mouse.move(600, 400);

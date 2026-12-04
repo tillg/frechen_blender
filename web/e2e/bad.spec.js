@@ -38,7 +38,7 @@ test('the Bad page and the house have the two sliding leaves to the bedroom (#13
   await page.goto('/bad.html');
   await page.waitForFunction(() => window.__bad?.ready === true);
   expect(Object.keys(await page.evaluate(() => window.__bad.slides())).sort()).toEqual(['Bad_Schiebetuer_1', 'Bad_Schiebetuer_2']);
-  await page.goto('/?cam=3.9,10.4,1.7&at=1.2,9.9,0.9&p=4&cut=eg');                 // bedroom, the niche ahead
+  await page.goto('/?cam=3.9,10.4,1.7&at=1.2,9.9,0.9&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=eg');                 // bedroom, the niche ahead
   await page.waitForFunction(() => window.__fl?.ready === true);
   expect(Object.keys(await page.evaluate(() => window.__fl.slides())).sort()).toEqual(['EG_Schiebetuer_1', 'EG_Schiebetuer_2', 'OG_Schiebetuer']);
 });

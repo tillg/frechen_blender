@@ -76,12 +76,25 @@ def num(n):
     return "0" if s in ("-0", "") else s
 
 
+PRESET = {0: ("skizze", False, False), 1: ("massen", False, False), 2: ("detail", False, False),
+          3: ("detail", True, False), 4: ("detail", True, True)}     # p -> (look of Haus + Einbauten, Abend, Möbel on)
+
+
+def ebenen(p):
+    """The &ebenen=…&sun=1 part of a house URL for the old stage number p (0..4; Skizze is the default: nothing)."""
+    look, abend, moebel = PRESET[min(max(round(p), 0), 4)]
+    kv = [] if look == "skizze" else [f"haus.{look}", f"einbauten.{look}"]
+    if moebel:
+        kv.append("moebel.detail")
+    return (f"&ebenen={','.join(kv)}" if kv else "") + ("&sun=1" if abend else "")
+
+
 def url(page, cam, at, p=4, cut="all"):
-    """The viewer's view URL: house ?cam=&at=&p=&cut=, sub-model <page>.html?cam=&at=&look=full."""
+    """The viewer's view URL: house ?cam=&at=&ebenen=&sun=&cut= (p = layer preset 0..4), sub-model <page>.html?cam=&at=&look=full."""
     xyz = lambda v: ",".join(num(c) for c in v)
     base = f"http://localhost:{PORT}/"
     if page == "house":
-        return f"{base}?cam={xyz(cam)}&at={xyz(at)}&p={num(p)}&cut={cut}"
+        return f"{base}?cam={xyz(cam)}&at={xyz(at)}{ebenen(p)}&cut={cut}"
     return f"{base}{page}.html?cam={xyz(cam)}&at={xyz(at)}&look=full"
 
 
@@ -105,13 +118,13 @@ def main(argv=None):
     a.add_argument("objects", nargs="*", help="object name prefixes (all objects when none)")
     a.add_argument("--at", help="frame a point x,y,z instead of objects")
     a.add_argument("--from", dest="side", choices=["n", "e", "s", "w", "top"])
-    a.add_argument("--p", type=float, help="stage 0..4 (default 4, Eingerichtet)")
+    a.add_argument("--p", type=float, help="layer preset 0..4: Skizze, Massenmodell, Detail, + Abend, + Möbel (default 4)")
     a.add_argument("--page", choices=["house", *PAGES], default="house")
     a.add_argument("--print", action="store_true", help="only print the URL")
     o = a.parse_args(argv)
     sub = o.page != "house"
     if sub and o.p is not None:
-        a.error("--p is for the house page only (a sub-model URL has no stage)")
+        a.error("--p is for the house page only (a sub-model URL has no layers)")
     bp = PAGES[o.page]() if sub else house_core.build()
     if o.at:
         pt = tuple(float(c) for c in o.at.split(","))

@@ -19,7 +19,7 @@ test('page loads under /frechen_blender/ with the blueprint', async ({ page }) =
   });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(BASE);
-  await expect(page.getByRole('button', { name: 'Darstellung', exact: true })).toBeVisible({ timeout: 60_000 });   // after the 16 MB GLB
+  await expect(page.getByRole('button', { name: 'Ebenen', exact: true })).toBeVisible({ timeout: 60_000 });   // after the 16 MB GLB
   await page.waitForTimeout(4000);
   expect(outside).toEqual([]);
   expect(failed).toEqual([]);

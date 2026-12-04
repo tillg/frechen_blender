@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { choose } from './menu.js';
 
 const LIST = JSON.parse(readFileSync(new URL('../public/versionen.json', import.meta.url)));
-const STUBE = 'cam=13.2,2.4,1.6&at=11.6,3.4,1.6&p=4&cut=all';          // in the Stube: its marker shows
+const STUBE = 'cam=13.2,2.4,1.6&at=11.6,3.4,1.6&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=all';          // in the Stube: its marker shows
 const group = (page, name) => page.getByRole('group', { name, exact: true });
 const btn = (page, name, text) => group(page, name).getByRole('button', { name: text, exact: true });
 const markers = (page) => page.locator('a.fl-vorlage:visible').count();
@@ -72,7 +72,7 @@ test('every plan version loads with the Fotos switch, no errors', async ({ page 
   }
 });
 
-// issue #105: Maße and Fotos are global preferences; Reset (which forgets view, stage and light) leaves them
+// issue #105: Maße and Fotos are global preferences; Reset (which forgets view, looks and light) leaves them
 test('Reset keeps the Fotos switch', async ({ page }) => {
   await open(page, STUBE);
   await btn(page, 'Fotos', 'Aus').click();

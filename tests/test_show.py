@@ -64,9 +64,10 @@ def test_from_overrides_the_side(bp):
 def test_url_matches_the_viewer_format():
     # keys and order as main.js / submodel.js write them, numbers as +n.toFixed(3)
     assert (show.url("house", (1, 2.5, -0.0001), (0.12345, 0, 3), 4, "eg")
-            == "http://localhost:5377/?cam=1,2.5,0&at=0.123,0,3&p=4&cut=eg")
+            == "http://localhost:5377/?cam=1,2.5,0&at=0.123,0,3&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=eg")
     assert (show.url("ofen", (1.5, -2, 1), (0, 0, 0.75))
             == "http://localhost:5377/ofen.html?cam=1.5,-2,1&at=0,0,0.75&look=full")
+    assert "p=" not in show.url("house", (1, 2, 3), (0, 0, 0), 4, "eg").replace("cam=", "")
     assert show.num(0.0625) == "0.063" and show.num(-0.0625) == "-0.063"   # ties: half away from 0
 
 
@@ -81,6 +82,14 @@ def test_server_owner_is_checked():
     assert not show.server_is_ours(LSOF.format("/Users/u/git/frechen_blender/web"), repo)
     assert not show.server_is_ours("", repo)
     assert show.server_cwd(LSOF.format("/Users/u/git/frechen_blender/web")) == "/Users/u/git/frechen_blender/web"
+
+
+def test_p_preset_gives_the_detail_layers_without_moebel():
+    assert (show.url("house", (1, 2, 3), (0, 0, 0), 2, "eg")
+            == "http://localhost:5377/?cam=1,2,3&at=0,0,0&ebenen=haus.detail,einbauten.detail&cut=eg")
+    assert "sun=1" in show.url("house", (1, 2, 3), (0, 0, 0), 3, "eg")
+    assert show.url("house", (1, 2, 3), (0, 0, 0), 1, "eg").split("&")[2] == "ebenen=haus.massen,einbauten.massen"
+    assert "ebenen" not in show.url("house", (1, 2, 3), (0, 0, 0), 0, "eg")
 
 
 def test_stage_only_on_the_house_page():

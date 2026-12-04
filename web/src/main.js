@@ -3,20 +3,19 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { uniform } from 'three/tsl';
 import { cutLevel, loadBlueprint } from './blueprint.js';
 import { createFire } from './fire.js';
-import { createDrains, layerOf, layerShown } from './layers.js';
+import { createDrains, envLook, environment, furnished, inkShown, layerList, layerOf, shown, tourLooks } from './layers.js';
 import { buildGarden, indoors } from './garden.js';
 import { inkLines } from './ink.js';
 import { createPlanView, PLANS } from './plans.js';
 import { createLighting } from './lighting.js';
-import { makeMaterials, roomEnvironment, setReflections, updateStage } from './materials.js';
-import { weights, stageAt } from './stages.js';
+import { LOOK_UNIFORMS, lookSets, roomEnvironment, setReflections } from './materials.js';
 import { createMarkers } from './markers.js';
 import { createRoomDims } from './roomdims.js';
 import { liftingNodes, slidingNodes, swingingNodes } from './slides.js';
 import { swapGroups } from './swap.js';
 import { createTour, drawDue, LOOK } from './tour.js';
 import { createUI } from './ui.js';
-import { cleanView, FLAGS, flagQuery, flagValue, hasView, initialQuery, LAYERS, layerQuery, layerValue, read, remove, safeStorage, storageKey, write } from './viewstate.js';
+import { cleanView, ebenenQuery, FLAGS, flagQuery, flagValue, hasView, initialQuery, legacy, read, readEbenen, remove, safeStorage, storageKey, write } from './viewstate.js';
 import { dataBase, loadVersions, pick, versionHref } from './versions.js';
 import './offline.js';
 
@@ -40,8 +39,8 @@ const ORBIT = { maxPolarAngle: Math.PI / 2 - 0.02, enableZoom: true, enablePan: 
 controls.enableDamping = true;
 Object.assign(controls, ORBIT);
 
-// stage blend: uPaper 1 = Skizze surfaces in flat paper (hidden-line), uDetail 0 = clay,
-// 1 = real materials; uInk = opacity of the ink lines (fade out across Massenmodell)
+// the Haus look for what is not a node material (#148): sky, garden. uPaper 1 = Skizze (paper), uDetail 0 = clay,
+// 1 = real materials; the node materials have their own per look (materials.js lookSets); uInk: the garden's circles
 const uPaper = uniform(1), uDetail = uniform(0), uInk = uniform(1);
 
 // the plan versions (issue #59, ADR-005-JXWL): ?v=<id> shows a frozen version's house and sheets
@@ -58,17 +57,30 @@ const defs = {};
 const isHouse = (o) => o.isMesh && o.material.userData.kind;       // not the grass clump
 bp.root.traverse((o) => isHouse(o) && (defs[o.material.name] = { name: o.material.name, extras: o.material.userData }));
 const lights = createLighting(scene, bp.extras, controls.target.clone(), uDetail, { hires });   // sun fixed on the house
-const mats = makeMaterials(Object.values(defs), { uPaper, uDetail, uDusk: lights.uDusk,
+// a material set per look, built when a layer first shows it (#148); the metals' environment map comes with the renderer
+const rawSets = lookSets(Object.values(defs), { uDusk: lights.uDusk,
   textureBase: import.meta.env.BASE_URL, onTexture: () => { dirty = true; } });   // screen images (desk)
-const surfaces = [];
-bp.root.traverse((o) => {
-  if (!isHouse(o)) return;
-  o.material = mats[o.material.name];
-  o.castShadow = !o.material.transparent;
-  o.receiveShadow = true;
-  surfaces.push(o);
-});
-const ink = inkLines(bp, uInk);
+let envMap = null;
+const setsBuilt = new Set();
+const setOf = (look) => {
+  const set = rawSets(look);
+  if (!setsBuilt.has(look)) { setsBuilt.add(look); if (envMap) setReflections(set, envMap); }
+  return set;
+};
+const surfaces = [], matName = new Map(), nodeMeshes = new Map();     // mesh -> its FL_* material's name; node -> its meshes
+for (const node of bp.objects) {
+  const meshes = [];
+  node.traverse((o) => {
+    if (!isHouse(o)) return;
+    matName.set(o, o.material.name);
+    o.castShadow = defs[o.material.name].extras.alpha === undefined;
+    o.receiveShadow = true;
+    surfaces.push(o);
+    meshes.push(o);
+  });
+  nodeMeshes.set(node, meshes);
+}
+const ink = inkLines(bp);
 const garden = buildGarden(bp, { uPaper, uDetail, uInk });
 const fire = createFire(bp.extras);                       // the stoves' fires (code/fire.py)
 // the Bad's sliding leaves roll in Eingerichtet, outside the Rundgang (it sees them as built); their
@@ -107,56 +119,76 @@ const flagApi = Object.fromEntries(FLAGS.map(([k]) => [k, {
   set: (on) => { flags[k] = on; dirty = true; saveView(); },
 }]));
 
-// the layers (layers.js, viewstate.js LAYERS): Haus, Einbauten, Möbel (null: the stage decides), Wasser. They add to the stage:
-// untouched, every view is the stage's own. Einbauten and Wasser are unavailable in a plan version without them.
+// the layers and their looks (#148): the list is the file's (layers.js layerList), a look is Aus / Skizze / Massenmodell / Detail
+// (Wasser: Aus / Ein). Haus, Einbauten and Möbel show with the material set and ink lines of their look; unlisted nodes
+// (Umgebung) are always shown, in the Haus look.
 const drains = createDrains(bp.extras.drains);
 scene.add(drains.group);
-const LAYER_DEFAULTS = Object.fromEntries(LAYERS.map(([k, , d]) => [k, d])), layers = { ...LAYER_DEFAULTS };
-const layersHave = { haus: true, moebel: true, einbauten: bp.objects.some((o) => o.userData.layer), wasser: drains.available };
-const layerApi = Object.fromEntries(LAYERS.map(([k]) => [k, {
-  get: () => (k === 'moebel' ? layers.moebel ?? stageAt(progress) === 'furnished' : layers[k]), enabled: () => layersHave[k],
-  set: (on) => { layers[k] = on; applyVisibility(); applyLineVisibility(); dirty = true; saveView(); },
-}]));
+const list = layerList(bp.extras, bp.objects.map((o) => o.userData));
+const DEFAULT_LOOKS = Object.fromEntries(list.map((l) => [l.key, l.default]));
+let looks = { ...DEFAULT_LOOKS };
 
-let progress = 0, cut = 'all', sun = null;               // sun: null = follow the stage, else forced dusk 0/1
+let cut = 'all', sun = 0;                                // sun: Abend 1 / Tag 0
 // drawn on demand: a frame only when something changed (dirty), a fire in view flickers, or the tour runs
 let dirty = true;
-function setProgress(p) {
-  progress = Math.min(Math.max(p, 0), 4);
-  sun = null;
-  const w0 = weights(progress);
-  const w = { ...w0, built: w0.built + w0.furnished };   // Eingerichtet looks like Gebaut
-  uPaper.value = w.sketch;
-  uDetail.value = w.detail + w.built;
-  updateStage(mats, w);
-  garden.update(w);
-  fire.group.visible = w.detail + w.built > 0.5;          // burning from the Detailmodell on
-  lights.setDusk(w.built);
-  uInk.value = w.sketch + w.massing;
-  ink.group.visible = uInk.value > 0.001;
+const nodeLook = (layer) => {                            // the look a node (layer null: Umgebung) is drawn in
+  const l = layer === null ? envLook(looks) : looks[layer] ?? envLook(looks);
+  return layer === null && l === 'aus' ? 'skizze' : l;
+};
+// the Haus look for sky and garden, the fires by Einbauten', the dusk (layers.js environment)
+function applyEnvironment() {
+  const e = environment(looks, sun), look = envLook(looks), u = LOOK_UNIFORMS[look] ?? LOOK_UNIFORMS.skizze;
+  uPaper.value = u.paper;
+  uDetail.value = u.detail;
+  if (e.garden) garden.update({ ...e.garden, built: 0 });
+  garden.group.visible = !!e.garden;
+  fire.group.visible = e.fire;
+  lights.setDusk(e.dusk);
+}
+function applyState() {
   applyVisibility();
   applyLineVisibility();
+  applyEnvironment();
   dirty = true;
   saveView();
 }
+function setLooks(next, abend = sun) {
+  looks = { ...looks, ...next };
+  sun = abend;
+  applyState();
+}
+// the Ebenen menu's api (toolbar.js): a look the user chooses during a route is kept at Beenden
+const touched = new Set();                                // layers (and 'sun') the user changed during the route
+const layersHave = { einbauten: bp.objects.some((o) => o.userData.layer), wasser: drains.available };
+const ebenenApi = {
+  list,
+  get: (k) => looks[k] ?? DEFAULT_LOOKS[k],
+  enabled: (k) => layersHave[k] ?? true,
+  set: (k, look) => {
+    if (tour.state !== 'off') touched.add(k);
+    setLooks({ [k]: look });
+  },
+};
 // cutaway: hide whole collections ('roof' = Dach incl. west cladding, 'og' = OG + OG balconies)
 const HIDE = { all: [], noroof: ['roof'], eg: ['roof', 'og'] };
-// furniture only in Eingerichtet
+// a node shows in its layer's look (Aus: hidden), with that look's material set
 function applyVisibility() {
-  const furnished = stageAt(progress) === 'furnished';
   for (const o of bp.objects) {
-    if (!o.userData.hidden) o.visible = !HIDE[cut].includes(cutLevel(o)) && layerShown(layerOf(o.userData), layers, furnished) && swaps.shown(o);
+    const look = nodeLook(layerOf(o.userData));
+    if (shown(look)) for (const m of nodeMeshes.get(o)) m.material = setOf(look)[matName.get(m)];
+    if (!o.userData.hidden) o.visible = !HIDE[cut].includes(cutLevel(o)) && shown(look) && swaps.shown(o);
   }
-  // the OG stove's fire goes with the OG; the fires are the stoves': Einbauten
-  for (const g of fire.group.children) g.visible = !HIDE[cut].includes(cutLevel(g)) && layers.einbauten;
-  drains.group.visible = layers.wasser && layersHave.wasser;
+  // the OG stove's fire goes with the OG
+  for (const g of fire.group.children) g.visible = !HIDE[cut].includes(cutLevel(g));
+  drains.group.visible = looks.wasser === 'ein' && layersHave.wasser;
   // only the top shown storey's: the dots are drawn over everything, so the EG's would show through the OG floor
   for (const d of drains.group.children) d.visible = d.userData.level === (cut === 'eg' ? 'base' : 'og');
 }
-// the Skizze lines follow the cutaway and their layer
+// the ink lines follow the cutaway and the look of their layer (Skizze, Massenmodell)
 function applyLineVisibility() {
-  if (layers.moebel) ink.addFurniture();                 // Möbel on by hand: it needs its outlines in Skizze
-  for (const l of ink.group.children) l.visible = !HIDE[cut].includes(l.userData.level) && layerShown(l.userData.layer, layers, false) && swaps.shown(l);
+  if (inkShown(looks.moebel ?? 'aus')) ink.addFurniture();   // the furniture's outlines are built when Möbel first needs them
+  for (const l of ink.group.children) l.visible = !HIDE[cut].includes(l.userData.level) && inkShown(nodeLook(l.userData.layer)) && swaps.shown(l);
+  ink.group.visible = ink.group.children.some((l) => l.visible);
 }
 // a click (press and release within 6 px and 500 ms) on a shown object of a swap group swaps the group (#131)
 const clickRay = new THREE.Raycaster();
@@ -183,8 +215,8 @@ function setCutaway(c) {
   saveView();
 }
 
-// ?cam=x,y,z&at=x,y,z&p=0…4&cut=all|noroof|eg: start at a viewpoint (model coordinates, z up),
-// stage and cutaway. The URL follows the view, so a reload (e.g. after a core change) or a shared
+// ?cam=x,y,z&at=x,y,z&ebenen=haus.detail,…&sun=1&cut=all|noroof|eg: start at a viewpoint (model coordinates, z up),
+// looks and cutaway (an old link's p=, haus= … still read, viewstate.js legacy). The URL follows the view, so a reload (e.g. after a core change) or a shared
 // link opens the same view. Each house entry (Ganzes Haus / Erdgeschoss / 1. Stock) also keeps its
 // view in the browser (viewstate.js): a URL without a view opens the last entry at its saved view.
 const ENTRY = { all: 'haus', eg: 'eg', noroof: 'og' }, HOUSE_ENTRIES = Object.values(ENTRY);
@@ -207,10 +239,10 @@ function saveView() {
 function flushView() {
   clearTimeout(saveTimer);
   saveTimer = 0;
-  const view = `?cam=${zup(camera.position)}&at=${zup(controls.target)}&p=${+progress.toFixed(3)}&cut=${cut}`
-    + (viewFov !== FOV ? `&fov=${viewFov}` : '') + (sun !== null ? `&sun=${sun}` : '') + flagQuery(flags) + layerQuery(layers);   // sun: Tag/Abend set by hand
+  const view = `?cam=${zup(camera.position)}&at=${zup(controls.target)}&cut=${cut}`
+    + (viewFov !== FOV ? `&fov=${viewFov}` : '') + (sun ? '&sun=1' : '') + flagQuery(flags) + ebenenQuery(looks, list);
   // the entry's default (Reset) is kept as no saved view and a bare URL
-  const std = standard(model), home = view === `?cam=${std.cam}&at=${std.at}&p=0&cut=${cutOf(model)}`;
+  const std = standard(model), home = view === `?cam=${std.cam}&at=${std.at}&cut=${cutOf(model)}`;
   const extra = [plan && `plan=${plan}`, hires && 'hires=on', version && `v=${version.id}`].filter(Boolean);
   const q = (home ? '' : view) + (extra.length ? (home ? '?' : '&') + extra.join('&') : '');
   if (tour.state !== 'off') return;                               // a route is not saved, not even in the URL
@@ -240,18 +272,17 @@ function at(s) {
   const d = yup(s.at).sub(yup(s.cam)).normalize();
   return camera.position.distanceTo(yup(s.cam)) < 0.01 && camera.getWorldDirection(new THREE.Vector3()).dot(d) > 0.9999;
 }
-function applyView(q) {                                             // camera and stage of a query
+function applyView(q) {                                             // the camera of a query
   const v = (k) => q.get(k)?.split(',').map(Number), std = standard(model);
   if (v('cam')) place(v('cam'), v('at') ?? std.at, Number(q.get('fov') ?? FOV), !!v('at') && Math.hypot(...v('cam').map((c, i) => c - v('at')[i])) < 2 * LOOK);
   else place(std.cam, std.at, std.fov, false);
   spot = SPOTS.find((s) => s.entries.includes(model) && at(s))?.name ?? null;
-  if (q.has('p')) setProgress(Number(q.get('p')));
-  if (q.has('sun')) { sun = Number(q.get('sun')); lights.setDusk(sun); }   // after the stage, which resets it
 }
 applyView(query);
-for (const [k] of LAYERS) if (layersHave[k]) layers[k] = layerValue(query, k);                // likewise the layers; an unavailable one keeps its default
-applyVisibility();                                                  // the stage was set before the layers were read
-applyLineVisibility();
+const start = legacy(query, list);                                  // the looks and the light are global: read at the start only, not per entry (switchModel)
+looks = readEbenen(query, list, start.looks);
+sun = start.sun ?? 0;
+applyState();
 for (const [k] of FLAGS) if (features[k].available) flags[k] = flagValue(query, k);           // the switches are global: read at the start only, not per entry (switchModel)
 controls.addEventListener('end', flushView);                        // pointer released: the URL follows at once, the debounce only for damping/wheel
 controls.addEventListener('change', () => {
@@ -260,9 +291,8 @@ controls.addEventListener('change', () => {
   if (!routing && spot && !at(SPOTS.find((s) => s.name === spot))) { spot = null; showSpot(); }
   saveView();
 });
-if (!query.has('p')) setProgress(0);
 
-const isDusk = () => lights.uDusk.value >= 0.5;
+const isDusk = () => environment(looks, sun).dusk === 1;   // the dusk shown: Abend chosen (sun) and the Haus in Detail (#148)
 // the Standpunkt drop-down of an entry: its spots by group, then (Ganzes Haus) the routes
 const ROUTES = [{ name: 'Um und durch das Haus', ...bp.extras.tour },
   ...bp.extras.routes.map((r) => ({ fps: bp.extras.tour.fps, ...r }))];
@@ -294,7 +324,7 @@ function setPlan(k) {
   dirty = true;
   saveView();
 }
-// another house entry: its saved view, else its standard Standpunkt (the stage stays)
+// another house entry: its saved view, else its standard Standpunkt (the looks stay)
 function switchModel(m) {
   tour.leave();
   setPlan(null);
@@ -308,40 +338,43 @@ function switchModel(m) {
 const ui = createUI({
   model,
   spots: spotItems(model),
-  getProgress: () => progress,
-  setProgress: (p) => { if (tour.state !== 'off') userStage = true; setProgress(p); },   // chosen by the user: kept at Beenden
+  ebenen: ebenenApi,
+  ebenenState: () => ebenenQuery(looks, list).replace('&ebenen=', ''),
+  lightEnabled: () => environment(looks, sun).light,
   getPlan: () => plan,
   setPlan: (k) => { if (k) tour.leave(); setPlan(k); },   // a plan sheet ends a route (as a Standpunkt or Modell does)
   setCutaway,
   onModel: switchModel,
   onSpot: (v) => (v.startsWith('route:') ? tour.enter(Number(v.slice(6))) : goSpot(v.slice(5))),
-  onReset: () => { setPlan(null); Object.assign(layers, LAYER_DEFAULTS); setProgress(0); ui.refresh(); goSpot(standard(model).name); },
+  onReset: () => { setPlan(null); setLooks({ ...DEFAULT_LOOKS }, 0); ui.refresh(); goSpot(standard(model).name); },
   isDusk,
   flags: flagApi,
-  layers: layerApi,
-  toggleSun: () => { sun = isDusk() ? 0 : 1; lights.setDusk(sun); dirty = true; saveView(); },
+  toggleSun: () => { if (tour.state !== 'off') touched.add('sun'); sun = isDusk() ? 0 : 1; applyState(); },
   versions: VERSIONS,
   version,
   onVersion: (id) => { flushView(); location.href = location.pathname + versionHref(location.search, id); },   // a reload, the view kept
 });
 showSpot();
 if (urlPlan) { setPlan(urlPlan); ui.refresh(); }
-// Rundgang (a route's camera keys): furnished, whole house, entrance door open; at its end the
-// Darstellung it started from comes back, unless the user chose another one during the route
-let routeFrom = 4, userStage = false;
+// Rundgang (a route's camera keys): every layer in Detail, Abend, whole house, entrance door open; at its end the looks and the
+// light it started from come back, except what the user changed during the route
+let routeFrom = null;
 const tour = createTour({
   camera, controls, routes: ROUTES, door: bp.byName.EG_Haustuer,
   onStart: (i) => {
     setPlan(null);
-    routeFrom = progress;
-    userStage = false;
-    setProgress(4);
+    routeFrom = { looks: { ...looks }, sun };
+    touched.clear();
+    setLooks(tourLooks(list, looks), 1);
     if (model !== 'haus') { model = 'haus'; ui.spot.setItems(spotItems('haus')); ui.setModel('haus'); }
     ui.refresh();
     ui.spot.set(`route:${i}`);
   },
   onEnd: () => {
-    if (!userStage && progress === 4 && routeFrom !== 4) { setProgress(routeFrom); ui.refresh(); }
+    if (routeFrom) {
+      setLooks(Object.fromEntries(Object.entries(routeFrom.looks).filter(([k]) => !touched.has(k))), touched.has('sun') ? sun : routeFrom.sun);
+      ui.refresh();
+    }
     showSpot();
     flushView();                                                    // Tag/Abend set during the route (flushView skipped it)
   },
@@ -366,7 +399,8 @@ window.addEventListener('resize', () => {                             // before 
 });
 
 await renderer.init();
-setReflections(mats, roomEnvironment(renderer));                   // metals reflect a neutral room, not black
+envMap = roomEnvironment(renderer);                                // metals reflect a neutral room, not black
+setsBuilt.forEach((look) => setReflections(rawSets(look), envMap));
 await lights.prewarm(() => renderer.compileAsync(scene, camera));   // fast mode: no stall at the first dusk
 let draws = 0, lastDraw = -Infinity, t0;
 renderer.setAnimationLoop((now) => {
@@ -375,7 +409,7 @@ renderer.setAnimationLoop((now) => {
   if (!tour.update(now)) controls.update();
   const p = camera.position, inside = indoors(bp.extras, [p.x, -p.z, p.y]);
   if (garden.setIndoors(!hires && inside)) dirty = true;            // hires (film capture) keeps the grass
-  const t = now / 1000 - (t0 ??= now / 1000), moving = stageAt(progress) === 'furnished' && !touring;
+  const t = now / 1000 - (t0 ??= now / 1000), moving = furnished(looks) && !touring;
   const rolling = slides.update(t, moving), swinging = swings.update(t, moving), lifting = lifts.update(t, moving);
   // tour, fire, rolling leaves, swinging doors, the desk: ≤ 30 fps, less GPU load; otherwise only after a change
   if (touring || (!dirty && (fireInView() || (rolling && inView(slideBoxes)) || (swinging && inView(swingBoxes.filter((b, i) => swings.nodes[i].obj.visible)))
@@ -388,7 +422,7 @@ renderer.setAnimationLoop((now) => {
   fire.tick(now / 1000);
   lights.update(p, inside);                                         // fast mode, dusk: the pool to the nearest sites
   const motion = !!(rolling || swinging || lifting);                  // a leaf moves: a line of sight may change
-  for (const [k, f] of Object.entries(features)) f.update(camera, { on: !!flags[k], touring, hires, plan, cut, camInside: inside, stage: stageAt(progress), motion });   // the switches: hidden in a route and the film capture
+  for (const [k, f] of Object.entries(features)) f.update(camera, { on: !!flags[k], touring, hires, plan, cut, camInside: inside, furnished: furnished(looks), motion });   // the switches: hidden in a route and the film capture
   renderer.render(scene, camera);
   draws++;
 });
@@ -398,8 +432,9 @@ if (import.meta.env.MODE !== 'production') {
     ready: false,
     objectCount: bp.objects.length,
     lineSources: ink.sources,
-    get progress() { return progress; },
-    get dusk() { return isDusk(); },                                // the light: Abend
+    get looks() { return { ...looks }; },
+    get dusk() { return lights.uDusk.value >= 0.5; },               // the light shown: Abend and the Haus in Detail
+    get doorOpen() { return bp.byName.EG_Haustuer.rotation.y > 1; },   // the entrance door swung open (Rundgang)
     get linesVisible() { return ink.group.visible; },
     get garden() { return garden.state; },
     hires,
@@ -417,13 +452,13 @@ if (import.meta.env.MODE !== 'production') {
     lift: lifts.state,                                                          // the Büro desk (code/desk.py)
     dimsCost: (n = 60) => {                                                     // ms per placement search of the room dimensions
       const t = performance.now();
-      for (let i = 0; i < n; i++) { camera.position.x += 0.01; features.dim.update(camera, { on: true, touring: false, hires: false, plan: null, cut, stage: stageAt(progress), motion: false }); }
+      for (let i = 0; i < n; i++) { camera.position.x += 0.01; features.dim.update(camera, { on: true, touring: false, hires: false, plan: null, cut, furnished: furnished(looks), motion: false }); }
       return (performance.now() - t) / n;
     },
-    setProgress,
+    setLook: (layer, look) => { setLooks({ [layer]: look }); ui.refresh(); },
+    setLooks: (map) => { setLooks(map); ui.refresh(); },          // as the menu does: the toolbar follows
     setCutaway,
     visible: (name) => bp.byName[name].visible,
-    get layers() { return { ...layers }; },                                     // the switches (Möbel null: the stage decides)
     drains: () => (drains.group.visible ? drains.group.children.filter((d) => d.visible).map((d) => [d.position.x, -d.position.z, d.position.y].map((v) => +v.toFixed(3))) : []),   // shown drain dots, model coords
     inks: () => ink.group.children.filter((l) => l.visible).map((l) => l.name),   // shown Skizze line groups
     get spot() { return spot; },                                               // the Standpunkt's name, or null
