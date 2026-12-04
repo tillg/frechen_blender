@@ -13,7 +13,7 @@ import { INK } from './ink.js';
 import { createDrains, layerList, layerOf } from './layers.js';
 import { lookSets, roomEnvironment, setReflections } from './materials.js';
 import { liftingNodes, slidingNodes, swingingNodes } from './slides.js';
-import { backdropLook, defaultLooks, objectDraw, pageDraw } from './submodel-looks.js';
+import { SLACK, backdropLook, beyondRoom, defaultLooks, objectDraw, pageDraw } from './submodel-looks.js';
 import { createToolbar } from './toolbar.js';
 import { ebenenQuery, initialQuery, readEbenen, remove, safeStorage, storageKey, write } from './viewstate.js';
 import './offline.js';
@@ -184,7 +184,7 @@ export async function startSubmodel(cfg) {
     const d = bp.extras.dims.find((e) => e[2].startsWith(key));
     return d && [Math.min(d[0][axis], d[1][axis]), Math.max(d[0][axis], d[1][axis])];
   };
-  const room = [span('Raumbreite', 0), span('Raumtiefe', 1)], SLACK = 0.02;
+  const room = [span('Raumbreite', 0), span('Raumtiefe', 1)];
   // the room's box for the wall planes: the same, or for a page without the two dimensions (Küche) the box of its wall planes
   const boxOf = cfg.walls.flatMap(([w, , pos, rot]) => (rot ? [[pos[0], pos[0], 0], [pos[1] - w / 2, pos[1] + w / 2, 1]] : [[pos[0] - w / 2, pos[0] + w / 2, 0], [pos[1], pos[1], 1]]));
   const roomBox = [0, 1].map((a) => {                          // none when it has no extent (the desk's one wall)
@@ -234,6 +234,7 @@ export async function startSubmodel(cfg) {
     }
     lampPieces.push({ m, own, all: Array.from({ length: n }, (_, i) => at(i)), tris });
   }
+  const lampMeshes = new Set(lampPieces.map((p) => p.m));
   let sides = [0, 0];                                          // per axis: -1 camera below the room, 1 above, 0 within
   let anySolid = false;                                        // some layer draws solid: the cutaway is on
   let planes = true;                                           // the plane walls are drawn at all
@@ -261,8 +262,8 @@ export async function startSubmodel(cfg) {
       p.m.visible = p.m.userData.shown && keep.length > 0;     // nothing left: not drawn (a draw of 0 indices warns, #159)
     }
     for (const p of pieces) {
-      const beyond = (lo, hi) => want.some((s, a) => (s < 0 && hi[a] <= room[a][0] + SLACK) || (s > 0 && lo[a] >= room[a][1] - SLACK));
-      if (p.loose) continue;
+      const beyond = (lo, hi) => beyondRoom(want, room, lo, hi);
+      if (p.loose || lampMeshes.has(p.m)) continue;           // a lamp goes with its wall by its own rule above, not by the wall cull (#182)
       const shown = p.m.userData.shown;
       if (p.swing) { p.own.visible = shown && !(p.m.userData.solid && beyond(p.lo, p.hi)); continue; }
       const keep = p.m.userData.solid && (want[0] || want[1]) ? p.tris.filter((t) => !beyond(t.lo, t.hi)).flatMap((t) => [t.i, t.i + 1, t.i + 2].map((i) => p.all[i])) : p.all;

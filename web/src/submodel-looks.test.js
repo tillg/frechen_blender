@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backdropLook, defaultLooks, objectDraw, pageDraw } from './submodel-looks.js';
+import { backdropLook, beyondRoom, defaultLooks, objectDraw, pageDraw } from './submodel-looks.js';
 
 const FULL = ['skizze', 'massen', 'detail'];
 const HAUS = { key: 'haus', title: 'Haus', default: 'skizze', looks: FULL };
@@ -36,5 +36,18 @@ describe('sub-model looks per layer (#148)', () => {
 
   it('the backdrop is the Haus look', () => {
     expect(backdropLook({ haus: 'massen', einbauten: 'detail' })).toBe('massen');
+  });
+});
+
+describe('beyondRoom (#182)', () => {
+  const room = [[0, 3], [0, 4]];
+  it('culls a wall-hung frame 2.5 cm deep with the camera west, keeps a room-side triangle', () => {
+    expect(beyondRoom([-1, 0], room, [0, 0], [0.025, 1])).toBe(true);
+    expect(beyondRoom([-1, 0], room, [0.1, 0], [0.1, 1])).toBe(false);
+  });
+  it('culls on the east and north sides likewise, nothing when the camera is within', () => {
+    expect(beyondRoom([1, 0], room, [2.975, 0], [3, 1])).toBe(true);
+    expect(beyondRoom([0, 1], room, [0, 3.975], [1, 4])).toBe(true);
+    expect(beyondRoom([0, 0], room, [0, 0], [0.025, 1])).toBe(false);
   });
 });
