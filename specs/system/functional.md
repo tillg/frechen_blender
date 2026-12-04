@@ -112,6 +112,7 @@ edited: 2026-12-04
   - every sub-model page with a bath, toilet or shower (Bad Großeltern, Gäste-WC, Gästebad, Bad Nadine &
     Till) dimensions the room's width (west–east, "Raumbreite") and depth (south–north, "Raumtiefe") from
     wall face to wall face (2026-11-25)
+  - the same pages dimension every shower glass pane as "Glas <cm>", its length into the room (#191)
   - every sub-model page lays its floor through its door openings up to the wall's outer face (a Schwelle,
     #152; the house has the next room's floor there) and draws no piece that was cut down to nothing (#159)
   - Bad Großeltern after `input/2026-11-08 input/grosseltern_v4.svg`, variant B of

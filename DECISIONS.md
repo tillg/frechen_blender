@@ -98,6 +98,7 @@ Choices made while nobody was there to ask are logged here
   - [13:50 — #148 sub-model pages: Möbel by the house's furniture names; a page without Haus takes its backdrop from its first layer; Massenmodell without ink there](#run-2026-12-04-1224-2)
   - [16:20 — Bug hunt: after 5 rounds (1 MEDIUM, 2 LOW) wait in 10-minute slices, one more round per hour](#run-2026-12-04-1224-3)
   - [19:50 — #186: a clock per sliding door; the Bad Großeltern's two leaves together, every 4–6 s; still only while Möbel is on](#run-2026-12-04-1224-4)
+  - [23:59 — #190/#191: the Gästebad door swings a half turn from flat; glass depths only on the bath sub-model pages](#run-2026-12-04-1224-5)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -1044,3 +1045,13 @@ Choices made while nobody was there to ask are logged here
 - **Why:** reads the issue literally ("nach einer Zufallszeit", "alle 5 Sekunden ungefähr") and keeps the confirmed #148 rule.
 - **Alternatives:** move them always, also with Möbel Aus — contradicts the confirmed rule; one leaf at a time — the issue speaks of the division opening and closing.
 - **Consequences:** the PR names it; on the house page the user must turn Möbel on to see them move (Telegram told).
+
+## 23:59 — #190/#191: the Gästebad door swings a half turn from flat; glass depths only on the bath sub-model pages {#run-2026-12-04-1224-5}
+
+- **Status:** open
+- **Context:** #190 (Telegram „ja, Gästebad-Drehtür auch“): the Gästebad Flur door is built open flat against the wall, `panel_door(leaf=)` only knew 90°-open leaves. #191: „wenn man die Maße anmacht, auch die Tiefe der Glasscheiben“; the house's Maße shows only room widths/depths, the sub-model pages show the fixtures' dimensions, three glass panes already had „Glas N“.
+- **Question:** #190: rebuild the door 90° open or swing it from flat? #191: where do the glass depths go?
+- **Decision:** #190: keep it flat as built (plans unchanged), SWING ±180° through the room about the fixed point of the half turn; on the sub-model page it moves always, like the Gäste-WC doors. #191: a „Glas N“ line (length from its wall) for every glass pane on the four bath sub-model pages; the house's Maße stays rooms only.
+- **Why:** #190 leaves the agreed built state and the plans alone; #191 extends the existing „Glas N“ convention to every pane and keeps the house's Maße readable.
+- **Alternatives:** #190 open 90° — changes the built pose and the plan's leaf; #191 also in the house's Maße — many short lines over the whole plan.
+- **Consequences:** if the glass depths are wanted in the house too, a follow-up adds them to `room_dims` of the bath rooms.

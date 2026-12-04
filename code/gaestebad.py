@@ -160,6 +160,7 @@ def gaestebad_neu(c="Gaestebad", x0=0.0, y0=0.0, z=0.0, walls=False):
     return [S(WI, YS + 0.05, top, PA, YS + 0.05, top, f"Dusche {cm(WI, PA)} × {cm(YS, SN)}"),
             S(PA, YS + 0.05, top, WO, YS + 0.05, top, f"WC {cm(PA, WO)}"),
             S(PA + 0.05, YS, f, PA + 0.05, YG, f, f"Glas {cm(YS, YG)}"),
+            S(WI + ST, SN - 0.05, f, GX, SN - 0.05, f, f"Glas {cm(WI + ST, GX)}"),
             S(PA - 0.05, YG, f, PA - 0.05, SN, f, f"Durchgang {cm(YG, SN)}"),
             S(PA, YS + 0.85, f, TX, YS + 0.85, f, cm(PA, TX)),
             S(TX, YS + 0.85, f, WO, YS + 0.85, f, cm(TX, WO)),

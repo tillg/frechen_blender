@@ -20,6 +20,7 @@ test('Bad Nadine & Till page draws showers, toilet and basin with the core dimen
   for (const t of ['Raumbreite 300', 'Raumtiefe 222', 'Dusche 1 81', 'Dusche 2 81', 'Bidet 36', 'WC 40', 'Doppelwaschbecken 100', 'Spiegel 100 × 85', 'Tür 93', 'Fenster 88']) {   // #134
     await expect(page.locator('.dim', { hasText: t })).toBeVisible();
   }
+  await expect(page.locator('.dim', { hasText: 'Glas 90' })).toHaveCount(2);   // #191: both shower panes
   for (const [view, look] of [['Schräg', 'Skizze'], ['Von oben', 'Massenmodell'], ['Von der Tür', 'Detail']]) {
     await choose(page, 'Standpunkt', view);
     await chooseAllLooks(page, look);

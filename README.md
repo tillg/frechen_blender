@@ -188,12 +188,12 @@ schräg, von vorn und von oben.
 
 Teilmodell **Gästebad** (`gaestebad.html`): das Bad am Ende des Flurs im 1. Stock (Issue #18) mit seinen vier
 Wänden und Maßen (Issue #32): Dusche 101 × 140 und WC 125, getrennt durch die Glaswand 88, Durchgang 52 in die Dusche;
-freistehende Wanne 165 × 75 (Kopfende 74 zur Dusche, Rand 60) an der Westwand unter dem Fenster, Glasscheibe zur Dusche; Waschbecken 60 (85 | 60 | 81) an der Nordwand, darüber der
+freistehende Wanne 165 × 75 (Kopfende 74 zur Dusche, Rand 60) an der Westwand unter dem Fenster, Glasscheibe zur Dusche (mit Maß, Issue #191: jede Duschscheibe trägt „Glas <cm>“); Waschbecken 60 (85 | 60 | 81) an der Nordwand, darüber der
 Spiegel 80 × 85 im Holzrahmen ab 117; Tür 81 (öffnet und schließt sich von selbst, Issue #190; im Haus, solange Möbel an ist). Standpunkte schräg, von oben und
 von der Tür (auf Dusche und Wanne).
 
 Teilmodell **Bad Nadine & Till** (`elternbad.html`): das Bad zwischen Waschküche und Schlafzimmer im 1. Stock
-(Issues #3, #33, #134) mit seinen vier Wänden und Maßen: an der Nordwand von der Tür aus WC (Achse 40 von der Ostwand), Bidet (60 weiter westlich), Dusche 1 und Dusche 2 (je 81 breit, 90 tief, durch Glas getrennt, die zweite im NW-Eck; die erste mit Regenbrause an der Decke), darüber das Oberlicht zur Waschküche (1,70 m bis zur Decke, Issue #61, Pfosten auf den beiden Glaswänden); Doppelwaschbecken 100 und Spiegel 100 × 85 im Holzrahmen ab 117
+(Issues #3, #33, #134) mit seinen vier Wänden und Maßen: an der Nordwand von der Tür aus WC (Achse 40 von der Ostwand), Bidet (60 weiter westlich), Dusche 1 und Dusche 2 (je 81 breit, 90 tief, durch Glas getrennt, beide Scheiben mit Maß „Glas 90“, die zweite im NW-Eck; die erste mit Regenbrause an der Decke), darüber das Oberlicht zur Waschküche (1,70 m bis zur Decke, Issue #61, Pfosten auf den beiden Glaswänden); Doppelwaschbecken 100 und Spiegel 100 × 85 im Holzrahmen ab 117
 an der Südwand westlich des Fensters; das Fenster 88; die Tür 93 im Süden der Ostwand als Schiebetür aus Milchglas in Kiefernrahmen (wie die Windfangtüren), auf einer Schiene an der Badseite, geöffnet nach Norden; in der Web-Ansicht fährt sie mit der Ebene Möbel auf und zu, nach einer Zufallszeit von 4 bis 6 Sekunden Pause (wie die Glastüren im Bad der Großeltern), unabhängig von den anderen Türen. Standpunkte schräg, von oben und von der Tür.
 
 **Fotos & Vorlagen** (`vorlagen.html`, Issue #31): alle Bilder aus `input/`, nach denen das Haus gebaut

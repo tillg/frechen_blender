@@ -2449,7 +2449,7 @@ def test_elternbad_submodel():
     assert 0.95 * (e.WO - e.WI) * (e.YN - e.YS) < area <= (e.WO - e.WI) * (e.YN - e.YS) + 1e-6    # the whole room
     assert min(lo[0] for m, lo, hi in fl) >= -1e-6 and max(hi[0] for m, lo, hi in fl) <= e.WO - e.WI + 1e-6
     labels = [d[2] for d in bp.dims]
-    for t in ("Dusche 2 81", "Dusche 1 81", "Tiefe 90", "Bidet 36", "WC 40", "Doppelwaschbecken 100", "Spiegel 100 × 85", "UK 117",
+    for t in ("Dusche 2 81", "Dusche 1 81", "Glas 90", "Bidet 36", "WC 40", "Doppelwaschbecken 100", "Spiegel 100 × 85", "UK 117",
               "Tür 93", "Fenster 88", "Raumbreite 300", "Raumtiefe 222"):
         assert t in labels, (t, labels)
 
@@ -3034,6 +3034,22 @@ def test_bath_submodels_dimension_room_width_and_depth():
                 assert p[1 - ax] == pytest.approx(q[1 - ax]) and p[2] == q[2] and 0 <= p[2] <= 2.40, (b, k)
     finally:
         house_core.build()                                                    # restore the registries
+
+
+def test_bath_submodels_dimension_every_glass_pane():
+    """Issue #191: with Maße on, every shower glass pane of a bath sub-model (Bad, Gäste-WC, Gästebad, Elternbad)
+    has a dimension "Glas <cm>" that is the pane's length (its long horizontal side, depth into the room)."""
+    try:
+        for b, n in (("build_bad", 1), ("build_gaeste_wc", 1), ("build_gaestebad", 2), ("build_elternbad", 2)):
+            bp = getattr(house_core, b)()
+            panes = sorted(round(max(hi[0] - lo[0], hi[1] - lo[1]) * 100, 1)
+                           for key in bp.geo if key[1].endswith("_Sanitaer")
+                           for m, lo, hi in _parts(bp, key) if m == "Glas")
+            labels = sorted(float(t.split()[1]) for p, q, t in bp.dims if t.startswith("Glas "))
+            assert len(panes) == n and len(labels) == n, (b, panes, labels)
+            assert all(abs(a - l) <= 1.0 for a, l in zip(panes, labels)), (b, panes, labels)
+    finally:
+        house_core.build()
 
 
 def test_every_submodel_dimension_text_is_its_length_in_cm_with_one_decimal_as_g():
