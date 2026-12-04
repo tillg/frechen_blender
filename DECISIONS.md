@@ -97,6 +97,7 @@ Choices made while nobody was there to ask are logged here
   - [12:24 — Merge each issue to `main` as soon as it is done; make the Rundgang film at the end](#run-2026-12-04-1224-1)
   - [13:50 — #148 sub-model pages: Möbel by the house's furniture names; a page without Haus takes its backdrop from its first layer; Massenmodell without ink there](#run-2026-12-04-1224-2)
   - [16:20 — Bug hunt: after 5 rounds (1 MEDIUM, 2 LOW) wait in 10-minute slices, one more round per hour](#run-2026-12-04-1224-3)
+  - [19:50 — #186: a clock per sliding door; the Bad Großeltern's two leaves together, every 4–6 s; still only while Möbel is on](#run-2026-12-04-1224-4)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -1033,3 +1034,13 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the yield has dropped to zero while each round costs ~30 min of agent time; the same choice as run-2026-12-03-0816-11.
 - **Alternatives:** hunt continuously — tokens without findings; stop — the skill says the run ends only when the user returns.
 - **Consequences:** an open Elektroraum/Heizung bare-slab floor was seen and not filed (probably intended; no spec says otherwise).
+
+## 19:50 — #186: a clock per sliding door; the Bad Großeltern's two leaves together, every 4–6 s; still only while Möbel is on {#run-2026-12-04-1224-4}
+
+- **Status:** open
+- **Context:** #186 asks that sliding doors open and close after a random time, the Bad Großeltern's division about every 5 s. Today all sliding leaves share one clock (every 4 s one random leaf), so the Bad's two telescopic leaves move apart and rarely. Since #148 doors move only while the Möbel layer is on (owner confirmed, `run-2026-12-04-0808-5`).
+- **Question:** what is one "door", how random, and when do they move?
+- **Decision:** a door = the leaves of one opening (`*_Schiebetuer_1/_2` together, telescopic); each door its own clock with a random wait between moves: Bad Großeltern 4–6 s, others 3–7 s, roll 2 s. Gating unchanged: house page only while Möbel is on and not in the Rundgang.
+- **Why:** reads the issue literally ("nach einer Zufallszeit", "alle 5 Sekunden ungefähr") and keeps the confirmed #148 rule.
+- **Alternatives:** move them always, also with Möbel Aus — contradicts the confirmed rule; one leaf at a time — the issue speaks of the division opening and closing.
+- **Consequences:** the PR names it; on the house page the user must turn Möbel on to see them move (Telegram told).

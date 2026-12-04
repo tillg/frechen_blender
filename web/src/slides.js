@@ -1,14 +1,16 @@
 import { Quaternion, Vector3 } from 'three/webgpu';
 
-// The sliding leaves of a sub-model (node extras.slide; the Bad's niche till #66, the Elternbad's door since #134): every
-// PERIOD s one leaf, picked at random, rolls to its other end of travel in ROLL s (eased in and
-// out); on its next turn it rolls back. The doors by the back hall (node extras.swing,
+// The sliding doors (node extras.slide; the Bad Großeltern's two telescopic leaves since #135, the
+// Elternbad's door since #134; #186): each door has a clock of its own, it rolls to its other end of
+// travel in ROLL s (eased in and out), waits a random time, rolls back. The Bad's leaves (names
+// *_Schiebetuer_<n>) roll together as one door and wait SLIDE_WAIT_BAD s (about every 5 s), any other
+// door SLIDE_WAIT s. The doors by the back hall (node extras.swing,
 // code/gaeste_wc.py) the same way: every DOOR_PERIOD s one swings to its other state in DOOR_SWING s.
 // The Büro door (code/regal.py, node name *_Buerotuer) has a clock of its own: it swings to its other
 // state in BUERO_SWING s, rests there 4 s, swings back (every BUERO_PERIOD s), so one sees how it clears
 // the bookcase. The Büro desk (code/desk.py, node extras.lift / extras.crank) cranks up in LIFT_ROLL s,
 // rests, cranks down (every LIFT_PERIOD s), its top and devices together, the hand wheel turning.
-export const PERIOD = 4, ROLL = 2, DOOR_PERIOD = 3, DOOR_SWING = 3, BUERO_PERIOD = 6, BUERO_SWING = 2;
+export const PERIOD = 4, ROLL = 2, SLIDE_WAIT_BAD = [4, 6], SLIDE_WAIT = [3, 7], DOOR_PERIOD = 3, DOOR_SWING = 3, BUERO_PERIOD = 6, BUERO_SWING = 2;
 export const LIFT_PERIOD = 7, LIFT_ROLL = 3;
 
 // n leaves, rand() in [0, 1). Returns tick(t) for rising t (seconds) -> each leaf's position:
@@ -32,18 +34,34 @@ export function createSlides(n, rand = Math.random, period = PERIOD, roll = ROLL
   };
 }
 
-// The scene nodes with extras.slide (glTF metres) and their positions as built. update(t, on)
+// One sliding door's clock: tick(t) for rising t -> its position 0..1 (0 as built); it first waits,
+// rolls in `roll` s, waits again, rolls back, each wait random in [lo, hi) s.
+export function createDoor(rand, [lo, hi], roll = ROLL) {
+  const wait = () => lo + rand() * (hi - lo);
+  let at = 0, next = wait();
+  return (t) => {
+    while (t >= next + roll) { at = 1 - at; next += roll + wait(); }
+    const s = Math.min(Math.max((t - next) / roll, 0), 1), e = s * s * (3 - 2 * s);
+    return at + (1 - 2 * at) * e;
+  };
+}
+
+// The scene nodes with extras.slide (glTF metres) and their positions as built. The leaves of one
+// door (same name without the trailing _<digit>) move together on one clock. update(t, on)
 // moves them (on false: as built, the clock runs on) and says whether any moved; state() for the
 // test hooks: per node name its position 0..1 and its offset in x.
 export function slidingNodes(objects, rand = Math.random) {
   const nodes = objects.filter((o) => o.userData.slide).map((obj) => ({ obj, home: obj.position.clone(),
     by: obj.position.clone().fromArray(obj.userData.slide) }));
-  const tick = createSlides(nodes.length, rand);
+  const door = nodes.map((n) => n.obj.name.replace(/_\d$/, ''));
+  const clocks = Object.fromEntries([...new Set(door)].map((d) => [d, createDoor(rand,
+    /_\d$/.test(nodes[door.indexOf(d)].obj.name) ? SLIDE_WAIT_BAD : SLIDE_WAIT)]));
   let pos = nodes.map(() => 0);
   return {
     nodes,
     update(t, on = true) {
-      const now = tick(t), next = on ? now : nodes.map(() => 0);
+      const at = Object.fromEntries(Object.entries(clocks).map(([d, c]) => [d, c(t)])),
+        now = door.map((d) => at[d]), next = on ? now : nodes.map(() => 0);
       const moved = next.some((f, k) => f !== pos[k]);
       pos = next;
       nodes.forEach((n, k) => n.obj.position.copy(n.home).addScaledVector(n.by, pos[k]));
