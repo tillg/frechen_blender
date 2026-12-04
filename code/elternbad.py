@@ -184,7 +184,8 @@ def elternbad_neu(c="Elternbad", x0=0.0, y0=0.0, z=0.0, walls=False):
     ma, mb = BX - MW / 2, BX + MW / 2
     return [S(WI, YN - 0.05, top, GM, YN - 0.05, top, f"Dusche 2 {cm(WI, GM)}"),
             S(GM, YN - 0.05, top, GE, YN - 0.05, top, f"Dusche 1 {cm(GM, GE)}"),
-            S(GE + 0.05, YP, f, GE + 0.05, YN, f, f"Tiefe {cm(YP, YN)}"),
+            S(GM + 0.05, YP, f, GM + 0.05, YN, f, f"Glas {cm(YP, YN)}"),
+            S(GE + 0.05, YP, f, GE + 0.05, YN, f, f"Glas {cm(YP, YN)}"),
             S(GE, yf, f, BIX - BIW / 2, yf, f, cm(GE, BIX - BIW / 2)),
             S(BIX - BIW / 2, yf, f, BIX + BIW / 2, yf, f, f"Bidet {cm(0, BIW)}"),
             S(BIX + BIW / 2, yf, f, TX - 0.20, yf, f, cm(BIX + BIW / 2, TX - 0.20)),
