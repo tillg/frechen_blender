@@ -84,3 +84,22 @@ test('kueche: Schräg in Massenmodell/Detail cuts the Wandlampen with their wall
     expect(cut.max[0], `the south lamps are whole in ${look}`).toBeGreaterThan(all.max[0] - 0.01);
   }
 });
+
+// #182: a wall-hung mirror frame (2.5 cm deep) and the lamps beside it go with their wall, nothing floats
+for (const [page, hook, prefix, cam, at, lampsGone] of [
+  ['bad', '__bad', 'Bad', '-8.3,2.0,6.6', '1.0,2.0,1.2', (b) => b.min[0] > 0.5],           // west lamps x 0.5 are gone, the south one stays
+  ['gaestebad', '__gaestebad', 'Gaestebad', '2.0,12.0,6.0', '2.0,2.0,1.2', (b) => b.max[1] < 2.5],  // the north lamps (y 3.11 - 0.5)
+  ['elternbad', '__elternbad', 'Elternbad', '2.0,-10.0,6.0', '2.0,2.0,1.2', (b) => b === null],   // all three lamps hang on the south wall
+]) {
+  test(`${page}: the mirror frame and its lamps are culled with the wall when the camera is on that side (#182)`, async ({ page: p }) => {
+    await p.goto(`/${page}.html?cam=${cam}&at=${at}${EBENEN.full}`);
+    await p.waitForFunction((h) => window[h]?.ready === true, hook);
+    const sides = await p.evaluate((h) => window[h].cut(), hook);
+    const spiegel = await p.evaluate(([h, n]) => window[h].visibleBox(n), [hook, `${prefix}_Spiegel`]);
+    const side = [0, 1].findIndex((a) => sides[a]);
+    expect(side, 'camera is outside the room on one axis').toBeGreaterThanOrEqual(0);
+    expect(spiegel, `${prefix}_Spiegel`).toBeNull();
+    const lamps = await p.evaluate(([h, n]) => window[h].visibleBox(n), [hook, `${prefix}_Wandlampen`]);
+    expect(lampsGone(lamps), `${prefix}_Wandlampen on the cut wall go with it: ${JSON.stringify(lamps)}`).toBe(true);
+  });
+}

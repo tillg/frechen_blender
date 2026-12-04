@@ -24,3 +24,10 @@ export function pageDraw(looks) {
   const back = backdropLook(looks), { solid } = objectDraw(back);
   return { grid: back === 'skizze', floor: solid, planes: back === 'skizze' ? 'line' : solid ? 'solid' : null, fire: looks.einbauten === 'detail' };
 }
+
+// The cutaway's cull (#110): a triangle (box lo..hi per axis x, y) lies beyond the room on the camera's side (want: -1 camera
+// below the room, 1 above, 0 within, per axis) when it is wholly outside the room's wall face plus SLACK. SLACK covers what hangs
+// on a wall (the mirror frame's 2.5 cm, #182) and stays under the 10 cm of the nearest room-side thing.
+export const SLACK = 0.03;
+export const beyondRoom = (want, room, lo, hi, slack = SLACK) =>
+  want.some((s, a) => (s < 0 && hi[a] <= room[a][0] + slack) || (s > 0 && lo[a] >= room[a][1] - slack));
