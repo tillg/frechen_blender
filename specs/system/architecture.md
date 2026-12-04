@@ -222,7 +222,7 @@ flowchart LR
   feet, the chrome tap with spout and hand shower on the west wall at `TAP` (foot end), own
   `random.Random(32)`. East of the glass the open WC (toilet centred on `TX`, `wainscot(sides="se")`).
   On the north wall the Waschbecken einzeln 60 at `BX` = 1.46, above it `wood_mirror()` 80 × 85 from
-  1.17. The Flur door (`TUER`) is defined here; `build_og()` uses it. Own `random.Random(18)` for
+  1.17. The Flur door (`TUER`) is defined here; `build_og()` uses it. `tuer(c, dy)` is its `interior()` entry (#190): hinged south, built open flat in the room, its leaf the object `<c>_Gaestebadtuer` with `SWING` ±180° (through the room) and its `PIVOT` (`panel_door(leaf=)`); `build_gaestebad()` passes the swing. Own `random.Random(18)` for
   mirror and shower limestone. The floor stays the core's limestone (`BATHS_OG`: north of `YG` one
   rectangle, south of it shower and WC apart, the slabs ending under the glass). It returns its
   dimension lines.
@@ -338,7 +338,7 @@ radians about y), `lift` (`LIFT`: object → metres straight up to its other sta
 `extras.lift`) and `crank` (`CRANK`: object → (axis, degrees) turned about its pivot while the
 lift moves; glTF `extras.crank` = [glTF axis, radians]), `fold` (`FOLD`: object → (hinge, axis,
 degrees) about its own hinge in its turning frame meanwhile; glTF `extras.fold` = [hinge relative to
-the pivot, glTF axis, radians]). `panel_door(…, leaf=)` puts a single leaf opened at 90° into its own object,
+the pivot, glTF axis, radians]). `panel_door(…, leaf=)` puts a single leaf opened at 90° (or, #190, lying flat: the Gästebad's `_Gaestebadtuer`, `SWING` ±180° through the room, `PIVOT` midway between its open and closed hinge) into its own object,
 hinged at the lining's corner, with the `SWING` that closes it; `gap=` (#153: the Windfang leaf 3 cm) stands the open leaf that far off the wall,
 so its levers clear it, and moves the `PIVOT` to the point the `SWING` turn maps the open hinge onto the lining's corner (the closed leaf is unchanged). `swap` (`SWAP`, house only: object → (group,
 alternative?); glTF node `extras.swap`, `extras.swap_alt`) names objects of which the viewer shows one side.
@@ -660,7 +660,7 @@ sequenceDiagram
   edge lines included (`slides.js`: every 4 s one, picked at random, in 2 s, eased); nodes with
   `extras.swing` turn about their origin (the hinge) to their other state and back, their edge
   lines in a group turned about the hinge (`swingingNodes()`: every 3 s one, in 3 s; the Büro door
-  `*_Buerotuer` on a clock of its own: 2 s swing, 4 s rest; `*_Pendeltuer_*` nodes, as only a frozen version has,
+  `*_Buerotuer` on a clock of its own: 2 s swing, 4 s rest; the Gästebad door `*_Gaestebadtuer` (#190) one random clock of its own like the sliding doors: waits 4–6 s, swings in 3 s; `*_Pendeltuer_*` nodes, as only a frozen version has,
   on one of their own, so they take no slot of the back hall's doors); nodes with `extras.lift` rise and
   sink together on one clock (`liftingNodes()`: 3 s up, 4 s rest, 3 s down, 4 s rest), nodes with
   `extras.crank` turning with them (also without a lift: the Schrankbett), nodes with `extras.fold`

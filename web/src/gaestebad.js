@@ -15,7 +15,7 @@ await startSubmodel({
   },
   colors: { Gaestebad_Sanitaer: 0x2b5f8e, Gaestebad_Spiegel: 0x2b5f8e, Gaestebad_Wandlampen: 0x8a6a2b,
     Gaestebad_Fliesen: 0x4f7a5a, Gaestebad_Waende: 0x8a8a8a,
-    Gaestebad_Innentueren: 0x8a5a2b, Gaestebad_Fenster_Tueren: 0x4f7a5a },
+    Gaestebad_Innentueren: 0x8a5a2b, Gaestebad_Gaestebadtuer: 0x8a5a2b, Gaestebad_Fenster_Tueren: 0x4f7a5a },
   walls: [],
   grid: [1.13, 1.55],
   sun: [[3.0, 4.0, 5.0], [1.1, 1.5, 0.5]],

@@ -7,9 +7,10 @@ import { Quaternion, Vector3 } from 'three/webgpu';
 // code/gaeste_wc.py) the same way: every DOOR_PERIOD s one swings to its other state in DOOR_SWING s.
 // The Büro door (code/regal.py, node name *_Buerotuer) has a clock of its own: it swings to its other
 // state in BUERO_SWING s, rests there 4 s, swings back (every BUERO_PERIOD s), so one sees how it clears
-// the bookcase. The Büro desk (code/desk.py, node extras.lift / extras.crank) cranks up in LIFT_ROLL s,
+// the bookcase. The Gästebad door (code/gaestebad.py, node name *_Gaestebadtuer, #190) swings its half turn through the
+// room in GAESTEBAD_SWING s and waits a random SLIDE_WAIT s before each change, like the sliding doors. The Büro desk (code/desk.py, node extras.lift / extras.crank) cranks up in LIFT_ROLL s,
 // rests, cranks down (every LIFT_PERIOD s), its top and devices together, the hand wheel turning.
-export const PERIOD = 4, ROLL = 2, SLIDE_WAIT = [4, 6], DOOR_PERIOD = 3, DOOR_SWING = 3, BUERO_PERIOD = 6, BUERO_SWING = 2;
+export const PERIOD = 4, ROLL = 2, SLIDE_WAIT = [4, 6], DOOR_PERIOD = 3, DOOR_SWING = 3, BUERO_PERIOD = 6, BUERO_SWING = 2, GAESTEBAD_SWING = 3;
 export const LIFT_PERIOD = 7, LIFT_ROLL = 3;
 
 // n leaves, rand() in [0, 1). Returns tick(t) for rising t (seconds) -> each leaf's position:
@@ -75,10 +76,13 @@ export function swingingNodes(objects, rand = Math.random) {
   const nodes = objects.filter((o) => o.userData.swing).map((obj) => ({ obj, home: obj.quaternion.clone(),
     by: obj.userData.swing }));
   // clocks: the Büro door its own; the saloon leaves (EG_Pendeltuer_*, #5) one of their own, so they
-  // take no slot of the back hall's doors; the rest share one
-  const group = nodes.map((n) => (n.obj.name.endsWith('_Buerotuer') ? 'buero' : n.obj.name.includes('_Pendeltuer') ? 'pendel' : ''));
-  const clocks = Object.fromEntries([...new Set(group)].map((g) => [g, createSlides(group.filter((x) => x === g).length,
-    rand, g === 'buero' ? BUERO_PERIOD : DOOR_PERIOD, g === 'buero' ? BUERO_SWING : DOOR_SWING)]));
+  // take no slot of the back hall's doors; the Gästebad door a random one of its own (#190); the rest share one
+  const group = nodes.map((n) => (n.obj.name.endsWith('_Buerotuer') ? 'buero' : n.obj.name.includes('_Pendeltuer') ? 'pendel'
+    : n.obj.name.endsWith('_Gaestebadtuer') ? 'gaestebad' : ''));
+  const clocks = Object.fromEntries([...new Set(group)].map((g) => [g, g === 'gaestebad'
+    ? ((door) => (t) => [door(t)])(createDoor(rand, SLIDE_WAIT, GAESTEBAD_SWING))
+    : createSlides(group.filter((x) => x === g).length, rand, g === 'buero' ? BUERO_PERIOD : DOOR_PERIOD,
+      g === 'buero' ? BUERO_SWING : DOOR_SWING)]));
   const tick = (t) => {
     const now = Object.fromEntries(Object.entries(clocks).map(([g, c]) => [g, c(t)]));
     return group.map((g) => now[g].shift());

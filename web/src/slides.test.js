@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Object3D, Vector3 } from 'three';
-import { createSlides, DOOR_PERIOD, DOOR_SWING, BUERO_PERIOD, BUERO_SWING, LIFT_PERIOD, LIFT_ROLL, PERIOD, ROLL, liftingNodes, slidingNodes, swingingNodes } from './slides.js';
+import { createSlides, DOOR_PERIOD, DOOR_SWING, BUERO_PERIOD, BUERO_SWING, GAESTEBAD_SWING, SLIDE_WAIT, LIFT_PERIOD, LIFT_ROLL, PERIOD, ROLL, liftingNodes, slidingNodes, swingingNodes } from './slides.js';
 
 describe('createSlides (the Bad sub-model\'s sliding leaves)', () => {
   it('every 4 s one leaf, picked at random, rolls to its other end in 2 s, and back on its next turn', () => {
@@ -91,6 +91,36 @@ describe('the Büro door (code/regal.py) on its own clock', () => {
     expect(at(13)).toBe(0.5);                                           // and swings back
     expect(at(14)).toBe(0);
     expect(at(17.9)).toBe(0);                                           // rests 4 s again
+  });
+});
+
+describe('the Gästebad door (code/gaestebad.py, #190) on a random clock of its own', () => {
+  it('it waits 4..6 s like the sliding doors, swings its half turn in 3 s, waits again, swings back; apart from the others', () => {
+    expect([SLIDE_WAIT, GAESTEBAD_SWING]).toEqual([[4, 6], 3]);
+    const a = new Object3D(), b = new Object3D();
+    a.name = 'OG_Gaestebadtuer'; a.userData.swing = Math.PI;
+    b.name = 'EG_WC_Tuer'; b.userData.swing = Math.PI / 2;
+    const s = swingingNodes([a, b], () => 0.5);          // waits 5 s
+    const at = (t) => { s.update(t); return s.state().OG_Gaestebadtuer; };
+    expect(at(0).pos).toBe(0);
+    expect(at(4.9).pos).toBe(0);                          // still waiting
+    expect(at(6.5).pos).toBe(0.5);                        // half way after 1.5 s
+    expect(at(8).pos).toBe(1);
+    expect(at(8).yaw).toBeCloseTo(Math.PI);
+    expect(at(12.9).pos).toBe(1);                         // waits 5 s
+    expect(at(14.5).pos).toBe(0.5);                       // and swings back
+    expect(at(16).pos).toBe(0);
+    const hall = swingingNodes([a, b], () => 0.5);
+    hall.update(4.5);
+    expect(hall.state().EG_WC_Tuer.pos).toBe(0.5);        // the back hall keeps its 3 s slot (the door waits 5 s)
+    expect(hall.state().OG_Gaestebadtuer.pos).toBe(0);
+  });
+  it('with the layer off it stays as built', () => {
+    const a = new Object3D();
+    a.name = 'Gaestebad_Gaestebadtuer'; a.userData.swing = -Math.PI;
+    const s = swingingNodes([a], () => 0);
+    s.update(5.5, false);
+    expect(s.state().Gaestebad_Gaestebadtuer.pos).toBe(0);
   });
 });
 

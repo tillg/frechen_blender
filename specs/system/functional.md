@@ -209,7 +209,9 @@ edited: 2026-12-04
     the chrome tap with hand shower out of the outer wall at the foot end; east of the glass the
     open WC (toilet centred, Taubenblau tiles on the south and east wall); the Waschbecken einzeln
     60 on the north wall between tub and door under a mirror 80 × 85 in a 10 cm wooden frame from
-    1.17
+    1.17. The Flur door (81, hinged south) is built open, flat in the room; on the sub-model page (always, like the Gäste-WC doors) and in the
+    house with Möbel on (not in the Rundgang) it swings a half turn through the room to shut, after a random
+    wait of 4 to 6 s, and back (#190)
   - Bad Nadine & Till (OG, S, between Waschküche and Schlafzimmer; also a sub-model page with its
     four walls, its limestone floor and dimensions; replanned in #134): the door at the south end of the
     east wall is a sliding leaf of Milchglas in a pine frame (2 × 4 fields, flush pulls, hangers on a rail
@@ -511,7 +513,7 @@ sequenceDiagram
 
 The model has no runtime state. In Blender (dormant) the one animated part is the entrance door
 (`EG_Haustuer`), which `film.py` rotates 90° around its pivot during the film. In the viewer,
-the back hall's three doors, the Büro door and the Bad Nadine & Till's sliding door (and the Bad Großeltern's two sliding leaves, #135) move on their own clocks (each one at its
+the back hall's three doors, the Büro door, the Gästebad door (random wait 4–6 s) and the Bad Nadine & Till's sliding door (and the Bad Großeltern's two sliding leaves, #135) move on their own clocks (each one at its
 built or its other state, or on the way); otherwise the state is the model entry (cutaway all / noroof / eg or a sub-model), the look of each layer
 (`ebenen=`; Aus / Skizze / Massenmodell / Detail, Wasser Aus / Ein), on a sub-model page the switch Maße, the Standpunkt (or Eigene Ansicht), the Licht
 choice (Tag / Abend, saved with the entry's view), the saved view per entry, the Rundgang
