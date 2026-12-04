@@ -133,7 +133,7 @@ export async function startSubmodel(cfg) {
   const lineGroups = {};
   const layerKey = (node) => layerOf(node.userData) ?? 'haus';
   const lineGroup = (node) => lineGroups[layerKey(node)] ??= lines.add(new THREE.Group()).children.at(-1);
-  const lookOfNode = (node) => looks[layerKey(node)] ?? backdropLook(looks, list);
+  const lookOfNode = (node) => looks[layerKey(node)] ?? backdropLook(looks);
   let edges = 0;
   const slides = slidingNodes(bp.objects);                  // the sliding leaves, each with its edge lines
   const sliders = slides.nodes.map((n) => ({ ...n, lines: new THREE.Group() }));
@@ -243,7 +243,7 @@ export async function startSubmodel(cfg) {
       const c = a ? -camera.position.z : camera.position.x;
       return c < roomBox[a][0] ? -1 : c > roomBox[a][1] ? 1 : 0;
     });
-    const want = anySolid ? cam : [0, 0], planeWant = pageDraw(looks, list).planes === 'solid' ? cam : [0, 0];
+    const want = anySolid ? cam : [0, 0], planeWant = pageDraw(looks).planes === 'solid' ? cam : [0, 0];
     sides = want;
     for (const w of walls) {                                   // a wall plane on the camera's side of the room is left out
       const a = w.userData.axis, s = planeWant[a], face = w.userData.at;
@@ -289,7 +289,7 @@ export async function startSubmodel(cfg) {
 
   // the layers' looks (#148): per object by its layer's look, grid / floor / plane walls by Haus', the fire by Einbauten'
   function applyLooks() {
-    const draw = pageDraw(looks, list);
+    const draw = pageDraw(looks);
     anySolid = list.some((l) => l.key !== 'wasser' && objectDraw(looks[l.key]).solid);
     planes = draw.planes !== null;
     for (const m of meshes) {
@@ -301,7 +301,7 @@ export async function startSubmodel(cfg) {
       m.visible = d.visible;
       if (m.userData.node !== m) m.userData.node.visible = d.visible;
     }
-    for (const [key, g] of Object.entries(lineGroups)) g.visible = objectDraw(looks[key] ?? backdropLook(looks, list)).lines;
+    for (const [key, g] of Object.entries(lineGroups)) g.visible = objectDraw(looks[key] ?? backdropLook(looks)).lines;
     fine.visible = coarse.visible = draw.grid;
     floor.visible = draw.floor;
     for (const w of walls) w.material = draw.planes === 'solid' ? wallSolid : wallLine;

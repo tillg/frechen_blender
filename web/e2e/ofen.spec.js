@@ -33,7 +33,7 @@ test('Ofen looks: Skizze, Massenmodell, Detail (fire behind the glass)', async (
   const fire = async (name) => {
     await chooseAllLooks(page, name);
     const want = { Skizze: 'skizze', Massenmodell: 'massen', Detail: 'detail' }[name];
-    expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ einbauten: want });
+    expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ haus: want, einbauten: want });
     await page.waitForTimeout(800);
     const img = await shot(page, `ofen_e2e_${name}.png`);
     let n = 0;
@@ -97,13 +97,13 @@ test('the URL follows the Ofen view and the layer looks; a reload restores them'
   await page.waitForFunction(() => window.__ofen?.ready === true);
   await choose(page, 'Standpunkt', 'Auf die Feuertür');
   await chooseAllLooks(page, 'Massenmodell');
-  await expect.poll(() => new URL(page.url()).searchParams.get('ebenen')).toBe('einbauten.massen');
+  await expect.poll(() => new URL(page.url()).searchParams.get('ebenen')).toBe('haus.massen,einbauten.massen');
   const q = new URL(page.url()).searchParams;
   expect(q.get('cam').split(',').map(Number)).toEqual([3.6, 3.6, 1]);
   expect(q.get('at').split(',').map(Number)).toEqual([0.95, 0.95, 0.6]);
   await page.reload();
   await page.waitForFunction(() => window.__ofen?.ready === true);
-  expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ einbauten: 'massen' });
+  expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ haus: 'massen', einbauten: 'massen' });
   const cam = await page.evaluate(() => window.__ofen.camera);
   [3.6, 3.6, 1].forEach((v, i) => expect(Math.abs(cam[i] - v)).toBeLessThan(0.01));
   await expect(page.getByRole('button', { name: 'Ebenen', exact: true })).toBeVisible();

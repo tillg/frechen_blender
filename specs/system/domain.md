@@ -218,8 +218,8 @@ stateDiagram-v2
 - **Per-layer looks.** Haus in Skizze and Möbel in Detail show in one frame (a material set per look). The
   look of a layer is Aus or one of the looks its `LAYERS` entry offers (Wasser: Ein only; its drain dots are drawn
   over everything, no depth test, only those of the topmost shown storey (cutaway)).
-- **Environment follows Haus.** Garden, sky and paper follow the Haus look (a sub-model page without a Haus layer,
-  the Ofen, takes its grid, floor and plane walls from its first non-Wasser layer); Haus Aus hides the garden. The
+- **Environment follows Haus.** Garden, sky and paper follow the Haus look (a sub-model page's floor, grid and plane
+  walls too: every page's floor is Haus, the Ofen's since #176); Haus Aus hides the garden. The
   fires follow Einbauten Detail.
 - **"Furnished" is Möbel on.** Doors swing, the dining table swaps and the room dimensions place around furniture
   while Möbel is not Aus (not in the Rundgang).

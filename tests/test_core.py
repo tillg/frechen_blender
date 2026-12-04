@@ -3509,6 +3509,8 @@ def test_submodel_layer_examples():
     assert bad["Bad_Waende"] == "haus" and bad["Bad_Moebel"] == bad["Bad_Spiegel"] == "moebel"
     assert layers("schrankbett")["Schrankbett_Klappbett"] == "moebel"
     assert layers("ofen")["Ofen_Koerper"] == "einbauten"
+    assert layers("ofen")["Ofen_Boden"] == layers("ofen")["Ofen_Bodenbelag"] == "haus"          # #176: the page floor is Haus
+    assert [l["key"] for l in house_core.build_ofen().layer_list] == ["haus", "einbauten"]
     assert layers("gaeste_wc")["GaesteWC_Schuhregal"] == "moebel"
     assert [l["key"] for l in house_core.build_bad().layer_list] == ["haus", "einbauten", "moebel", "wasser"]
     assert [l["key"] for l in house_core.build_desk().layer_list] == ["haus", "moebel"]          # no fixtures, no drains

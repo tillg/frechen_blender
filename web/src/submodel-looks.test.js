@@ -21,7 +21,7 @@ describe('sub-model looks per layer (#148)', () => {
   });
 
   it('grid, floor and plane walls follow the Haus look; Aus hides all three', () => {
-    const draw = (haus) => pageDraw({ ...defaultLooks(ALL), haus }, ALL);
+    const draw = (haus) => pageDraw({ ...defaultLooks(ALL), haus });
     expect(draw('skizze')).toMatchObject({ grid: true, floor: false, planes: 'line' });
     expect(draw('massen')).toMatchObject({ grid: false, floor: true, planes: 'solid' });
     expect(draw('detail')).toMatchObject({ grid: false, floor: true, planes: 'solid' });
@@ -29,15 +29,12 @@ describe('sub-model looks per layer (#148)', () => {
   });
 
   it('the fire shows iff Einbauten is Detail', () => {
-    expect(pageDraw({ ...defaultLooks(ALL), einbauten: 'detail' }, ALL).fire).toBe(true);
-    for (const look of ['aus', 'skizze', 'massen']) expect(pageDraw({ ...defaultLooks(ALL), einbauten: look }, ALL).fire).toBe(false);
-    expect(pageDraw({ ...defaultLooks(ALL), haus: 'detail' }, ALL).fire).toBe(false);
+    expect(pageDraw({ ...defaultLooks(ALL), einbauten: 'detail' }).fire).toBe(true);
+    for (const look of ['aus', 'skizze', 'massen']) expect(pageDraw({ ...defaultLooks(ALL), einbauten: look }).fire).toBe(false);
+    expect(pageDraw({ ...defaultLooks(ALL), haus: 'detail' }).fire).toBe(false);
   });
 
-  it('a page without a Haus layer (Ofen) takes its first layer for the backdrop', () => {
-    const list = [EIN], looks = { einbauten: 'detail' };
-    expect(backdropLook(looks, list)).toBe('detail');
-    expect(pageDraw(looks, list)).toMatchObject({ grid: false, floor: true, planes: 'solid', fire: true });
-    expect(backdropLook({ haus: 'massen', einbauten: 'detail' }, ALL)).toBe('massen');
+  it('the backdrop is the Haus look', () => {
+    expect(backdropLook({ haus: 'massen', einbauten: 'detail' })).toBe('massen');
   });
 });

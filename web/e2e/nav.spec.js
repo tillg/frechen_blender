@@ -46,7 +46,7 @@ test('Ebenen lists the layers on the house and the layers the page has on a sub-
   expect(await page.locator('.fl-tools [role="menuitem"][data-layer]').allInnerTexts()).toEqual(['Haus\nSkizze', 'Einbauten\nSkizze', 'Möbel\nAus', 'Wasser\nAus']);
   await open(page, '/ofen.html', '__ofen');
   await page.getByRole('button', { name: 'Ebenen', exact: true }).click();
-  expect(await page.locator('.fl-tools [role="menuitem"][data-layer]').allInnerTexts()).toEqual(['Einbauten\nSkizze']);
+  expect(await page.locator('.fl-tools [role="menuitem"][data-layer]').allInnerTexts()).toEqual(['Haus\nSkizze', 'Einbauten\nSkizze']);
 });
 
 test('the lists open below their box', async ({ page }) => {
@@ -82,7 +82,7 @@ test('Ofen: Massenmodell + Von oben survive leaving to the house and coming back
   await page.waitForFunction(() => window.__fl?.ready === true);
   await page.goto('/ofen.html');                                          // no query: the saved view
   await page.waitForFunction(() => window.__ofen?.ready === true);
-  expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ einbauten: 'massen' });
+  expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ haus: 'massen', einbauten: 'massen' });
   const cam = await page.evaluate(() => window.__ofen.camera);
   [1.701, 1.1, 8.5].forEach((v, i) => expect(Math.abs(cam[i] - v)).toBeLessThan(0.01));
   expect(await btnText(page, 'Standpunkt')).toBe('Von oben');
@@ -163,7 +163,7 @@ test('a ?cam= link wins over the saved view', async ({ page }) => {
   await page.waitForTimeout(500);
   await page.goto('/ofen.html?cam=3.6,3.6,1&at=0.95,0.95,0.6&ebenen=einbauten.detail');
   await page.waitForFunction(() => window.__ofen?.ready === true);
-  expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ einbauten: 'detail' });
+  expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ haus: 'skizze', einbauten: 'detail' });
 });
 
 test('Reset: the default looks (Skizze) and the standard Standpunkt, and the saved view is gone', async ({ page }) => {
@@ -172,7 +172,7 @@ test('Reset: the default looks (Skizze) and the standard Standpunkt, and the sav
   await choose(page, 'Standpunkt', 'Von oben');
   await page.waitForTimeout(500);
   await page.getByRole('button', { name: '↺ Reset' }).click();
-  expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ einbauten: 'skizze' });
+  expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ haus: 'skizze', einbauten: 'skizze' });
   expect(await btnText(page, 'Standpunkt')).toBe('Schräg');
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('frechenlehen:ofen')))).toEqual([]);
