@@ -1,6 +1,6 @@
 // The Gästebad sub-model page (gaestebad.html, #18): house_core.build_gaestebad() (code/gaestebad.py) with its dimensions.
 import { test, expect } from '@playwright/test';
-import { choose } from './menu.js';
+import { choose, chooseAllLooks } from './menu.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { shot } from './pixels.js';
 
@@ -20,9 +20,9 @@ test('Gästebad page draws shower, tub, WC niche and basin with the core dimensi
   for (const t of ['Raumbreite 226', 'Raumtiefe 311', 'WC 125.1', 'Dusche 100.9 × 140.5', 'Glas 88', 'Durchgang 52.5', 'Wanne 165 × 75', 'Waschbecken 60', 'Spiegel 80 × 85', 'Tür 81']) {
     await expect(page.locator('.dim', { hasText: t })).toBeVisible();
   }
-  for (const [view, look] of [['Schräg', 'Drahtmodell'], ['Von oben', 'Masse'], ['Von der Tür', 'Gerendert']]) {
+  for (const [view, look] of [['Schräg', 'Skizze'], ['Von oben', 'Massenmodell'], ['Von der Tür', 'Detail']]) {
     await choose(page, 'Standpunkt', view);
-    await choose(page, 'Darstellung', look);
+    await chooseAllLooks(page, look);
     await page.waitForTimeout(600);
     const img = await shot(page, `gaestebad_e2e_${look}.png`);
     let ink = 0;

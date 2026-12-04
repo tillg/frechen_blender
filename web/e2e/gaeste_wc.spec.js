@@ -1,6 +1,6 @@
 // The Gäste-WC sub-model page (gaeste_wc.html): house_core.build_gaeste_wc() (code/gaeste_wc.py) with its dimensions.
 import { test, expect } from '@playwright/test';
-import { choose } from './menu.js';
+import { choose, chooseAllLooks } from './menu.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { shot } from './pixels.js';
 
@@ -21,9 +21,9 @@ test('Gäste-WC page draws the Duschbad (#61) and the shoe rack with the core di
                    'Schuhregal 79.8', '33 tief']) {
     await expect(page.locator('.dim', { hasText: t })).toBeVisible();
   }
-  for (const [view, look] of [['Schräg', 'Drahtmodell'], ['Von oben', 'Masse'], ['Vom Flur', 'Gerendert']]) {
+  for (const [view, look] of [['Schräg', 'Skizze'], ['Von oben', 'Massenmodell'], ['Vom Flur', 'Detail']]) {
     await choose(page, 'Standpunkt', view);
-    await choose(page, 'Darstellung', look);
+    await chooseAllLooks(page, look);
     await page.waitForTimeout(600);
     const img = await shot(page, `gaeste_wc_e2e_${look}.png`);
     let ink = 0;

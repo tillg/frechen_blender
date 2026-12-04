@@ -8,9 +8,7 @@
 // toolbar and the URL follow from this list.
 export const FLAGS = [['dim', 'Maße'], ['fotos', 'Fotos', true]];
 export const flagValue = (q, key) => (q.has(key) ? q.get(key) === '1' : FLAGS.find(([k]) => k === key)[2] ?? false);
-// the old layer keys (haus=0, moebel=1, wasser=1: read by legacy(), never written; the Ebenen menu writes ebenen=)
-const OLD_LAYER_KEYS = ['haus', 'einbauten', 'moebel', 'wasser'];
-const VIEW_KEYS = ['cam', 'at', 'p', 'cut', 'look', 'fov', 'sun', 'ebenen', ...FLAGS.map(([k]) => k), ...OLD_LAYER_KEYS];
+const VIEW_KEYS = ['cam', 'at', 'cut', 'fov', 'sun', 'ebenen', ...FLAGS.map(([k]) => k)];
 
 // the layers' looks (#148, layers.js): `&ebenen=haus.detail,moebel.aus`, only the layers that differ from their default
 // (looks: {layer key: look}; a layer the object lacks is at its default)
@@ -27,22 +25,6 @@ export function readEbenen(q, list, base = Object.fromEntries(list.map((l) => [l
     if (layer && (look === 'aus' || layer.looks.includes(look))) out[key] = look;
   }
   return out;
-}
-// old links (read, never written): p = the stage (0 Skizze, 1 Massenmodell, 2 Detail, 3 + Abend, 4 + Möbel), haus= / einbauten=
-// (0 = Aus), moebel= (1 = on at the picture's look, 0 = Aus), wasser=1; -> {looks, sun}, sun null where nothing says it
-const PICTURE = ['skizze', 'massen', 'detail', 'detail', 'detail'];
-export function legacy(q, list) {
-  const has = (k) => list.some((l) => l.key === k);
-  const looks = Object.fromEntries(list.map((l) => [l.key, l.default]));
-  const n = q.has('p') && Number.isFinite(Number(q.get('p'))) && q.get('p') !== '' ? Math.min(Math.max(Math.round(Number(q.get('p'))), 0), 4) : null;
-  const look = PICTURE[n ?? 0];
-  if (n !== null) for (const k of ['haus', 'einbauten']) if (has(k)) looks[k] = look;
-  if (n === 4 && has('moebel')) looks.moebel = 'detail';
-  for (const k of ['haus', 'einbauten']) if (has(k) && q.get(k) === '0') looks[k] = 'aus';
-  if (has('moebel') && q.has('moebel')) looks.moebel = q.get('moebel') === '1' ? look : q.get('moebel') === '0' ? 'aus' : looks.moebel;
-  if (has('wasser') && q.get('wasser') === '1') looks.wasser = 'ein';
-  const sun = q.has('sun') ? Number(q.get('sun')) : n === null ? null : n >= 3 ? 1 : 0;
-  return { looks, sun };
 }
 
 export const storageKey = (page, entry) => `frechenlehen:${page}:${entry}`;
@@ -70,16 +52,15 @@ export function hasView(search) {
 }
 
 // a malformed view key (a hand-edited link, an old stored value) is dropped, so it never turns into
-// a NaN camera that is then saved: cam/at 3 finite numbers, p finite, fov finite in 10…90
+// a NaN camera that is then saved: cam/at 3 finite numbers, fov finite in 10…90
 const nums = (v) => v.split(',').map((s) => (s.trim() === '' ? NaN : Number(s)));
 const VALID = {
   cam: (v) => nums(v).length === 3 && nums(v).every(Number.isFinite),
   at: (v) => nums(v).length === 3 && nums(v).every(Number.isFinite),
-  p: (v) => v !== '' && Number.isFinite(Number(v)),
   fov: (v) => v !== '' && Number(v) >= 10 && Number(v) <= 90,
   sun: (v) => v === '0' || v === '1',                              // Tag / Abend set by hand
   ebenen: (v) => /^[a-z]\w*\.[a-z]+(,[a-z]\w*\.[a-z]+)*$/.test(v),
-  ...Object.fromEntries([...FLAGS.map(([k]) => k), ...OLD_LAYER_KEYS].map((k) => [k, (v) => v === '0' || v === '1'])),
+  ...Object.fromEntries(FLAGS.map(([k]) => k).map((k) => [k, (v) => v === '0' || v === '1'])),
 };
 // raw pairs, not URLSearchParams.toString(): that would escape the commas of cam=x,y,z
 const pairs = (search) => (search ?? '').replace(/^\?/, '').split('&').filter(Boolean);

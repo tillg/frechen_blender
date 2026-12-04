@@ -1,6 +1,6 @@
 // The Küche sub-model page (kueche.html): house_core.build_kueche() (code/kueche.py) with its dimensions.
 import { test, expect } from '@playwright/test';
-import { choose, entries } from './menu.js';
+import { choose, chooseAllLooks, entries } from './menu.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { shot } from './pixels.js';
 
@@ -21,9 +21,9 @@ test('Küche page draws the kitchen with the core dimensions, without errors', a
                    'Kochfeld 90', 'Hochschrank 60', 'Kühlschrank 60', 'Fenster 90']) {
     await expect(page.locator('.dim', { hasText: t })).toBeVisible();
   }
-  for (const [view, look] of [['Schräg', 'Drahtmodell'], ['Von oben', 'Masse'], ['Südzeile', 'Gerendert']]) {
+  for (const [view, look] of [['Schräg', 'Skizze'], ['Von oben', 'Massenmodell'], ['Südzeile', 'Detail']]) {
     await choose(page, 'Standpunkt', view);
-    await choose(page, 'Darstellung', look);
+    await chooseAllLooks(page, look);
     await page.waitForTimeout(600);
     const img = await shot(page, `kueche_e2e_${look}.png`);
     let ink = 0;

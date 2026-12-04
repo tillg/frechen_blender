@@ -90,12 +90,12 @@ def ebenen(p):
 
 
 def url(page, cam, at, p=4, cut="all"):
-    """The viewer's view URL: house ?cam=&at=&ebenen=&sun=&cut= (p = layer preset 0..4), sub-model <page>.html?cam=&at=&look=full."""
+    """The viewer's view URL: house ?cam=&at=&ebenen=&sun=&cut= (p = layer preset 0..4), sub-model <page>.html?cam=&at=&ebenen= (every layer in Detail)."""
     xyz = lambda v: ",".join(num(c) for c in v)
     base = f"http://localhost:{PORT}/"
     if page == "house":
         return f"{base}?cam={xyz(cam)}&at={xyz(at)}{ebenen(p)}&cut={cut}"
-    return f"{base}{page}.html?cam={xyz(cam)}&at={xyz(at)}&look=full"
+    return f"{base}{page}.html?cam={xyz(cam)}&at={xyz(at)}&ebenen=haus.detail,einbauten.detail,moebel.detail"
 
 
 def server_cwd(lsof_text):
@@ -124,7 +124,7 @@ def main(argv=None):
     o = a.parse_args(argv)
     sub = o.page != "house"
     if sub and o.p is not None:
-        a.error("--p is for the house page only (a sub-model URL has no layers)")
+        a.error("--p is for the house page only (a sub-model URL always shows every layer in Detail)")
     bp = PAGES[o.page]() if sub else house_core.build()
     if o.at:
         pt = tuple(float(c) for c in o.at.split(","))

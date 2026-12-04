@@ -30,15 +30,15 @@ the stages"): the stages go, every layer gets a look. Its drains-as-points decis
   `shown(look)` = not Aus; `inkShown(look)` = Skizze or Massenmodell (as p = 0..1 drew ink); `envLook(looks)` = the Haus
   look (garden, sky, paper); `furnished(looks)` = Möbel not Aus.
 - `viewstate.js`: `ebenenQuery(looks, list)` writes `&ebenen=haus.detail,moebel.massen` (only non-defaults, token
-  `aus` for Aus) and `readEbenen(q, list)` reads it; `legacy(q)` maps `p`, `haus`/`einbauten`/`moebel`/`wasser`, `sun`
-  to looks (table in domain.md; fractional `p` rounds to the nearest stage, D148 3). `LAYERS` (the four switches) is
-  removed, `VIEW_KEYS` gains `ebenen`; `p` and the old keys stay as *read* keys. Unknown layer keys or looks in
-  `ebenen=` are ignored, `cleanView` drops malformed pairs as before. Saved views from before keep working through `legacy`.
+  `aus` for Aus) and `readEbenen(q, list)` reads it; `sun=1` is read directly. `LAYERS` (the four switches) is
+  removed, `VIEW_KEYS` gains `ebenen`. Unknown layer keys or looks in `ebenen=` are ignored, `cleanView` drops
+  malformed pairs as before. **No old links** (owner's review, below): `legacy()`, `p` and the old layer keys are
+  gone; a stored view or link with them opens the defaults.
 
 ```mermaid
 flowchart TD
     A["scene.extras.layers"] --> B["layerList (+ fallback)"]
-    Q["URL ebenen= / old p= haus= ..."] --> R["readEbenen / legacy"]
+    Q["URL ebenen= sun="] --> R["readEbenen"]
     B --> R --> ST["looks {layer: look}, sun"]
     ST --> MAT["material set per look"]
     ST --> VIS["applyVisibility / lines"]
@@ -73,8 +73,7 @@ flowchart TD
 - `toolbar.js`: on the house page the Darstellung drop-down is replaced by **Ebenen**: a button opening a list with a
   row per layer (title and current look); a row opens a second list with Aus / Skizze / Massenmodell / Detail (only
   the layer's looks), `aria` roles, `data-layer` / `data-look`, keyboard like `dropdown()`. The second row of layer
-  toggles (`.fl-layers`) and its CSS go. Sub-model pages call `createToolbar` with `levels` as before and keep
-  Darstellung (D148 5).
+  toggles (`.fl-layers`) and its CSS go. Sub-model pages: see "Owner's review" below (this was D148 5, overruled).
 - **Plan sheets** (D148 4): the Modell menu gets a group "Pläne" (six sheets). On the house page choosing one sets
   `plan`; elsewhere it opens `./?plan=<key>` (which already opens Ganzes Haus). `ui.js` loses `STAGE_ITEMS`,
   `levelItems` plan group, `stageAt`; `body.dataset.stage` is replaced by `body.dataset.ebenen` (the written value).
@@ -85,7 +84,59 @@ flowchart TD
 - **Rundgang** (D148 2): `onStart` stores the looks and Licht, sets every layer's `detail` look except Wasser (no
   Detail: unchanged) and Möbel on, and Abend; `onEnd` restores them unless the user changed a layer during the route.
 - **`show.py`** (D148 consequences): writes `ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1` instead of
-  `p=4`; `--p n` stays as shorthand for the table in domain.md.
+  `p=4`; `--p n` stays as a command-line shorthand that writes `ebenen=` (it is not read by the viewer).
+
+## Owner's review 2026-12-04
+
+Answers given in person, so they live here and not in DECISIONS.md. They overrule D148 3 (old links) and D148 5
+(sub-model pages keep Darstellung).
+
+**A. "Auf alte Links brauchen wir keine Rücksicht zu nehmen."** Removed: `legacy()`, `OLD_LAYER_KEYS`, the `p` view key and its
+validation in `viewstate.js`, and the reading in `main.js` (`sun` is read from `sun=` directly; no table). The tests of the
+`p=` table and of the old keys go with it (the `legacy` unit tests, the e2e "old p= link maps to looks", which becomes a
+test that `ebenen=…&sun=1` opens the same picture and that a `p=` link is ignored). **Not** removed: the fallback layer list for
+plan versions (`?v=`, `.glb` without `extras.layers` / `extras.layer` / `drains`): that is not a link. `show.py --p n` stays, a
+shorthand on the command line that writes `ebenen=`.
+
+**B. "Die Teilmodelle werden auch auf Ebenen umgestellt."** The nine sub-model pages (`submodel.js`) lose Darstellung
+(Drahtmodell / Masse / Gerendert, `look=`) and get the house's Ebenen menu. Owner's choices: on these pages **Skizze is today's
+Drahtmodell, Massenmodell today's Masse, Detail today's Gerendert**, and the dimension lines get a switch **Maße Aus / An**,
+independent of the layers.
+
+- **Data (core).** `house_core.sub_layers()` is spread into every `build_*` sub-model Blueprint: `layers` (object -> layer; a
+  sub-model object `<Page>_<rest>` is Möbel when `EG_<rest>` / `OG_<rest>` is in `FURNITURE`, else `layer_of` as in the house),
+  `drains` and `layer_list` = the `LAYERS` entries present among its objects, in `LAYERS` order (Wasser only when it has drains).
+  `export_gltf.py` already writes `scene.extras.layers`, `scene.extras.drains` and node `extras.layer` from these. **Defaults
+  (decided here):** every layer Skizze (the page's first impression stays today's wire drawing), Wasser Aus (it was not there),
+  Maße An. The list's `default` field carries them, the viewer reads no page-specific defaults.
+- **Per-layer looks in `submodel.js`.** Today one global `setLook(name)` switches `meshes[].material` between `surface`
+  (the wire look) and the real materials `mats`, and toggles `lines`, `fine`/`coarse`, `floor`, `walls` and `fire` as a whole.
+  After: `looks = {layer: look}` as on the house (`layers.js`, `viewstate.js` are shared, no new state code).
+  - *Surfaces.* Per mesh, by its object's layer look: Skizze -> `surface` (translucent white, no depth write, no shadow), Massenmodell
+    -> clay set, Detail -> real set. The two sets come from `makeMaterials(defs, LOOK_UNIFORMS[look])` (the house's per-look sets,
+    step 3; today's `uDetail` 0 / 1 = Massenmodell / Detail), built lazily; `castShadow = !transparent` per assigned material.
+    Aus: `mesh.visible = false` (and its lines).
+  - *Lines.* `lines` is one group today; it becomes one group per layer (`lineGroups[layer]`) and every object's edge
+    `LineSegments` (and the slide / swing / lift `inner` groups of the animated leaves) go into their layer's group. A group
+    shows iff its layer is Skizze. Unlike the house, Massenmodell has **no** ink on these pages (today's Masse had none).
+  - *Page-wide things follow the Haus layer's look,* as the house's garden and sky do: floor grid `fine`/`coarse` shown iff Haus
+    is Skizze; `floor` and the room walls (`wallLine` in Skizze, `wallSolid` otherwise; the Bad and Gäste-WC walls are objects
+    of layer Haus and take their look like any object, the planes of the other pages are the page-wide ones) shown iff Haus is
+    Massenmodell or Detail; Haus Aus hides grid, floor, walls and plane walls. The fire is visible iff Einbauten is Detail
+    (Ofen) and the layer exists.
+  - *Cutaway* (#110, `applyCut`): the triangles of a room's walls are culled for the objects that draw solid
+    (Massenmodell / Detail), as in today's solid looks; Skizze objects are not cut (as the wire look was not).
+  - *Wasser.* The drain dots of `drains.js` are reused: shown iff Wasser Ein, no depth test, as on the house.
+- **UI.** `createToolbar` for a sub-model page gets `layers` (the page's `layer_list`) instead of `levels`: the same Ebenen
+  button and accordion as the house, `data-layer` / `data-look`; a switch "Maße" (`Aus | An`, `FLAGS`-style: `dim`, default
+  An on these pages) beside it. Reset = defaults.
+- **URL.** `?cam=&at=&ebenen=<layer>.<look>,…&dim=0` replaces `&look=`: `ebenen=` only for non-defaults, `dim=0` only when Maße
+  is off; a bare URL is the default view. `look=` is no longer read or written (`VIEW_KEYS`, `VALID`). `show.py --page …` writes
+  `&ebenen=haus.detail,einbauten.detail,moebel.detail` instead of `&look=full` (the rendered look it opened before).
+  `window.__fl`-style page hooks (`__ofen`, …) replace `setLook(name)` / `look()` by `setLook(layer, look)`, `setLooks(map)`,
+  `looks()`, `dims` keeps counting the lines.
+- **Risks.** Skizze objects next to Detail ones on one page draw translucent white over real materials: check by eye in a shot.
+  The cutaway test per object is needed because the layers can now mix.
 
 ## Tradeoffs
 
@@ -93,7 +144,7 @@ flowchart TD
 |---|---|---|
 | Look = a material set | One material with per-object uniforms | Fixed uniforms keep the TSL graphs unchanged; the cost is memory and compile time, paid lazily. |
 | No blend | Animate between looks | Decided (D148); a blend would need per-object uniforms. |
-| Legacy keys read, not written | Keep writing `p=` | The owner's menu has no stage; `p=` still opens old links, saved views and plan versions' links. |
+| Old keys dropped | Read `p=` and the old layer keys | Owner's review: no consideration for old links. Plan versions still load (fallback layer list, not a link feature). |
 | `LAYERS` in the core | List in the viewer | The owner asked for data-only extension (ADR-001-XEWL: one place). |
 
 System docs are updated at `/spec:archive`.

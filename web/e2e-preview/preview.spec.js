@@ -1,7 +1,7 @@
 // The production build (web/dist/), served by the dev server on 5377 under the GitHub Pages sub-path.
 // No test hook here (production), so it checks requests and pixels.
 import { test, expect } from '@playwright/test';
-import { choose } from '../e2e/menu.js';
+import { choose, chooseAllLooks } from '../e2e/menu.js';
 import { shot } from '../e2e/pixels.js';
 
 const BASE = '/frechen_blender/';
@@ -64,6 +64,7 @@ test('desk page is part of the build, with its screen textures', async ({ page }
   await choose(page, 'Modell', 'Schreibtisch');
   await page.waitForURL(/\/frechen_blender\/desk\.html$/);
   await expect(page.locator('.dim', { hasText: 'Tisch 190' })).toBeVisible({ timeout: 30_000 });
+  await chooseAllLooks(page, 'Detail');                  // the pictures load with the Detail set (#148: a look's materials are built when first shown)
   await expect.poll(() => tex).toBe(2);
   expect(failed).toEqual([]);
   expect(errors).toEqual([]);

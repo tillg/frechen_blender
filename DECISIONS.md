@@ -1,7 +1,7 @@
 ---
 title: "Decisions"
 created: 2026-11-08
-edited: 2026-12-03
+edited: 2026-12-04
 ---
 
 Choices made while nobody was there to ask are logged here
@@ -93,6 +93,9 @@ Choices made while nobody was there to ask are logged here
   - [08:40 — #135 built in a worktree from `main` while #167's full check runs; rebased onto #167 before its push](#run-2026-12-04-0808-3)
   - [09:00 — #148: the layers replace the stages on the house page; the layer list comes from the glTF; looks Aus / Skizze / Massenmodell / Detail; the old stages map onto layer presets](#run-2026-12-04-0808-4)
   - [10:30 — #148: the gaps the decision left, filled while building (old p= without Möbel, Licht only with Haus Detail, accordion menu, Rundgang keeps what the user changes)](#run-2026-12-04-0808-5)
+- [2026-12-04 12:24 — /work: process the GitHub issues, then find and fix bugs](#run-2026-12-04-1224)
+  - [12:24 — Merge each issue to `main` as soon as it is done; make the Rundgang film at the end](#run-2026-12-04-1224-1)
+  - [13:50 — #148 sub-model pages: Möbel by the house's furniture names; a page without Haus takes its backdrop from its first layer; Massenmodell without ink there](#run-2026-12-04-1224-2)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -936,7 +939,7 @@ Choices made while nobody was there to ask are logged here
 
 ## 08:15 — Order #167, #135, #148, stacked in that order from `main` {#run-2026-12-04-0808-1}
 
-- **Status:** open
+- **Status:** confirmed
 - **Context:** open work: #167 (bug, LOW, `[new]`), #135 (answer to the sliding-door question: Variante B), #148 (answer: rebuild the layers, data-driven, per-layer look, no Darstellung menu). #155 has no answer. The machine runs at load 15–25; yesterday three render tests timed out on unchanged `main` too.
 - **Question:** in which order, and how to branch?
 - **Decision:** bugs first (#167), then the oldest answered issue (#135), then #148; each branch stacked on the one before, the first from `main` (`3e880bd`). A Playwright test that times out is re-run alone and checked against unchanged `main` before it counts as red.
@@ -946,7 +949,7 @@ Choices made while nobody was there to ask are logged here
 
 ## 08:40 — #135 B: two telescopic glass leaves on the Bad side, closing against the shaft, parked together south in front of the WC wall {#run-2026-12-04-0808-2}
 
-- **Status:** open
+- **Status:** confirmed
 - **Context:** the owner chose variant B (the whole opening 225 between Bad Großeltern and bedroom, two glass sliding leaves). The drawing (`question/135-bad-grosseltern`, `bad_grosseltern_schiebetuer.svg`) shows them closed on the Bad side, the northern leaf to y 12.35, through the shaft (x 2.04..2.358, y 12.12..12.471). Parking is not drawn. North of the opening there is no wall on either side (Bad: 14 cm to the shaft; bedroom: the Werkstattofen); south on the bedroom side hangs Wandlampe 27 (y 9.37); south on the Bad side the WC zone's east wall is free for 1.42 m (y 8.656..10.076, tiles only).
 - **Question:** where do the leaves run and park, and where do they close?
 - **Decision:** both leaves on the Bad side on two rails, glass in pine like #134's leaf; closed they span y 10.076 .. 12.12 (the shaft's south face closes the rest), each about 1.04 with 4 cm overlap; open both stack south over y ≈ 9.04 .. 10.08 in front of the WC wall. Built open (as #134), the viewer rolls them shut and open (`SLIDE`).
@@ -956,7 +959,7 @@ Choices made while nobody was there to ask are logged here
 
 ## 08:40 — #135 built in a worktree from `main` while #167's full check runs; rebased onto #167 before its push {#run-2026-12-04-0808-3}
 
-- **Status:** open
+- **Status:** confirmed
 - **Overrides:** "Branch the next one from the branch of the issue before it" (`.claude/skills/work/SKILL.md` › Stacked branches) — for the build only.
 - **Context:** #167's full check runs for an hour or more at this load and needs the main checkout untouched; #167 is not committed yet (commit only after a green full check).
 - **Question:** wait, or build #135 in parallel?
@@ -967,7 +970,7 @@ Choices made while nobody was there to ask are logged here
 
 ## 09:00 — #148: the layers replace the stages on the house page; the layer list comes from the glTF; looks Aus / Skizze / Massenmodell / Detail; the old stages map onto layer presets {#run-2026-12-04-0808-4}
 
-- **Status:** open
+- **Status:** confirmed
 - **Overrides:** ADR-006-QVMH "layers beside the stages" — superseded by the owner's answer on #148 (2026-12-03 16:09): the menu "Darstellung" goes away, every layer gets its own look.
 - **Context:** the owner asked: layers dynamic (new ones from the data, no program change); each layer Aus or one of Skizze / Massenmodell / Detail; a top-level button "Ebenen" with a sub-menu of all layers, each with a sub-menu of its looks; the "Darstellung" menu goes away. Today the look is global (one material per name, global uniforms `uPaper`/`uDetail`/`uInk`; `setProgress(p)` blends the five stages; Gebaut and Eingerichtet switch to dusk; doors swing and the table swaps only in Eingerichtet). The plan sheets sit in the Darstellung menu. The sub-model pages share the toolbar and have their own Darstellung (Drahtmodell / Maße / Gerendert) but no layers.
 - **Question:** the open points the answer leaves: (1) what replaces Gebaut's dusk, (2) Eingerichtet for the Rundgang and the film, (3) old links with `p=`, (4) where the plan sheets go, (5) the sub-model pages' Darstellung, (6) defaults, (7) the Wasser dots' looks, (8) who decides what follows "the stage" (garden, sky, room-dimension placement, door swings, table swap).
@@ -975,13 +978,45 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the owner's words for the menu, the looks and the data-driven list; every other point keeps today's pictures (start view, Rundgang, film, old links, versions) as close as possible.
 - **Alternatives:** keep the stages as presets inside the Ebenen menu (the owner said the Darstellung menu goes); one global look with layers only on/off (not what was asked); Wasser with four looks that all look the same.
 - **Consequences:** a spec change `specs/changes/148-ebenen/`; ADR-006 superseded by a new ADR at archive; the e2e tests of the Darstellung menu on the house page and of the stages are rewritten to the layer menu (the feature they test is removed at the owner's request); `show.py` writes `ebenen=` instead of `p=4`.
+  Reviewed 2026-12-04 by the owner: confirmed, with two additions: old links need no consideration (the `p=` and old layer keys may be dropped); the sub-model pages switch to layers too (their Darstellung menu goes as well) — still to be built.
 
 ## 10:30 — #148: the gaps the decision left, filled while building (old p= without Möbel, Licht only with Haus Detail, accordion menu, Rundgang keeps what the user changes) {#run-2026-12-04-0808-5}
 
-- **Status:** open
+- **Status:** confirmed
 - **Context:** decision 4 fixed the frame; writing the spec and building steps 1–8 met points it did not settle.
 - **Question:** how to fill them?
 - **Decision:** (1) old `p=0..3` leave Möbel Aus (those stages never showed furniture), only `p=4` turns it on; old `haus=`/`moebel=`… apply on top; a fractional `p` rounds. (2) Massenmodell keeps its ink lines (as stage 1 had). (3) The Licht switch works only while Haus is Detail (as from the Detailmodell stage on); an explicit `sun=` in an old link wins over the `p` table. (4) Haus Aus hides the garden; the fires follow Einbauten Detail. (5) The Ebenen menu is a drop-down captioned "Ansicht" whose layer rows open their looks inline (an accordion, so it works on a phone); it stays open after a choice, Escape or an outside click closes it. (6) The plan sheets are a group "Pläne" in the Modell menu, on every page (a sub-model page opens `./?plan=<key>`). (7) At Beenden the Rundgang restores every layer the user did not touch during the route and keeps the ones they changed, the Licht choice too. (8) Looks and Licht are read once from the URL at start; switching between house entries (EG/OG/…) keeps them. (9) `show.py` keeps `--p n` as a shorthand for the old table. (10) `window.__fl` loses `progress`/`setProgress`/`layers`, gains `looks`/`setLook`/`setLooks`/`doorOpen`.
 - **Why:** each keeps today's pictures and old links where the owner's answer did not ask for a change, and keeps the menu usable on a phone.
 - **Alternatives:** (1) Möbel on for every old link; (5) a side fly-out per layer (cut off on a phone); (7) always restore everything (the user's change during the route would be lost).
 - **Consequences:** the change's architecture.md lists them; the PR names them for review.
+
+# 2026-12-04 12:24 — /work: process the GitHub issues, then find and fix bugs {#run-2026-12-04-1224}
+
+- **Started by:** `/work` (an `/autonomous` run)
+- **Task, as given:**
+
+  > /work: process the GitHub issues, then find and fix bugs
+  >
+  > Weiter mit #148 (tmp/148-resume.md). Und jedes Feature/Bug einzeln auf main mergen. Und nachdem Du alles gebaut hast, mach den Film auf YouTube.
+
+## 12:24 — Merge each issue to `main` as soon as it is done; make the Rundgang film at the end {#run-2026-12-04-1224-1}
+
+- **Status:** confirmed
+- **Overrides:** `/work` › "No merge, no archive" and "Never push to `main`" (merges go through PRs, no direct push), and `/work` › "Never run `just film` or `just film-publish` in a run" (`.claude/skills/work/SKILL.md`) — both by the owner's own words at the start of this run.
+- **Context:** PRs #171 (#167) and #172 (#135) were open, reviewed in person this morning, CI green; #148 is half built on its branch.
+- **Question:** how to end each issue, and the film?
+- **Decision:** each issue ends with its full check, review, PR against `main`, `/spec:archive` on the branch where it has a change directory (CLAUDE.md › `[done]`), merge with `gh pr merge --merge --delete-branch`, label `[done]`. #171 and #172 merged at once (bottom-up, #172 re-targeted to `main`, branches deleted afterwards). When nothing is left to build: `just film` and `just film-publish` (README film link, its commit and push are part of that recipe).
+- **Why:** the owner asked for it; one PR per issue keeps each merge reviewable afterwards.
+- **Alternatives:** keep stacking and leave the merges to the owner — contradicts the request.
+- **Consequences:** branches start from `main` again (no stack). #171 → `40451d0`, #172 → `c043db6` on `main`; #167 and #135 `[done]`. `just film-publish` pushes the README to `main` (the recipe's own commit).
+
+
+## 13:50 — #148 sub-model pages: Möbel by the house's furniture names; a page without Haus takes its backdrop from its first layer; Massenmodell without ink there {#run-2026-12-04-1224-2}
+
+- **Status:** open
+- **Context:** the owner's review (architecture.md › "Owner's review 2026-12-04" B) moved the nine sub-model pages to layers but left three gaps: `FURNITURE` holds only house names (`EG_…`/`OG_…`); the Ofen page has no Haus layer, yet grid, floor and plane walls follow the Haus look; the old Masse look had no ink lines while the house's Massenmodell has them.
+- **Question:** how to fill them?
+- **Decision:** (1) a sub-model object `<Page>_<rest>` is Möbel when `EG_<rest>` or `OG_<rest>` is furniture, else `layer_of` as in the house (wider than each Blueprint's own furniture set, which a test keeps a subset of it: the desk's devices and the mirrors are Möbel too). (2) A page without a Haus layer takes grid, floor and plane walls from its first non-Wasser layer (the Ofen: Einbauten; Einbauten Aus empties the page). (3) Massenmodell on a sub-model page has no ink (today's Masse), the house keeps its ink.
+- **Why:** each keeps today's pictures (the baseline comparison against the deployed old pages showed no difference) and needs no page-specific data.
+- **Alternatives:** (1) a furniture list per sub-model in the core — duplicates the house's; (2) the Ofen backdrop always on — then Aus of the only layer would leave an empty grid; (3) ink in Massenmodell as on the house — changes the old Masse picture.
+- **Consequences:** the PR names them for review.

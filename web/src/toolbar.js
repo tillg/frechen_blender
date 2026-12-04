@@ -1,8 +1,7 @@
-// The one toolbar of every page (house and sub-models), top right: three drop-downs, Modell /
-// Darstellung / Standpunkt (the house page: Modell / Ebenen / Standpunkt; Modell also lists the plan sheets), then the light
-// switch Tag | Abend (house only; the current one pressed, so it reads as the state, not as the action; an empty slot of its
-// width elsewhere, so the drop-downs sit at the same place on every page), the on/off switches (viewstate.js FLAGS: Maße, Fotos;
-// Aus | An, the same) and Reset. Ebenen (house only) is a menu of the layers; a layer opens its looks (Aus / Skizze / ...). The
+// The one toolbar of every page (house and sub-models), top right: Modell / Ebenen / Standpunkt (Modell also lists the plan
+// sheets), then the light switch Tag | Abend (house only; the current one pressed, so it reads as the state, not as the action; an
+// empty slot of its width elsewhere, so the drop-downs sit at the same place on every page), the on/off switches (viewstate.js
+// FLAGS: Maße, Fotos; Aus | An, the same; a sub-model page has Maße only) and Reset. Ebenen is a menu of the layers; a layer opens its looks (Aus / Skizze / ...). The
 // drop-downs are our own (button + listbox) so they always open below the box; a native macOS <select> opens over the chosen
 // entry, i.e. upwards when that entry is far down the list.
 // Relative URLs: they work under the Pages base (/frechen_blender/) too.
@@ -192,10 +191,10 @@ function ebenenMenu(api) {
   return { field, refresh: () => rows.length && refresh() };
 }
 
-// cfg: { model (current entry key), levels [{value, label}] (sub-model pages: Darstellung), ebenen (house page: the Ebenen menu's api
-// instead of levels), spots (items), onModel(key) (house entries, house page only), onPlan(key) (a plan sheet, house page only;
-// elsewhere ./?plan=<key> opens it), onLevel(value), onSpot(value), onReset(), sun (house: {toggle(), isDusk(), enabled()}),
-// flags (house: {<FLAGS key>: {get(), set(on), enabled()}}) }. Returns the drop-downs and refresh() for the sun, flag and Ebenen buttons.
+// cfg: { model (current entry key), ebenen (the Ebenen menu's api), spots (items), onModel(key) (house entries, house page only),
+// onPlan(key) (a plan sheet, house page only; elsewhere ./?plan=<key> opens it), onSpot(value), onReset(),
+// sun (house: {toggle(), isDusk(), enabled()}), flags ({<FLAGS key>: {get(), set(on), enabled()}}: the house page's, a
+// sub-model page's Maße) }. Returns the drop-downs and refresh() for the sun, flag and Ebenen buttons.
 export function createToolbar(cfg) {
   const onHouse = !!cfg.onModel;
   const model = dropdown('Modell', (key) => {
@@ -211,9 +210,7 @@ export function createToolbar(cfg) {
     ...STOREYS.flatMap(([s, group]) => [{ group }, ...PAGES.filter((p) => p[3] === s).map(([value, label]) => ({ value, label }))]),
     { rule: true }, { group: 'Pläne' }, ...PLANS.map(([k, label]) => ({ value: `plan:${k}`, label }))]);
   model.set(cfg.model);
-  const level = cfg.ebenen ? null : dropdown('Darstellung', (v) => { level.set(v); cfg.onLevel(v); });
-  level?.setItems(cfg.levels);
-  const ebenen = cfg.ebenen ? ebenenMenu(cfg.ebenen) : null;
+  const ebenen = ebenenMenu(cfg.ebenen);
   const spot = dropdown('Standpunkt', (v) => cfg.onSpot(v));
   spot.setItems(cfg.spots);
 
@@ -235,7 +232,7 @@ export function createToolbar(cfg) {
     sun.append(el('span', {}, 'Licht'), seg);
   }
   // the on/off switches: Aus | An per FLAGS entry (a different class than the light's .fl-seg: that one is
-  // read by its tests); an empty slot on the sub-model pages
+  // read by its tests); an empty slot for a switch the page lacks
   const flagButtons = [];
   const flagSlots = FLAGS.map(([key, caption]) => {
     const f = cfg.flags?.[key], slot = el(f ? 'div' : 'span', { className: 'fl-flag' });
@@ -254,11 +251,11 @@ export function createToolbar(cfg) {
     return slot;
   });
   const reset = el('button', { type: 'button', className: 'fl-reset' }, '↺ Reset');
-  reset.title = cfg.ebenen ? 'Standard-Ebenen, Standard-Standpunkt' : 'Niedrigste Darstellung, Standard-Standpunkt';
+  reset.title = 'Standard-Ebenen, Standard-Standpunkt';
   reset.onclick = () => cfg.onReset();
 
   const tools = el('div', { className: 'fl-tools' });
-  tools.append(model.field, (level ?? ebenen).field, spot.field, el('span', { className: 'fl-sep' }), sun, ...flagSlots, reset);
+  tools.append(model.field, ebenen.field, spot.field, el('span', { className: 'fl-sep' }), sun, ...flagSlots, reset);
   document.body.append(tools);
   // narrow screens wrap the toolbar (ui.css); the title box sits below it
   const place = () => {                                       // --tools-left: the title box stops short of the toolbar (wide screens)
@@ -274,7 +271,7 @@ export function createToolbar(cfg) {
       b.setAttribute('aria-pressed', String(f.enabled() ? f.get() === on : !on));   // unavailable: shown as Aus
       b.disabled = !f.enabled();
     }
-    ebenen?.refresh();
+    ebenen.refresh();
     if (!cfg.sun) return;
     const dusk = cfg.sun.isDusk(), enabled = cfg.sun.enabled();
     for (const b of lightButtons) {
@@ -283,5 +280,5 @@ export function createToolbar(cfg) {
     }
   }
   refresh();
-  return { tools, model, level, spot, refresh };
+  return { tools, model, spot, refresh };
 }

@@ -15,7 +15,7 @@ import { liftingNodes, slidingNodes, swingingNodes } from './slides.js';
 import { swapGroups } from './swap.js';
 import { createTour, drawDue, LOOK } from './tour.js';
 import { createUI } from './ui.js';
-import { cleanView, ebenenQuery, FLAGS, flagQuery, flagValue, hasView, initialQuery, legacy, read, readEbenen, remove, safeStorage, storageKey, write } from './viewstate.js';
+import { cleanView, ebenenQuery, FLAGS, flagQuery, flagValue, hasView, initialQuery, read, readEbenen, remove, safeStorage, storageKey, write } from './viewstate.js';
 import { dataBase, loadVersions, pick, versionHref } from './versions.js';
 import './offline.js';
 
@@ -216,7 +216,7 @@ function setCutaway(c) {
 }
 
 // ?cam=x,y,z&at=x,y,z&ebenen=haus.detail,…&sun=1&cut=all|noroof|eg: start at a viewpoint (model coordinates, z up),
-// looks and cutaway (an old link's p=, haus= … still read, viewstate.js legacy). The URL follows the view, so a reload (e.g. after a core change) or a shared
+// looks and cutaway (no old p= / haus= links: owner 2026-12-04). The URL follows the view, so a reload (e.g. after a core change) or a shared
 // link opens the same view. Each house entry (Ganzes Haus / Erdgeschoss / 1. Stock) also keeps its
 // view in the browser (viewstate.js): a URL without a view opens the last entry at its saved view.
 const ENTRY = { all: 'haus', eg: 'eg', noroof: 'og' }, HOUSE_ENTRIES = Object.values(ENTRY);
@@ -279,9 +279,8 @@ function applyView(q) {                                             // the camer
   spot = SPOTS.find((s) => s.entries.includes(model) && at(s))?.name ?? null;
 }
 applyView(query);
-const start = legacy(query, list);                                  // the looks and the light are global: read at the start only, not per entry (switchModel)
-looks = readEbenen(query, list, start.looks);
-sun = start.sun ?? 0;
+looks = readEbenen(query, list);                                    // the looks and the light are global: read at the start only, not per entry (switchModel)
+sun = query.get('sun') === '1' ? 1 : 0;
 applyState();
 for (const [k] of FLAGS) if (features[k].available) flags[k] = flagValue(query, k);           // the switches are global: read at the start only, not per entry (switchModel)
 controls.addEventListener('end', flushView);                        // pointer released: the URL follows at once, the debounce only for damping/wheel

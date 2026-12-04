@@ -1,6 +1,13 @@
-// Sub-model pages, solid looks (Masse, Gerendert): the wall pieces between the camera and the room are
-// cut away, so a Standpunkt like "Schräg" shows the fixtures, not a wall (#110). In "Drahtmodell" nothing is cut.
+// Sub-model pages, solid looks (Massenmodell, Detail): the wall pieces between the camera and the room are
+// cut away, so a Standpunkt like "Schräg" shows the fixtures, not a wall (#110). In Skizze (the old Drahtmodell) nothing is cut.
 import { test, expect } from '@playwright/test';
+
+// the ebenen= query of every layer in one look (#148; the old look=wire|mass|full)
+const EBENEN = {
+  wire: '',
+  mass: '&ebenen=haus.massen,einbauten.massen,moebel.massen',
+  full: '&ebenen=haus.detail,einbauten.detail,moebel.detail',
+};
 
 const PAGES = [
   ['elternbad', '__elternbad', 'Elternbad', '?cam=6.4,5.0,5.0&at=1.5,1.1,0.7', {}],
@@ -10,26 +17,26 @@ const PAGES = [
 ];
 
 for (const [page, hook, prefix, view, room] of PAGES) {
-  test(`${page}: Schräg in Gerendert/Masse cuts away the near walls, Drahtmodell keeps them`, async ({ page: p }) => {
+  test(`${page}: Schräg in Detail/Massenmodell cuts away the near walls, Skizze keeps them`, async ({ page: p }) => {
     for (const look of ['full', 'mass']) {
-      await p.goto(`/${page}.html${view}&look=${look}`);
+      await p.goto(`/${page}.html${view}${EBENEN[look]}`);
       await p.waitForFunction((h) => window[h]?.ready === true, hook);
       const box = (name) => p.evaluate(([h, n]) => window[h].visibleBox(n), [hook, `${prefix}_${name}`]);
       expect(await box('Sanitaer'), 'fixtures stay').not.toBeNull();
       for (const n of ['Waende', 'Fenster_Tueren']) expect((await box(n))?.beyond ?? 0, `${n} between camera and room`).toBe(0);
       expect((await box('Waende')).max[2], 'the far walls stay').toBeGreaterThan(2);
     }
-    await p.goto(`/${page}.html${view}&look=wire`);
+    await p.goto(`/${page}.html${view}${EBENEN.wire}`);
     await p.waitForFunction((h) => window[h]?.ready === true, hook);
     const all = await p.evaluate(([h, n]) => ({ vis: window[h].visibleBox(n), cut: window[h].cut() }), [hook, `${prefix}_Waende`]);
     expect(all.cut).toEqual([0, 0]);
-    expect(all.vis.beyond, 'nothing cut in the wire look').toBeGreaterThan(0);
+    expect(all.vis.beyond, 'nothing cut in Skizze').toBeGreaterThan(0);
   });
 }
 
-test('gaeste_wc: Vom Flur in Gerendert/Masse keeps the shoe rack in the hall, it is no wall (#117)', async ({ page: p }) => {
+test('gaeste_wc: Vom Flur in Detail/Massenmodell keeps the shoe rack in the hall, it is no wall (#117)', async ({ page: p }) => {
   for (const look of ['full', 'mass']) {
-    await p.goto(`/gaeste_wc.html?cam=0.9,4.4,1.6&at=1.1,0.6,1.0&look=${look}`);
+    await p.goto(`/gaeste_wc.html?cam=0.9,4.4,1.6&at=1.1,0.6,1.0${EBENEN[look]}`);
     await p.waitForFunction(() => window.__gaeste_wc?.ready === true);
     const box = (n) => p.evaluate((o) => window.__gaeste_wc.visibleBox(o), `GaesteWC_${n}`);
     for (const n of ['Schuhregal', 'Kleidung']) {
@@ -41,31 +48,31 @@ test('gaeste_wc: Vom Flur in Gerendert/Masse keeps the shoe rack in the hall, it
   }
 });
 
-test('kueche: Schräg in Masse/Gerendert leaves out the wall planes in front of the cabinets, Drahtmodell and Südzeile keep them (#118)', async ({ page: p }) => {
+test('kueche: Schräg in Massenmodell/Detail leaves out the wall planes in front of the cabinets, Skizze and Südzeile keep them (#118)', async ({ page: p }) => {
   const shown = () => p.evaluate(() => window.__kueche.wallsShown());
   for (const look of ['mass', 'full']) {
-    await p.goto(`/kueche.html?cam=4.6,4.4,3.6&at=1.1,1.1,0.8&look=${look}`);
+    await p.goto(`/kueche.html?cam=4.6,4.4,3.6&at=1.1,1.1,0.8${EBENEN[look]}`);
     await p.waitForFunction(() => window.__kueche?.ready === true);
     const walls = await shown();
     expect(walls.some(([axis, at]) => axis === 1 && at > 3), `the north wall (Nordzeile) is cut in ${look}`).toBe(false);
     expect(walls.some(([axis, at]) => axis === 1 && at < 1), 'the south wall stays').toBe(true);
     expect(walls.some(([axis, at]) => axis === 0 && at < 1), 'the west wall stays').toBe(true);
   }
-  await p.goto('/kueche.html?cam=4.6,4.4,3.6&at=1.1,1.1,0.8&look=wire');
+  await p.goto('/kueche.html?cam=4.6,4.4,3.6&at=1.1,1.1,0.8');
   await p.waitForFunction(() => window.__kueche?.ready === true);
-  expect((await shown()).length, 'nothing cut in the wire look').toBe(6);
-  await p.goto('/kueche.html?cam=1.5,2.5,1.6&at=1.5,0,1.0&look=mass');            // Südzeile, from inside the U
+  expect((await shown()).length, 'nothing cut in Skizze').toBe(6);
+  await p.goto('/kueche.html?cam=1.5,2.5,1.6&at=1.5,0,1.0&ebenen=haus.massen,einbauten.massen');            // Südzeile, from inside the U
   await p.waitForFunction(() => window.__kueche?.ready === true);
   expect((await shown()).length, 'from inside nothing is cut').toBe(6);
 });
 
-test('kueche: Schräg in Masse/Gerendert cuts the Wandlampen with their wall, those on the kept walls stay (#122)', async ({ page: p }) => {
-  await p.goto('/kueche.html?cam=4.6,4.4,3.6&at=1.1,1.1,0.8&look=wire');
+test('kueche: Schräg in Massenmodell/Detail cuts the Wandlampen with their wall, those on the kept walls stay (#122)', async ({ page: p }) => {
+  await p.goto('/kueche.html?cam=4.6,4.4,3.6&at=1.1,1.1,0.8');
   await p.waitForFunction(() => window.__kueche?.ready === true);
-  const all = await p.evaluate(() => window.__kueche.visibleBox('Kueche_Wandlampen'));    // wire: nothing cut
+  const all = await p.evaluate(() => window.__kueche.visibleBox('Kueche_Wandlampen'));    // Skizze: nothing cut
   expect(all, 'the page has Wandlampen').not.toBeNull();
   for (const look of ['mass', 'full']) {
-    await p.goto(`/kueche.html?cam=4.6,4.4,3.6&at=1.1,1.1,0.8&look=${look}`);
+    await p.goto(`/kueche.html?cam=4.6,4.4,3.6&at=1.1,1.1,0.8${EBENEN[look]}`);
     await p.waitForFunction(() => window.__kueche?.ready === true);
     const cut = await p.evaluate(() => window.__kueche.visibleBox('Kueche_Wandlampen'));
     expect(cut, `lamps on the kept walls stay in ${look}`).not.toBeNull();

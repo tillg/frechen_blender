@@ -1,7 +1,7 @@
 // The Schrankbett sub-model page (schrankbett.html): house_core.build_schrankbett() (code/schrankbett.py),
 // the Yoga room's wall bed (north wall since 2026-11-25) with its dimensions; the bed folds up and down every few seconds (#7).
 import { test, expect } from '@playwright/test';
-import { choose } from './menu.js';
+import { choose, chooseAllLooks } from './menu.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { shot, SHOTS } from './pixels.js';
 
@@ -21,9 +21,9 @@ test('Schrankbett page draws the Schrankwand and the bed with the core dimension
   for (const t of ['Schrankbett 150', 'Nische 146', 'Tiefe 45', 'Raumhöhe 220', 'Blende 10', 'Liegefläche 140', 'Liegehöhe 39']) {
     await expect(page.locator('.dim', { hasText: t }).first()).toBeVisible();
   }
-  for (const [view, look] of [['Schräg', 'Drahtmodell'], ['Von oben', 'Masse'], ['Von vorn', 'Gerendert']]) {
+  for (const [view, look] of [['Schräg', 'Skizze'], ['Von oben', 'Massenmodell'], ['Von vorn', 'Detail']]) {
     await choose(page, 'Standpunkt', view);
-    await choose(page, 'Darstellung', look);
+    await chooseAllLooks(page, look);
     await page.waitForTimeout(600);
     const img = await shot(page, `schrankbett_e2e_${look}.png`);
     let ink = 0;

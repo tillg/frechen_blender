@@ -51,6 +51,17 @@ test('lookSets builds a set only on first use and keeps it', () => {
   expect(sets('skizze').FL_Putz).not.toBe(a.FL_Putz);
 });
 
+test('look sets share one texture object per image path (one load, not one per look)', () => {
+  const paths = new Set(defs.filter((d) => d.extras.image).map((d) => d.extras.image));
+  expect(paths.size).toBeGreaterThan(0);
+  const sets = lookSets(defs, {});
+  const images = (set) => Object.values(set).map((m) => m.userData.image).filter(Boolean);
+  const [a, b] = [images(sets('massen')), images(sets('detail'))];
+  expect(a.length).toBe(b.length);
+  a.forEach((img, i) => expect(b[i]).toBe(img));
+  expect(new Set(a).size).toBe(paths.size);
+});
+
 test('FL_Feuer is emissive', () => {
   expect(mats.FL_Feuer.userData.emit).toBe(2.0);              // flames (code/fire.py): pure emission now
   expect(mats.FL_Feuer.emissiveNode).toBeTruthy();

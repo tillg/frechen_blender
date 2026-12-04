@@ -1,10 +1,10 @@
 // Dimension labels of the sub-model pages stay clear of the menu (#116): no visible label under the toolbar or
-// the title box, and the title box does not run under the toolbar. Every page, Standpunkt and Darstellung at 1280 x 720.
+// the title box, and the title box does not run under the toolbar. Every page, Standpunkt and look (every layer Skizze, Massenmodell, Detail) at 1280 x 720.
 import { test, expect } from '@playwright/test';
-import { choose } from './menu.js';
+import { choose, chooseAllLooks } from './menu.js';
 
 const PAGES = ['ofen', 'desk', 'bad', 'kueche', 'gaeste_wc', 'regal', 'schrankbett', 'gaestebad', 'elternbad'];
-const LOOKS = ['Drahtmodell', 'Masse', 'Gerendert'];
+const LOOKS = ['Skizze', 'Massenmodell', 'Detail'];
 
 // the visible labels' texts and rects, the toolbar's and the title box's rects
 const scan = (page) => page.evaluate(() => {
@@ -25,7 +25,7 @@ for (const name of PAGES) {
     const bad = [], crowded = [];
     for (const view of views) for (const look of LOOKS) {
       await choose(page, 'Standpunkt', view);
-      await choose(page, 'Darstellung', look);
+      await chooseAllLooks(page, look);
       await page.waitForTimeout(150);
       const s = await scan(page);
       if (hit(s.title, s.tools)) bad.push(`${view}/${look}: title box under the toolbar`);

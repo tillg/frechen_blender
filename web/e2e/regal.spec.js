@@ -1,6 +1,6 @@
 // The "Schrank im Büro" sub-model page (regal.html): house_core.build_regal() (code/regal.py) with its dimensions.
 import { test, expect } from '@playwright/test';
-import { choose } from './menu.js';
+import { choose, chooseAllLooks } from './menu.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { shot } from './pixels.js';
 
@@ -20,9 +20,9 @@ test('Schrank im Büro page draws the bookcase round the window with the core di
   for (const t of ['48 frei', 'Säule 94', 'Mitte 94', '30 frei', 'Fenster 90', 'Unterteil 95', 'Brücke 36', 'Höhe 238', 'Tür 106', '10,5 Luft']) {
     await expect(page.locator('.dim', { hasText: t }).first()).toBeVisible();
   }
-  for (const [view, look] of [['Schräg', 'Drahtmodell'], ['Von oben', 'Masse'], ['Von vorn', 'Gerendert']]) {
+  for (const [view, look] of [['Schräg', 'Skizze'], ['Von oben', 'Massenmodell'], ['Von vorn', 'Detail']]) {
     await choose(page, 'Standpunkt', view);
-    await choose(page, 'Darstellung', look);
+    await chooseAllLooks(page, look);
     await page.waitForTimeout(600);
     const img = await shot(page, `regal_e2e_${look}.png`);
     let ink = 0;

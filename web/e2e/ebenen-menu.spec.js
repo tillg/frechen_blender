@@ -4,7 +4,7 @@ import { choose, chooseLook, entries } from './menu.js';
 import { shot } from './pixels.js';
 
 // Issue #148, step 7: the house page's toolbar has Ebenen (a menu of the layers of extras.layers, each opening its looks)
-// instead of Darstellung; the plan sheets are under Modell; the sub-model pages keep Darstellung.
+// instead of Darstellung; the plan sheets are under Modell; the sub-model pages have the same menu (step 16).
 const LIST = JSON.parse(readFileSync(new URL('../public/versionen.json', import.meta.url)));
 const ROOM = 'cam=10.574,-0.612,7.695&at=6.955,3.006,0.386&cut=eg';
 const SHEETS = ['Grundriss EG', 'Grundriss OG', 'Ansicht Nord', 'Ansicht Ost', 'Ansicht Süd', 'Ansicht West'];
@@ -117,11 +117,42 @@ test('Modell lists the six Pläne; choosing one shows the sheet, ?plan=eg still 
   await expect(page.getByRole('button', { name: 'Modell', exact: true })).toHaveText('Grundriss EG');
 });
 
-test('a sub-model page keeps Darstellung, has no Ebenen, and opens the house sheet from Modell', async ({ page }) => {
+test('a sub-model page has the Ebenen menu with its layers (Wasser only with drains), a Maße switch (default An, dim=0 in the URL when off) and no Darstellung', async ({ page }) => {
   await page.goto('/bad.html');
   await page.waitForFunction(() => window.__bad?.ready === true);
-  await expect(page.getByRole('button', { name: 'Darstellung', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ebenen', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Darstellung', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ebenen', exact: true }).click();
+  expect(await page.locator('.fl-tools [role="menuitem"][data-layer]').allInnerTexts()).toEqual(['Haus\nSkizze', 'Einbauten\nSkizze', 'Möbel\nSkizze', 'Wasser\nAus']);
+  await chooseLook(page, 'moebel', 'Detail');
+  expect((await page.evaluate(() => window.__bad.looks())).moebel).toBe('detail');
+  await expect.poll(() => ebenenQ(page)).toBe('moebel.detail');
+  await expect(layerRow(page, 'moebel')).toContainText('Detail');
+  await chooseLook(page, 'wasser', 'Ein');
+  await expect.poll(() => ebenenQ(page)).toBe('moebel.detail,wasser.ein');
+  // Maße: An by default (every dimension label shown), dim=0 only when off
+  const maße = page.getByRole('group', { name: 'Maße', exact: true });
+  await expect(maße.getByRole('button', { name: 'An', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.dim').first()).toBeVisible();
+  expect(new URL(page.url()).searchParams.has('dim')).toBe(false);
+  await maße.getByRole('button', { name: 'Aus', exact: true }).click();
+  await expect(page.locator('.dim').first()).toBeHidden();
+  await expect.poll(() => new URL(page.url()).searchParams.get('dim')).toBe('0');
+  await page.reload();
+  await page.waitForFunction(() => window.__bad?.ready === true);
+  await expect(page.locator('.dim').first()).toBeHidden();
+  await expect(maße.getByRole('button', { name: 'Aus', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await maße.getByRole('button', { name: 'An', exact: true }).click();
+  await expect(page.locator('.dim').first()).toBeVisible();
+  await expect.poll(() => new URL(page.url()).searchParams.has('dim')).toBe(false);
+  // Reset: the default layers, Maße on
+  await page.getByRole('button', { name: /Reset/ }).click();
+  expect(await page.evaluate(() => window.__bad.looks())).toEqual({ haus: 'skizze', einbauten: 'skizze', moebel: 'skizze', wasser: 'aus' });
+  // Wasser only where the page has drains: the Ofen page has Einbauten alone
+  await page.goto('/ofen.html');
+  await page.waitForFunction(() => window.__ofen?.ready === true);
+  await page.getByRole('button', { name: 'Ebenen', exact: true }).click();
+  expect(await page.locator('.fl-tools [role="menuitem"][data-layer]').allInnerTexts()).toEqual(['Einbauten\nSkizze']);
+  // and the house sheet is still reached from Modell
   await choose(page, 'Modell', 'Grundriss OG');
   await page.waitForURL(/\/\?plan=og/);
   await page.waitForFunction(() => window.__fl?.ready === true);

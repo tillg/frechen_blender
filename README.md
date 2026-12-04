@@ -82,13 +82,13 @@ auf Papier), **Massenmodell** (weißes Modell mit Schatten) oder **Detail** (ech
 
 **Navigation** (oben rechts, auf jeder Seite gleich): drei Auswahlfelder, die immer nach unten aufklappen,
 dazu **Licht** (nur Haus, nur wenn die Ebene Haus auf Detail steht): ein Schalter „☀ Tag | ☾ Abend“, die gerade aktive Hälfte ist dunkel
-hinterlegt; die Tageszeit gilt für alle Hauseinträge und steht in der URL (`sun=1` für Abend, Tag ist der Standard); **Maße** (nur Haus, in jeder Darstellung der Ebenen): ein Schalter
-„Aus | An“ wie der fürs Licht (`dim=1` in der URL, aus ist der Standard; er gilt für alle Hauseinträge, ein Wechsel des Modells ändert ihn nicht) – an, trägt jeder Raum seine Breite (Ost-West) und Tiefe
+hinterlegt; die Tageszeit gilt für alle Hauseinträge und steht in der URL (`sun=1` für Abend, Tag ist der Standard); **Maße** (in jeder Darstellung der Ebenen; auf den Teilmodellen ist An der Standard, `dim=0` in der URL, wenn aus): ein Schalter
+„Aus | An“ wie der fürs Licht (`dim=1` in der URL, aus ist der Standard am Haus; er gilt für alle Hauseinträge, ein Wechsel des Modells ändert ihn nicht) – an, trägt jeder Raum seine Breite (Ost-West) und Tiefe
 (Nord-Süd) in cm als Maßlinie am Boden ab, von Wand zu Wand durch den Namenspunkt des Raums (ein Raum mit offenem Durchgang, etwa
 der Flur, reicht bis zur nächsten Wand; im Kern `Blueprint.room_dims`, gemessen auf der Höhe der Raumflächen der Planblätter; dazu im Essen von der Speiswand bis zur Wand hinter dem Bauernschrank, Issue #131, `ROOM_DIMS_EXTRA`); die
 Linien liegen auch über Möbeln lesbar, folgen dem Schnitt (OG-Maße weg, wenn das OG weggeschnitten ist), schauen nicht durch Wände,
 Fenster und Dach, und fehlen im Rundgang, im Film (`hires=on`) und auf den Planblättern; in älteren Planversionen, die sie noch nicht
-kennen, ist der Schalter ausgegraut; **Fotos** (nur Haus): ein zweiter Schalter „Aus | An“ neben Maße für die Bild-Links („Fotos: Küche & Essen“ …) über dem Haus – an ist der Standard, aus nimmt sie alle weg, wo sie beim Betrachten im Weg sind (`fotos=0` in der URL, nur wenn aus; gilt wie Maße für alle Hauseinträge; in Rundgang, Film und auf Planblättern gibt es die Links ohnehin nicht); **Ebenen** (nur Haus, Issue #148): das Feld „Ebenen“ (Beschriftung „Ansicht“) ersetzt die frühere Darstellung. Die Liste der Ebenen kommt aus dem Modell (`scene.extras.layers`, im Kern `LAYERS`): „Haus“, „Einbauten“ (Sanitär, Küche, Öfen, Speis, Garderobe, Wandlampen), „Möbel“ (die losen Möbel) und „Wasser“ (blaue Punkte an jedem Abfluss: WCs, Bidet, Waschbecken, Duschen, Wanne, Briol-Becken, Küchenspüle, Waschmaschine; sie liegen über den Wänden und folgen dem Schnitt, später kommen die Rohre dazu); eine neue Ebene im Modell erscheint ohne Änderung am Viewer. Jede Zeile zeigt ihre Darstellung; ein Klick klappt die Auswahl darunter auf: **Aus**, **Skizze**, **Massenmodell**, **Detail** (Wasser: Aus, Ein). Jede Ebene hat ihre eigene Darstellung, auch im selben Bild (etwa das Haus als Skizze und die Möbel im Detail); Garten, Himmel und Papier folgen der Ebene Haus, Gelände und Gras gehören zu keiner Ebene. Standard: Haus und Einbauten Skizze, Möbel und Wasser aus. Ein Wechsel gilt sofort, ohne Überblendung. In der URL steht nur, was vom Standard abweicht (`ebenen=haus.detail,moebel.massen`, Aus als `.aus`); Reset setzt die Ebenen zurück; ältere Planversionen kennen nur Haus und Möbel (Einbauten und Wasser fehlen oder sind ausgegraut). Alte Links mit `p=0…4` (die früheren fünf Stufen) und `haus=`, `einbauten=`, `moebel=`, `wasser=` werden weiter gelesen. Die Möbel („Möbel“ nicht aus) bringen Türen, Schreibtisch und Klappbett zum Bewegen, und ein Klick auf den Esstisch wechselt zwischen dem Tisch 2,00 quer (8 Stühle) und dem großen 3,00 Nord–Süd (10 Stühle; Issue #131, im Kern `SWAP`); Ziehen zum Drehen wechselt nicht; und **Reset**. 
+kennen, ist der Schalter ausgegraut; **Fotos** (nur Haus): ein zweiter Schalter „Aus | An“ neben Maße für die Bild-Links („Fotos: Küche & Essen“ …) über dem Haus – an ist der Standard, aus nimmt sie alle weg, wo sie beim Betrachten im Weg sind (`fotos=0` in der URL, nur wenn aus; gilt wie Maße für alle Hauseinträge; in Rundgang, Film und auf Planblättern gibt es die Links ohnehin nicht); **Ebenen** (Haus und Teilmodelle, Issue #148): das Feld „Ebenen“ (Beschriftung „Ansicht“) ersetzt die frühere Darstellung. Die Liste der Ebenen kommt aus dem Modell (`scene.extras.layers`, im Kern `LAYERS`): „Haus“, „Einbauten“ (Sanitär, Küche, Öfen, Speis, Garderobe, Wandlampen), „Möbel“ (die losen Möbel) und „Wasser“ (blaue Punkte an jedem Abfluss: WCs, Bidet, Waschbecken, Duschen, Wanne, Briol-Becken, Küchenspüle, Waschmaschine; sie liegen über den Wänden und folgen dem Schnitt, später kommen die Rohre dazu); eine neue Ebene im Modell erscheint ohne Änderung am Viewer. Jede Zeile zeigt ihre Darstellung; ein Klick klappt die Auswahl darunter auf: **Aus**, **Skizze**, **Massenmodell**, **Detail** (Wasser: Aus, Ein). Jede Ebene hat ihre eigene Darstellung, auch im selben Bild (etwa das Haus als Skizze und die Möbel im Detail); Garten, Himmel und Papier folgen der Ebene Haus, Gelände und Gras gehören zu keiner Ebene. Standard: Haus und Einbauten Skizze, Möbel und Wasser aus. Ein Wechsel gilt sofort, ohne Überblendung. In der URL steht nur, was vom Standard abweicht (`ebenen=haus.detail,moebel.massen`, Aus als `.aus`); Reset setzt die Ebenen zurück; ältere Planversionen kennen nur Haus und Möbel (Einbauten und Wasser fehlen oder sind ausgegraut). Alte Links mit `p=` und `haus=`, `einbauten=`, `moebel=`, `wasser=` gibt es nicht mehr. Die Möbel („Möbel“ nicht aus) bringen Türen, Schreibtisch und Klappbett zum Bewegen, und ein Klick auf den Esstisch wechselt zwischen dem Tisch 2,00 quer (8 Stühle) und dem großen 3,00 Nord–Süd (10 Stühle; Issue #131, im Kern `SWAP`); Ziehen zum Drehen wechselt nicht; und **Reset**. 
 
 - **Modell:** Ganzes Haus, Erdgeschoss (ohne Dach und 1. Stock), 1. Stock (ohne Dach) – ein Strich –
   die Teilmodelle nach Geschoss: unter „Erdgeschoss“ Ofen, Schreibtisch, Bad Oma & Opa, Küche, Gäste-WC, Schrank im Büro,
@@ -96,9 +96,9 @@ kennen, ist der Schalter ausgegraut; **Fotos** (nur Haus): ein zweiter Schalter 
   sechs Planblättern aus `plans/` (Grundriss EG und OG, Ansicht Nord, Ost, Süd, West): das Blatt ersetzt die 3D-Ansicht, Mausrad zoomt, Ziehen
   verschiebt, „SVG herunterladen“ speichert es; die URL hält das Blatt (`?plan=eg`; von einem Teilmodell aus öffnet es das Haus mit dem Blatt).
   Ein anderes Modell, Reset oder eine Route führen zurück zur 3D-Ansicht.
-- **Darstellung** (nur Teilmodelle; das Haus hat dafür die Ebenen): Drahtmodell, Masse, Gerendert. In Masse und Gerendert
+- **Ebenen der Teilmodelle:** wie am Haus, mit den Ebenen, die das Teilmodell hat (Haus, Einbauten, Möbel; Wasser nur, wo es Abflüsse gibt). Skizze ist das Drahtmodell (10-cm-Raster), Massenmodell das weiße Modell, Detail die echten Materialien; Standard: alle Ebenen Skizze, Wasser aus, Maße an (`?ebenen=haus.detail,einbauten.detail,moebel.detail` zeigt alles im Detail). Im Massenmodell und Detail
   schneiden die Teilmodelle der Bäder die Wände zwischen Kamera und Raum weg (Raum = Raumbreite × Raumtiefe;
-  Issue #110), damit der Standpunkt „Schräg“ die Einbauten zeigt; im Drahtmodell bleibt alles stehen.
+  Issue #110), damit der Standpunkt „Schräg“ die Einbauten zeigt; in der Skizze bleibt alles stehen.
   Jedes Teilmodell steht auf einem eigenen Boden (Eichendielen bzw. Kalkstein wie im Haus, nur die Fugen sind anders;
   Issue #99), die Seiten Bad Oma & Opa und Gäste-WC haben ihre vier Wände wirklich.
 - **Standpunkt:** benannte Blickpunkte aus `tour.py` – außen von den vier Ecken, im Erdgeschoss und
@@ -110,9 +110,9 @@ kennen, ist der Schalter ausgegraut; **Fotos** (nur Haus): ein zweiter Schalter 
   einen Punkt zu kreisen. Wer die Kamera selbst bewegt, sieht „Eigene Ansicht“. In „Ganzes Haus“
   folgen die **Routen**: „Um und durch das Haus“ (die Kamerafahrt des Films) und „Durch die Stube &
   Küche“.
-- Jedes Modell merkt sich im Browser seinen Standpunkt (die Teilmodelle auch ihre Darstellung) und öffnet beim
+- Jedes Modell merkt sich im Browser seinen Standpunkt (die Teilmodelle auch ihre Ebenen und Maße) und öffnet beim
   nächsten Mal wieder dort (ein Link mit `?cam=…` geht vor); die Ebenen und das Licht des Hauses gelten für alle Hauseinträge. **Reset** führt zu den Standard-Ebenen
-  (bzw. der niedrigsten Darstellung) und zum Standard-Standpunkt zurück und vergisst das Gemerkte (Ansicht, Ebenen, Licht); die globalen Schalter Maße und Fotos bleiben.
+  und zum Standard-Standpunkt zurück und vergisst das Gemerkte (Ansicht, Ebenen, Licht); die globalen Schalter Maße und Fotos bleiben.
 
 **Routen**: live im Browser mit 0,75-facher Geschwindigkeit (alle Ebenen auf Detail, Abend, ganzes Haus,
 Haustür offen; „Beenden“ stellt die Ebenen und das Licht von vorher wieder her). Jede Route endet, wo sie beginnt; mit „Endlos“ läuft sie ohne Sprung immer wieder.
@@ -129,12 +129,12 @@ der Tür; hinten die Feuertür zum Flur wie zuvor, die Maßlinien zeigen „Ofen
 der Tür, zwei Bänken (lange Bank 1,60 m, 70 cm vor der Feuertür) und gerader Liege darüber (70 × 190; Rand an der freien
 Längsseite: ein senkrechtes 5-cm-Brett mit 10 cm Luft an Wand und Fußende; darauf eine dünne cremefarbene
 Matratze), mit Maßen (angenommene Maße kursiv).
-Standpunkte schräg, von oben und auf die Feuertür; Darstellung als Drahtmodell (10-cm-Raster),
-Masse oder gerendert; das Auswahlfeld „Modell“ führt zurück zum Haus. Schlichte Bankbeine (Vierkant mit Querriegel, nach bank-schlicht.png), Oberkante des Ofens gerundet. Derselbe Ofen steht im Haus (ohne Maße) in allen Darstellungen.
+Standpunkte schräg, von oben und auf die Feuertür; Ebenen als Skizze (Drahtmodell, 10-cm-Raster),
+Massenmodell oder Detail; das Auswahlfeld „Modell“ führt zurück zum Haus. Schlichte Bankbeine (Vierkant mit Querriegel, nach bank-schlicht.png), Oberkante des Ofens gerundet. Derselbe Ofen steht im Haus (ohne Maße) in allen Darstellungen.
 
 Teilmodell **Schreibtisch** (`desk.html`): der Schreibtisch der Bibliothek, Kirschbaumplatte auf dem
 Kurbelgestell, mit dem Holzstuhl, den zwei Bildschirmen (mit den Screenshots), dem geschlossenen MacBook,
-Tastatur und Trackpad, mit Maßen; Standpunkte schräg, von oben und auf die Bildschirme, Darstellung
+Tastatur und Trackpad, mit Maßen; Standpunkte schräg, von oben und auf die Bildschirme, Ebenen
 wie beim Ofen. Er kurbelt sich in 3 s von 75 auf 105 cm hoch (Platte, Geräte und Spindeln steigen,
 das Handrad dreht sich), ruht 4 s und fährt wieder herunter. Im Haus steht er mit seinen Geräten in
 der Ebene Möbel und bewegt sich dort ebenso (nicht im Rundgang; Blender und Film zeigen ihn
@@ -146,17 +146,17 @@ Wand stand), an der Westwand ein Doppelwaschbecken (120) zum Teil südlich des W
 des Fensters ein Spiegel (50 × 85) mit zwei Wandlampen, an der Nordwand statt Schrank, Kommode und Fenster eine
 Schrankwand (172,5 × 60, 2,385 hoch, vier Türen), Westfenster (111,4 breit), mit Maßen (Dusche 90, Glas 75,
 Einstieg 67, 142 tief, Doppelwaschbecken 120, Spiegel 50 × 85, Westfenster 111,4, Schrankwand 172,5, Raumbreite,
-Raumtiefe); Standpunkte schräg, von oben und in die Nische, Darstellung wie beim Ofen. Im Haus steht dasselbe Bad,
+Raumtiefe); Standpunkte schräg, von oben und in die Nische, Ebenen wie beim Ofen. Im Haus steht dasselbe Bad,
 zum Schlafzimmer offen.
 
 Teilmodell **Küche** (`kueche.html`, Issues #65, #66, #131): das U im Eck Heizraum/Terrasse, Westzeile 322,5 mit Kochfeld 90 und
 Muldenlüfter in der Mitte, Südzeile 240 mit der Spüle unter dem Fenster (90) und der Spülmaschine östlich daneben, Nordzeile 240 mit
 einem Unterschrank, Hochschrank 60 (Backofen) und Kühlschrank 60 bis zur Decke an der Trockenwand, innen 180 × 202,5, Arbeitsplatte 62, Mallnitz-Fronten in RAL 5014, mit Maßen;
-Darstellung wie beim Ofen. Im Haus steht dieselbe Küche.
+Ebenen wie beim Ofen. Im Haus steht dieselbe Küche.
 
 Teilmodell **Gäste-WC** (`gaeste_wc.html`): das Duschbad am Hintereingang (Issue #61) mit WC, Waschbecken
 samt Spiegel, bodengleicher Dusche und der nach außen geöffneten Tür, dazu im Durchgang das Schuhregal mit Schuhen,
-mit Maßen; Standpunkte schräg, von oben und vom Flur, Darstellung wie beim Ofen. Dazu die
+mit Maßen; Standpunkte schräg, von oben und vom Flur, Ebenen wie beim Ofen. Dazu die
 Hintertür und die Windfangtür. Damit man sieht, wo sich die drei Türen in die Quere kommen, schwenkt
 alle 3 Sekunden eine zufällig gewählte Tür in 3 Sekunden auf oder zu. Im Haus steht dasselbe; dort
 schwenken die Türen genauso mit der Ebene Möbel, nur im Rundgang und im Film stehen sie wie
@@ -171,7 +171,7 @@ Nordwand mit Balkontür, Flurwand mit der Bürotür, die dafür 50 cm nach Weste
 Luft hat): 90° geöffnet steht ihr Blatt 10,5 cm vor der rechten Säule.
 Damit man die Tür versteht, schwenkt sie in 2 Sekunden zu, bleibt 4 Sekunden zu, schwenkt wieder auf, bleibt
 4 Sekunden offen und so fort; im Haus genauso mit der Ebene Möbel, im Rundgang und im Film steht sie offen.
-Standpunkte schräg, von vorn und von oben, Darstellung wie beim Ofen. Im Haus steht dasselbe Regal (statt
+Standpunkte schräg, von vorn und von oben, Ebenen wie beim Ofen. Im Haus steht dasselbe Regal (statt
 der früheren Bücherwand an der Flurwand); das schmale 52er-Element, eine Vitrine mit Glastür, Glasböden und
 Weingläsern, steht gegenüber an der Westwand im Eck zur Außenwand, hinter dem Klavier (nur im Haus).
 
@@ -227,7 +227,7 @@ Schild steht, steht einmal in `code/vorlagen.py` (jedes Foto nur einmal: dasselb
   „Update bereit – neu laden“. Technik: ein Service Worker (`web/src/sw.js`), den der Build mit der
   Liste aller Dateien von `web/dist` erzeugt (`web/offline-build.js`), je Version ein eigener Speicher; die Seiten unter
   `http://localhost:5377/` (Entwicklung) haben keinen.
-- Lokal: `cd web && npm install && npm run dev` – erzeugt zuerst das `.glb` aus dem Kern; danach Haus unter `http://localhost:5377/`, Ofen unter `http://localhost:5377/ofen.html`, Schreibtisch unter `http://localhost:5377/desk.html`, Bad unter `http://localhost:5377/bad.html`, Küche unter `http://localhost:5377/kueche.html`, Gäste-WC unter `http://localhost:5377/gaeste_wc.html`, Schrank im Büro unter `http://localhost:5377/regal.html`, Schrankbett unter `http://localhost:5377/schrankbett.html`, Gästebad unter `http://localhost:5377/gaestebad.html`, Bad Nadine & Till unter `http://localhost:5377/elternbad.html`, Fotos & Vorlagen unter `http://localhost:5377/vorlagen.html`, der Produktions-Build (`npm run build`, wie auf GitHub Pages) unter `http://localhost:5377/frechen_blender/` (immer nur ein Server, fester Port 5377; auch die Tests laufen gegen ihn). Wird eine Datei in `code/` gespeichert, erzeugt der Server das `.glb` neu und lädt die Seite nach – an derselben Stelle, denn die Ansicht steht in der URL (Haus: Kamera, Blickpunkt, Ebenen (`ebenen=`), Licht (`sun=1`), Schnitt, optional `fov=` als vertikales Sichtfeld in Grad, Standard 28, und `hires=on` für volle Qualität bei der Filmaufnahme: alle Lichter, volle Pixeldichte, Gras auch von innen – sonst gelten die Abkürzungen für flüssiges Drehen, auch im Rundgang; Teilmodelle: Kamera, Blickpunkt, Darstellung). So lässt sich eine Ansicht auch als Link weitergeben.
+- Lokal: `cd web && npm install && npm run dev` – erzeugt zuerst das `.glb` aus dem Kern; danach Haus unter `http://localhost:5377/`, Ofen unter `http://localhost:5377/ofen.html`, Schreibtisch unter `http://localhost:5377/desk.html`, Bad unter `http://localhost:5377/bad.html`, Küche unter `http://localhost:5377/kueche.html`, Gäste-WC unter `http://localhost:5377/gaeste_wc.html`, Schrank im Büro unter `http://localhost:5377/regal.html`, Schrankbett unter `http://localhost:5377/schrankbett.html`, Gästebad unter `http://localhost:5377/gaestebad.html`, Bad Nadine & Till unter `http://localhost:5377/elternbad.html`, Fotos & Vorlagen unter `http://localhost:5377/vorlagen.html`, der Produktions-Build (`npm run build`, wie auf GitHub Pages) unter `http://localhost:5377/frechen_blender/` (immer nur ein Server, fester Port 5377; auch die Tests laufen gegen ihn). Wird eine Datei in `code/` gespeichert, erzeugt der Server das `.glb` neu und lädt die Seite nach – an derselben Stelle, denn die Ansicht steht in der URL (Haus: Kamera, Blickpunkt, Ebenen (`ebenen=`), Licht (`sun=1`), Schnitt, optional `fov=` als vertikales Sichtfeld in Grad, Standard 28, und `hires=on` für volle Qualität bei der Filmaufnahme: alle Lichter, volle Pixeldichte, Gras auch von innen – sonst gelten die Abkürzungen für flüssiges Drehen, auch im Rundgang; Teilmodelle: Kamera, Blickpunkt, Ebenen, Maße). So lässt sich eine Ansicht auch als Link weitergeben.
   (braucht `python3`) und öffnet dann die Seite.
 
 Jede Änderung am Haus geschieht einmal im Kern (`code/house_core.py`, Öfen in `code/ofen.py`) und erscheint im Browser und in den

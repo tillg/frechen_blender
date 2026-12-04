@@ -3470,7 +3470,48 @@ def test_every_layer_of_layer_of_is_a_LAYERS_key():
     for l in house_core.LAYERS:
         assert l["default"] in ("aus", *l["looks"]) and l["title"]
     assert BP.layer_list == house_core.LAYERS
-    assert house_core.build_bad().layer_list == ()
+
+
+SUBMODELS = ("ofen", "desk", "bad", "kueche", "gaeste_wc", "regal", "schrankbett", "gaestebad", "elternbad")
+
+
+@pytest.mark.parametrize("page", SUBMODELS)
+def test_submodel_loose_furniture_is_on_the_moebel_layer(page):
+    """#148: a sub-model's Blueprint.furniture (what its cutaway leaves alone: the pieces it names, desk none) is a subset of its
+    Möbel layer, which sub_layers() fills from the global FURNITURE (house counterparts) and is wider by design (Desk_*, *_Spiegel)."""
+    bp = getattr(house_core, "build_" + page)()
+    assert bp.furniture <= {n for n, layer in bp.layers.items() if layer == "moebel"}
+
+
+@pytest.mark.parametrize("page", SUBMODELS)
+def test_submodel_layers_are_the_layers_present_in_menu_order(page):
+    """#148 (owner 2026-12-04): a sub-model page gets the same Ebenen menu as the house: its Blueprint lists the layers its
+    objects have (in LAYERS order, Wasser only with drains), every object has one, every layer Skizze (the old wire look)
+    except Wasser Aus."""
+    bp = getattr(house_core, "build_" + page)()
+    assert set(bp.layers) == {n for _, n in bp.geo}
+    present = {l for l in bp.layers.values() if l} | ({"wasser"} if bp.drains else set())
+    keys = [l["key"] for l in bp.layer_list]
+    assert keys == [l["key"] for l in house_core.LAYERS if l["key"] in present] and keys
+    assert {l["key"]: l["default"] for l in bp.layer_list} == {k: "aus" if k == "wasser" else "skizze" for k in keys}
+    for l in bp.layer_list:
+        assert l["looks"] == next(x for x in house_core.LAYERS if x["key"] == l["key"])["looks"] and l["title"]
+
+
+def test_submodel_layer_examples():
+    """The objects of a sub-model fall into the same layers as their house counterparts."""
+    def layers(page):
+        return getattr(house_core, "build_" + page)().layers
+    assert layers("desk")["Desk_Schreibtisch"] == layers("desk")["Desk_Moebel"] == "moebel"
+    assert layers("desk")["Desk_Boden"] == "haus"
+    bad = layers("bad")
+    assert bad["Bad_Sanitaer"] == bad["Bad_Wandlampen"] == "einbauten"
+    assert bad["Bad_Waende"] == "haus" and bad["Bad_Moebel"] == bad["Bad_Spiegel"] == "moebel"
+    assert layers("schrankbett")["Schrankbett_Klappbett"] == "moebel"
+    assert layers("ofen")["Ofen_Koerper"] == "einbauten"
+    assert layers("gaeste_wc")["GaesteWC_Schuhregal"] == "moebel"
+    assert [l["key"] for l in house_core.build_bad().layer_list] == ["haus", "einbauten", "moebel", "wasser"]
+    assert [l["key"] for l in house_core.build_desk().layer_list] == ["haus", "moebel"]          # no fixtures, no drains
 
 
 def test_submodel_floors_run_through_the_door_openings():

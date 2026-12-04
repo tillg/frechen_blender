@@ -1,6 +1,6 @@
-// The toolbar of every page (toolbar.js): Modell / Ebenen (house) or Darstellung (sub-models) / Standpunkt, sun toggle, Reset.
+// The toolbar of every page (toolbar.js): Modell / Ebenen (house and sub-models) / Standpunkt, sun toggle, Reset.
 import { test, expect } from '@playwright/test';
-import { choose, chooseLook, entries } from './menu.js';
+import { choose, chooseLook, chooseAllLooks, entries } from './menu.js';
 
 const PAGES = [['/', '__fl'], ['/ofen.html', '__ofen'], ['/desk.html', '__desk'], ['/bad.html', '__bad'],
   ['/kueche.html', '__kueche'], ['/gaeste_wc.html', '__gaeste_wc'], ['/regal.html', '__regal'],
@@ -11,12 +11,12 @@ async function open(page, url = '/', hook = '__fl') {
   await page.waitForFunction((h) => window[h]?.ready === true, hook);
 }
 
-const boxes = (page) => page.evaluate(() => ['Modell', 'Ebenen|Darstellung', 'Standpunkt', '↺ Reset'].map((n) => {
+const boxes = (page) => page.evaluate(() => ['Modell', 'Ebenen', 'Standpunkt', '↺ Reset'].map((n) => {
   const b = [...document.querySelectorAll('.fl-tools button')].find((e) => n.split('|').some((m) => e.getAttribute('aria-label') === m || e.textContent === m));
   return b.getBoundingClientRect().toJSON();
 }));
 
-test('the three drop-downs (Ebenen on the house, Darstellung on the sub-models) and Reset sit at the same box on the house and every sub-model page', async ({ page }) => {
+test('the three drop-downs (Modell, Ebenen, Standpunkt) and Reset sit at the same box on the house and every sub-model page', async ({ page }) => {
   await open(page);
   const house = await boxes(page);
   for (const [url, hook] of PAGES.slice(1)) {
@@ -40,13 +40,13 @@ test('Modell lists the house entries, a separator, then the sub-models by storey
   }
 });
 
-test('Ebenen lists the layers on the house and Darstellung the three looks on a sub-model', async ({ page }) => {
+test('Ebenen lists the layers on the house and the layers the page has on a sub-model', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'Ebenen', exact: true }).click();
   expect(await page.locator('.fl-tools [role="menuitem"][data-layer]').allInnerTexts()).toEqual(['Haus\nSkizze', 'Einbauten\nSkizze', 'Möbel\nAus', 'Wasser\nAus']);
   await open(page, '/ofen.html', '__ofen');
-  await page.getByRole('button', { name: 'Darstellung', exact: true }).click();
-  expect(await entries(page)).toEqual(['Drahtmodell', 'Masse', 'Gerendert']);
+  await page.getByRole('button', { name: 'Ebenen', exact: true }).click();
+  expect(await page.locator('.fl-tools [role="menuitem"][data-layer]').allInnerTexts()).toEqual(['Einbauten\nSkizze']);
 });
 
 test('the lists open below their box', async ({ page }) => {
@@ -73,19 +73,18 @@ test('Erdgeschoss hides roof and OG, without a reload', async ({ page }) => {
 // ---------------------------------------------------------------- saved view per model entry, Reset
 const btnText = (page, name) => page.getByRole('button', { name, exact: true }).textContent();
 
-test('Ofen: Masse + Von oben survive leaving to the house and coming back', async ({ page }) => {
+test('Ofen: Massenmodell + Von oben survive leaving to the house and coming back', async ({ page }) => {
   await open(page, '/ofen.html', '__ofen');
-  await choose(page, 'Darstellung', 'Masse');
+  await chooseAllLooks(page, 'Massenmodell');
   await choose(page, 'Standpunkt', 'Von oben');
   await page.waitForTimeout(500);                                          // the view is written after 300 ms
   await choose(page, 'Modell', 'Ganzes Haus');
   await page.waitForFunction(() => window.__fl?.ready === true);
   await page.goto('/ofen.html');                                          // no query: the saved view
   await page.waitForFunction(() => window.__ofen?.ready === true);
-  expect(await page.evaluate(() => window.__ofen.look())).toBe('mass');
+  expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ einbauten: 'massen' });
   const cam = await page.evaluate(() => window.__ofen.camera);
   [1.701, 1.1, 8.5].forEach((v, i) => expect(Math.abs(cam[i] - v)).toBeLessThan(0.01));
-  expect(await btnText(page, 'Darstellung')).toBe('Masse');
   expect(await btnText(page, 'Standpunkt')).toBe('Von oben');
 });
 
@@ -160,20 +159,20 @@ test('the light switch shows the light it is in; set by hand it is global, in th
 
 test('a ?cam= link wins over the saved view', async ({ page }) => {
   await open(page, '/ofen.html', '__ofen');
-  await choose(page, 'Darstellung', 'Masse');
+  await chooseAllLooks(page, 'Massenmodell');
   await page.waitForTimeout(500);
-  await page.goto('/ofen.html?cam=3.6,3.6,1&at=0.95,0.95,0.6&look=full');
+  await page.goto('/ofen.html?cam=3.6,3.6,1&at=0.95,0.95,0.6&ebenen=einbauten.detail');
   await page.waitForFunction(() => window.__ofen?.ready === true);
-  expect(await page.evaluate(() => window.__ofen.look())).toBe('full');
+  expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ einbauten: 'detail' });
 });
 
-test('Reset: the lowest Darstellung / the default looks and the standard Standpunkt, and the saved view is gone', async ({ page }) => {
+test('Reset: the default looks (Skizze) and the standard Standpunkt, and the saved view is gone', async ({ page }) => {
   await open(page, '/ofen.html', '__ofen');
-  await choose(page, 'Darstellung', 'Gerendert');
+  await chooseAllLooks(page, 'Detail');
   await choose(page, 'Standpunkt', 'Von oben');
   await page.waitForTimeout(500);
   await page.getByRole('button', { name: '↺ Reset' }).click();
-  expect(await page.evaluate(() => window.__ofen.look())).toBe('wire');
+  expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ einbauten: 'skizze' });
   expect(await btnText(page, 'Standpunkt')).toBe('Schräg');
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('frechenlehen:ofen')))).toEqual([]);

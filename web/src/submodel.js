@@ -1,19 +1,21 @@
 // A sub-model page (ofen.html, desk.html): one Blueprint .glb of the core with its dimension lines
-// (scene extras "dims"), in three looks: see-through line drawing on a 10 cm floor grid, massing
-// (clay, shadows) and rendered (the house's materials, see materials.js). The page passes what
+// (scene extras "dims"). Like the house it has layers (scene extras "layers": Haus, Einbauten, Möbel, Wasser), each in its own
+// look (#148, submodel-looks.js): Skizze = see-through line drawing on a 10 cm floor grid, Massenmodell = clay with shadows,
+// Detail = the house's materials (materials.js); the dimension lines have their own switch Maße. The page passes what
 // differs: the .glb, the views, line colours, the room walls behind it and the test hook's name.
 import * as THREE from 'three/webgpu';
-import { uniform } from 'three/tsl';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { loadBlueprint } from './blueprint.js';
 import { DIM_COLOR, dimLabel, dimSegments, placeLabels } from './dimlines.js';
 import { createFire } from './fire.js';
 import { INK } from './ink.js';
-import { makeMaterials, roomEnvironment, setReflections, updateStage } from './materials.js';
+import { createDrains, layerList, layerOf } from './layers.js';
+import { lookSets, roomEnvironment, setReflections } from './materials.js';
 import { liftingNodes, slidingNodes, swingingNodes } from './slides.js';
+import { backdropLook, defaultLooks, objectDraw, pageDraw } from './submodel-looks.js';
 import { createToolbar } from './toolbar.js';
-import { initialQuery, remove, safeStorage, storageKey, write } from './viewstate.js';
+import { ebenenQuery, initialQuery, readEbenen, remove, safeStorage, storageKey, write } from './viewstate.js';
 import './offline.js';
 
 const yup = ([x, y, z]) => new THREE.Vector3(x, z, -y);        // model z-up -> three.js y-up
@@ -23,18 +25,20 @@ const yup = ([x, y, z]) => new THREE.Vector3(x, z, -y);        // model z-up -> 
 // grid [x, y] (centre of the 4 x 4 m floor), sun [position, target], hook (window.<hook>).
 // Objects with extras.slide (sliding leaves: the Elternbad's, #134) roll there and back, those with extras.swing
 // (the doors by the back hall) swing open and shut about their hinge (slides.js).
-const LOOKS = [['wire', 'Drahtmodell'], ['mass', 'Masse'], ['full', 'Gerendert']];   // Darstellung, lowest first
-
 export async function startSubmodel(cfg) {
   const first = Object.keys(cfg.views)[0], page = location.pathname.split('/').pop().replace('.html', '');
+  const bp = await loadBlueprint(import.meta.env.BASE_URL + cfg.glb);       // first: the toolbar lists its layers
+  bp.root.updateMatrixWorld(true);
+  const list = layerList(bp.extras, bp.objects.map((o) => o.userData));
+  let looks = defaultLooks(list), dimOn = true;                              // Maße: An
   const tb = createToolbar({
     model: page,
-    levels: LOOKS.map(([value, label]) => ({ value, label })),
+    ebenen: { list, get: (k) => looks[k], enabled: () => true, set: (k, look) => setLooks({ [k]: look }) },
+    flags: { dim: { get: () => dimOn, set: (on) => setDims(on), enabled: () => true } },
     spots: [{ group: 'Standpunkte' }, ...Object.entries(cfg.views).map(([value, [label]]) => ({ value, label })),
       { value: 'custom', label: 'Eigene Ansicht', hidden: true }],
-    onLevel: (name) => setLook(name),
     onSpot: (name) => view(name),
-    onReset: () => { setLook('wire'); view(first); },
+    onReset: () => { setLooks(defaultLooks(list)); setDims(true); view(first); tb.refresh(); },
   });
   const renderer = new THREE.WebGPURenderer({ antialias: true });
   renderer.setPixelRatio(window.devicePixelRatio);
@@ -60,10 +64,12 @@ export async function startSubmodel(cfg) {
   controls.enableDamping = true;
 
   const heights = [];                              // labels of vertical dimensions: hidden in the plan
+  let heightsHidden = false;
   let spot = first;                                 // the view shown; null = Eigene Ansicht (moved by the user)
   function view(name) {
     const [, pos, target] = cfg.views[name];
-    for (const l of heights) l.visible = name !== 'top';
+    heightsHidden = name === 'top';
+    applyDims();
     controls.enableDamping = false; controls.update(); controls.enableDamping = true;   // spend the momentum first
     camera.position.copy(yup(pos));
     controls.target.copy(yup(target));
@@ -75,7 +81,7 @@ export async function startSubmodel(cfg) {
     const [, pos, target] = cfg.views[k];
     return camera.position.distanceTo(yup(pos)) < 0.01 && controls.target.distanceTo(yup(target)) < 0.01;
   }) ?? null;
-  // light for massing and rendered: sun from the room side, hemisphere fill
+  // light for Massenmodell and Detail: sun from the room side, hemisphere fill
   const sun = new THREE.DirectionalLight(0xffffff, 2.2);
   sun.position.copy(yup(cfg.sun[0]));
   sun.target.position.copy(yup(cfg.sun[1]));
@@ -110,26 +116,35 @@ export async function startSubmodel(cfg) {
   floor.receiveShadow = true;
   scene.add(floor);
 
-  const bp = await loadBlueprint(import.meta.env.BASE_URL + cfg.glb);
-  bp.root.updateMatrixWorld(true);
   const surface = new THREE.MeshBasicNodeMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false });
-  const uDetail = uniform(0);
   const defs = {}, meshes = [], lines = new THREE.Group();
   let textures = 0;
   bp.root.traverse((m) => m.isMesh && (defs[m.material.name] = { name: m.material.name, extras: m.material.userData }));
-  const mats = makeMaterials(Object.values(defs), { uPaper: uniform(0), uDetail,
-    textureBase: import.meta.env.BASE_URL, onTexture: () => textures++ });
+  // a material set per look (Massenmodell, Detail), built when a layer first shows it; the metals' environment map comes with the renderer
+  const rawSets = lookSets(Object.values(defs), { textureBase: import.meta.env.BASE_URL, onTexture: () => textures++ });
+  const setsBuilt = new Map();
+  let envMap = null;
+  const setOf = (look) => {
+    const set = rawSets(look);
+    if (!setsBuilt.has(look)) { setsBuilt.set(look, set); if (envMap) setReflections(set, envMap); }
+    return set;
+  };
+  // the edge lines of a layer's objects are one group, shown in Skizze
+  const lineGroups = {};
+  const layerKey = (node) => layerOf(node.userData) ?? 'haus';
+  const lineGroup = (node) => lineGroups[layerKey(node)] ??= lines.add(new THREE.Group()).children.at(-1);
+  const lookOfNode = (node) => looks[layerKey(node)] ?? backdropLook(looks, list);
   let edges = 0;
   const slides = slidingNodes(bp.objects);                  // the sliding leaves, each with its edge lines
   const sliders = slides.nodes.map((n) => ({ ...n, lines: new THREE.Group() }));
-  for (const s of sliders) lines.add(s.lines);
+  for (const s of sliders) lineGroup(s.obj).add(s.lines);
   const swings = swingingNodes(bp.objects);                 // the swinging doors: edge lines turn about the hinge
   const swingers = swings.nodes.map((n) => {
     const at = n.obj.getWorldPosition(new THREE.Vector3()), group = new THREE.Group(), inner = new THREE.Group();
     group.position.copy(at);
     inner.position.copy(at).negate();
     group.add(inner);
-    lines.add(group);
+    lineGroup(n.obj).add(group);
     return { ...n, lines: group, inner };
   });
   const lifts = liftingNodes(bp.objects);                   // the desk's top and devices, its hand wheel (crank)
@@ -138,17 +153,17 @@ export async function startSubmodel(cfg) {
     group.position.copy(at);
     inner.position.copy(at).negate();
     group.add(inner);
-    lines.add(group);
+    lineGroup(n.obj).add(group);
     return { ...n, lines: group, inner, at };
   });
   for (const obj of bp.objects) {
     const lineMat = new THREE.LineBasicNodeMaterial({ color: cfg.colors[obj.name] ?? INK });
     const into = sliders.find((s) => s.obj === obj)?.lines ?? swingers.find((s) => s.obj === obj)?.inner
-      ?? lifters.find((s) => s.obj === obj)?.inner ?? lines;
+      ?? lifters.find((s) => s.obj === obj)?.inner ?? lineGroup(obj);
     obj.traverse((m) => {
       if (!m.isMesh) return;
-      m.userData.mat = mats[m.material.name];
-      m.castShadow = !m.userData.mat.transparent;
+      m.userData.matName = m.material.name;
+      m.userData.node = obj;
       m.receiveShadow = true;
       meshes.push(m);
       const geo = new THREE.EdgesGeometry(m.geometry, 1).applyMatrix4(m.matrixWorld);
@@ -157,9 +172,10 @@ export async function startSubmodel(cfg) {
     });
   }
   const fire = createFire(bp.extras);                       // a stove's fire behind the glass (code/fire.py)
-  scene.add(bp.root, lines, fire.group);
+  const drains = createDrains(bp.extras.drains);            // Wasser: a dot per drain
+  scene.add(bp.root, lines, fire.group, drains.group);
 
-  // cutaway (#110): in the solid looks the triangles of the room's walls (and what hangs on them, door
+  // cutaway (#110): in the solid looks (Massenmodell, Detail) the triangles of the room's walls (and what hangs on them, door
   // frames, tiles) on the camera's side are left out, so a view from outside shows the room; the room is
   // the box of the dimensions Raumbreite (x) and Raumtiefe (y), wall face to wall face. Whole swinging
   // doors go by their rest position. A page without the two dimensions cuts nothing. Loose furniture (the core's
@@ -218,30 +234,40 @@ export async function startSubmodel(cfg) {
     }
     lampPieces.push({ m, own, all: Array.from({ length: n }, (_, i) => at(i)), tris });
   }
-  let sides = [0, 0];                                         // per axis: -1 camera below the room, 1 above, 0 within
+  let sides = [0, 0];                                          // per axis: -1 camera below the room, 1 above, 0 within
+  let anySolid = false;                                        // some layer draws solid: the cutaway is on
+  let planes = true;                                           // the plane walls are drawn at all
   function applyCut() {
-    const want = look === 'wire' || !roomBox[0] || !roomBox[1] ? [0, 0] : [0, 1].map((a) => {
+    // Skizze objects are not cut (as the wire look was not): only what draws solid, per object; the plane walls follow the Haus look
+    const cam = !roomBox[0] || !roomBox[1] ? [0, 0] : [0, 1].map((a) => {
       const c = a ? -camera.position.z : camera.position.x;
       return c < roomBox[a][0] ? -1 : c > roomBox[a][1] ? 1 : 0;
     });
+    const want = anySolid ? cam : [0, 0], planeWant = pageDraw(looks, list).planes === 'solid' ? cam : [0, 0];
     sides = want;
     for (const w of walls) {                                   // a wall plane on the camera's side of the room is left out
-      const a = w.userData.axis, s = want[a], face = w.userData.at;
-      w.visible = !((s < 0 && face <= roomBox[a][0] + SLACK) || (s > 0 && face >= roomBox[a][1] - SLACK));
+      const a = w.userData.axis, s = planeWant[a], face = w.userData.at;
+      w.visible = planes && !((s < 0 && face <= roomBox[a][0] + SLACK) || (s > 0 && face >= roomBox[a][1] - SLACK));
     }
     for (const l of lamps) l.hidden = (want[l.a] < 0 && l.side === 0) || (want[l.a] > 0 && l.side === 1);
-    for (const p of lampPieces) {
-      const keep = p.tris.filter((t) => !t.lamp?.hidden).flatMap((t) => [t.i, t.i + 1, t.i + 2].map((i) => p.all[i]));
+    const keepIndex = (p, keep) => {                           // keep = p.all (uncut) is set once, not on every frame
+      if (keep === p.all) { if (p.uncut) return; p.uncut = true; } else p.uncut = false;
       p.m.geometry.setIndex(keep);
-      p.m.visible = keep.length > 0;                           // nothing left: not drawn (a draw of 0 indices warns, #159)
+    };
+    for (const p of lampPieces) {
+      const solid = p.m.userData.solid;
+      const keep = solid ? p.tris.filter((t) => !t.lamp?.hidden).flatMap((t) => [t.i, t.i + 1, t.i + 2].map((i) => p.all[i])) : p.all;
+      keepIndex(p, keep);
+      p.m.visible = p.m.userData.shown && keep.length > 0;     // nothing left: not drawn (a draw of 0 indices warns, #159)
     }
     for (const p of pieces) {
       const beyond = (lo, hi) => want.some((s, a) => (s < 0 && hi[a] <= room[a][0] + SLACK) || (s > 0 && lo[a] >= room[a][1] - SLACK));
       if (p.loose) continue;
-      if (p.swing) { p.own.visible = !beyond(p.lo, p.hi); continue; }
-      const keep = want[0] || want[1] ? p.tris.filter((t) => !beyond(t.lo, t.hi)).flatMap((t) => [t.i, t.i + 1, t.i + 2].map((i) => p.all[i])) : p.all;
-      p.m.geometry.setIndex(keep);
-      p.m.visible = keep.length > 0;                           // nothing left: not drawn (a draw of 0 indices warns, #159)
+      const shown = p.m.userData.shown;
+      if (p.swing) { p.own.visible = shown && !(p.m.userData.solid && beyond(p.lo, p.hi)); continue; }
+      const keep = p.m.userData.solid && (want[0] || want[1]) ? p.tris.filter((t) => !beyond(t.lo, t.hi)).flatMap((t) => [t.i, t.i + 1, t.i + 2].map((i) => p.all[i])) : p.all;
+      keepIndex(p, keep);
+      p.m.visible = shown && keep.length > 0;                  // nothing left: not drawn (a draw of 0 indices warns, #159)
     }
   }
   // test hook: the triangles drawn of one object that lie wholly beyond the room on the camera's side, and the
@@ -261,26 +287,38 @@ export async function startSubmodel(cfg) {
     return lo[0] === Infinity ? null : { min: lo, max: hi, beyond: count };
   }
 
-  // looks: 'wire' see-through lines on the grid, 'mass' clay with shadows, 'full' real materials
-  let look = 'wire';
-  function setLook(name) {
-    look = name;
-    const wire = name === 'wire';
-    for (const m of meshes) m.material = wire ? surface : m.userData.mat;
-    uDetail.value = name === 'full' ? 1 : 0;
-    updateStage(mats, { detail: uDetail.value, built: 0 });
-    lines.visible = fine.visible = coarse.visible = wire;
-    fire.group.visible = name === 'full';
-    floor.visible = !wire;
-    for (const w of walls) w.material = wire ? wallLine : wallSolid;
-    tb.level.set(name);
+  // the layers' looks (#148): per object by its layer's look, grid / floor / plane walls by Haus', the fire by Einbauten'
+  function applyLooks() {
+    const draw = pageDraw(looks, list);
+    anySolid = list.some((l) => l.key !== 'wasser' && objectDraw(looks[l.key]).solid);
+    planes = draw.planes !== null;
+    for (const m of meshes) {
+      const d = objectDraw(lookOfNode(m.userData.node));
+      if (d.set) m.material = d.set === 'surface' ? surface : setOf(d.set)[m.userData.matName];
+      m.castShadow = d.solid && !m.material.transparent;
+      m.userData.shown = d.visible;
+      m.userData.solid = d.solid;
+      m.visible = d.visible;
+      if (m.userData.node !== m) m.userData.node.visible = d.visible;
+    }
+    for (const [key, g] of Object.entries(lineGroups)) g.visible = objectDraw(looks[key] ?? backdropLook(looks, list)).lines;
+    fine.visible = coarse.visible = draw.grid;
+    floor.visible = draw.floor;
+    for (const w of walls) w.material = draw.planes === 'solid' ? wallSolid : wallLine;
+    fire.group.visible = draw.fire;
+    drains.group.visible = looks.wasser === 'ein' && drains.available;
     applyCut();
+  }
+  function setLooks(next) {
+    looks = { ...looks, ...next };
+    applyLooks();
+    tb.refresh();
     saveView();
   }
 
   // dimension lines from the core, with end ticks and a label at the middle
   const dimMat = new THREE.LineBasicNodeMaterial({ color: DIM_COLOR });
-  const dimPos = [], dimItems = [];
+  const dimPos = [], dimItems = [], dimLabels = [];
   for (const [p0, p1, text] of bp.extras.dims) {
     const a = yup(p0), b = yup(p1);
     dimPos.push(...dimSegments(a, b));
@@ -288,13 +326,25 @@ export async function startSubmodel(cfg) {
     dimItems.push({ el: label.element, p: [a, b] });
     label.position.copy(a.clone().add(b).multiplyScalar(0.5));
     scene.add(label);
+    dimLabels.push(label);
     if (a.y !== b.y) heights.push(label);
   }
   const dimGeo = new THREE.BufferGeometry();
   dimGeo.setAttribute('position', new THREE.Float32BufferAttribute(dimPos, 3));
-  scene.add(new THREE.LineSegments(dimGeo, dimMat));
+  const dimLine = new THREE.LineSegments(dimGeo, dimMat);
+  scene.add(dimLine);
+  // Maße (the switch is independent of the layers): the lines and labels; the labels of heights also yield to the plan view
+  function applyDims() {
+    dimLine.visible = dimOn;
+    for (const l of dimLabels) l.visible = dimOn && !(heightsHidden && heights.includes(l));
+  }
+  function setDims(on) {
+    dimOn = on;
+    applyDims();
+    saveView();
+  }
 
-  // ?cam=x,y,z&at=x,y,z&look=wire|mass|full: the URL follows the view, so a reload (e.g. after a
+  // ?cam=x,y,z&at=x,y,z&ebenen=haus.detail,…&dim=0: the URL follows the view, so a reload (e.g. after a
   // core change) or a shared link opens the same view. The page also keeps its view in the browser
   // (viewstate.js): opened without a view in the URL, it shows the saved one.
   const storage = safeStorage(), key = storageKey(page, page);
@@ -305,14 +355,18 @@ export async function startSubmodel(cfg) {
   function saveView() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      const q = `?cam=${zup(camera.position)}&at=${zup(controls.target)}&look=${look}`;
-      const home = q === `?cam=${homeCam}&at=${homeAt}&look=wire`;   // the default (Reset): nothing saved, bare URL
+      const q = `?cam=${zup(camera.position)}&at=${zup(controls.target)}${ebenenQuery(looks, list)}${dimOn ? '' : '&dim=0'}`;
+      const home = q === `?cam=${homeCam}&at=${homeAt}`;   // the default (Reset): nothing saved, bare URL
       if ((home ? '' : q) !== location.search) history.replaceState(history.state, '', home ? location.pathname : q);
       if (home) remove(storage, key); else write(storage, key, q);
     }, 300);
   }
   view(first);
-  setLook(LOOKS.some(([k]) => k === query.get('look')) ? query.get('look') : 'wire');
+  looks = readEbenen(query, list);
+  dimOn = query.get('dim') !== '0';
+  applyDims();
+  applyLooks();
+  tb.refresh();
   if (xyz('cam')) camera.position.copy(yup(xyz('cam')));
   if (xyz('at')) controls.target.copy(yup(xyz('at')));
   controls.update();
@@ -320,10 +374,11 @@ export async function startSubmodel(cfg) {
   if (xyz('cam')) {                                  // a saved or linked view: name it if it is one
     spot = matching();
     tb.spot.set(spot ?? 'custom');
-    for (const l of heights) l.visible = spot !== 'top';
+    heightsHidden = spot === 'top';
+    applyDims();
   }
   controls.addEventListener('change', () => {
-    if (look !== 'wire') applyCut();
+    if (anySolid) applyCut();
     if (spot && matching() !== spot) { spot = null; tb.spot.set('custom'); }
     saveView();
   });
@@ -335,7 +390,8 @@ export async function startSubmodel(cfg) {
   fit();
   new ResizeObserver(fit).observe(tb.tools);
   await renderer.init();
-  setReflections(mats, roomEnvironment(renderer));                 // metals reflect a neutral room, not black
+  envMap = roomEnvironment(renderer);                              // metals reflect a neutral room, not black
+  for (const set of setsBuilt.values()) setReflections(set, envMap);
   let t0;
   renderer.setAnimationLoop((now) => {
     controls.update();
@@ -353,7 +409,14 @@ export async function startSubmodel(cfg) {
     for (const it of dimItems) [it.a, it.b] = it.p.map(screen);
     placeLabels(dimItems, [tb.tools, document.querySelector('.fl-title')]);
   });
-  if (import.meta.env.DEV) window[cfg.hook] = { ready: true, view, setLook, visibleBox, cut: () => sides, wallsShown: () => walls.filter((w) => w.visible).map((w) => [w.userData.axis, w.userData.at]), look: () => look, edges, dims: bp.extras.dims.length,
+  if (import.meta.env.DEV) window[cfg.hook] = { ready: true, view, setLooks, setLook: (layer, look) => setLooks({ [layer]: look }), looks: () => ({ ...looks }), visibleBox, cut: () => sides, wallsShown: () => walls.filter((w) => w.visible).map((w) => [w.userData.axis, w.userData.at]), backdrop: () => ({ grid: fine.visible, floor: floor.visible }),
+    drawn: (name) => {                                                         // the look an object is drawn in now (null = hidden), and whether its lines show
+      const m = meshes.find((q) => q.userData.node.name === name);
+      return { look: m.userData.shown ? (m.material === surface ? 'skizze' : m.material.userData.look) : null, lines: lineGroups[layerKey(m.userData.node)].visible };
+    },
+    drains: () => (drains.group.visible ? drains.group.children.map((d) => [d.position.x, -d.position.z, d.position.y].map((v) => +v.toFixed(3))) : []),   // shown drain dots, model coords
+    project: ([x, y, z]) => { const q = new THREE.Vector3(x, z, -y).project(camera); return [(q.x + 1) / 2 * window.innerWidth, (1 - q.y) / 2 * window.innerHeight]; },   // model point -> CSS pixel
+    edges, dims: bp.extras.dims.length,
     textures: () => textures,                                                  // image textures loaded
     empty: () => meshes.filter((m) => { for (let o = m; o; o = o.parent) if (!o.visible) return false; return (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) === 0; }).map((m) => m.name || m.parent?.name),   // meshes drawn with nothing in them (#159)
     slides: slides.state,

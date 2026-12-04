@@ -1,6 +1,6 @@
 // The Ofen sub-model page (ofen.html): line drawing of house_core.build_ofen() with its dimensions.
 import { test, expect } from '@playwright/test';
-import { choose } from './menu.js';
+import { choose, chooseAllLooks } from './menu.js';
 import { readFileSync } from 'node:fs';
 import { shot } from './pixels.js';
 
@@ -26,22 +26,23 @@ test('Ofen page draws the stove with the core dimensions, without errors', async
   expect(errors).toEqual([]);
 });
 
-test('Ofen looks: Drahtmodell, Masse, Gerendert (fire behind the glass)', async ({ page }) => {
+test('Ofen looks: Skizze, Massenmodell, Detail (fire behind the glass)', async ({ page }) => {
   await page.goto('/ofen.html');
   await page.waitForFunction(() => window.__ofen?.ready === true);
   await choose(page, 'Standpunkt', 'Auf die Feuertür');
   const fire = async (name) => {
-    await choose(page, 'Darstellung', name);
-    expect(await page.evaluate(() => window.__ofen.look())).toBe({ Drahtmodell: 'wire', Masse: 'mass', Gerendert: 'full' }[name]);
+    await chooseAllLooks(page, name);
+    const want = { Skizze: 'skizze', Massenmodell: 'massen', Detail: 'detail' }[name];
+    expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ einbauten: want });
     await page.waitForTimeout(800);
     const img = await shot(page, `ofen_e2e_${name}.png`);
     let n = 0;
     for (let i = 0; i < img.data.length; i += 4) if (img.data[i] > 200 && img.data[i + 1] > 90 && img.data[i + 1] < 190 && img.data[i + 2] < 90) n++;
     return n;
   };
-  expect(await fire('Masse')).toBe(0);                                          // clay: no colours
-  expect(await fire('Gerendert')).toBeGreaterThan(2000);                        // orange flames
-  expect(await fire('Drahtmodell')).toBe(0);
+  expect(await fire('Massenmodell')).toBe(0);                                          // clay: no colours
+  expect(await fire('Detail')).toBeGreaterThan(2000);                        // orange flames
+  expect(await fire('Skizze')).toBe(0);
 });
 
 test('the drop-down "Modell" leads back to the house', async ({ page }) => {
@@ -78,12 +79,12 @@ test('house and Ofen page share the menu style (title panel, toolbar, drop-downs
   }))).toBe(true);
 });
 
-test('the fire burns and moves in Gerendert only', async ({ page }) => {
+test('the fire burns and moves in Detail only', async ({ page }) => {
   await page.goto('/ofen.html');
   await page.waitForFunction(() => window.__ofen?.ready === true);
-  await choose(page, 'Darstellung', 'Masse');
+  await chooseAllLooks(page, 'Massenmodell');
   expect(await page.evaluate(() => window.__ofen.fire())).toBe(false);
-  await choose(page, 'Darstellung', 'Gerendert');
+  await chooseAllLooks(page, 'Detail');
   const a = await page.evaluate(() => window.__ofen.fire());
   await page.waitForTimeout(300);
   const b = await page.evaluate(() => window.__ofen.fire());
@@ -91,19 +92,19 @@ test('the fire burns and moves in Gerendert only', async ({ page }) => {
   expect(b).not.toBe(a);                                                     // it really moves
 });
 
-test('the URL follows the Ofen view and look; a reload restores them', async ({ page }) => {
+test('the URL follows the Ofen view and the layer looks; a reload restores them', async ({ page }) => {
   await page.goto('/ofen.html');
   await page.waitForFunction(() => window.__ofen?.ready === true);
   await choose(page, 'Standpunkt', 'Auf die Feuertür');
-  await choose(page, 'Darstellung', 'Masse');
-  await expect.poll(() => new URL(page.url()).searchParams.get('look')).toBe('mass');
+  await chooseAllLooks(page, 'Massenmodell');
+  await expect.poll(() => new URL(page.url()).searchParams.get('ebenen')).toBe('einbauten.massen');
   const q = new URL(page.url()).searchParams;
   expect(q.get('cam').split(',').map(Number)).toEqual([3.6, 3.6, 1]);
   expect(q.get('at').split(',').map(Number)).toEqual([0.95, 0.95, 0.6]);
   await page.reload();
   await page.waitForFunction(() => window.__ofen?.ready === true);
-  expect(await page.evaluate(() => window.__ofen.look())).toBe('mass');
+  expect(await page.evaluate(() => window.__ofen.looks())).toEqual({ einbauten: 'massen' });
   const cam = await page.evaluate(() => window.__ofen.camera);
   [3.6, 3.6, 1].forEach((v, i) => expect(Math.abs(cam[i] - v)).toBeLessThan(0.01));
-  await expect(page.getByRole('button', { name: 'Darstellung', exact: true })).toHaveText('Masse');
+  await expect(page.getByRole('button', { name: 'Ebenen', exact: true })).toBeVisible();
 });

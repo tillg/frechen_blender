@@ -72,10 +72,13 @@ test('Haus Aus hides the walls, the URL carries the look', async ({ page }) => {
   expect(new URL(page.url()).searchParams.has('p')).toBe(false);
 });
 
-test('an old p= link maps to looks', async ({ page }) => {
-  await open(page, '&p=4');
+test('an ebenen= link with sun=1 opens every layer in Detail and Abend; an old p= link is ignored (the defaults)', async ({ page }) => {
+  await open(page, '&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1');
   expect(await page.evaluate(() => window.__fl.looks)).toMatchObject({ haus: 'detail', einbauten: 'detail', moebel: 'detail' });
   expect(await page.evaluate(() => window.__fl.dusk)).toBe(true);
+  await open(page, '&p=4&moebel=1');
+  expect(await page.evaluate(() => window.__fl.looks)).toMatchObject({ haus: 'skizze', einbauten: 'skizze', moebel: 'aus' });
+  expect(await page.evaluate(() => window.__fl.dusk)).toBe(false);
 });
 
 test('the garden follows the Haus look', async ({ page }) => {
@@ -90,7 +93,7 @@ test('the garden follows the Haus look', async ({ page }) => {
   expect(await g()).toMatchObject({ circlesVisible: false, blobsVisible: true, leavesVisible: true });
 });
 
-test('Abend shows dusk only with the Haus in Detail; p=3 opens Detail and Abend', async ({ page }) => {
+test('Abend shows dusk only with the Haus in Detail; an ebenen= link opens Detail and Abend', async ({ page }) => {
   await open(page, '&sun=1');
   expect(await page.evaluate(() => window.__fl.dusk)).toBe(false);                                // Haus Skizze: Abend is chosen, not shown
   expect(new URL(page.url()).searchParams.get('sun')).toBe('1');                                  // ... and kept
@@ -102,7 +105,7 @@ test('Abend shows dusk only with the Haus in Detail; p=3 opens Detail and Abend'
   expect([await pressed('Tag'), await pressed('Abend')]).toEqual(['true', 'false']);              // the switch shows the day shown
   await page.evaluate(() => window.__fl.setLook('haus', 'detail'));
   expect([await pressed('Tag'), await pressed('Abend')]).toEqual(['false', 'true']);              // ... and the kept Abend again
-  await page.goto(`/?${ROOM}&p=3`);
+  await page.goto(`/?${ROOM}&ebenen=haus.detail,einbauten.detail&sun=1`);
   await page.waitForFunction(() => window.__fl?.ready === true, null, { timeout: 60_000 });
   expect(await page.evaluate(() => window.__fl.looks)).toMatchObject({ haus: 'detail', einbauten: 'detail', moebel: 'aus' });
   expect(await page.evaluate(() => window.__fl.dusk)).toBe(true);

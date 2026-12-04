@@ -26,9 +26,9 @@ binding: [DECISIONS.md `run-2026-12-04-0808-4`](../../../DECISIONS.md#run-2026-1
 - **Viewer:** each layer has its own look; Haus in Skizze and Möbel in Detail show in one frame. A look is a
   material set with fixed uniforms; ink lines per layer follow its look. A look switches at once (no blend).
 - **UI:** the house toolbar's Darstellung drop-down and the Ebenen row are replaced by one button "Ebenen" with a
-  nested menu. The plan sheets move to the Modell menu. Sub-model pages keep their Darstellung (no layers there).
-- **URL:** `ebenen=<key>.<look>,…` (only non-defaults). Old links stay readable: `p=0..4` and `haus=`, `einbauten=`,
-  `moebel=`, `wasser=` map to looks.
+  nested menu. The plan sheets move to the Modell menu. The sub-model pages get the same menu (owner's review, below).
+- **URL:** `ebenen=<key>.<look>,…` (only non-defaults). Old links are not read any more (owner's review, below):
+  `p=0..4` and `haus=`, `einbauten=`, `moebel=`, `wasser=` are gone; plan versions (`?v=`) still load.
 - **Environment and behaviours:** garden, sky and paper follow the Haus look; dusk only from the Licht switch; door
   swings, table swap and room-dimension placement act "as furnished" while Möbel is on; the Rundgang sets every layer
   to Detail and Abend and restores the user's state at its end; `show.py` writes `ebenen=`.
@@ -47,15 +47,24 @@ flowchart LR
     end
 ```
 
+## Added by the owner's review (2026-12-04)
+
+- **A. No old links:** "Auf alte Links brauchen wir keine Rücksicht zu nehmen". The reading of `p=`, `haus=`, `einbauten=`,
+  `moebel=`, `wasser=` goes (with its tests). Plan versions are not old links and still load.
+- **B. Sub-models on layers:** "Die Teilmodelle werden auch auf Ebenen umgestellt". The nine sub-model pages lose their
+  Darstellung menu (Drahtmodell / Masse / Gerendert, `look=`) and get the Ebenen menu: each layer present on the page with
+  Aus / Skizze / Massenmodell / Detail (Wasser Aus / Ein). Skizze is today's Drahtmodell, Massenmodell today's Masse,
+  Detail today's Gerendert. The dimension lines get a switch Maße Aus / An. Details in architecture.md.
+
 ## Out of scope
 
 - Animated blends between looks (decided: none). A look for Wasser (its dots have no look: Aus / Ein only).
-- The sub-model pages' Darstellung (Drahtmodell / Maße / Gerendert) and the plan sheets themselves.
+- The plan sheets themselves.
 - The dormant Blender backend; the film capture pipeline (it only seeks the Rundgang).
 - System docs and the new ADR: written at `/spec:archive` (ADR-006-QVMH is superseded there).
 
 ## Expected outcome
 
 The start view looks as today (Haus and Einbauten Skizze, Möbel and Wasser Aus), the Rundgang and the film look as
-today (all Detail + Abend), old `p=` links open the picture they used to. The e2e tests of the removed stages and
-the Darstellung menu on the house page are rewritten to the layer menu, at the owner's request.
+today (all Detail + Abend), the sub-model pages open in Skizze as they did in Drahtmodell. The e2e tests of the removed stages and
+the Darstellung menu (house and sub-models) are rewritten to the layer menu, at the owner's request.

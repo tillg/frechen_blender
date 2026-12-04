@@ -21,16 +21,22 @@ The task of the run, for the `#` heading in `DECISIONS.md`, is
 
 ## What changes against `/autonomous`
 
-- **No merge, no archive.** Each issue ends as a pushed branch with an open PR and the label
-  `[under review]`, as `CLAUDE.md` › GitHub issues says. The merge and `/spec:archive` wait for
-  the user's approval. This replaces the archive step of `autonomous`.
-- **Stacked branches.** Nearly every issue changes `code/house_core.py` and `plans/*.svg`, so
-  branches from `main` would conflict. Branch the first issue of the run from `main`. Branch the
-  next one from the branch of the issue before it, and open its PR against that branch. Say in
-  the PR body which PR it builds on. Branch from `main` only when the issue touches none of
-  the files of the open branches. GitHub re-targets a stacked PR when its base is merged with
-  `--delete-branch`.
-- **Never push to `main`.** All work goes to the issue branches.
+- **Each issue lands on `main` on its own, merged by you.** Every issue, feature and bug fix of
+  the run ends merged into `main` as one PR of its own; nothing waits for the user's approval.
+  This replaces the `[under review]` wait and the human approval of `CLAUDE.md` › GitHub issues
+  for `/work` runs. Log it once per run in `DECISIONS.md` as the override kind "merge to `main`
+  without human review" (`autonomous` › Accountability), and append each merged PR to its
+  Consequences.
+- **No stacked branches.** Never branch from another issue branch and never open a PR against
+  anything but `main`: a PR merged into an issue branch does not reach `main` by itself (PR #81
+  for #74 was merged into `issue/69-bild-links`, whose PR #77 was then closed; the fix reached
+  `main` only by luck, through another branch, PR #84). Issues are built one
+  after the other: branch each from a fresh `main` (`git switch main && git pull && git switch
+  -c issue/<N>-<slug>`) only after the issue before it is merged.
+- **Merge only what is green.** Merge when the full check is green and the findings of
+  `adversarial-code-review` are fixed. If that cannot be reached, do not merge: leave the PR open
+  with `[wip]`, say why in the PR and on the run page, and take the next issue from `main`.
+- **Never push to `main` directly.** `main` changes only by merging a PR.
 
 ## Use subagents to keep your context small
 
@@ -71,14 +77,15 @@ Do not end the run because the list is empty. The run ends when the user comes b
 
 The user follows the run on one page on GitHub: an issue of its own, "/work run <YYYY-MM-DD
 HH:MM>" with the label `system`. Its body is a table of the run's issues and bugs: the issue
-(link), what was done, the branch, the PR (link), the state label, the local date and time when
-it was pushed (column "Done"), and links to its screenshots and its movie.
+(link), what was done, the branch, the PR (link), the merge commit on `main` (link), the state
+label, the local date and time when it was merged (column "Done"), and links to its screenshots
+and its movie.
 
 - At the start of the run, note the last commit of `main` (`git rev-parse --short main`) as the
   first commit of the run. Create the run issue (AI disclaimer first), and `open` its GitHub
   address.
-- Update its body (`gh issue edit <run issue> --body-file …`) after each push. The user reloads
-  the tab.
+- Update its body (`gh issue edit <run issue> --body-file …`) after each push and each
+  merge. The user reloads the tab.
 - Give its address in the report. Do not close it; the user does.
 
 ## Talking to the user while away
@@ -88,8 +95,8 @@ the run page. If you also have a way to reach the user directly (a skill or tool
 them on their phone and returns their reply), use it as a second channel:
 
 - **Tell** (short: the outcome and one link): the start of the run with the run page, each PR
-  that waits for review, each HIGH bug, the 20th bug, and the report when the run has nothing
-  left to do.
+  merged into `main` (or left open, with the reason), each HIGH bug, the 20th bug, and the
+  report when the run has nothing left to do.
 - **Ask**: when you write a `[question for human]` comment, send the same numbered questions
   with their recommended answers and the issue link, starting with `#N:`, as a message that does
   not wait (e.g. `tg send`, not `tg ask`). Then take the next issue. Keep only one question open
@@ -155,22 +162,39 @@ For each issue:
    `input/`. If the issue is a bug and does not have the label `bug`, set it
    (`gh issue edit <N> --add-label bug`).
 2. Decide: are you confident that you know what to build and how?
-   - **Yes** → create the branch (`issue/<N>-<slug>`, see "Stacked branches"), set the label
-     `[wip]`, and go through the spec workflow by reading and following its skills
-     (`propose`, then `apply`; a small change: `tweak`). Build test-first. Re-export the plan
-     sheets. Make the pictures of the change: screenshots or a movie (below). Set `[testing]`, run `bash scripts/check.sh full`
-     (red → back to `[wip]`, fix it). Run `adversarial-code-review` and fix its findings. Commit
-     with `Closes #N`, push, open the PR (AI disclaimer first, the base branch, what changed,
-     the screenshots and the movie link, the decisions of the issue), set `[under review]`, and write a comment on
-     the issue with the link to the PR. Update the run page.
-   - **Partly** → build the part that is clear, as above. Ask about the other part (next step)
-     in the same comment. Say in the PR that the issue is only partly done; use `Refs #N`, not
-     `Closes #N`.
+   - **Yes** → create the branch from a fresh `main` (`issue/<N>-<slug>`, see "No stacked
+     branches"), set the label `[wip]`, and go through the spec workflow by reading and
+     following its skills (`propose`, then `apply`; a small change: `tweak`). Build test-first.
+     Re-export the plan sheets. Make the pictures of the change: screenshots or a movie (below).
+     Set `[testing]`, run `bash scripts/check.sh full` (red → back to `[wip]`, fix it). Run
+     `adversarial-code-review` and fix its findings. Commit with `Closes #N`, push, open the PR
+     against `main` (AI disclaimer first, what changed, the screenshots and the movie link, the
+     decisions of the issue), set `[under review]`. Then merge it yourself (below), and write a
+     comment on the issue with the links to the PR and the merge commit. Update the run page.
+   - **Partly** → build the part that is clear, as above, and merge it. Ask about the other part
+     (next step) in the same comment. Say in the PR that the issue is only partly done; use
+     `Refs #N`, not `Closes #N`. At merge step 2, archive the built part as usual but set
+     `[question for human]`, not `[done]`; at step 4 the issue stays open.
    - **No** → write the questions as one comment on the issue. Number the questions, and give
      each a recommended answer. Where a drawing helps, make one as earlier planning rounds did
      (`input/<date> input/<name>_svg.py` → `.svg`), commit it on a branch of its own
      (`question/<N>-<slug>`), and link it. Set the label `[question for human]` in place of
      the issue's state label. Then take the next issue.
+
+   **Merge** (one PR at a time, right after its review):
+
+   1. `main` moved since the branch was made (`git fetch && git log HEAD..origin/main`)? Merge
+      it into the branch (`git merge origin/main`; no rebase, no force-push), always re-export
+      the plan sheets (two clean merges can still leave them stale), run `bash scripts/check.sh
+      full` again, push.
+   2. `/spec:archive` on the branch (its decisions stay `open`, as `autonomous` says), commit,
+      push, set `[done]`.
+   3. `gh pr merge <pr> --merge --delete-branch`, then `git switch main && git pull`.
+   4. Prove it is on `main`: `git merge-base --is-ancestor <last commit of the branch> main`,
+      and `gh pr view <pr> --json state,baseRefName` shows `MERGED` and `main`. For `Closes
+      #N`, the issue is closed. If one of these fails, find out why and fix it before the next
+      issue.
+
 3. An issue with `[question for human]` and no answer after the question stays as it is. Do not
    ask again. When the answer is there, set `[wip]` and continue.
 
@@ -213,7 +237,8 @@ Screenshots and the movie's still:
 - Convert them to JPEG, at most 1600 px wide (`sips -s format jpeg -Z 1600`), and commit them on
   the issue branch in `docs/shots/<N>-<slug>/`. Name each one after what it shows
   (`kueche_von_osten.jpg`).
-- Link them in the PR body and on the run page with their GitHub blob address on the branch.
+- Link them in the PR body and on the run page with their GitHub blob address at the commit
+  (`…/blob/<commit sha>/docs/shots/…`), not at the branch: the branch is deleted at the merge.
 - Give the `http://localhost:5377/…` Show address in the PR too, for the user to open locally.
 
 **Confident** means: the issue, `specs/system/`, the agreed drawings in `input/` and the code
@@ -269,8 +294,10 @@ this again and again. Do not end the run.
 When the user comes back, give the report of `autonomous` and add:
 
 - the run page;
-- the PRs that wait for review, in the order to merge them (the stack), with their issues and
-  screenshots, and the share links of published videos;
+- the PRs merged into `main`, in merge order, with their issues, merge commits and screenshots,
+  and the share links of published videos; and the PRs left open (not green), with the reason;
+- the proof that every merged PR of the run is on `main`: `git merge-base --is-ancestor` for
+  each, and `gh pr list --state merged --search "base:main"` against the run page;
 - the issues that wait for an answer (`[question for human]`), with the links;
 - the bugs found, by priority, fixed and open;
 - the issues from other persons that were not built.
