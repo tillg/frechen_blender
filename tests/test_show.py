@@ -64,9 +64,10 @@ def test_from_overrides_the_side(bp):
 def test_url_matches_the_viewer_format():
     # keys and order as main.js / submodel.js write them, numbers as +n.toFixed(3)
     assert (show.url("house", (1, 2.5, -0.0001), (0.12345, 0, 3), 4, "eg")
-            == "http://localhost:5377/?cam=1,2.5,0&at=0.123,0,3&p=4&cut=eg")
+            == "http://localhost:5377/?cam=1,2.5,0&at=0.123,0,3&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=eg")
     assert (show.url("ofen", (1.5, -2, 1), (0, 0, 0.75))
-            == "http://localhost:5377/ofen.html?cam=1.5,-2,1&at=0,0,0.75&look=full")
+            == "http://localhost:5377/ofen.html?cam=1.5,-2,1&at=0,0,0.75&ebenen=haus.detail,einbauten.detail,moebel.detail")
+    assert "p=" not in show.url("house", (1, 2, 3), (0, 0, 0), 4, "eg").replace("cam=", "")
     assert show.num(0.0625) == "0.063" and show.num(-0.0625) == "-0.063"   # ties: half away from 0
 
 
@@ -83,17 +84,27 @@ def test_server_owner_is_checked():
     assert show.server_cwd(LSOF.format("/Users/u/git/frechen_blender/web")) == "/Users/u/git/frechen_blender/web"
 
 
-def test_stage_only_on_the_house_page():
+def test_p_preset_gives_the_detail_layers_without_moebel():
+    assert (show.url("house", (1, 2, 3), (0, 0, 0), 2, "eg")
+            == "http://localhost:5377/?cam=1,2,3&at=0,0,0&ebenen=haus.detail,einbauten.detail&cut=eg")
+    assert "sun=1" in show.url("house", (1, 2, 3), (0, 0, 0), 3, "eg")
+    assert show.url("house", (1, 2, 3), (0, 0, 0), 1, "eg").split("&")[2] == "ebenen=haus.massen,einbauten.massen"
+    assert "ebenen" not in show.url("house", (1, 2, 3), (0, 0, 0), 0, "eg")
+
+
+def test_stage_only_on_the_house_page(capsys):
     with pytest.raises(SystemExit) as e:
         show.main(["--page", "bad", "--p", "2", "--print"])
     assert e.value.code == 2
+    err = capsys.readouterr().err
+    assert "house page only" in err and "every layer in Detail" in err      # a sub-model URL does carry ebenen=; it is fixed
 
 
 def test_kueche_page(capsys):
     """The Küche sub-model page (kueche.html) is a --page like the other sub-models."""
     assert show.main(["Kueche_Kueche", "--page", "kueche", "--print"]) == 0
     link = capsys.readouterr().out.strip()
-    assert link.startswith("http://localhost:5377/kueche.html?cam=") and link.endswith("&look=full")
+    assert link.startswith("http://localhost:5377/kueche.html?cam=") and link.endswith("&ebenen=haus.detail,einbauten.detail,moebel.detail")
     cam, at = (tuple(map(float, q.split("=")[1].split(","))) for q in link.split("?")[1].split("&")[:2])
     assert cam[1] > at[1] and cam[0] == at[0]      # from the open north (#65: the L's walls are west and south)
 
@@ -103,7 +114,7 @@ def test_gaeste_wc_page(capsys):
     drawing's section, not through the south wall (SE)."""
     assert show.main(["GaesteWC_Schuhregal", "--page", "gaeste_wc", "--print"]) == 0
     link = capsys.readouterr().out.strip()
-    assert link.startswith("http://localhost:5377/gaeste_wc.html?cam=") and link.endswith("&look=full")
+    assert link.startswith("http://localhost:5377/gaeste_wc.html?cam=") and link.endswith("&ebenen=haus.detail,einbauten.detail,moebel.detail")
     cam, at = (tuple(map(float, q.split("=")[1].split(","))) for q in link.split("?")[1].split("&")[:2])
     assert cam[1] > at[1] and cam[0] == at[0]
 
@@ -113,7 +124,7 @@ def test_gaestebad_page(capsys):
     full height round it."""
     assert show.main(["Gaestebad_Sanitaer", "--page", "gaestebad", "--print"]) == 0
     link = capsys.readouterr().out.strip()
-    assert link.startswith("http://localhost:5377/gaestebad.html?cam=") and link.endswith("&look=full")
+    assert link.startswith("http://localhost:5377/gaestebad.html?cam=") and link.endswith("&ebenen=haus.detail,einbauten.detail,moebel.detail")
     cam, at = (tuple(map(float, q.split("=")[1].split(","))) for q in link.split("?")[1].split("&")[:2])
     assert cam[0] == at[0] and cam[2] > at[2] + 3
 
@@ -122,7 +133,7 @@ def test_elternbad_page(capsys):
     """The Bad Nadine & Till sub-model page (elternbad.html, #3) is a --page, seen from above."""
     assert show.main(["Elternbad_Sanitaer", "--page", "elternbad", "--print"]) == 0
     link = capsys.readouterr().out.strip()
-    assert link.startswith("http://localhost:5377/elternbad.html?cam=") and link.endswith("&look=full")
+    assert link.startswith("http://localhost:5377/elternbad.html?cam=") and link.endswith("&ebenen=haus.detail,einbauten.detail,moebel.detail")
     cam, at = (tuple(map(float, q.split("=")[1].split(","))) for q in link.split("?")[1].split("&")[:2])
     assert cam[0] == at[0] and cam[2] > at[2] + 3
 
@@ -132,7 +143,7 @@ def test_regal_page(capsys):
     the window, not through the east wall (SE)."""
     assert show.main(["Regal_Moebel", "--page", "regal", "--print"]) == 0
     link = capsys.readouterr().out.strip()
-    assert link.startswith("http://localhost:5377/regal.html?cam=") and link.endswith("&look=full")
+    assert link.startswith("http://localhost:5377/regal.html?cam=") and link.endswith("&ebenen=haus.detail,einbauten.detail,moebel.detail")
     cam, at = (tuple(map(float, q.split("=")[1].split(","))) for q in link.split("?")[1].split("&")[:2])
     assert cam[0] < at[0] and cam[1] == at[1]
 
@@ -142,7 +153,7 @@ def test_schrankbett_page(capsys):
     facing the wall bed on the north wall (since 2026-11-25)."""
     assert show.main(["Schrankbett_Moebel", "--page", "schrankbett", "--print"]) == 0
     link = capsys.readouterr().out.strip()
-    assert link.startswith("http://localhost:5377/schrankbett.html?cam=") and link.endswith("&look=full")
+    assert link.startswith("http://localhost:5377/schrankbett.html?cam=") and link.endswith("&ebenen=haus.detail,einbauten.detail,moebel.detail")
     cam, at = (tuple(map(float, q.split("=")[1].split(","))) for q in link.split("?")[1].split("&")[:2])
     assert cam[1] < at[1] and cam[0] == at[0]
 

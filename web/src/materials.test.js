@@ -2,8 +2,7 @@
 import { test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { uniform } from 'three/tsl';
-import { makeMaterials, setReflections, updateStage, srgbToLinear } from './materials.js';
-import { weights } from './stages.js';
+import { makeMaterials, makeLookSet, lookSets, LOOK_UNIFORMS, setReflections, srgbToLinear } from './materials.js';
 
 const buf = readFileSync('public/frechenlehen.glb');
 const json = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString());
@@ -18,13 +17,49 @@ test('every material in the GLB gets a node material of its kind', () => {
   }
 });
 
-test('FL_Glas is transparent and stops writing depth from Detailmodell on', () => {
-  const g = mats.FL_Glas;
-  expect(g.transparent).toBe(true);
-  updateStage(mats, weights(0));
-  expect(g.depthWrite).toBe(true);           // Skizze/Massenmodell: windows hide the interior
-  updateStage(mats, weights(2));
-  expect(g.depthWrite).toBe(false);
+const defs = json.materials.map((m) => ({ name: m.name, extras: m.extras }));
+
+test('FL_Glas is transparent', () => {
+  expect(mats.FL_Glas.transparent).toBe(true);
+});
+
+test('look sets: one call per look, fixed uniforms: Skizze paper 1 / detail 0, Massenmodell 0 / 0, Detail 0 / 1', () => {
+  expect(LOOK_UNIFORMS).toEqual({ skizze: { paper: 1, detail: 0 }, massen: { paper: 0, detail: 0 }, detail: { paper: 0, detail: 1 } });
+  for (const [look, want] of Object.entries(LOOK_UNIFORMS)) {
+    const set = makeLookSet(defs, look, {});
+    expect(Object.keys(set).sort()).toEqual(json.materials.map((m) => m.name).sort());
+    for (const m of Object.values(set)) {
+      expect(m.userData.look).toBe(look);
+      expect(m.userData.uPaper.value).toBe(want.paper);
+      expect(m.userData.uDetail.value).toBe(want.detail);
+    }
+  }
+  expect(() => makeLookSet(defs, 'aus', {})).toThrow();
+});
+
+test('look sets: glass writes depth (windows hide the interior) except in the Detail set', () => {
+  for (const look of ['skizze', 'massen']) expect(makeLookSet(defs, look, {}).FL_Glas.depthWrite).toBe(true);
+  expect(makeLookSet(defs, 'detail', {}).FL_Glas.depthWrite).toBe(false);
+});
+
+test('lookSets builds a set only on first use and keeps it', () => {
+  const uDusk = uniform(0);
+  const sets = lookSets(defs, { uDusk });
+  const a = sets('detail');
+  expect(sets('detail')).toBe(a);
+  expect(sets('skizze')).not.toBe(a);
+  expect(sets('skizze').FL_Putz).not.toBe(a.FL_Putz);
+});
+
+test('look sets share one texture object per image path (one load, not one per look)', () => {
+  const paths = new Set(defs.filter((d) => d.extras.image).map((d) => d.extras.image));
+  expect(paths.size).toBeGreaterThan(0);
+  const sets = lookSets(defs, {});
+  const images = (set) => Object.values(set).map((m) => m.userData.image).filter(Boolean);
+  const [a, b] = [images(sets('massen')), images(sets('detail'))];
+  expect(a.length).toBe(b.length);
+  a.forEach((img, i) => expect(b[i]).toBe(img));
+  expect(new Set(a).size).toBe(paths.size);
 });
 
 test('FL_Feuer is emissive', () => {

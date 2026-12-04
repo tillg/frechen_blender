@@ -1,7 +1,7 @@
 ---
 title: "Functional: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-03
+edited: 2026-12-04
 ---
 
 # Functional: Frechenlehen house model
@@ -80,7 +80,7 @@ edited: 2026-12-03
   - dining table after tisch-briol.png, one table 2.00 m long across (E-W), towards the Stube, 20 cm south of the Küche U's axis: board top, legs splayed on a flat
     foot frame with corner blocks; 8 chairs (3 per long side, one at each end). Its variant, the big table 3.00 × 0.73
     north-south, centred between the Speis wall and the Bauernschrank, with 10 chairs (4 per long side, one at each
-    end): in the viewer's stage Eingerichtet a click on the table swaps the two (a drag does not); the film, the plan
+    end): in the viewer while Möbel is on a click on the table swaps the two (a drag does not); the film, the plan
     sheets and the Rundgang see the 2.00 table
   - Büro desk in the Bibliothek between the two north french doors: a 190 × 100 × 4 cm solid
     cherry top (Kirschbaum) on the cast-iron crank frame of `input/2026-11-12 input/schreibtischgestell.jpg`
@@ -88,7 +88,7 @@ edited: 2026-12-03
     flat bars, hand wheel on the east leg); two LG UltraFine 6K 32"
     monitors at 170° showing the screenshots `screen_a12` (left) and `screen_pilcrow` (right),
     a closed MacBook Pro partly under the left one with a softly lit logo, white Magic Keyboard
-    and Magic Trackpad. In the viewer (house in Eingerichtet, outside the Rundgang, and the
+    and Magic Trackpad. In the viewer (house with Möbel on, outside the Rundgang, and the
     Schreibtisch sub-model) the top with everything on it cranks up 30 cm in 3 s, rests 4 s and
     comes down, the hand wheel turning 4 times per stroke; Blender and the film keep it at 75 cm. On the
     Schreibtisch page the dimension "Tisch 190" runs behind the desk, not through the chair (#168)
@@ -104,7 +104,7 @@ edited: 2026-12-03
     Schreibtisch sub-model): solid teak, turned front legs, square back posts, stretchers, plank seat
     (top at 45 cm), a back of five slats under an arched top rail (93 cm high), on the seat a small
     bevelled bouclé cushion (40 × 37 × 5 cm); centred on the desk, facing it, seat front 11 cm short
-    of the top's front edge (furniture: Eingerichtet only)
+    of the top's front edge (furniture: layer Möbel)
   - Stube seating corner between the two big windows: round pedestal side table, two small
     bouclé cocktail armchairs either side of it
   - Stube sofa after sofa.tiff: linen three-seater, 3/4 of the way from the corner pier between
@@ -126,12 +126,12 @@ edited: 2026-12-03
     frame over the southern mixer with two Wandlampen; the west window is 111.4 wide (25 % off the former one's
     south end, sill 0.75, up to the ceiling, larch cladding trims). The north window is gone (wall closed, no
     shutters); along the whole north wall from the west wall to the shaft (5 mm clear of it) one pine
-    Schrankwand 172.5 × 60 × 2.385 (two bays of two doors with raised panels, knobs; furniture, stage
-    Eingerichtet). Floor: limestone in the southern 1.42 m, oak elsewhere (#86), part of the sub-model. The east
+    Schrankwand 172.5 × 60 × 2.385 (two bays of two doors with raised panels, knobs; furniture, layer
+    Möbel). Floor: limestone in the southern 1.42 m, oak elsewhere (#86), part of the sub-model. The east
     opening to the bedroom (y 10.076 .. 12.12, up to the shaft block) is closed by two glass sliding leaves (#135,
     variant B) on the Bad's side: pine frame with Milchglas as the Bad Nadine & Till's leaf, each on its own rail at its
     own depth (east faces 2.5 and 9 cm off the wall face), 4 cm overlap closed; built open, both stacked south in
-    front of the WC zone (5 mm clear of its tiles); sub-model page and Eingerichtet roll them, the EG sheet draws a
+    front of the WC zone (5 mm clear of its tiles); sub-model page and the house with Möbel on roll them, the EG sheet draws a
     sliding symbol per leaf. The plan room is "Bad Großeltern" (no separate "WC Großeltern")
   - Duschbad by the back hall (sub-model page Gäste-WC; after `input/2026-11-27 input/hintereingang_optionen.svg`,
     variant B): one room 204.8 × 129.9, in the east a walk-in shower 90 × 130 on the room's limestone floor
@@ -140,10 +140,10 @@ edited: 2026-12-03
     einzeln 40 × 28 on the west wall north of the window under a mirror 40 × 60 in a pine frame. The 76 cm
     door in the north wall (west part) opens outward into the back hall, hinged east, standing open at 90°.
     In the back hall east of the door a shoe rack 80 × 33, 2 m high with nine levels, about half full of
-    shoes (furniture, stage Eingerichtet, not on the plan sheets); the page shows the back hall's Wandlampe too
+    shoes (furniture, layer Möbel, not on the plan sheets); the page shows the back hall's Wandlampe too
     (#147). Standing open the Windfang door's leaf is 3 cm off the wall, so its handles clear it (#153). Back door, Duschbad door and Windfang door swing to show where they get in each other's
     way: every 3 s one, picked at random, opens or closes in 3 s, on the sub-model page and in
-    the house in stage Eingerichtet; the film and the Rundgang see them as built (Duschbad and Windfang
+    the house with Möbel on; the film and the Rundgang see them as built (Duschbad and Windfang
     door open, back door closed)
   - Schrank im Büro after `input/2026-11-11 input/buero_regal_v2.svg` (also a sub-model page): the
     Tegernsee bookcase (2.38 m high, dark wood, books) around the Bibliothek's east window: a 94
@@ -154,7 +154,7 @@ edited: 2026-12-03
     NW corner behind the piano (house only). The Büro
     door moved 50 cm west (106 wide, hinged east, open 90°): its leaf stands 10.5 cm in front of
     the south column; it shows how: it swings shut in 2 s, rests 4 s, swings open, rests 4 s, on
-    the sub-model page and in the house in stage Eingerichtet (the film and the Rundgang see it
+    the sub-model page and in the house with Möbel on (the film and the Rundgang see it
     open). Depths and shelf heights estimated from the photo
   - Schrankbett in the Yoga room (OG, NW) (also a sub-model page; first drawn as
     `input/2026-11-13 input/schrankbett_v1.svg`, 2 × 2 m on the south wall with side cabinets): since
@@ -164,7 +164,7 @@ edited: 2026-12-03
     niche. Folded down the bed lies with its head at the north wall (to 2.21 m from it, mattress top
     39 cm); folded up its underside, framed with six raised panels like the doors, closes the niche flush
     with the case, its feet folded onto it. It shows how: it folds up in 3 s, rests 4 s, folds down, on
-    the sub-model page and in the house in stage Eingerichtet (the film, the Rundgang and the plan sheets
+    the sub-model page and in the house with Möbel on (the film, the Rundgang and the plan sheets
     see it down). The west window behind it is gone, merged into the room's other west window (2026-11-25),
     which is twice as wide (1.98, from its old south jamb northwards to 5 cm before the case), so the case stands against plain wall
   - Schlafzimmer Nadine & Till (OG, SE; #44): a small country desk after `input/2026-11-15 input/
@@ -173,7 +173,7 @@ edited: 2026-12-03
     low wall (1.20 m) at the bed's head end, on the wall's west side, its south end 32 cm in from the
     wall's end, by the balcony door; on its far side a small matching ladder-back chair (seat 38 × 38
     at 45.5 cm, turned legs, stretchers, back posts with finials, two slats), pushed in 10 cm under
-    the top. Furniture (stage Eingerichtet, not on the plan sheets); the Rundgang passes it 0.25 m
+    the top. Furniture (layer Möbel, not on the plan sheets); the Rundgang passes it 0.25 m
     clear in plan
   - Garderobe in the big EG Flur (house only, on the south wall, the Speis's back, x 2.80 .. 4.80, after
     `garderobe mallnitz.jpeg`): a spruce hook board 2 m long with 20 + 19 iron hooks in two staggered rows
@@ -213,8 +213,8 @@ edited: 2026-12-03
   - Bad Nadine & Till (OG, S, between Waschküche and Schlafzimmer; also a sub-model page with its
     four walls, its limestone floor and dimensions; replanned in #134): the door at the south end of the
     east wall is a sliding leaf of Milchglas in a pine frame (2 × 4 fields, flush pulls, hangers on a rail
-    over the east wall), built open and parked north over the wall; in the viewer (sub-model page and house in
-    Eingerichtet, outside the Rundgang) it rolls over the opening and back. Entering and walking west, along the
+    over the east wall), built open and parked north over the wall; in the viewer (sub-model page and house with
+    Möbel on, outside the Rundgang) it rolls over the opening and back. Entering and walking west, along the
     right-hand (north) wall: the toilet (40 from the east wall, Taubenblau tiles on the north and east wall), the
     bidet 60 further west (floor-standing, like the toilet), then two walk-in showers to the west wall, 90 deep,
     of equal width (no tray: the limestone floor runs through, a drain each), a glass pane 20 clear of the bidet
@@ -274,7 +274,7 @@ change; the same model always gives byte-identical files.
   shutters, cladding, roof, balconies, annex, terrace, lamps), grey ground band, level marks
   ±0,00, OK FFB OG, eaves and ridge, and the overall width.
 - **Title block:** Frechenlehen, sheet name, M 1:100, the model state (hash); scale bar; north
-  arrow on the floor plans. The viewer shows the same sheets under Darstellung › Pläne.
+  arrow on the floor plans. The viewer shows the same sheets under Modell › Pläne.
 
 ### Blender only (dormant)
 
@@ -337,13 +337,17 @@ Blender backend. What the scripts make:
     stays), a separator, then the sub-models by storey: under the heading Erdgeschoss Ofen, Schreibtisch,
     Bad Oma & Opa, Küche, Gäste-WC (the Duschbad), Schrank im Büro; under 1. Stock Schrankbett, Gästebad, Bad Nadine & Till. A house entry switches in place, a sub-model entry opens its page; the current one is
     selected.
-  - **Darstellung:** house: the five stages below; sub-model: Drahtmodell, Masse, Gerendert. On
-    Ganzes Haus a group **Pläne** follows the stages: the six plan sheets of `plans/` (Grundriss EG,
-    Grundriss OG, Ansicht Nord, Ost, Süd, West; `npm run blueprint` copies them to the viewer's
-    files). Choosing one shows the sheet over the 3D view on white paper, fitted below the toolbar;
-    the wheel zooms at the pointer, dragging moves it, "SVG herunterladen" downloads it; Standpunkt
-    is disabled and the 3D view is not drawn meanwhile. The URL keeps the sheet (`?plan=eg`, which
-    also opens Ganzes Haus). A stage, another Modell, Reset or a route returns to the 3D view.
+  - **Pläne** (a group at the end of the Modell drop-down, on every page): the six plan sheets of `plans/`
+    (Grundriss EG, Grundriss OG, Ansicht Nord, Ost, Süd, West; `npm run blueprint` copies them to the
+    viewer's files). On the house page choosing one shows the sheet over the 3D view on white paper, fitted
+    below the toolbar; on a sub-model page it opens `./?plan=<key>`. The wheel zooms at the pointer,
+    dragging moves it, "SVG herunterladen" downloads it; Standpunkt is disabled and the 3D view is not drawn
+    meanwhile. The URL keeps the sheet (`?plan=eg`, which also opens Ganzes Haus). Another Modell, Reset or a
+    route returns to the 3D view.
+  - **Ebenen** (drop-down on every page, replaces the former Darstellung; #148,
+    [ADR-006](../architecture/adr-006-qvmh-layers-beside-stages.md)): one row per layer with its current look;
+    a row opens its looks inline (an accordion, so it works on a phone): Aus, Skizze, Massenmodell, Detail
+    (Wasser: Aus, Ein). The menu stays open after a choice; Escape or a click outside closes it.
   - **Standpunkt:** named camera poses in groups. House: Außen (Von Südosten = the README view and
     the standard, Südwesten, Nordosten, Nordwesten), Übersicht (Von oben, Schräg von Südosten; EG
     and 1. Stock), Erdgeschoss (Stube, Küche, Speis, Bibliothek - Ecke hinten rechts, Bibliothek -
@@ -355,55 +359,58 @@ Blender backend. What the scripts make:
     Ganzes Haus and its own storey; every inside Standpunkt looks at a point inside its room, not into a wall
     (#151: "Bibliothek - Ecke hinten rechts" looks across the room). Sub-models list their own views (Schräg, Von oben, …). A group Routen (Ganzes Haus only) lists "Um und durch das Haus" and "Durch die
     Stube & Küche". After the user moves the camera the drop-down shows "Eigene Ansicht".
-  - **Reset:** forgets the entry's saved view; lowest Darstellung (Skizze / Drahtmodell), the
-    entry's standard Standpunkt and (house) the layer switches at their defaults.
-  - **Each model entry remembers** its Darstellung and camera in the browser (`localStorage`), so
+  - **Reset:** forgets the entry's saved view; every layer at its default look (house: Haus and Einbauten
+    Skizze, Möbel and Wasser Aus; sub-model: all Skizze, Wasser Aus, Maße An), Licht Tag, the entry's
+    standard Standpunkt.
+  - **Each model entry remembers** its layer looks and camera in the browser (`localStorage`), so
     reopening shows the same view; a bare house URL opens the last-used house entry. A URL with a
     view (`?cam=…`) wins over the stored one. A malformed view in a URL (cam/at not three numbers,
-    p not a number, fov outside 10…90) is ignored, never shown and never stored.
-- **Five stages** (house Darstellung). It opens at Skizze unless a view is saved.
-  - **Skizze:** hidden-line ink on paper.
-  - **Massenmodell:** clay with soft sun shadows.
-  - **Detailmodell:** procedural materials after `MAT_DEF`, daylight, grass and leafy shrubs.
-  - **Gebaut:** dusk sky, low sun, the Wandlampen's shades glow and the lights nearest the camera
-    are lit (6 inside: wall lamps and the Speis's fill light; 2 outside lamps; inside the house the
-    own storey first). By day all off.
-  - **Eingerichtet:** like Gebaut, plus the furniture (nodes with `extras.furniture`), which no
-    other stage shows. The cutaway still applies: Erdgeschoss hides the OG furniture.
-- **Ebenen** (house toolbar group of four switches: Haus, Einbauten, Möbel, Wasser; a second row under the
-  toolbar from 1280 px width, so the title box keeps its room; #148,
-  [ADR-006](../architecture/adr-006-qvmh-layers-beside-stages.md)). They add to the stages: with none touched every
-  view is the stage's own (so every saved link, the Rundgang and the film look as before); a switch overrides the
-  stage for its layer. Haus and Einbauten are on, Wasser is off by default; **Möbel is three-state**: the stage
-  decides (furniture from Eingerichtet) until the switch forces it on (furniture also in Skizze, with its ink
-  lines) or off (none even in Eingerichtet; both dining-table variants follow it). Einbauten are the fixed
-  interiors: sanitary, kitchen, stoves, Speis, Garderobe, the Tafel, built-in cupboards and the Wandlampen; Möbel
-  are exactly the objects of Eingerichtet (the wood mirrors and the Bad Großeltern's Schrankwand count as
-  Möbel, as before). **Wasser** draws a blue dot at each of the 20 drains over everything (no depth test, no
-  shadow, no ink, no click); only the topmost shown storey's dots (Erdgeschoss hides the OG's; from above in the
-  OG the EG's do not shine through the floor). The garden and the surroundings belong to no layer. The URL
-  carries a layer only when it differs from its default (`haus=0`, `einbauten=0`, `moebel=0|1`, `wasser=1`) and
-  the saved view keeps it. A plan version without layer data falls back (furniture → Möbel, the rest → Haus);
-  one without drains has Wasser disabled. Not built: a look per layer (house as a grid, furniture rendered),
-  asked on #148.
+    fov outside 10…90) is ignored, never shown and never stored.
+- **Layers and looks** (house and the nine sub-model pages). Each layer has one look at a time: **Aus**,
+  **Skizze** (hidden-line ink on paper), **Massenmodell** (clay with soft sun shadows, ink lines on the house),
+  **Detail** (procedural materials after `MAT_DEF`); a look switches at once and layers differ in one frame
+  (Haus Skizze with Möbel Detail). The page opens in the defaults (house: Haus and Einbauten Skizze, Möbel
+  and Wasser Aus; sub-model: every layer Skizze) unless a view is saved. The list comes from the glTF
+  (`scene.extras.layers`; `LAYERS` in the core): **Haus** (shell), **Einbauten** (the fixed interiors: sanitary,
+  kitchen, stoves, Speis, Garderobe, the Tafel, built-in cupboards, the Wandlampen), **Möbel** (exactly
+  `FURNITURE`: loose furnishings, the wood mirrors and the Bad Großeltern's Schrankwand included; both
+  dining-table variants follow it; the cutaway still applies: Erdgeschoss hides the OG furniture) and
+  **Wasser** (a blue dot at each of the 20 drains over everything: no depth test, no shadow, no ink, no click;
+  only the topmost shown storey's dots, Erdgeschoss hides the OG's; Aus / Ein). The surroundings and the
+  garden belong to no layer: they follow the Haus look (Skizze circles, no grass; Massenmodell clay blobs;
+  Detail grass and leaves; Haus Aus hides the garden). Behaviours that were "Eingerichtet" act while Möbel is
+  not Aus (doors swing, the table swaps, room dimensions place around furniture; not in the Rundgang).
+  Fires burn while Einbauten is Detail. The URL carries `ebenen=<layer>.<look>,…` for the looks that differ
+  from their default only (`aus` for Aus) and the saved view keeps it. **Old links are not read** (`p=`,
+  `haus=`, `einbauten=`, `moebel=`, `wasser=`, `look=` open the defaults). A plan version without layer data
+  falls back (Haus, plus Möbel when nodes are furniture); one without drains has Wasser disabled.
+- **Sub-model pages' layers.** Skizze is the former Drahtmodell (see-through surfaces, edge lines, floor grid,
+  wall planes as lines), Massenmodell the former Masse (clay, no ink), Detail the former Gerendert (real
+  materials, floor, solid wall planes; the cutaway culls the walls of drawn-solid objects, as before). The
+  menu lists the layers present among the page's objects (`sub_layers()`; Wasser only where the page has
+  drains). Grid, floor and plane walls follow the Haus look (a page without Haus, the Ofen, its first non-Wasser
+  layer; Aus hides them); the Ofen's fire follows Einbauten Detail. The dimension lines have their own switch
+  **Maße** (Aus | An, default An, `dim=0` in the URL when Aus), independent of the layers.
 - **Orbit** with the mouse (drag, scroll) around an outside Standpunkt. At an inside Standpunkt
   the mouse looks around in place instead (no orbit, zoom or pan).
-- **Sun toggle:** day or dusk, from Detailmodell on.
+- **Sun toggle (Licht):** Tag or Abend (dusk sky, low sun, the Wandlampen's shades glow and the lights
+  nearest the camera are lit: 6 inside, 2 outside lamps, inside the house the own storey first), enabled
+  while Haus is Detail; only this switch makes dusk.
 - **Rundgang** (a route chosen in the Standpunkt drop-down): plays the route live from the camera
-  keys in the `.glb`, at 0.75× the film speed, in stage Eingerichtet with the whole house and the
-  entrance door open. "Um und durch das Haus" is the film's route; "Durch die Stube & Küche" is a
+  keys in the `.glb`, at 0.75× the film speed, with every layer at Detail (Wasser unchanged), Abend, the whole
+  house and the entrance door open. "Um und durch das Haus" is the film's route; "Durch die Stube & Küche" is a
   shorter one. Play/pause, a scrubber (the one bar left on the page), "Endlos" (loop; every route
   ends where it starts) and "Beenden", which closes the door and restores the previous camera and
-  the Darstellung the route started from (unless it was changed during the route). Choosing
+  every layer look and the Licht choice the route started from (each unless the user changed it during the route). Choosing
   another Standpunkt or Modell ends the route. While paused, the user looks around with the
   mouse; the page draws at most 30 frames per second. A playing route is neither saved nor
   written to the URL.
-- **The view lives in the URL** (and in the saved view), written as it changes: house `?cam=x,y,z&at=x,y,z&p=…&cut=…`
-  (model coordinates; optional `&fov=…`, vertical field of view in degrees, default 28, `&sun=0|1`, Tag/Abend
-  set by hand with the light switch, and `&hires=on`, full quality), sub-model
-  pages `?cam=…&at=…&look=wire|mass|full`. A reload or a shared link opens the same view. (House: the
-  layer switches `haus=0`, `einbauten=0`, `moebel=0|1`, `wasser=1`, only when not at their default.)
-- **Light on the GPU:** a frame is drawn only when something changes (camera, stage, cutaway,
+- **The view lives in the URL** (and in the saved view), written as it changes: house `?cam=x,y,z&at=x,y,z&ebenen=…&cut=…`
+  (model coordinates; optional `&fov=…`, vertical field of view in degrees, default 28, `&sun=1`, Abend
+  set with the light switch (written only then), and `&hires=on`, full quality), sub-model
+  pages `?cam=…&at=…&ebenen=…&dim=0` (`ebenen=<layer>.<look>,…` only for looks that differ from the default;
+  `dim=0` only when Maße is off). A reload or a shared link opens the same view.
+- **Light on the GPU:** a frame is drawn only when something changes (camera, a layer look, cutaway,
   sun, window size); a burning fire in view is redrawn at most 30 times a second. In fast mode
   (the default, Rundgang included) the pixel ratio is capped at 1.5, only the light pool lights
   the dusk, and the meadow grass is not drawn while the camera is inside the main house; the
@@ -451,8 +458,8 @@ Blender backend. What the scripts make:
 - **Show**: `.venv/bin/python code/show.py <object…>` opens the user's browser on the dev server
   at a view URL that frames the named objects (prefix match) — outside objects from the nearest
   facade, 20° up, whole house; inside objects from the SE diagonal, 55° up, with the storeys above
-  cut away; sub-model pages (`--page ofen|desk|bad|kueche|gaeste_wc|regal|schrankbett|gaestebad|elternbad`) from the SE (Küche from the open south, Gäste-WC from the back hall in the north, Schrank im Büro from the room in the west, Schrankbett from the room in the north, Gästebad and Bad Nadine & Till from above), 30° up, Gerendert. Options:
-  `--from n|e|s|w|top`, `--at x,y,z`, `--p 0…4` (house only), `--print` (only print the URL). It
+  cut away; sub-model pages (`--page ofen|desk|bad|kueche|gaeste_wc|regal|schrankbett|gaestebad|elternbad`) from the SE (Küche from the open south, Gäste-WC from the back hall in the north, Schrank im Büro from the room in the west, Schrankbett from the room in the north, Gästebad and Bad Nadine & Till from above), 30° up, every layer in Detail (`ebenen=haus.detail,einbauten.detail,moebel.detail`). Options:
+  `--from n|e|s|w|top`, `--at x,y,z`, `--p 0…4` (house only: a command-line shorthand for the layer presets written as `ebenen=`: Skizze, Massenmodell, Detail, + Abend, + Möbel; default 4 = all Detail + Möbel + Abend), `--print` (only print the URL). It
   refuses (exit 2) when the server on 5377 runs from another clone.
 - `cd web && node shot.js '<url>' <png>`: one headless 1280×720 screenshot of a view URL after the
   page is ready (on the desk page also its two screen images), so the agent looks before the
@@ -481,9 +488,9 @@ sequenceDiagram
     participant V as Viewer
     Visitor->>P: open the link
     P-->>V: index.html, JS, frechenlehen.glb
-    V-->>Visitor: Skizze
-    Visitor->>V: choose Darstellung (Massenmodell … Eingerichtet)
-    V-->>Visitor: Massenmodell → Detailmodell → Gebaut → Eingerichtet
+    V-->>Visitor: Haus and Einbauten in Skizze
+    Visitor->>V: choose a look per layer in Ebenen (Aus, Skizze, Massenmodell, Detail)
+    V-->>Visitor: each layer in its look at once, e.g. Haus Skizze with Möbel Detail
     Visitor->>V: orbit, Modell "Erdgeschoss", Standpunkt "Bibliothek - Ecke hinten rechts", a route, light switch
 ```
 
@@ -505,9 +512,9 @@ sequenceDiagram
 The model has no runtime state. In Blender (dormant) the one animated part is the entrance door
 (`EG_Haustuer`), which `film.py` rotates 90° around its pivot during the film. In the viewer,
 the back hall's three doors, the Büro door and the Bad Nadine & Till's sliding door (and the Bad Großeltern's two sliding leaves, #135) move on their own clocks (each one at its
-built or its other state, or on the way); otherwise the state is the model entry (cutaway all / noroof / eg or a sub-model), the Darstellung
-(house progress `p` 0–4), the four layer switches (Haus, Einbauten, Wasser on / off; Möbel stage / on / off), the Standpunkt (or Eigene Ansicht), a forced dusk value from the light
-switch (cleared by any stage change, saved with the entry's view), the saved view per entry, the Rundgang
+built or its other state, or on the way); otherwise the state is the model entry (cutaway all / noroof / eg or a sub-model), the look of each layer
+(`ebenen=`; Aus / Skizze / Massenmodell / Detail, Wasser Aus / Ein), on a sub-model page the switch Maße, the Standpunkt (or Eigene Ansicht), the Licht
+choice (Tag / Abend, saved with the entry's view), the saved view per entry, the Rundgang
 (off / playing / paused, its time and the loop flag; `body.dataset.tour`) and the `hires` mode
 (fixed per page load) and the plan version shown (`?v=`, fixed per page load).
 

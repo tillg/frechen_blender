@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cleanView, FLAGS, LAYERS, layerQuery, layerValue, flagQuery, flagValue, hasView, initialQuery, remove, storageKey, write } from './viewstate.js';
+import { cleanView, ebenenQuery, readEbenen, FLAGS, flagQuery, flagValue, hasView, initialQuery, remove, storageKey, write } from './viewstate.js';
 
 describe('viewstate (the saved view per model entry)', () => {
   beforeEach(() => localStorage.clear());
@@ -12,18 +12,18 @@ describe('viewstate (the saved view per model entry)', () => {
   });
 
   it('URL query wins over storage', () => {
-    write(localStorage, key, '?cam=1,2,3&at=0,0,0&look=mass');
-    expect(initialQuery('?cam=5,5,5&at=1,1,1&look=full', localStorage, key)).toBe('?cam=5,5,5&at=1,1,1&look=full');
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&ebenen=haus.massen');
+    expect(initialQuery('?cam=5,5,5&at=1,1,1&ebenen=haus.detail', localStorage, key)).toBe('?cam=5,5,5&at=1,1,1&ebenen=haus.detail');
   });
 
   it('stored query used when the URL has none', () => {
-    write(localStorage, key, '?cam=1,2,3&at=0,0,0&look=mass');
-    expect(initialQuery('', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&look=mass');
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&ebenen=haus.massen');
+    expect(initialQuery('', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.massen');
   });
 
   it('a URL without view keys (only hires=on) takes the stored view and keeps its own keys', () => {
-    write(localStorage, key, '?cam=1,2,3&at=0,0,0&p=2&cut=eg');
-    expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&p=2&cut=eg&hires=on');
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&ebenen=haus.detail&cut=eg');
+    expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.detail&cut=eg&hires=on');
   });
 
   it('default when neither', () => {
@@ -32,36 +32,54 @@ describe('viewstate (the saved view per model entry)', () => {
   });
 
   it('reset removes the key', () => {
-    write(localStorage, key, '?look=mass');
+    write(localStorage, key, '?ebenen=haus.massen');
     remove(localStorage, key);
     expect(localStorage.getItem(key)).toBeNull();
     expect(initialQuery('', localStorage, key)).toBe('');
   });
 
   it('malformed view keys are dropped', () => {
-    expect(initialQuery('?cam=abc&at=1,2&p=x&fov=abc&hires=on', localStorage, key)).toBe('?hires=on');
-    write(localStorage, key, '?cam=1,2&p=x');
+    expect(initialQuery('?cam=abc&at=1,2&sun=x&fov=abc&hires=on', localStorage, key)).toBe('?hires=on');
+    write(localStorage, key, '?cam=1,2&sun=x');
     expect(initialQuery('', localStorage, key)).toBe('');
-    expect(initialQuery('?cam=1,2,3&at=0,0,0&p=2&fov=200', null, key)).toBe('?cam=1,2,3&at=0,0,0&p=2');
+    expect(initialQuery('?cam=1,2,3&at=0,0,0&ebenen=haus.detail&fov=200', null, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.detail');
   });
 
   it('the light set by hand (sun=0 Tag, 1 Abend) is part of the view; anything else is dropped', () => {
-    write(localStorage, key, '?cam=1,2,3&at=0,0,0&p=4&cut=all&sun=1');
-    expect(initialQuery('', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&p=4&cut=all&sun=1');
-    expect(initialQuery('?cam=1,2,3&at=0,0,0&p=4&sun=0', null, key)).toBe('?cam=1,2,3&at=0,0,0&p=4&sun=0');
-    expect(initialQuery('?cam=1,2,3&at=0,0,0&p=4&sun=2', null, key)).toBe('?cam=1,2,3&at=0,0,0&p=4');
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&ebenen=haus.detail&cut=all&sun=1');
+    expect(initialQuery('', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.detail&cut=all&sun=1');
+    expect(initialQuery('?cam=1,2,3&at=0,0,0&ebenen=haus.detail&sun=0', null, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.detail&sun=0');
+    expect(initialQuery('?cam=1,2,3&at=0,0,0&ebenen=haus.detail&sun=2', null, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.detail');
   });
 
   it('a malformed URL view falls back to the stored one', () => {
-    write(localStorage, key, '?cam=1,2,3&at=0,0,0&look=mass');
-    expect(initialQuery('?cam=abc', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&look=mass');
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&ebenen=haus.massen');
+    expect(initialQuery('?cam=abc', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.massen');
   });
 
   it('no storage (blocked in a private window) falls back to the default', () => {
-    expect(() => write(null, key, '?look=mass')).not.toThrow();
+    expect(() => write(null, key, '?ebenen=haus.massen')).not.toThrow();
     expect(() => remove(null, key)).not.toThrow();
     expect(initialQuery('', null, key)).toBe('');
-    expect(initialQuery('?look=full', null, key)).toBe('?look=full');
+    expect(initialQuery('?ebenen=haus.detail', null, key)).toBe('?ebenen=haus.detail');
+  });
+});
+
+describe('a sub-model view (#148)', () => {
+  const key = storageKey('bad', 'bad');
+  it('look is no view key: a view with only look= is no view, a stored one does not bring it back', () => {
+    expect(hasView('?look=full')).toBe(false);
+    expect(hasView('?look=wire&hires=on')).toBe(false);
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&look=full');
+    expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&hires=on');
+  });
+
+  it('ebenen= and dim= carry a sub-model view; dim=0 is valid, dim=x is dropped', () => {
+    expect(hasView('?ebenen=haus.detail')).toBe(true);
+    expect(hasView('?dim=0')).toBe(true);
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&ebenen=moebel.detail&dim=0');
+    expect(initialQuery('', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=moebel.detail&dim=0');
+    expect(initialQuery('?cam=1,2,3&at=0,0,0&dim=x', null, key)).toBe('?cam=1,2,3&at=0,0,0');
   });
 });
 
@@ -76,9 +94,9 @@ describe('on/off switches (FLAGS: Maße = dim, issue #68)', () => {
   it('a flag is a view key: a URL with only dim=1 carries a view, and only 0 / 1 are valid', () => {
     expect(hasView('?dim=1')).toBe(true);
     expect(cleanView('?dim=1')).toBe('?dim=1');
-    expect(cleanView('?dim=0&p=2')).toBe('?dim=0&p=2');
+    expect(cleanView('?dim=0&ebenen=haus.detail')).toBe('?dim=0&ebenen=haus.detail');
     expect(cleanView('?dim=2')).toBe('');
-    expect(cleanView('?dim=on&p=2')).toBe('?p=2');
+    expect(cleanView('?dim=on&ebenen=haus.detail')).toBe('?ebenen=haus.detail');
   });
 
   it('flagQuery writes the switches that are on, off ones are left out', () => {
@@ -88,9 +106,9 @@ describe('on/off switches (FLAGS: Maße = dim, issue #68)', () => {
   });
 
   it('a stored view brings its flag back, like the light', () => {
-    write(localStorage, key, '?cam=1,2,3&at=0,0,0&p=3&cut=all&dim=1');
-    expect(initialQuery('', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&p=3&cut=all&dim=1');
-    expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&p=3&cut=all&dim=1&hires=on');
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&ebenen=haus.detail&cut=all&dim=1');
+    expect(initialQuery('', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.detail&cut=all&dim=1');
+    expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.detail&cut=all&dim=1&hires=on');
   });
 });
 
@@ -121,32 +139,62 @@ describe('on/off switches with a default (Fotos = fotos, issue #69)', () => {
   it('fotos=0 is a view key and survives a stored view', () => {
     expect(hasView('?fotos=0')).toBe(true);
     expect(cleanView('?fotos=2')).toBe('');
-    write(localStorage, key, '?cam=1,2,3&at=0,0,0&p=3&cut=all&fotos=0');
-    expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&p=3&cut=all&fotos=0&hires=on');
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&ebenen=haus.detail&cut=all&fotos=0');
+    expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.detail&cut=all&fotos=0&hires=on');
   });
 });
 
-describe('viewstate: the layer switches (#148)', () => {
-  const none = { haus: true, einbauten: true, moebel: null, wasser: false };
-  it('defaults: Haus, Einbauten on, Möbel follows the stage (null), Wasser off; none of them in the URL', () => {
-    expect(LAYERS.map(([k]) => k)).toEqual(['haus', 'einbauten', 'moebel', 'wasser']);
-    const q = new URLSearchParams('');
-    expect(Object.fromEntries(LAYERS.map(([k]) => [k, layerValue(q, k)]))).toEqual(none);
-    expect(layerQuery(none)).toBe('');
-  });
-
-  it('only a value that differs from its default is written, in the order of LAYERS', () => {
-    expect(layerQuery({ ...none, wasser: true })).toBe('&wasser=1');
-    expect(layerQuery({ haus: false, einbauten: true, moebel: true, wasser: true })).toBe('&haus=0&moebel=1&wasser=1');
-    expect(layerQuery({ ...none, moebel: false })).toBe('&moebel=0');
-    expect(layerValue(new URLSearchParams('moebel=0&haus=0&wasser=1'), 'moebel')).toBe(false);
-    expect(layerValue(new URLSearchParams('moebel=0&haus=0&wasser=1'), 'haus')).toBe(false);
-    expect(layerValue(new URLSearchParams('moebel=0&haus=0&wasser=1'), 'wasser')).toBe(true);
-  });
-
-  it('a layer key alone is a view (like dim=1); a malformed value is dropped', () => {
-    expect(hasView('?wasser=1')).toBe(true);
-    expect(cleanView('?wasser=2&moebel=1&haus=x')).toBe('?moebel=1');
+describe('old links are gone (#148, owner 2026-12-04)', () => {
+  it('p= and the old layer keys are no view keys any more: they carry no view and are not validated', () => {
+    for (const k of ['p=2', 'haus=0', 'einbauten=0', 'moebel=1', 'wasser=1']) expect(hasView(`?${k}`)).toBe(false);
+    expect(cleanView('?wasser=2&moebel=1&haus=x&p=x')).toBe('?wasser=2&moebel=1&haus=x&p=x');
     expect(initialQuery('?moebel=1&p=2', null, 'k')).toBe('?moebel=1&p=2');
+    write(localStorage, 'k', '?cam=1,2,3&at=0,0,0&p=2&moebel=1');
+    expect(initialQuery('', localStorage, 'k')).toBe('?cam=1,2,3&at=0,0,0');          // a stored view drops them
+  });
+  it('legacy() is gone', async () => {
+    expect((await import('./viewstate.js')).legacy).toBeUndefined();
+  });
+});
+
+describe('Ebenen in the URL (#148)', () => {
+  const q = (s) => new URLSearchParams(s);
+  const LIST = [
+    { key: 'haus', default: 'skizze', looks: ['skizze', 'massen', 'detail'] },
+    { key: 'einbauten', default: 'skizze', looks: ['skizze', 'massen', 'detail'] },
+    { key: 'moebel', default: 'aus', looks: ['skizze', 'massen', 'detail'] },
+    { key: 'wasser', default: 'aus', looks: ['ein'] },
+  ];
+  const DEF = { haus: 'skizze', einbauten: 'skizze', moebel: 'aus', wasser: 'aus' };
+
+  it('ebenenQuery writes only non-defaults, in list order, Aus as the token aus', () => {
+    expect(ebenenQuery(DEF, LIST)).toBe('');
+    expect(ebenenQuery({ ...DEF, haus: 'detail', moebel: 'massen' }, LIST)).toBe('&ebenen=haus.detail,moebel.massen');
+    expect(ebenenQuery({ ...DEF, einbauten: 'aus', wasser: 'ein' }, LIST)).toBe('&ebenen=einbauten.aus,wasser.ein');
+    expect(ebenenQuery({ haus: 'detail' }, LIST)).toBe('&ebenen=haus.detail');          // a layer the state lacks = default
+  });
+
+  it('readEbenen round-trips, starts from the defaults, ignores unknown layers and looks', () => {
+    const looks = { ...DEF, haus: 'detail', einbauten: 'aus', moebel: 'massen', wasser: 'ein' };
+    expect(readEbenen(q(ebenenQuery(looks, LIST)), LIST)).toEqual(looks);
+    expect(readEbenen(q(''), LIST)).toEqual(DEF);
+    expect(readEbenen(q('ebenen=haus.detail,dach.detail,moebel.glitzer,wasser.detail,xx'), LIST)).toEqual({ ...DEF, haus: 'detail' });
+    expect(readEbenen(q('ebenen=haus.massen'), LIST, { ...DEF, haus: 'detail', moebel: 'detail' }))
+      .toEqual({ ...DEF, haus: 'massen', moebel: 'detail' });                           // explicit pairs win over the base
+  });
+
+  it('ebenen is a view key: hasView sees it, cleanView keeps a well-formed value and drops a malformed one', () => {
+    expect(hasView('?ebenen=haus.detail')).toBe(true);
+    expect(cleanView('?ebenen=haus.detail,moebel.aus&ebenen=haus.detail')).toBe('?ebenen=haus.detail,moebel.aus&ebenen=haus.detail');
+    expect(cleanView('?ebenen=&ebenen=haus.detail')).toBe('?ebenen=haus.detail');
+    expect(cleanView('?ebenen=haus&ebenen=haus.detail')).toBe('?ebenen=haus.detail');
+    expect(cleanView('?ebenen=haus.detail,,x&ebenen=haus.detail')).toBe('?ebenen=haus.detail');
+  });
+
+  it('a stored view brings its ebenen back', () => {
+    const key = storageKey('index', 'haus');
+    localStorage.clear();
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&ebenen=haus.detail');
+    expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.detail&hires=on');
   });
 });

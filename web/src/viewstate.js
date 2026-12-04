@@ -8,12 +8,24 @@
 // toolbar and the URL follow from this list.
 export const FLAGS = [['dim', 'Maße'], ['fotos', 'Fotos', true]];
 export const flagValue = (q, key) => (q.has(key) ? q.get(key) === '1' : FLAGS.find(([k]) => k === key)[2] ?? false);
-// the layers (#148, layers.js): Haus, Einbauten on, Wasser off, Möbel null = the stage decides (Eingerichtet);
-// like a flag only a value that differs from its default is in the URL
-export const LAYERS = [['haus', 'Haus', true], ['einbauten', 'Einbauten', true], ['moebel', 'Möbel', null], ['wasser', 'Wasser', false]];
-export const layerValue = (q, key) => (q.has(key) ? q.get(key) === '1' : LAYERS.find(([k]) => k === key)[2]);
-export const layerQuery = (layers) => LAYERS.filter(([k, , d]) => layers[k] !== d).map(([k]) => `&${k}=${layers[k] ? 1 : 0}`).join('');
-const VIEW_KEYS = ['cam', 'at', 'p', 'cut', 'look', 'fov', 'sun', ...FLAGS.map(([k]) => k), ...LAYERS.map(([k]) => k)];
+const VIEW_KEYS = ['cam', 'at', 'cut', 'fov', 'sun', 'ebenen', ...FLAGS.map(([k]) => k)];
+
+// the layers' looks (#148, layers.js): `&ebenen=haus.detail,moebel.aus`, only the layers that differ from their default
+// (looks: {layer key: look}; a layer the object lacks is at its default)
+export const ebenenQuery = (looks, list) => {
+  const kv = list.filter((l) => looks[l.key] !== undefined && looks[l.key] !== l.default).map((l) => `${l.key}.${looks[l.key]}`);
+  return kv.length ? `&ebenen=${kv.join(',')}` : '';
+};
+// the looks of the URL on top of base (default: every layer's default); unknown layers and looks are ignored
+export function readEbenen(q, list, base = Object.fromEntries(list.map((l) => [l.key, l.default]))) {
+  const out = { ...base };
+  for (const pair of (q.get('ebenen') ?? '').split(',')) {
+    const [key, look] = pair.split('.');
+    const layer = list.find((l) => l.key === key);
+    if (layer && (look === 'aus' || layer.looks.includes(look))) out[key] = look;
+  }
+  return out;
+}
 
 export const storageKey = (page, entry) => `frechenlehen:${page}:${entry}`;
 
@@ -40,15 +52,15 @@ export function hasView(search) {
 }
 
 // a malformed view key (a hand-edited link, an old stored value) is dropped, so it never turns into
-// a NaN camera that is then saved: cam/at 3 finite numbers, p finite, fov finite in 10…90
+// a NaN camera that is then saved: cam/at 3 finite numbers, fov finite in 10…90
 const nums = (v) => v.split(',').map((s) => (s.trim() === '' ? NaN : Number(s)));
 const VALID = {
   cam: (v) => nums(v).length === 3 && nums(v).every(Number.isFinite),
   at: (v) => nums(v).length === 3 && nums(v).every(Number.isFinite),
-  p: (v) => v !== '' && Number.isFinite(Number(v)),
   fov: (v) => v !== '' && Number(v) >= 10 && Number(v) <= 90,
   sun: (v) => v === '0' || v === '1',                              // Tag / Abend set by hand
-  ...Object.fromEntries([...FLAGS, ...LAYERS].map(([k]) => [k, (v) => v === '0' || v === '1'])),
+  ebenen: (v) => /^[a-z]\w*\.[a-z]+(,[a-z]\w*\.[a-z]+)*$/.test(v),
+  ...Object.fromEntries(FLAGS.map(([k]) => k).map((k) => [k, (v) => v === '0' || v === '1'])),
 };
 // raw pairs, not URLSearchParams.toString(): that would escape the commas of cam=x,y,z
 const pairs = (search) => (search ?? '').replace(/^\?/, '').split('&').filter(Boolean);

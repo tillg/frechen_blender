@@ -56,7 +56,7 @@ async function house(page, q) {
 }
 
 test('the Stube marker shows in the Stube and opens the Stube page with the Ofen', async ({ page, context }) => {
-  await house(page, 'cam=13.2,2.4,1.6&at=11.6,3.4,1.6&p=4&cut=all');
+  await house(page, 'cam=13.2,2.4,1.6&at=11.6,3.4,1.6&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=all');
   const m = page.locator('a.fl-vorlage[data-key="stube"]');
   await expect(m).toBeVisible();
   await expect(page.locator('a.fl-vorlage[data-key="bad"]')).toBeHidden();          // far, behind walls
@@ -68,7 +68,7 @@ test('the Stube marker shows in the Stube and opens the Stube page with the Ofen
 
 test('as a home-screen app (standalone) the marker opens the page in the same window (#56: stays offline)', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
-  await house(page, 'cam=13.2,2.4,1.6&at=11.6,3.4,1.6&p=4&cut=all');
+  await house(page, 'cam=13.2,2.4,1.6&at=11.6,3.4,1.6&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=all');
   const m = page.locator('a.fl-vorlage[data-key="stube"]');
   await expect(m).toBeVisible();
   expect(await m.getAttribute('target')).toBeNull();
@@ -77,7 +77,7 @@ test('as a home-screen app (standalone) the marker opens the page in the same wi
 });
 
 test('a marker hides behind a wall, in the Rundgang and on a plan sheet', async ({ page }) => {
-  await house(page, 'cam=13.2,2.4,1.6&at=11.6,3.4,1.6&p=4&cut=all');
+  await house(page, 'cam=13.2,2.4,1.6&at=11.6,3.4,1.6&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=all');
   await expect(page.locator('a.fl-vorlage[data-key="stube"]')).toBeVisible();
   // from the Windfang behind the Stube's north wall, looking at the Stube anchor: hidden by the wall
   await page.evaluate(() => window.__fl.lookFrom(13.5, 7.5, 1.6));
@@ -85,9 +85,9 @@ test('a marker hides behind a wall, in the Rundgang and on a plan sheet', async 
   await expect(page.locator('a.fl-vorlage[data-key="stube"]')).toBeHidden();
   await page.evaluate(() => window.__fl.lookFrom(13.2, 2.4, 1.6));
   await expect(page.locator('a.fl-vorlage[data-key="stube"]')).toBeVisible();
-  await choose(page, 'Darstellung', 'Grundriss EG');
+  await choose(page, 'Modell', 'Grundriss EG');
   await expect(page.locator('a.fl-vorlage:visible')).toHaveCount(0);
-  await choose(page, 'Darstellung', 'Eingerichtet');
+  await choose(page, 'Modell', 'Ganzes Haus');
   await choose(page, 'Standpunkt', 'Um und durch das Haus');
   await page.waitForTimeout(500);
   await expect(page.locator('a.fl-vorlage:visible')).toHaveCount(0);
@@ -99,12 +99,12 @@ test('the house page links the photo pages', async ({ page }) => {
 });
 
 test('the Garderobe marker shows at the Garderobe in the Flur (#61)', async ({ page }) => {
-  await house(page, 'cam=3.8,8.4,1.6&at=3.8,6.4,1.4&p=4&cut=all&fov=50');
+  await house(page, 'cam=3.8,8.4,1.6&at=3.8,6.4,1.4&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=all&fov=50');
   await expect(page.locator('a.fl-vorlage[data-key="garderobe"]')).toBeVisible();
 });
 
 test('from outside at the wall, with the storey open from above, a room marker stays behind the wall', async ({ page }) => {
   // north of the house, above the anchor's height but below the cut-open EG's wall tops: Flur walls between
-  await house(page, 'cam=11.6,16,2.2&at=11.6,3.4,1.6&p=4&cut=eg');
+  await house(page, 'cam=11.6,16,2.2&at=11.6,3.4,1.6&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=eg');
   await expect(page.locator('a.fl-vorlage[data-key="stube"]')).toBeHidden();
 });

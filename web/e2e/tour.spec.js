@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { choose } from './menu.js';
+import { choose, chooseLook } from './menu.js';
 import { shot } from './pixels.js';
 
 async function open(page) {
@@ -11,18 +11,33 @@ const tourState = (page) => page.evaluate(() => document.body.dataset.tour);
 const cam = (page) => page.evaluate(() => window.__fl.camera);          // model coords
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-test('Rundgang starts at the first key in stage Eingerichtet, whole house', async ({ page }) => {
+test('Rundgang starts at the first key, whole house', async ({ page }) => {
   await open(page);
   await choose(page, 'Modell', 'Erdgeschoss');
   await choose(page, 'Modell', 'Ganzes Haus');                       // the routes are listed there
   await choose(page, 'Standpunkt', 'Um und durch das Haus');
   expect(await tourState(page)).toBe('playing');
-  expect(await page.evaluate(() => document.body.dataset.stage)).toBe('furnished');
   expect(await page.evaluate(() => document.body.dataset.cutaway)).toBe('all');
   await expect(page.getByRole('button', { name: 'Beenden' })).toBeVisible();
   await page.evaluate(() => window.__fl.tour.seek(0));
   expect(await tourState(page)).toBe('paused');
   expect(dist(await cam(page), await page.evaluate(() => window.__fl.tourKey(0)))).toBeLessThan(1e-3);
+});
+
+test('Rundgang sets every layer to Detail and Abend, the door open', async ({ page }) => {
+  await open(page);
+  expect(await page.evaluate(() => window.__fl.dusk)).toBe(false);
+  await choose(page, 'Standpunkt', 'Um und durch das Haus');
+  expect(await page.evaluate(() => window.__fl.looks)).toEqual({ haus: 'detail', einbauten: 'detail', moebel: 'detail', wasser: 'aus' });   // Wasser has no Detail: as the user had it
+  expect(await page.evaluate(() => window.__fl.dusk)).toBe(true);
+  expect(await page.evaluate(() => window.__fl.doorOpen)).toBe(true);
+});
+
+test('the Rundgang leaves Wasser as the user had it', async ({ page }) => {
+  await page.goto('/?ebenen=wasser.ein');
+  await page.waitForFunction(() => window.__fl?.ready === true);
+  await choose(page, 'Standpunkt', 'Um und durch das Haus');
+  expect((await page.evaluate(() => window.__fl.looks)).wasser).toBe('ein');
 });
 
 test('playing advances the camera along the route', async ({ page }) => {
@@ -162,8 +177,8 @@ test('Durch die Stube & Küche: starts at its first key, plays, and with Endlos 
 
 test('a playing route leaves the URL alone', async ({ page }) => {
   await open(page);
-  await choose(page, 'Darstellung', 'Gebaut');
-  await page.waitForFunction(() => location.search.includes('p=3'));      // the view is saved after 300 ms
+  await chooseLook(page, 'haus', 'Massenmodell');
+  await page.waitForFunction(() => location.search.includes('ebenen=haus.massen'));      // the view is saved after 300 ms
   const before = await page.evaluate(() => location.search);
   await choose(page, 'Standpunkt', 'Um und durch das Haus');
   await page.waitForTimeout(1000);
@@ -171,14 +186,19 @@ test('a playing route leaves the URL alone', async ({ page }) => {
   expect(await page.evaluate(() => location.search)).toBe(before);
 });
 
-test('Beenden returns to the Darstellung the route started from', async ({ page }) => {
+test('Beenden restores the user\'s looks and Licht', async ({ page }) => {
   await open(page);
-  await choose(page, 'Darstellung', 'Gebaut');
+  await chooseLook(page, 'haus', 'Massenmodell');
+  await chooseLook(page, 'moebel', 'Skizze');
+  const before = await page.evaluate(() => window.__fl.looks);
   await choose(page, 'Standpunkt', 'Um und durch das Haus');
-  expect(await page.evaluate(() => document.body.dataset.stage)).toBe('furnished');
+  expect(await page.evaluate(() => window.__fl.looks)).not.toEqual(before);
   await page.getByRole('button', { name: 'Beenden' }).click();
-  expect(await page.evaluate(() => document.body.dataset.stage)).toBe('built');
-  await expect(page.getByRole('button', { name: 'Darstellung', exact: true })).toHaveText('Gebaut');
+  expect(await page.evaluate(() => window.__fl.looks)).toEqual(before);
+  expect(await page.evaluate(() => window.__fl.dusk)).toBe(false);
+  await page.getByRole('button', { name: 'Ebenen', exact: true }).click();
+  await expect(page.locator('[role="menuitem"][data-layer="haus"]')).toContainText('Massenmodell');   // the menu shows it too
+  await expect(page.getByRole('button', { name: 'Ebenen', exact: true })).toHaveAttribute('aria-expanded', 'true');
 });
 
 test('choosing a Standpunkt ends the route and keeps that Standpunkt', async ({ page }) => {
@@ -220,45 +240,34 @@ test('a plan sheet chosen during a route ends it', async ({ page }) => {
   await open(page);
   await choose(page, 'Standpunkt', 'Um und durch das Haus');
   expect(await tourState(page)).toBe('playing');
-  await choose(page, 'Darstellung', 'Grundriss OG');
+  await choose(page, 'Modell', 'Grundriss OG');
   expect(await tourState(page)).toBe('off');
   await expect(page.locator('.fl-tour')).toBeHidden();
   await expect(page.locator('.fl-plan')).toBeVisible();
-  await choose(page, 'Darstellung', 'Eingerichtet');
+  await choose(page, 'Modell', 'Ganzes Haus');
   await expect(page.locator('.fl-plan')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Standpunkt', exact: true })).not.toHaveText(/Um und durch/);
 });
 
-// issue #104: a Darstellung the user chose during a route stays at Beenden; untouched, the old one returns
-const progress = (page) => page.evaluate(() => window.__fl.progress);
-test('Beenden keeps a Darstellung chosen during the route', async ({ page }) => {
+// issue #104: a layer the user changed during a route stays at Beenden; the untouched ones return
+test('a layer changed during the route is kept', async ({ page }) => {
   await open(page);
-  await choose(page, 'Darstellung', 'Gebaut');
-  const built = await progress(page);
+  await chooseLook(page, 'haus', 'Massenmodell');
+  await chooseLook(page, 'einbauten', 'Aus');
   await choose(page, 'Standpunkt', 'Um und durch das Haus');
-  await choose(page, 'Darstellung', 'Skizze');                   // choosing the current one (Eingerichtet) would be a no-op
-  await choose(page, 'Darstellung', 'Eingerichtet');
+  await chooseLook(page, 'moebel', 'Skizze');                    // the route has it in Detail
   await page.getByRole('button', { name: 'Beenden' }).click();
-  expect(await progress(page)).toBe(4);
-  expect(built).not.toBe(4);
-});
-
-test('Beenden restores the Darstellung when it was not touched', async ({ page }) => {
-  await open(page);
-  await choose(page, 'Darstellung', 'Gebaut');
-  const built = await progress(page);
-  await choose(page, 'Standpunkt', 'Um und durch das Haus');
-  expect(await progress(page)).toBe(4);
-  await page.getByRole('button', { name: 'Beenden' }).click();
-  expect(await progress(page)).toBe(built);
+  expect(await page.evaluate(() => window.__fl.looks)).toEqual({ haus: 'massen', einbauten: 'aus', moebel: 'skizze', wasser: 'aus' });
 });
 
 // issue #105: Tag/Abend set during a route is written to the URL when the route ends
 test('Tag/Abend set during a route is in the URL right after Beenden', async ({ page }) => {
-  await page.goto('/?p=4');
+  await page.goto('/?ebenen=haus.detail&sun=1');
   await page.waitForFunction(() => window.__fl?.ready === true);
   await choose(page, 'Standpunkt', 'Um und durch das Haus');
   await page.getByRole('button', { name: '☀ Tag', exact: true }).click();
   await page.getByRole('button', { name: 'Beenden' }).click();
-  expect(await page.evaluate(() => location.search)).toContain('sun=0');
+  expect(await page.evaluate(() => window.__fl.dusk)).toBe(false);
+  expect(await page.evaluate(() => location.search)).not.toContain('sun=1');
+  expect(await page.evaluate(() => location.search)).toContain('ebenen=haus.detail');
 });

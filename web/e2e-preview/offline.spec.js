@@ -32,7 +32,7 @@ test('offline after the first visit: house, sub-model, plan sheet, Vorlagen', as
   page.on('pageerror', (e) => errors.push(e.message));
 
   await page.goto(`${BASE}?m=haus`);
-  await expect(page.getByRole('button', { name: 'Darstellung', exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('button', { name: 'Ebenen', exact: true })).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(4000);
   const img = await shot(page, 'offline-house.png');
   let ink = 0;
@@ -83,7 +83,7 @@ test('the badge reports the download and Offline bereit, then goes; not on the n
   await shot(page, 'offline-badge.png');
   await expect(badge).toBeHidden({ timeout: 10_000 });
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Darstellung', exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('button', { name: 'Ebenen', exact: true })).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(2000);
   expect(await page.evaluate(() => window.__seen)).toEqual([]);              // stored already: no badge
 });
@@ -102,7 +102,7 @@ test('a new build replaces the stored one; offline then the new one', async ({ p
     await expect.poll(keys, { timeout: 90_000 }).toEqual(['frechenlehen-next000build']);   // the old live store is gone
     await context.setOffline(true);
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Darstellung', exact: true })).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole('button', { name: 'Ebenen', exact: true })).toBeVisible({ timeout: 60_000 });
   } finally {
     writeFileSync(sw, built);
   }

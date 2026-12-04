@@ -37,15 +37,19 @@ function detail(d, base, image) {
   return { col, height: d.wood ? [fac, 0.15] : null, usesRnd: true };
 }
 
-export function makeMaterials(defs, { uPaper, uDetail, uDusk = float(1), textureBase = '/', onTexture = () => {} }) {   // uDusk: lamps marked night
+export function makeMaterials(defs, { uPaper, uDetail, uDusk = float(1), textureBase = '/', onTexture = () => {}, textures = new Map() }) {   // uDusk: lamps marked night; textures: path -> its one texture, shared by every set
   const out = {};
   for (const { name, extras: d } of defs) {
     let image = null;                              // loads in the background; onTexture once it is there
     if (d.image) {
       const url = textureBase + d.image;
-      image = new THREE.TextureLoader().load(url, onTexture, undefined, () => console.error(`texture missing: ${url}`));
-      image.colorSpace = THREE.SRGBColorSpace;
-      image.anisotropy = 8;
+      if (!textures.has(url)) {
+        const t = new THREE.TextureLoader().load(url, onTexture, undefined, () => console.error(`texture missing: ${url}`));
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = 8;
+        textures.set(url, t);
+      }
+      image = textures.get(url);
     }
     const base = d.paint ? [...d.paint.map(srgbToLinear), (d.rgba || [0, 0, 0, 1])[3]]
       : d.rgba || [...d[d.wood ? 'wood' : 'speck'].slice(0, 2).reduce((a, b) => a.map((x, i) => (x + b[i]) / 2)), 1];
@@ -66,10 +70,33 @@ export function makeMaterials(defs, { uPaper, uDetail, uDusk = float(1), texture
     m.polygonOffset = true;                         // the ink lines win the depth test
     m.polygonOffsetFactor = m.polygonOffsetUnits = 1;
     m.name = name;
-    m.userData = { kind: d.kind, base, emit: d.emit, night: d.night, alpha: d.alpha, usesRnd, metal: d.metal ?? 0 };
+    m.userData = { kind: d.kind, base, emit: d.emit, night: d.night, alpha: d.alpha, usesRnd, metal: d.metal ?? 0, image };
     out[name] = m;
   }
   return out;
+}
+
+// A look (#148) is a material set with fixed uniforms: paper (Skizze) / clay (Massenmodell) / real materials (Detail). Each layer
+// of the house page gets the set of its look, so layers can differ in one frame; a look switches at once (no blend).
+export const LOOK_UNIFORMS = { skizze: { paper: 1, detail: 0 }, massen: { paper: 0, detail: 0 }, detail: { paper: 0, detail: 1 } };
+
+// opts as makeMaterials without uPaper/uDetail (uDusk is shared by passing the same one to every set)
+export function makeLookSet(defs, look, opts) {
+  const u = LOOK_UNIFORMS[look];
+  if (!u) throw new Error(`no material set for look '${look}'`);
+  const uPaper = float(u.paper), uDetail = float(u.detail);
+  const set = makeMaterials(defs, { ...opts, uPaper, uDetail });
+  for (const m of Object.values(set)) {
+    Object.assign(m.userData, { look, uPaper, uDetail });
+    if (m.userData.alpha !== undefined) m.depthWrite = look !== 'detail';   // glass: only Detail sees through the windows
+  }
+  return set;
+}
+
+// look -> its set, built on first use (every set is a full copy of the node materials: compile cost)
+export function lookSets(defs, opts) {
+  const built = {}, textures = new Map();
+  return (look) => (built[look] ??= makeLookSet(defs, look, { ...opts, textures }));
 }
 
 // A metal shows only what it reflects, and the viewer has no world: fully metallic materials
@@ -94,14 +121,4 @@ export function roomEnvironment(renderer) {
       new THREE.MeshBasicMaterial({ color: col, side: THREE.BackSide })));
   }
   return new THREE.PMREMGenerator(renderer).fromScene(world, 0.04).texture;
-}
-
-// glass writes depth until the detail stage, so the Skizze keeps hiding the interior
-export function updateStage(mats, w) {
-  const see = w.detail + w.built >= 0.5;
-  for (const m of Object.values(mats)) {
-    if (m.userData.alpha === undefined || m.depthWrite === !see) continue;
-    m.depthWrite = !see;
-    m.needsUpdate = true;
-  }
 }

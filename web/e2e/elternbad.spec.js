@@ -1,6 +1,6 @@
 // The Bad Nadine & Till sub-model page (elternbad.html, #3): house_core.build_elternbad() (code/elternbad.py) with its dimensions.
 import { test, expect } from '@playwright/test';
-import { choose } from './menu.js';
+import { choose, chooseAllLooks } from './menu.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { shot } from './pixels.js';
 
@@ -20,9 +20,9 @@ test('Bad Nadine & Till page draws showers, toilet and basin with the core dimen
   for (const t of ['Raumbreite 300', 'Raumtiefe 222', 'Dusche 1 81', 'Dusche 2 81', 'Bidet 36', 'WC 40', 'Doppelwaschbecken 100', 'Spiegel 100 × 85', 'Tür 93', 'Fenster 88']) {   // #134
     await expect(page.locator('.dim', { hasText: t })).toBeVisible();
   }
-  for (const [view, look] of [['Schräg', 'Drahtmodell'], ['Von oben', 'Masse'], ['Von der Tür', 'Gerendert']]) {
+  for (const [view, look] of [['Schräg', 'Skizze'], ['Von oben', 'Massenmodell'], ['Von der Tür', 'Detail']]) {
     await choose(page, 'Standpunkt', view);
-    await choose(page, 'Darstellung', look);
+    await chooseAllLooks(page, look);
     await page.waitForTimeout(600);
     const img = await shot(page, `elternbad_e2e_${look}.png`);
     let ink = 0;

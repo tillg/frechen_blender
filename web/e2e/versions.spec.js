@@ -30,7 +30,7 @@ for (const v of LIST) {
     expect(fetched).not.toContain('/frechenlehen.glb');
     await expect(page.getByRole('button', { name: 'Version', exact: true })).toHaveText(label(v));
     await expect(page.locator('.fl-title')).toHaveClass(/fl-frozen/);
-    await choose(page, 'Darstellung', 'Grundriss EG');
+    await choose(page, 'Modell', 'Grundriss EG');
     const img = page.locator('.fl-plan img');
     await expect(img).toBeVisible();
     expect(await img.getAttribute('src')).toBe(`/v/${v.id}/plans/eg.svg`);
@@ -41,7 +41,7 @@ for (const v of LIST) {
 }
 
 test('the drop-down lists Aktuell and the versions; choosing one keeps the view', async ({ page }) => {
-  await open(page, '/?cam=30,-20,12&at=8,6,2&p=3&cut=all');
+  await open(page, '/?cam=30,-20,12&at=8,6,2&ebenen=haus.detail,einbauten.detail&sun=1&cut=all');
   const menu = page.getByRole('button', { name: 'Version', exact: true });
   await expect(menu).toHaveText('Aktuell');
   await expect(page.locator('.fl-title')).not.toHaveClass(/fl-frozen/);

@@ -7,10 +7,9 @@ import { layerOf } from './layers.js';
 
 export const INK = 0x2b2926;
 
-export function inkLines(bp, opacityNode) {
+export function inkLines(bp) {
   bp.root.updateMatrixWorld(true);
   const material = new THREE.LineBasicNodeMaterial({ color: INK, transparent: true, depthWrite: false });
-  material.opacityNode = opacityNode;
   const group = new THREE.Group(), sources = [];
   // the lines of the objects `wanted` picks, one LineSegments per collection, level and layer
   function add(wanted) {

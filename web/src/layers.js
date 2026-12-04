@@ -1,16 +1,41 @@
 // The layers of the house page (#148): Haus, Einbauten (the fixed interiors: sanitary, kitchen, stoves,
 // Speis, Garderobe, Wandlampen), Möbel (the loose furnishings = the stage Eingerichtet's furniture) and
-// Wasser (the drains, code/house_core.py DRAINS). They add to the stages: with no switch touched every
-// view looks as the stage alone makes it. A node's layer is its extras.layer (code/export_gltf.py); a
-// plan version without it falls back to furniture -> Möbel, the surroundings -> none, the rest -> Haus.
+// Wasser (the drains, code/house_core.py DRAINS), each with a look (Aus / Skizze / Massenmodell / Detail). A node's layer is
+// its extras.layer (code/export_gltf.py); a plan version without it falls back to furniture -> Möbel, the surroundings -> none,
+// the rest -> Haus.
 import * as THREE from 'three/webgpu';
 
 // the layer of a node's userData: 'haus' | 'einbauten' | 'moebel', null = outside the layers (Umgebung, always shown)
 export const layerOf = (u) => u.layer ?? (u.collection === 'Umgebung' ? null : u.furniture ? 'moebel' : 'haus');
 
-// state: {haus, einbauten, moebel (null = the stage decides), wasser}; furnished = the stage is Eingerichtet
-export const layerShown = (layer, state, furnished) => layer === null
-  || (layer === 'moebel' ? (state.moebel ?? furnished) : state[layer] !== false);
+// The Ebenen menu's data (#148): the layer list comes from extras.layers (code/house_core.py LAYERS); a plan version without
+// it offers Haus, plus Möbel when its nodes are marked furniture. nodes: the nodes' extras.
+const FULL = ['skizze', 'massen', 'detail'];
+export const layerList = (extras, nodes) => (extras?.layers?.length ? extras.layers : [
+  { key: 'haus', title: 'Haus', default: 'skizze', looks: FULL },
+  ...((nodes ?? []).some((u) => u.furniture) ? [{ key: 'moebel', title: 'Möbel', default: 'aus', looks: FULL }] : []),
+]);
+// a look is 'aus' | 'skizze' | 'massen' | 'detail' (| 'ein' for Wasser); looks = {layer key: look}
+export const lookOf = (layer, looks) => looks[layer.key] ?? layer.default;
+export const shown = (look) => look !== 'aus';
+export const inkShown = (look) => look === 'skizze' || look === 'massen';   // the ink lines p = 0..1 drew
+export const envLook = (looks) => looks.haus ?? 'skizze';                    // garden, sky and paper follow the Haus look
+export const furnished = (looks) => (looks.moebel ?? 'aus') !== 'aus';       // what "Eingerichtet" was: doors swing, table swaps
+// What follows the Haus look (#148): the garden (a one-hot weight of Skizze / Massenmodell / Detail, null when Haus is Aus), the stoves'
+// fires (Einbauten Detail; a plan version without that layer: the Haus look), the dusk (Abend only shows with Haus Detail) and
+// whether the Licht switch has any effect.
+export const environment = (looks, sun) => {
+  const haus = envLook(looks);
+  return {
+    garden: haus === 'aus' ? null : { sketch: +(haus === 'skizze'), massing: +(haus === 'massen'), detail: +(haus === 'detail') },
+    fire: (looks.einbauten ?? haus) === 'detail',
+    dusk: sun && haus === 'detail' ? 1 : 0,
+    light: haus === 'detail',
+  };
+};
+
+// the Rundgang's looks: every layer that has a Detail look shows it, the others (Wasser) stay as the user had them
+export const tourLooks = (list, looks) => ({ ...looks, ...Object.fromEntries(list.filter((l) => l.looks.includes('detail')).map((l) => [l.key, 'detail'])) });
 
 // the drains as dots: model point (y-up) and the cutaway level it goes with (an old file has none)
 export const drainDots = (drains) => (drains ?? []).map((d) => ({

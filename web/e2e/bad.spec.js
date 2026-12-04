@@ -1,6 +1,6 @@
 // The Bad Großeltern sub-model page (bad.html): house_core.build_bad() (code/bad.py) with its dimensions.
 import { test, expect } from '@playwright/test';
-import { choose } from './menu.js';
+import { choose, chooseAllLooks } from './menu.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { shot } from './pixels.js';
 
@@ -22,9 +22,9 @@ test('Bad page draws the bathroom with the core dimensions, without errors', asy
                                                                   // niche wall, the double basin on the west wall
     await expect(page.locator('.dim', { hasText: t })).toBeVisible();
   }
-  for (const [view, look] of [['Schräg', 'Drahtmodell'], ['Von oben', 'Masse'], ['In die Nische', 'Gerendert']]) {
+  for (const [view, look] of [['Schräg', 'Skizze'], ['Von oben', 'Massenmodell'], ['In die Nische', 'Detail']]) {
     await choose(page, 'Standpunkt', view);
-    await choose(page, 'Darstellung', look);
+    await chooseAllLooks(page, look);
     await page.waitForTimeout(600);
     const img = await shot(page, `bad_e2e_${look}.png`);
     let ink = 0;
@@ -38,7 +38,7 @@ test('the Bad page and the house have the two sliding leaves to the bedroom (#13
   await page.goto('/bad.html');
   await page.waitForFunction(() => window.__bad?.ready === true);
   expect(Object.keys(await page.evaluate(() => window.__bad.slides())).sort()).toEqual(['Bad_Schiebetuer_1', 'Bad_Schiebetuer_2']);
-  await page.goto('/?cam=3.9,10.4,1.7&at=1.2,9.9,0.9&p=4&cut=eg');                 // bedroom, the niche ahead
+  await page.goto('/?cam=3.9,10.4,1.7&at=1.2,9.9,0.9&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=eg');                 // bedroom, the niche ahead
   await page.waitForFunction(() => window.__fl?.ready === true);
   expect(Object.keys(await page.evaluate(() => window.__fl.slides())).sort()).toEqual(['EG_Schiebetuer_1', 'EG_Schiebetuer_2', 'OG_Schiebetuer']);
 });

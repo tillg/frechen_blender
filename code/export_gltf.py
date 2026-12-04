@@ -211,6 +211,8 @@ def export(path, bp=None):
         extras["room_dims_occluders"] = house_core.room_dim_occluders(bp.geo)   # what hides them (roomdims.js)
     if bp.drains:                                            # where the water leaves (web/src/drains.js, #148)
         extras["drains"] = jsonable(bp.drains)
+    if bp.layer_list:                                        # the layers of the Ebenen menu (web/src/layers.js, #148)
+        extras["layers"] = jsonable(bp.layer_list)
     if bp.fires:                                             # the fire component (code/fire.py, fire.js)
         md = bp.mat_def
         extras["fires"] = [{**jsonable_dict(f), "tongues": fire.tongues(f["w"], f["h"], seed=i)}

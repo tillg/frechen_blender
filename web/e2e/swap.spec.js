@@ -2,7 +2,7 @@
 // (10 chairs): the swap group "Esstisch" (code/house_core.py SWAP); a drag (orbiting) does not swap.
 import { test, expect } from '@playwright/test';
 
-const URL = '/?cam=6.9,0.5,9.0&at=6.9,3.0,0.5&p=4&cut=eg';                  // Eingerichtet, from above the Essen
+const URL = '/?cam=6.9,0.5,9.0&at=6.9,3.0,0.5&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=eg';                  // Möbel on, from above the Essen
 
 test('a click on the dining table swaps the small and the big table, a drag does not', async ({ page }) => {
   await page.goto(URL);

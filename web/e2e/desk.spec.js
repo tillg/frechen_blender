@@ -1,7 +1,7 @@
-// The desk sub-model page (desk.html): house_core.build_desk() with its dimensions; in Gerendert the
+// The desk sub-model page (desk.html): house_core.build_desk() with its dimensions; in Detail the
 // two monitors show the screenshots (a12 left: its blue hero band, pilcrow right: the green meadow).
 import { test, expect } from '@playwright/test';
-import { choose } from './menu.js';
+import { choose, chooseAllLooks } from './menu.js';
 import { readFileSync } from 'node:fs';
 import { SHOTS, shot } from './pixels.js';
 
@@ -24,13 +24,15 @@ test('desk page draws the desk with the core dimensions, without errors', async 
   expect(errors).toEqual([]);
 });
 
-test('in Gerendert the monitors show the two screenshots', async ({ page }) => {
+test('in Detail the monitors show the two screenshots', async ({ page }) => {
   await page.goto('/desk.html');
   await page.waitForFunction(() => window.__desk?.ready === true);
   await choose(page, 'Standpunkt', 'Auf die Bildschirme');
-  await choose(page, 'Darstellung', 'Gerendert');
-  await page.waitForFunction(() => window.__desk.textures() === 2);
+  await chooseAllLooks(page, 'Massenmodell');          // a look of its own material set, then Detail: each picture still loads once
+  await chooseAllLooks(page, 'Detail');
+  await page.waitForFunction(() => window.__desk.textures() >= 2);
   await page.waitForTimeout(800);
+  expect(await page.evaluate(() => window.__desk.textures())).toBe(2);
   const img = await shot(page, 'desk_e2e_full.png');
   let blueL = 0, greenR = 0;
   for (let y = 0; y < img.height; y += 2) for (let x = 0; x < img.width; x += 2) {
@@ -56,7 +58,7 @@ test('the house links to the desk page and back', async ({ page }) => {
 // #10: the cherry top on the crank frame goes up 30 cm with everything on it, the hand wheel turning
 const LIFTED = ['Desk_Bildschirm_L', 'Desk_Bildschirm_R', 'Desk_Geraete', 'Desk_Schreibtisch'];
 test('the desk cranks up 30 cm in 3 s with all on it, rests 4 s, cranks down; the hand wheel turns', async ({ page }) => {
-  await page.goto('/desk.html?cam=3.4,-2.6,1.6&at=0.95,0.5,0.7&look=full');
+  await page.goto('/desk.html?cam=3.4,-2.6,1.6&at=0.95,0.5,0.7&ebenen=haus.detail,moebel.detail');
   await page.waitForFunction(() => window.__desk?.ready === true);
   const at = () => page.evaluate(() => window.__desk.lift());
   const s0 = await at();
@@ -74,8 +76,8 @@ test('the desk cranks up 30 cm in 3 s with all on it, rests 4 s, cranks down; th
   expect(Date.now() - t0).toBeGreaterThan(3900);                                         // rest + stroke
 });
 
-test('in the house the desk cranks up too: in Eingerichtet, drawn while it moves; not in the Rundgang', async ({ page }) => {
-  await page.goto('/?cam=11.9,9.4,1.6&at=11.9,12.0,0.9&p=4&cut=eg');                   // Bibliothek, onto the desk
+test('in the house the desk cranks up too: with Möbel on, drawn while it moves; not in the Rundgang', async ({ page }) => {
+  await page.goto('/?cam=11.9,9.4,1.6&at=11.9,12.0,0.9&ebenen=haus.detail,einbauten.detail,moebel.detail&sun=1&cut=eg');                   // Bibliothek, onto the desk
   await page.waitForFunction(() => window.__fl?.ready === true);
   const at = () => page.evaluate(() => window.__fl.lift());
   expect(Object.keys(await at()).sort()).toEqual(['EG_Bildschirm_L', 'EG_Bildschirm_R', 'EG_Geraete', 'EG_Handrad', 'EG_Schreibtisch',
@@ -84,7 +86,7 @@ test('in the house the desk cranks up too: in Eingerichtet, drawn while it moves
   const d0 = await page.evaluate(() => window.__fl.draws);
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.__fl.draws)).toBeGreaterThan(d0 + 3);        // drawn while it moves
-  await page.evaluate(() => window.__fl.setProgress(3));                                // Gebaut: as built
+  await page.evaluate(() => window.__fl.setLook('moebel', 'aus'));                       // Möbel off: as built
   await page.waitForTimeout(100);
   expect(Object.values(await at()).map((s) => s.pos)).toEqual([0, 0, 0, 0, 0, 0, 0]);
   await choose(page, 'Modell', 'Ganzes Haus');                                         // the routes are listed there

@@ -2992,6 +2992,17 @@ class Blueprint:
     swap: dict = None      # SWAP: object -> (group, alternative?) (house only; a click in the viewer swaps, #131)
     layers: dict = None    # object -> its viewer layer "haus" | "einbauten" | "moebel", None = outside the layers (house only, #148)
     drains: list = ()      # DRAINS: where the water leaves (house only; the viewer's layer Wasser, #148)
+    layer_list: list = ()  # LAYERS: the viewer's layers for its Ebenen menu (house only, #148)
+
+
+# The viewer's layers in menu order (#148; scene.extras.layers): key, title, default look ("aus" = off) and the looks it
+# offers besides Aus. A new layer is an entry here plus a rule in layer_of(); the viewer builds menu, URL and state from it.
+LAYERS = [
+    {"key": "haus", "title": "Haus", "default": "skizze", "looks": ["skizze", "massen", "detail"]},
+    {"key": "einbauten", "title": "Einbauten", "default": "skizze", "looks": ["skizze", "massen", "detail"]},
+    {"key": "moebel", "title": "Möbel", "default": "aus", "looks": ["skizze", "massen", "detail"]},
+    {"key": "wasser", "title": "Wasser", "default": "aus", "looks": ["ein"]},      # the drains: dots, no look of their own
+]
 
 
 def layer_of(name, collection):
@@ -3006,6 +3017,19 @@ def layer_of(name, collection):
             or "Werkstattofen" in name or name == "EG_Garderobe" or name.startswith("EG_Tafel"):
         return "einbauten"
     return "haus"
+
+
+def sub_layers():
+    """The layers of a sub-model's blueprint (#148, owner 2026-12-04: the sub-model pages get the Ebenen menu too): every object's
+    layer as on the house (its counterpart `EG_`/`OG_<rest>` decides furniture), the drains, and the layers present in LAYERS
+    order, each at Skizze (the pages' former wire look; Wasser Aus)."""
+    layers = {}
+    for c, n in GEO:
+        rest = n[len(c) + 1:]
+        layers[n] = "moebel" if {"EG_" + rest, "OG_" + rest} & FURNITURE else layer_of(n, c)
+    present = {l for l in layers.values() if l} | ({"wasser"} if DRAINS else set())
+    return dict(layers=layers, drains=list(DRAINS), layer_list=[
+        dict(l, looks=list(l["looks"]), default="aus" if l["key"] == "wasser" else "skizze") for l in LAYERS if l["key"] in present])
 
 
 def build():
@@ -3026,7 +3050,8 @@ def build():
                      wall_lights=list(WALL_LIGHTS), turn=dict(TURN), slide=dict(SLIDE), swing=dict(SWING), lift=dict(LIFT), crank=dict(CRANK),
                      fold=dict(FOLD), doors=list(DOORS), sliding=list(SLIDING), french=list(FRENCH), plan_rooms=list(PLAN_ROOMS), plan=dict(PLAN),
                      stairs=list(STAIRS), room_dims=room_dims(GEO, PARTS, FURNITURE), swap=dict(SWAP),
-                     layers={n: layer_of(n, c) for c, n in GEO}, drains=list(DRAINS))
+                     layers={n: layer_of(n, c) for c, n in GEO}, drains=list(DRAINS),
+                     layer_list=[dict(l, looks=list(l["looks"])) for l in LAYERS])
 
 
 def build_ofen():
@@ -3036,7 +3061,8 @@ def build_ofen():
     dims = ofen.ofen_neu()
     room_floor("Ofen", [ofen.ROOM], False, 71)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), {}, MAT_DEF, PAINT,
-                     [], None, set(), dims, fires=list(FIRES), wall_lights=list(WALL_LIGHTS))
+                     [], None, set(), dims, fires=list(FIRES), wall_lights=list(WALL_LIGHTS),
+                     **sub_layers())
 
 
 def build_desk():
@@ -3049,7 +3075,8 @@ def build_desk():
     desk.stuhl("Desk", 0.0, 0.0)
     room_floor("Desk", [desk.ROOM], False, 72)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
-                     [], None, set(), dims, turn=dict(TURN), lift=dict(LIFT), crank=dict(CRANK))
+                     [], None, set(), dims, turn=dict(TURN), lift=dict(LIFT), crank=dict(CRANK),
+                     **sub_layers())
 
 
 def build_kueche():
@@ -3062,7 +3089,8 @@ def build_kueche():
     room_floor("Kueche", [(0.0, kueche.SUED_END - kueche.KUECHE_AT[0], 0.0, TROCKENWAND[2] - kueche.KUECHE_AT[1])], False, 73)
     wandlampen_der(WANDLAMPEN_EG, "Kueche", kueche.KUECHE_AT, (kueche.KUECHE_AT[0], kueche.SUED_END, 0.415, TROCKENWAND[2]))
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), {}, MAT_DEF, PAINT,
-                     [], None, set(), dims, fires=list(FIRES), wall_lights=list(WALL_LIGHTS))
+                     [], None, set(), dims, fires=list(FIRES), wall_lights=list(WALL_LIGHTS),
+                     **sub_layers())
 
 
 def build_bad():
@@ -3075,7 +3103,8 @@ def build_bad():
     schwelle("Bad", bad.W, 2.657 - bad.BAD_AT[0], bad.NICHE, 12.33 - bad.BAD_AT[1], False, 78)    # the east opening (#152)
     wandlampen_der(WANDLAMPEN_EG, "Bad", bad.BAD_AT, BAD_EG)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), {}, MAT_DEF, PAINT,
-                     [], None, set(), dims, slide=dict(SLIDE), wall_lights=list(WALL_LIGHTS))
+                     [], None, set(), dims, slide=dict(SLIDE), wall_lights=list(WALL_LIGHTS),
+                     **sub_layers())
 
 
 def build_gaeste_wc():
@@ -3093,7 +3122,8 @@ def build_gaeste_wc():
         wandlampen_der(WANDLAMPEN_EG, "GaesteWC", gaeste_wc.WC_AT, rect)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, {"GaesteWC_Schuhregal", "GaesteWC_Kleidung"}, dims,   # furniture: the viewer's cutaway leaves it (#117)
-                     swing=dict(SWING), wall_lights=list(WALL_LIGHTS))
+                     swing=dict(SWING), wall_lights=list(WALL_LIGHTS),
+                     **sub_layers())
 
 
 def build_regal():
@@ -3109,7 +3139,8 @@ def build_regal():
                           regal.FSS - regal.REGAL_AT[1], regal.FS - regal.REGAL_AT[1])], False, 74)
     build_cross_boards(("Regal",))
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
-                     [], None, set(), dims, swing=dict(SWING))
+                     [], None, set(), dims, swing=dict(SWING),
+                     **sub_layers())
 
 
 def build_gaestebad():
@@ -3124,7 +3155,8 @@ def build_gaestebad():
                              (gaestebad.WO - gaestebad.GAESTEBAD_AT[0], 2.71 - gaestebad.GAESTEBAD_AT[0],         # + the door (#152)
                               gaestebad.TUER[0] - gaestebad.GAESTEBAD_AT[1], gaestebad.TUER[1] - gaestebad.GAESTEBAD_AT[1])], True, 76)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
-                     [], None, set(), dims, wall_lights=list(WALL_LIGHTS))
+                     [], None, set(), dims, wall_lights=list(WALL_LIGHTS),
+                     **sub_layers())
 
 
 def build_elternbad():
@@ -3138,7 +3170,8 @@ def build_elternbad():
              elternbad.TUER[0] - elternbad.ELTERNBAD_AT[1], elternbad.TUER[1] - elternbad.ELTERNBAD_AT[1], True, 79)
     build_cross_boards(("Elternbad",))
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
-                     [], None, set(), dims, slide=dict(SLIDE), wall_lights=list(WALL_LIGHTS))
+                     [], None, set(), dims, slide=dict(SLIDE), wall_lights=list(WALL_LIGHTS),
+                     **sub_layers())
 
 
 def build_schrankbett():
@@ -3154,4 +3187,5 @@ def build_schrankbett():
                                 schrankbett.WAENDE[3] - ay)], False, 75)
     wandlampen_der(WANDLAMPEN_OG, "Schrankbett", schrankbett.SCHRANKBETT_AT, schrankbett.WAENDE)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
-                     [], None, set(), dims, crank=dict(CRANK), fold=dict(FOLD), wall_lights=list(WALL_LIGHTS))
+                     [], None, set(), dims, crank=dict(CRANK), fold=dict(FOLD), wall_lights=list(WALL_LIGHTS),
+                     **sub_layers())
