@@ -362,7 +362,7 @@ const tour = createTour({
   camera, controls, routes: ROUTES, door: bp.byName.EG_Haustuer,
   onStart: (i) => {
     setPlan(null);
-    routeFrom = { looks: { ...looks }, sun };
+    routeFrom = { looks: { ...looks }, sun, model };
     touched.clear();
     setLooks(tourLooks(list, looks), 1);
     if (model !== 'haus') { model = 'haus'; ui.spot.setItems(spotItems('haus')); ui.setModel('haus'); }
@@ -372,6 +372,11 @@ const tour = createTour({
   onEnd: () => {
     if (routeFrom) {
       setLooks(Object.fromEntries(Object.entries(routeFrom.looks).filter(([k]) => !touched.has(k))), touched.has('sun') ? sun : routeFrom.sun);
+      if (model !== routeFrom.model) {                              // the route showed the whole house: the cutaway comes back (a model switch would have ended the route)
+        model = routeFrom.model;
+        ui.spot.setItems(spotItems(model));
+        ui.setModel(model);
+      }
       ui.refresh();
     }
     showSpot();
