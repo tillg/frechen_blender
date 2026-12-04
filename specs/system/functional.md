@@ -388,8 +388,8 @@ Blender backend. What the scripts make:
   wall planes as lines), Massenmodell the former Masse (clay, no ink), Detail the former Gerendert (real
   materials, floor, solid wall planes; the cutaway culls the walls of drawn-solid objects, as before). The
   menu lists the layers present among the page's objects (`sub_layers()`; Wasser only where the page has
-  drains). Grid, floor and plane walls follow the Haus look (a page without Haus, the Ofen, its first non-Wasser
-  layer; Aus hides them); the Ofen's fire follows Einbauten Detail. The dimension lines have their own switch
+  drains). Grid, floor and plane walls follow the Haus look (every page's floor is Haus, the Ofen's since #176;
+  Aus hides them); the Ofen's fire follows Einbauten Detail. The dimension lines have their own switch
   **Maße** (Aus | An, default An, `dim=0` in the URL when Aus), independent of the layers.
 - **Orbit** with the mouse (drag, scroll) around an outside Standpunkt. At an inside Standpunkt
   the mouse looks around in place instead (no orbit, zoom or pan).

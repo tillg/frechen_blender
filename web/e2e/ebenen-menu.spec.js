@@ -147,11 +147,11 @@ test('a sub-model page has the Ebenen menu with its layers (Wasser only with dra
   // Reset: the default layers, Maße on
   await page.getByRole('button', { name: /Reset/ }).click();
   expect(await page.evaluate(() => window.__bad.looks())).toEqual({ haus: 'skizze', einbauten: 'skizze', moebel: 'skizze', wasser: 'aus' });
-  // Wasser only where the page has drains: the Ofen page has Einbauten alone
+  // Wasser only where the page has drains: the Ofen page has Haus and Einbauten
   await page.goto('/ofen.html');
   await page.waitForFunction(() => window.__ofen?.ready === true);
   await page.getByRole('button', { name: 'Ebenen', exact: true }).click();
-  expect(await page.locator('.fl-tools [role="menuitem"][data-layer]').allInnerTexts()).toEqual(['Einbauten\nSkizze']);
+  expect(await page.locator('.fl-tools [role="menuitem"][data-layer]').allInnerTexts()).toEqual(['Haus\nSkizze', 'Einbauten\nSkizze']);
   // and the house sheet is still reached from Modell
   await choose(page, 'Modell', 'Grundriss OG');
   await page.waitForURL(/\/\?plan=og/);

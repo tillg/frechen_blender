@@ -16,11 +16,11 @@ export const objectDraw = (look) => ({
   solid: look === 'massen' || look === 'detail',
 });
 
-// the look of what is not an object: the Haus layer's; a page without one (the Ofen) takes its first layer's
-export const backdropLook = (looks, list) => looks.haus ?? looks[list.find((l) => l.key !== 'wasser')?.key] ?? 'skizze';
+// the look of what is not an object: the Haus layer's (every page has one)
+export const backdropLook = (looks) => looks.haus ?? 'skizze';
 
 // planes: the plane walls' material ('line' / 'solid') or null (hidden)
-export function pageDraw(looks, list) {
-  const back = backdropLook(looks, list), { solid } = objectDraw(back);
+export function pageDraw(looks) {
+  const back = backdropLook(looks), { solid } = objectDraw(back);
   return { grid: back === 'skizze', floor: solid, planes: back === 'skizze' ? 'line' : solid ? 'solid' : null, fire: looks.einbauten === 'detail' };
 }

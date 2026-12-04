@@ -83,14 +83,14 @@ test('Wasser shows the drain dots (Bad: 3), Aus none', async ({ page }) => {
 
 test('Ofen: the fire shows with Einbauten Detail only', async ({ page }) => {
   await open(page, 'ofen', '?cam=3.6,-3.6,1&at=0.95,0.95,0.6');
-  expect(await hook(page, 'ofen', 'looks')).toEqual({ einbauten: 'skizze' });
+  expect(await hook(page, 'ofen', 'looks')).toEqual({ haus: 'skizze', einbauten: 'skizze' });
   expect(await page.evaluate(() => window.__ofen.fire())).toBeFalsy();
   await hook(page, 'ofen', 'setLook', 'einbauten', 'massen');
   expect(await page.evaluate(() => window.__ofen.fire())).toBeFalsy();
   await hook(page, 'ofen', 'setLook', 'einbauten', 'detail');
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.__ofen.fire())).toBeGreaterThan(0);
-  expect(await hook(page, 'ofen', 'backdrop')).toEqual({ grid: false, floor: true });   // no Haus layer: Einbauten' look
+  expect(await hook(page, 'ofen', 'backdrop')).toEqual({ grid: true, floor: false });   // the backdrop follows Haus (Skizze), not Einbauten
 });
 
 test('the cutaway culls the room walls only of an object drawn solid (Skizze is not cut)', async ({ page }) => {

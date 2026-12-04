@@ -3013,6 +3013,8 @@ def layer_of(name, collection):
         return "moebel"
     if collection == "Umgebung":
         return None
+    if name.startswith("Ofen_Boden"):                          # the Ofen page's floor (#176) is Haus like every page's
+        return "haus"
     if name.endswith(("_Sanitaer", "_Kueche", "_Herd", "_Speis", "_Wandlampen")) or "Ofen" in name \
             or "Werkstattofen" in name or name == "EG_Garderobe" or name.startswith("EG_Tafel"):
         return "einbauten"
