@@ -421,7 +421,7 @@ def test_text_escapes_ampersand_and_angle_brackets():
 def test_the_sliding_leaf_has_a_core_record_and_a_symbol_not_a_wall_cut(sheets):
     """#143: the Elternbad's parked sliding leaf is not cut like a wall (it read as a wall stub); the OG sheet
     draws it thin with an arrow along its travel over the opening, from the core's SLIDING record."""
-    (sl,) = BP.sliding
+    (sl,) = [s for s in BP.sliding if s["c"] == "OG"]            # (#135: the EG has the Bad Großeltern's two)
     assert sl["c"] == "OG" and abs(sl["by"][0]) < 1e-9 and -1.2 < sl["by"][1] < -0.8
     (x0, y0), (x1, y1) = sl["leaf"]
     assert x1 - x0 < 0.1 and 0.9 < y1 - y0 < 1.1
@@ -433,6 +433,19 @@ def test_the_sliding_leaf_has_a_core_record_and_a_symbol_not_a_wall_cut(sheets):
     n = [float(v) for v in re.findall(r"-?\d+\.\d+", d)]
     ys = [T((x0, y0 + sl["by"][1]))[1], T((x0, y0))[1]]          # the arrow spans the leaf's travel
     assert min(n[1::2]) <= min(ys) + 0.01 and max(n[1::2]) >= max(ys) - 0.01
+
+
+def test_the_bad_grosseltern_sliding_leaves_have_symbols_on_the_eg_sheet(sheets):
+    """#135: the two glass sliding leaves of the Bad Großeltern are drawn on the EG sheet like the Elternbad's (a thin
+    parked leaf and an arrow along its travel each), not cut like walls."""
+    sl = [s for s in BP.sliding if s["c"] == "EG"]
+    assert len(sl) == 2 and all(s["by"][1] > 1.0 for s in sl)
+    for s in sl:
+        (x0, y0), (x1, y1) = s["leaf"]
+        for _, L in SECTIONS["EG"]["walls"] + SECTIONS["EG"]["cut"]:
+            assert not any(x0 - 1e-6 <= x <= x1 + 1e-6 and y0 + 0.01 <= y <= y1 - 0.01 for l in L for x, y in l)
+    g = ET.parse(sheets / "eg.svg").getroot().find(f".//{SVG}g[@id='sliding']")
+    assert g is not None and len(list(g.iter(f"{SVG}path"))) == 2 * 2          # per leaf: the rectangle and the arrow
 
 
 def test_every_french_door_has_two_half_width_leaves_opening_into_its_room(sheets):

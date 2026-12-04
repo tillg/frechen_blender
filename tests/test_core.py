@@ -1894,12 +1894,13 @@ def test_bad_submodel():
     house_core.build()                                                    # restore the registries
     assert {c for c, _ in bp.geo} == {"Bad"} and bp.garden is None
     assert {n for _, n in bp.geo} == {"Bad_Waende", "Bad_Sanitaer", "Bad_Fliesen", "Bad_Spiegel", "Bad_Bodenbelag",
-                                      "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel", "Bad_Fenster_Tueren", "Bad_Schwelle"}   # + windows (#99), threshold (#152)
+                                      "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel", "Bad_Fenster_Tueren", "Bad_Schwelle",
+                                      "Bad_Innentueren", "Bad_Schiebetuer_1", "Bad_Schiebetuer_2"}   # + windows (#99), threshold (#152), sliding leaves (#135)
     W, D, H = 2.048, 3.817, 2.40
     assert all(-1e-9 <= x <= W + 1e-9 and -1e-9 <= y <= D + 1e-9 and -1e-9 <= z <= H + 1e-9
                for k, g in bp.geo.items() if k[1] not in ("Bad_Waende", "Bad_Fenster_Tueren", "Bad_Schwelle")
                for x, y, z in g["v"])                # no part outside the room (but the page's four walls, #99)
-    assert bp.slide == {} and not leaves and not doors                         # no sliding leaf, no door at all
+    assert set(bp.slide) == {"Bad_Schiebetuer_1", "Bad_Schiebetuer_2"} and len(leaves) == 2 and not doors   # #135: two sliding leaves, no hinged door
     wal = ("Bad", "Bad_Waende")
     walls = list(_parts(bp, wal))
     shaft = bad.SCHACHT_X - 0.31
@@ -1999,7 +2000,7 @@ def test_bad_built_into_the_grosseltern():
 
     for n in ("Sanitaer", "Fliesen", "Spiegel", "Bodenbelag", "Boden", "Wandlampen", "Moebel"):   # not Waende:
         assert solids(sub, ("Bad", "Bad_" + n), x0, y0) <= solids(BP, ("EG", "EG_" + n)), n   # the page's four walls (#99) are cut their own way
-    assert "EG_Schiebetuer" not in BP.slide and ("EG", "EG_Schiebetuer") not in BP.geo
+    assert "EG_Schiebetuer" not in BP.slide and ("EG", "EG_Schiebetuer") not in BP.geo   # (#135: the two are _1 / _2)
     wl = list(_parts(BP, ("EG", "EG_Waende")))
     assert not any(lo[1] > 10.0 and hi[1] < 10.3 and lo[0] >= 0.3 and hi[0] <= 2.36 for _, lo, hi in wl)   # WC/Bad wall
     assert not any(lo[0] >= 2.35 and hi[0] <= 2.66 and lo[1] < 12.3 and hi[1] > 10.08 and lo[2] < 2.0 for _, lo, hi in wl)
@@ -2272,7 +2273,7 @@ def test_elternbad_sliding_door():
     edge, 2 cm in front of the casing) for the viewer; as its own object it is no hinged door (no swing in DOORS), clear of
     toilet, tiles, lamps and the lining in both positions; the pulls sit flush on the wall side."""
     zo = house_core.Z_OG
-    assert set(BP.slide) == {"OG_Schiebetuer"} and all(abs(p - q) < 1e-9 for p, q in zip(BP.slide["OG_Schiebetuer"], (0.0, -0.96, 0.0)))
+    assert {n for n in BP.slide if n.startswith("OG")} == {"OG_Schiebetuer"} and all(abs(p - q) < 1e-9 for p, q in zip(BP.slide["OG_Schiebetuer"], (0.0, -0.96, 0.0)))
     leaf = list(_parts(BP, ("OG", "OG_Schiebetuer")))
     assert leaf and {m for m, lo, hi in leaf} >= {"Innentuer", "Milchglas", "Eisen"}
     lo = [min(l[1][k] for l in leaf) for k in range(3)]; hi = [max(l[2][k] for l in leaf) for k in range(3)]
@@ -2504,7 +2505,7 @@ def test_speis_v6():
 def test_no_sliding_leaves_in_the_house():
     """Issue #66: the Speistür's sliding leaf (#65) and the Bad's (#63) are gone; #134: the house's one sliding leaf is the
     Bad Nadine & Till's (OG), none in the EG."""
-    assert set(BP.slide) == {"OG_Schiebetuer"}
+    assert set(BP.slide) == {"OG_Schiebetuer", "EG_Schiebetuer_1", "EG_Schiebetuer_2"}   # #135: + the Bad Grosseltern's two
     assert not [k for k in BP.geo if k[1] in ("EG_Speistuer", "EG_Schiebetuer")]
     assert not [p for p in _parts(BP, ("EG", "EG_Innentueren")) if p[0] == "Metall" and p[2][0] - p[1][0] > 0.8
                 and p[1][2] > 1.9]                                                         # no rail
@@ -3516,3 +3517,64 @@ def test_desk_dimension_lines_clear_the_chair():
         hits = [t for t in (i / 50 for i in range(51))
                 if all(lo[k] < a[k] + (b[k] - a[k]) * t < hi[k] for k in range(2))]
         assert not hits, text
+
+
+def test_bad_sliding_doors_to_the_bedroom():
+    """Issue #135, variant B: the opening between the Bad Grosseltern and the bedroom (east wall, from the end of the WC
+    zone y 10.076 to the shaft block y 12.12) gets two glass sliding leaves on the Bad's side, each on its own rail at its
+    own depth (east faces 2.5 and 9 cm off the wall face, 4 cm thick, the inner one's pull plate 5 mm clear of the WC tiles;
+    the leaves and their pulls clear of each other parked, closed and while either rolls past the other). Closed they
+    span 10.076 .. 12.12 with 4 cm overlap; built open both stand stacked south (north edge 10.08) in front of the WC
+    zone. Two objects of their own (house EG_Schiebetuer_1 / _2, page Bad_Schiebetuer_1 / _2) with a SLIDE, in LEAVES and
+    SLIDING, no swing; clear of fixtures, tiles, walls and the shaft open and closed."""
+    names = ("EG_Schiebetuer_1", "EG_Schiebetuer_2")
+    assert {n for n in BP.slide if n.startswith("EG")} == set(names)
+    leaves = {}
+    for k, n in enumerate(names):
+        by = BP.slide[n]
+        assert by[0] == 0.0 and by[2] == 0.0 and by[1] > 0
+        leaf = list(_parts(BP, ("EG", n)))
+        assert leaf and {m for m, lo, hi in leaf} >= {"Innentuer", "Milchglas", "Eisen", "Metall"}
+        lo = [min(l[1][i] for l in leaf) for i in range(3)]; hi = [max(l[2][i] for l in leaf) for i in range(3)]
+        assert abs(hi[1] - 10.08) < 1e-6 and 2.2 < lo[0] and hi[0] < 2.358 - 0.005     # open: stacked south, 4 cm thick
+        assert 0.02 < lo[2] < 0.04 and 2.05 < hi[2] < 2.14
+        leaves[n] = (leaf, by)
+    (l1, b1), (l2, b2) = leaves[names[0]], leaves[names[1]]
+    ext = lambda leaf: [(min(l[1][i] for l in leaf if l[0] == "Innentuer"), max(l[2][i] for l in leaf if l[0] == "Innentuer")) for i in range(3)]
+    e1, e2 = ext(l1), ext(l2)
+    assert e1[0][0] > e2[0][1] and abs((e1[0][1] - 2.358) + 0.025) < 1e-6 and abs((e2[0][1] - 2.358) + 0.09) < 1e-6   # two depths
+    w = e1[1][1] - e1[1][0]
+    assert abs(w - (12.12 - 10.076 + 0.04) / 2) < 1e-6 and abs((e2[1][1] - e2[1][0]) - w) < 1e-6
+    c1 = (e1[1][0] + b1[1], e1[1][1] + b1[1]); c2 = (e2[1][0] + b2[1], e2[1][1] + b2[1])        # closed
+    assert abs(c1[0] - 10.076) < 1e-6 and abs(c2[1] - 12.12) < 1e-6 and abs((c1[1] - c2[0]) - 0.04) < 1e-6
+    closed = lambda leaf, by: [(m, (a[0], a[1] + by[1], a[2]), (b[0], b[1] + by[1], b[2])) for m, a, b in leaf]
+    # records: LEAVES, SLIDING, no hinged door
+    assert len([1 for c, l in house_core.LEAVES if c == "EG" and 2.2 < l[0][0] < 2.36 and l[1][1] - l[0][1] == pytest.approx(w)]) == 2
+    sl = [s for s in BP.sliding if s["c"] == "EG"]
+    assert len(sl) == 2 and all(s["by"][0] == 0.0 and s["by"][1] > 1.0 for s in sl)
+    assert not [d for d in BP.doors if d["c"] == "EG" and abs(d["hinge"][0] - 2.358) < 0.05 and 10.0 < d["hinge"][1] < 12.4]
+    # clear in both positions: fixtures, tiles, walls (the shaft block 2.04 .. 2.358 x 12.12 ..), the Schrankwand
+    room = lambda a, b: a[0] > 0.3 and b[0] < 2.36 and a[1] > 8.6 and b[1] < 12.5 and a[2] > -1e-6
+    fix = [(a, b) for o in ("Sanitaer", "Fliesen", "Spiegel", "Wandlampen", "Moebel", "Waende") for m, a, b in _parts(BP, ("EG", "EG_" + o)) if room(a, b)]
+    shaft = [((2.04, 12.12, 0.0), (2.358, 12.471, 2.4))]
+    east = [((2.358, 8.5, 0.0), (2.7, 12.5, 2.4))]
+    for n, (leaf, by) in leaves.items():
+        for state, parts in (("open", leaf), ("closed", closed(leaf, by))):
+            _clear([p for p in parts if p[0] != "Metall"], fix + shaft + east, n + " " + state)
+    tiles = [a for m, a, b in _parts(BP, ("EG", "EG_Fliesen")) if a[0] > 2.3 and a[1] < 10.1 and a[1] > 8.7]
+    assert tiles and min(a[0] for a in tiles) - max(l[2][0] for l in l1 if l[0] != "Metall") >= 0.005    # 5 mm off the tiles,
+    # the pull plate included
+    # leaf vs leaf: both parked, both closed, and each rolling its whole way past the other parked or closed one
+    cut = lambda a, b: all(min(a[1][i], b[1][i]) - max(a[0][i], b[0][i]) > 1e-9 for i in range(3))
+    sweep = lambda leaf, by: [(m, a, (b[0], b[1] + by[1], b[2])) for m, a, b in leaf]
+    for p1, p2, what in ((l1, l2, "parked"), (closed(l1, b1), closed(l2, b2), "closed"), (l1, sweep(l2, b2), "2 rolls"),
+                         (sweep(l1, b1), l2, "1 rolls"), (closed(l1, b1), sweep(l2, b2), "2 rolls, 1 closed"),
+                         (sweep(l1, b1), closed(l2, b2), "1 rolls, 2 closed")):
+        hits = [(m, n) for m, *a in p1 for n, *b in p2 if cut(a, b)]
+        assert not hits, (what, hits[:3])
+    # the sub-model page: the same two leaves
+    sub = house_core.build_bad()
+    house_core.build()                                                                              # restore the registries
+    assert set(sub.slide) == {"Bad_Schiebetuer_1", "Bad_Schiebetuer_2"}
+    assert [sub.slide[f"Bad_Schiebetuer_{k}"] for k in (1, 2)] == [BP.slide[n] for n in names]
+    assert not [d for d in (sub.doors or []) if d["c"] == "Bad"]                                     # no swing symbol

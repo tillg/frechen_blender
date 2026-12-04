@@ -40,6 +40,15 @@ SD, SH = 0.60, 2.385                         # Schrankwand along the north wall:
 SCHACHT_X = 2.04                             # the shaft's west face (house x; build_eg): the Schrankwand stays 5 mm clear of it
 SWW = SCHACHT_X - 0.005 - BAD_AT[0]          # its width: from the west wall to there
 CLAD, ST = 2.0, 0.012                        # shower's limestone cladding height, slab face
+OPEN_Y = (BAD_AT[1] + NICHE, 12.12)          # the opening the sliding leaves close (#135 B): from the end of the WC / shower zone to
+                                             # the shaft block (house_core.build_eg; x 2.04 .. 2.358, y 12.12 ..), on the Bad's side
+WALL_E = 2.358                               # the east wall's west face (house x), the leaves' rails run along it
+LT, LH, OVER = 0.04, 2.02, 0.04              # leaf: thick, high, overlap of the two leaves closed
+LW = (OPEN_Y[1] - OPEN_Y[0] + OVER) / 2      # each leaf's width
+FACE = (0.025, 0.09)                         # the leaves' east faces off the wall face: the east tiles stand 14 mm off the wall (cap
+                                             # row), the flush pull plate 4 mm proud of the leaf; 2.5 cm between the leaves, so the
+                                             # outer one's pull bar (15) and the inner one's plate (4) pass each other 6 mm apart
+STACK = OPEN_Y[0] + 0.004                    # open: both leaves' north edge (stacked south in front of the WC tiles)
 OLD_DRAWS = 10                               # global draws of bad_neu till #63 (burnt: later parts keep their rnd)
 
 
@@ -95,6 +104,7 @@ def bad_neu(c="Bad", x0=0.0, y0=0.0, walls=False):
 
     # north wall: the Schrankwand, from the west wall to the shaft
     schrankwand(c, x0, y0 + D, rng)
+    schiebetueren(c, x0 - BAD_AT[0], y0 - BAD_AT[1])
 
     floor(c, x0, y0)
     hc.restream(st, OLD_DRAWS)
@@ -110,6 +120,46 @@ def bad_neu(c="Bad", x0=0.0, y0=0.0, walls=False):
             ((0, D - SD - 0.05, top), (SWW, D - SD - 0.05, top), f"Schrankwand {cm(0, SWW)}"),
             ((0, 2.60, top + 0.15), (W, 2.60, top + 0.15), f"Raumbreite {cm(0, W)}"),   # the room (request
             ((W - 0.30, 0, top + 0.15), (W - 0.30, D, top + 0.15), f"Raumtiefe {cm(0, D)}")]   # 2026-11-25)
+
+
+def schiebetueren(c, dx, dy):
+    """The two glass sliding leaves (#135, variant B) in front of the opening to the bedroom, on the Bad's side of the east
+    wall: pine stiles and rails 9 / 12 cm, Milchglas in 2 x 4 fields (glazing bars 3 cm), pulls, as the Bad Nadine & Till's
+    leaf (code/elternbad.py), each on a rail of its own (<c>_Innentueren, brackets to the wall; the outer rail 3 cm higher,
+    its arms over the inner one) at its own depth FACE. Closed they span OPEN_Y, LW wide with OVER overlap (the shaft
+    block closes the rest). Each is an object <c>_Schiebetuer_1 / _2 built OPEN, stacked south in front of the WC zone
+    (north edge STACK); SLIDE closes it. Recorded in LEAVES and SLIDING (plan symbol), not in DOORS. Own random.Random(135),
+    no global draws."""
+    rng, hd = random.Random(135), hc.DOOR_H
+    o, r, zl = c + "_Innentueren", rng.random(), 0.03
+    for k, (face, closed) in enumerate(zip(FACE, (OPEN_Y[0], OPEN_Y[1] - LW)), 1):
+        ol, rl, tc = c + f"_Schiebetuer_{k}", 0.8 + 0.2 * rng.random(), WALL_E - face - LT / 2 + dx
+        la = STACK - LW + dy                                                   # y of its south end, open
+        by = closed + dy - la
+        part = lambda w0, w1, d0, d1, za, zb, rr=rl, m="Innentuer": hc.box(c, ol, m, tc + d0, tc + d1, la + w0, la + w1,
+                                                                            zl + za, zl + zb, rr)
+        st, rt, rb = 0.09, 0.09, 0.12
+        part(0, st, -LT / 2, LT / 2, 0, LH); part(LW - st, LW, -LT / 2, LT / 2, 0, LH)               # stiles
+        part(st, LW - st, -LT / 2, LT / 2, 0, rb); part(st, LW - st, -LT / 2, LT / 2, LH - rt, LH)   # rails
+        g0, g1 = rb, LH - rt
+        part(st, LW - st, -0.003, 0.003, g0, g1, 0.3, "Milchglas")
+        part(LW / 2 - 0.015, LW / 2 + 0.015, -0.015, 0.015, g0, g1)                                  # glazing bars
+        for j in (1, 2, 3):
+            zj = g0 + (g1 - g0) * j / 4
+            part(st, LW - st, -0.015, 0.015, zj - 0.015, zj + 0.015)
+        part(0.06, 0.075, -LT / 2 - 0.015, -LT / 2, 0.92, 1.22, 0.5, "Eisen")                      # pulls: bar on the room face,
+        part(0.05, 0.085, LT / 2, LT / 2 + 0.004, 0.97, 1.17, 0.5, "Eisen")                         # flush plate on the wall face
+        zr = hd + 0.085 + 0.03 * (k - 1)                                                            # rail height
+        for w in (0.12, LW - 0.15):                                                                 # hangers to the rail
+            part(w, w + 0.03, -0.005, 0.005, LH, zr + 0.005 - zl, 0.5, "Metall")
+        ya, yb = la, la + LW + by                                                                   # the rail: the whole travel
+        B = lambda x0, x1, y0, y1, z0, z1: hc.box(c, o, "Metall", x0, x1, y0, y1, z0, z1, 0.5)
+        B(tc - 0.01, tc + 0.01, ya, yb, zr, zr + 0.025)
+        for y in (ya + 0.05, (ya + yb) / 2, yb - 0.05):                                             # brackets to the wall
+            B(tc, WALL_E + dx, y - 0.01, y + 0.01, zr, zr + 0.025)
+        hc.SLIDE[ol] = (0.0, by, 0.0)
+        hc.LEAVES.append((c, [(tc - LT / 2, la, zl), (tc + LT / 2, la + LW, zl + LH)]))
+        hc.SLIDING.append(dict(c=c, leaf=((tc - LT / 2, la), (tc + LT / 2, la + LW)), by=(0.0, by)))
 
 
 def schrankwand(c, x0, yn, rng):

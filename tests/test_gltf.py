@@ -247,8 +247,8 @@ def test_desk_export(tmp_path):
 
 
 def test_bad_export(tmp_path):
-    """--bad: the Bad Großeltern sub-model with its dimension lines and its two Wandlampen, no Rundgang; no sliding
-    leaf since #66."""
+    """--bad: the Bad Großeltern sub-model with its dimension lines and its two Wandlampen, no Rundgang; the two glass
+    sliding leaves to the bedroom (#135) move, nothing else."""
     out = tmp_path / "bad.glb"
     subprocess.run([sys.executable, str(ROOT / "code" / "export_gltf.py"), str(out), "--bad"], check=True)
     data = out.read_bytes()
@@ -256,8 +256,9 @@ def test_bad_export(tmp_path):
     g = json.loads(data[20:20 + jlen])
     names = {n["name"] for n in g["nodes"]}
     assert {"Bad_Waende", "Bad_Sanitaer", "Bad_Fliesen", "Bad_Spiegel", "Bad_Bodenbelag",
-            "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel", "Bad_Fenster_Tueren", "Bad_Schwelle"} == names
-    assert not [n for n in g["nodes"] if "slide" in n["extras"]]
+            "Bad_Boden", "Bad_Wandlampen", "Bad_Moebel", "Bad_Fenster_Tueren", "Bad_Schwelle",
+            "Bad_Innentueren", "Bad_Schiebetuer_1", "Bad_Schiebetuer_2"} == names
+    assert {n["name"] for n in g["nodes"] if "slide" in n["extras"]} == {"Bad_Schiebetuer_1", "Bad_Schiebetuer_2"}
     bp = house_core.build_bad()
     house_core.build()
     ex = g["scenes"][0]["extras"]
