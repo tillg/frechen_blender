@@ -441,8 +441,9 @@ def panel_door(coll, ax, a, b, t0, t1, z0, head, swing, hinge, flat=True, style=
     flat=False (a room corner is too close for that): opened 90 deg into the room.
     hinge "ab" = double door (one leaf on each jamb). style "glazed" = Windfang door after
     door_windfang.jpg: frosted 2 x 2 panes above, two raised panels below, heavy head casing.
-    leaf: an object of its own for the (single, flat=False) leaf, its origin at the hinge (PIVOT) and
-    SWING the turn that closes it into the lining (the viewer opens and closes it). gap (#153): the open leaf
+    leaf: an object of its own for the (single) leaf, its origin at the hinge (PIVOT) and
+    SWING the turn that closes it into the lining (the viewer opens and closes it; #190: a flat leaf turns 180 deg,
+    through the room, about the point midway between its open and its closed hinge). gap (#153): the open leaf
     stands this far off the wall (its levers clear it); PIVOT is then not the hinge but the point the SWING turn
     maps the open hinge onto the lining's corner, so the closed leaf is unchanged."""
     P, o, lin, arc, LT = frame(ax), coll + "_Innentueren", 0.025, 0.07, 0.04
@@ -467,23 +468,27 @@ def panel_door(coll, ax, a, b, t0, t1, z0, head, swing, hinge, flat=True, style=
     zl = z0 + 0.01
     for hg in hinges:
         rl = 0.8 + 0.2 * random.random()                          # stiles/rails light, panels darker
+        u0 = a + lin if hg == "a" else b - lin                    # the lining's corner
         if flat:
             uh, su = (a, -1) if hg == "a" else (b, 1)             # leaf runs away from the opening
             off = 0.075                                           # clear of the architrave; the lever clear of the wall
             L = lambda w, d, uh=uh, su=su, off=off: (uh + su * w, tf + swing * (off + d))
         else:
             uh, su = (a + lin, 1) if hg == "a" else (b - lin, -1)
-            u0 = uh                                               # the lining's corner
             uh += su * gap
             L = lambda w, d, uh=uh, su=su: (uh + su * (d + LT / 2), tf + swing * w)
 
         ol = o
-        if leaf:                                                  # own object, hinged at the lining's corner
-            assert not flat and hinge != "ab"
-            ol, wo, wc = leaf, P(0, swing, 0), P(su, 0, 0)        # open / closed direction of the leaf
-            SWING[leaf] = math.degrees(math.atan2(wo[0] * wc[1] - wo[1] * wc[0], wo[0] * wc[0] + wo[1] * wc[1]))
+        if leaf:                                                  # own object, turning about the point that closes it
+            assert hinge != "ab"
+            ol, wc = leaf, P(-su if flat else su, 0, 0)           # the closed leaf runs from the lining's corner along u
+            wo, wr = P(su, 0, 0) if flat else P(0, swing, 0), P(0, swing, 0)    # open direction; into the room
+            if flat:                                              # a half turn, the sign sweeps it through the room
+                SWING[leaf] = math.copysign(180.0, wo[0] * wr[1] - wo[1] * wr[0])
+            else:
+                SWING[leaf] = math.degrees(math.atan2(wo[0] * wc[1] - wo[1] * wc[0], wo[0] * wc[0] + wo[1] * wc[1]))
             sw = math.radians(SWING[leaf])
-            (qx, qy), (cx, cy), (cs, sn) = P(uh, tf, 0)[:2], P(u0, tf, 0)[:2], (math.cos(sw), math.sin(sw))
+            (qx, qy), (cx, cy), (cs, sn) = P(*L(0, -LT / 2), 0)[:2], P(u0, tf, 0)[:2], (math.cos(sw), math.sin(sw))
             rx, ry = cx - (cs * qx - sn * qy), cy - (sn * qx + cs * qy)    # (I - R) p = c - R q
             k = (1 - cs) ** 2 + sn ** 2
             PIVOT[leaf] = (((1 - cs) * rx - sn * ry) / k, (sn * rx + (1 - cs) * ry) / k, z0)
@@ -1470,7 +1475,7 @@ def build_og():
     # its west wall, clear of the stair hole (issue #6)
     interior(c, 6.05, 6.21, 8.86, 12.485, (), z0, z1)
     interior(c, 9.08, 9.25, 8.86, 12.485, (), z0, z1)
-    interior(c, 2.57, 2.71, 5.46, 8.57, [(*gaestebad.TUER, -1, "a")], z0, z1, H)   # Gästebad (code/gaestebad.py)
+    interior(c, 2.57, 2.71, 5.46, 8.57, [gaestebad.tuer(c)], z0, z1, H)   # Gästebad (code/gaestebad.py)
     interior(c, 2.71, 14.35, 6.06, 6.35,
              [(4.02, 4.87, -1, "a", False), (7.15, 8.17, -1, "a", False), (8.76, 9.65, -1, "b", False),
               (10.66, 11.51, -1, "a", False)], z0, z1, H)
@@ -3157,7 +3162,7 @@ def build_gaestebad():
                              (gaestebad.WO - gaestebad.GAESTEBAD_AT[0], 2.71 - gaestebad.GAESTEBAD_AT[0],         # + the door (#152)
                               gaestebad.TUER[0] - gaestebad.GAESTEBAD_AT[1], gaestebad.TUER[1] - gaestebad.GAESTEBAD_AT[1])], True, 76)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
-                     [], None, set(), dims, wall_lights=list(WALL_LIGHTS),
+                     [], None, set(), dims, swing=dict(SWING), wall_lights=list(WALL_LIGHTS),
                      **sub_layers())
 
 

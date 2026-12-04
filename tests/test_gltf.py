@@ -312,8 +312,10 @@ def test_gaestebad_export(tmp_path):
     data = out.read_bytes()
     jlen = struct.unpack_from("<I", data, 12)[0]
     g = json.loads(data[20:20 + jlen])
-    assert {"Gaestebad_Waende", "Gaestebad_Sanitaer", "Gaestebad_Fliesen"} <= {n["name"] for n in g["nodes"]}
-    assert not any(k in n["extras"] for n in g["nodes"] for k in ("slide", "swing", "crank", "fold"))
+    assert {"Gaestebad_Waende", "Gaestebad_Sanitaer", "Gaestebad_Fliesen", "Gaestebad_Gaestebadtuer"} <= {n["name"] for n in g["nodes"]}
+    assert not any(k in n["extras"] for n in g["nodes"] for k in ("slide", "crank", "fold"))
+    swing = {n["name"]: round(n["extras"]["swing"], 6) for n in g["nodes"] if "swing" in n["extras"]}   # #190: the door
+    assert list(swing) == ["Gaestebad_Gaestebadtuer"] and abs(abs(swing["Gaestebad_Gaestebadtuer"]) - round(math.pi, 6)) < 1e-6
     bp = house_core.build_gaestebad()
     house_core.build()
     ex = g["scenes"][0]["extras"]

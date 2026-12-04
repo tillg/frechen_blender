@@ -46,6 +46,12 @@ def cm(a, b):
     return "%g" % round(abs(b - a) * 100, 1)
 
 
+def tuer(c, dy=0.0):
+    """The Flur door's interior() entry for collection c (shifted by dy): hinged south, open flat in the room as built; its leaf
+    an object of its own, c + "_Gaestebadtuer", with the PIVOT / SWING that closes it (the viewer swings it, #190)."""
+    return (TUER[0] + dy, TUER[1] + dy, -1, "a", True, "panel", "Innentuer", c + "_Gaestebadtuer")
+
+
 def waende(c, dx, dy):
     """The sub-model's pieces of the room's four walls: west (outer wall, two windows), south, east
     (Flur, with the door) and north; in the house build_og() builds them whole."""
@@ -53,7 +59,7 @@ def waende(c, dx, dy):
     hc.wall(c, 0.0 + dx, WI + dx, 5.12 + dy, 8.86 + dy, 0.0, H,
             [(5.72 + dy, 6.32 + dy, 4.18 - zo, 4.78 - zo, "W"), (6.77 + dy, 7.76 + dy, 0.75, H, "W")], out=-1)
     hc.wall(c, WI + dx, 2.71 + dx, 5.12 + dy, YS + dy, 0.0, H)
-    hc.interior(c, WO + dx, 2.71 + dx, YS + dy, YN + dy, [(TUER[0] + dy, TUER[1] + dy, -1, "a")], 0.0, H)
+    hc.interior(c, WO + dx, 2.71 + dx, YS + dy, YN + dy, [tuer(c, dy)], 0.0, H)
     hc.interior(c, WI + dx, 2.71 + dx, YN + dy, 8.86 + dy, (), 0.0, H)
 
 

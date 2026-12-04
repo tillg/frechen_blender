@@ -31,3 +31,17 @@ test('Gästebad page draws shower, tub, WC niche and basin with the core dimensi
   }
   expect(errors).toEqual([]);
 });
+
+test('the Flur door swings its half turn through the room, after a random wait of 4..6 s, and back (#190)', async ({ page }) => {
+  await page.goto('/gaestebad.html?ebenen=haus.detail,einbauten.detail,moebel.detail');
+  await page.waitForFunction(() => window.__gaestebad?.ready === true);
+  const at = () => page.evaluate(() => window.__gaestebad.doors());
+  expect(Object.keys(await at())).toEqual(['Gaestebad_Gaestebadtuer']);
+  expect((await at()).Gaestebad_Gaestebadtuer.pos).toBe(0);                            // as built: open, flat in the room
+  const t0 = Date.now();
+  await page.waitForFunction(() => window.__gaestebad.doors().Gaestebad_Gaestebadtuer.pos > 0.2, null, { timeout: 8000, polling: 16 });
+  expect(Date.now() - t0).toBeGreaterThan(3500);                                       // waited 4..6 s
+  await page.waitForFunction(() => window.__gaestebad.doors().Gaestebad_Gaestebadtuer.pos === 1, null, { timeout: 5000 });
+  expect(Math.abs((await at()).Gaestebad_Gaestebadtuer.yaw)).toBeCloseTo(Math.PI, 3);  // shut
+  await page.waitForFunction(() => window.__gaestebad.doors().Gaestebad_Gaestebadtuer.pos === 0, null, { timeout: 12000 });
+});

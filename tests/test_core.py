@@ -2179,6 +2179,38 @@ def test_gaestebad_submodel():
         assert t in labels, (t, labels)
 
 
+def test_gaestebad_door_is_a_swinging_leaf():
+    """Issue #190: the Gästebad's hinged door (hinged south at TUER[0], lying flat in the room as built) is an object of
+    its own, <c>_Gaestebadtuer, with a PIVOT and a SWING (a half turn through the room) that closes it into the lining;
+    house and sub-model alike. Its rnd draws are the old leaf's: every other part keeps its rnd (values from main at 7c11b08)."""
+    import gaestebad as g, hashlib
+    sub = house_core.build_gaestebad()
+    house_core.build()                                                    # restore the registries
+    for bp, c, (sx, sy) in ((BP, "OG", (0.0, 0.0)), (sub, "Gaestebad", g.GAESTEBAD_AT)):
+        n = c + "_Gaestebadtuer"
+        assert n in {k[1] for k in bp.geo} and n in bp.pivot and abs(abs(bp.swing[n]) - 180.0) < 1e-9, c
+        (px, py, _), a = bp.pivot[n], math.radians(bp.swing[n])
+        gm = bp.geo[(c, n)]
+        body = {i for f, m in zip(gm["f"], gm["m"]) if m != "Eisen" for i in f}
+        def turned(by):                                                   # the leaf's body, `by` of the swing, in house x/y
+            cs, sn = math.cos(a * by), math.sin(a * by)
+            return [(sx + px + (x - px) * cs - (y - py) * sn, sy + py + (x - px) * sn + (y - py) * cs)
+                    for x, y, z in (gm["v"][i] for i in sorted(body))]
+        o = turned(0)                                                     # as built: flat against the east wall's room side
+        assert all(2.57 - 0.10 <= x <= 2.57 + 1e-6 for x, y in o) and all(y <= g.TUER[0] + 1e-6 for x, y in o) and min(y for x, y in o) > 6.7
+        cl = turned(1)                                                    # closed: inside the lining (x 2.57 .. 2.69)
+        assert all(2.57 - 1e-6 <= x <= 2.57 + 0.12 for x, y in cl) and all(g.TUER[0] <= y <= g.TUER[1] for x, y in cl), (c, cl[:4])
+        mid = turned(0.5)                                                 # half way it swings through the room, not the wall
+        assert min(x for x, y in mid) < 2.57 - 0.5 and max(x for x, y in mid) < 2.57 + 0.12
+    rs = sorted(round(r, 12) for gm in BP.geo.values() for r in gm["r"])
+    assert hashlib.sha1(repr(rs).encode()).hexdigest() == "13b320e5978335be551832d1a007ea597d746c3e"
+    r = lambda c, o, i=0: BP.geo[(c, o)]["r"][i]
+    assert r("Dach", "Dach_Sparren") == pytest.approx(0.846392514163397, abs=1e-12)
+    assert r("OG", "OG_Waende", -1) == pytest.approx(0.4181314192130591, abs=1e-12)
+    assert r("OG", "OG_Moebel", -1) == pytest.approx(0.376962302390386, abs=1e-12)
+    assert r("EG", "EG_Moebel", -1) == pytest.approx(0.6636879721501958, abs=1e-12)
+
+
 def test_elternbad_layout():
     """Issue #134 (after #3, #33), Bad Nadine & Till (OG, x 5.59 .. 8.59, y 0.40 .. 2.62; code/elternbad.py): the door to
     the Schlafzimmer at the south end of the east wall (0.65 .. 1.58) is a sliding leaf (test_elternbad_sliding_door); the
@@ -2756,7 +2788,8 @@ def test_gaeste_wc_doors_swing():
     house_core.build()                                                    # restore the registries
     x0, y0 = g.WC_AT
     assert BP.swing == {"EG_Hintertuer": 90.0, "EG_WC_Tuer": 90.0, "EG_Windfangtuer": 90.0,   # back door, Windfang: hinged north
-                        "EG_Buerotuer": 90.0}                                                  # (and the Büro door, code/regal.py;
+                        "EG_Buerotuer": 90.0,                                                  # (and the Büro door, code/regal.py;
+                        "OG_Gaestebadtuer": pytest.approx(-180.0)}                             # the Gästebad door, #190;
                                                                                                # the saloon leaves gone, #61)
     assert sub.swing == {"GaesteWC_Hintertuer": 90.0, "GaesteWC_WC_Tuer": 90.0, "GaesteWC_Windfangtuer": 90.0}
     for n in ("Hintertuer", "WC_Tuer", "Windfangtuer"):
