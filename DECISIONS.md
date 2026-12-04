@@ -979,6 +979,7 @@ Choices made while nobody was there to ask are logged here
 - **Alternatives:** keep the stages as presets inside the Ebenen menu (the owner said the Darstellung menu goes); one global look with layers only on/off (not what was asked); Wasser with four looks that all look the same.
 - **Consequences:** a spec change `specs/changes/148-ebenen/`; ADR-006 superseded by a new ADR at archive; the e2e tests of the Darstellung menu on the house page and of the stages are rewritten to the layer menu (the feature they test is removed at the owner's request); `show.py` writes `ebenen=` instead of `p=4`.
   Reviewed 2026-12-04 by the owner: confirmed, with two additions: old links need no consideration (the `p=` and old layer keys may be dropped); the sub-model pages switch to layers too (their Darstellung menu goes as well) — still to be built.
+  Promoted to [`specs/architecture/adr-006-qvmh-layers-beside-stages.md`](specs/architecture/adr-006-qvmh-layers-beside-stages.md) (ADR-006-QVMH rewritten in place, not superseded by a new ADR) and the Key decisions table of `specs/system/architecture.md`.
 
 ## 10:30 — #148: the gaps the decision left, filled while building (old p= without Möbel, Licht only with Haus Detail, accordion menu, Rundgang keeps what the user changes) {#run-2026-12-04-0808-5}
 
@@ -989,6 +990,7 @@ Choices made while nobody was there to ask are logged here
 - **Why:** each keeps today's pictures and old links where the owner's answer did not ask for a change, and keeps the menu usable on a phone.
 - **Alternatives:** (1) Möbel on for every old link; (5) a side fly-out per layer (cut off on a phone); (7) always restore everything (the user's change during the route would be lost).
 - **Consequences:** the change's architecture.md lists them; the PR names them for review.
+  Promoted to [`specs/architecture/adr-006-qvmh-layers-beside-stages.md`](specs/architecture/adr-006-qvmh-layers-beside-stages.md) (Decision: environment follows Haus, Licht, Rundgang) and `specs/system/architecture.md` (Visibility and looks, `toolbar.js`).
 
 # 2026-12-04 12:24 — /work: process the GitHub issues, then find and fix bugs {#run-2026-12-04-1224}
 

@@ -1,7 +1,7 @@
 ---
 title: "Architecture: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-03
+edited: 2026-12-04
 ---
 
 # Architecture: Frechenlehen house model
@@ -237,7 +237,7 @@ flowchart LR
   one rnd) and the leaf as the object `<c>_Schiebetuer` (pine stiles and rails, Milchglas in 2 × 4 fields, flush pulls, two
   hangers; built open, parked north over the wall, 1 cm past the opening) with `SLIDE` = `SLIDE_BY` (negative y: rolls
   south over the opening); in `LEAVES` and `SLIDING` (the plan sheets' symbol), not in `DOORS` (no swing); `build_elternbad()`
-  passes `slide`, `main.js` / `submodel.js` animate it in Eingerichtet through `slides.js` like the SWING doors. Along the north
+  passes `slide`, `main.js` / `submodel.js` animate it while Möbel is on through `slides.js` like the SWING doors. Along the north
   wall from the east wall: the toilet at `TX` = `WO` − 0.40 facing south, the bidet (`hc.bidet()`, `BIX` = `TX` − 0.60, 36 wide: floor-standing, the
   toilet's foot and pedestal, an open oval bowl, a deck mixer, no cistern; own `random.Random(17)`), `wainscot` behind both
   (north and east wall, `sides="ne"`), then two walk-in showers to the west wall (`hc.shower(…, tray=False)` twice, `SD` = 0.90
@@ -330,7 +330,7 @@ flowchart LR
   stove and the Duschbad, `EG_FLOOR_DRAWS`, `OLD_WARDROBE_DRAWS`, `SHOWER_DRAWS`), so every later part keeps its `rnd`.
 
 `build()` returns the **Blueprint**: `geo`, `parts`, `smooth`, `pivot`, `mat_def`, `paint`,
-`room_lights`, `wall_lights`, `garden`, `furniture` (objects shown only in the viewer stage "Eingerichtet"),
+`room_lights`, `wall_lights`, `garden`, `furniture` (the objects of the viewer layer Möbel),
 `dims` (sub-models only), `turn` (`TURN`: object → yaw in degrees about its pivot), `slide`
 (`SLIDE`: object → (dx, dy, dz) to its other end of travel; the house's one sliding leaf since #134 is the Bad Nadine & Till's `_Schiebetuer`, and older plan versions carry others; glTF node `extras.slide`), `sliding` (`SLIDING`: the plan symbol of each sliding leaf, storey, parked leaf rectangle and closing travel `by`, #143) and `french` (`FRENCH`: every french door leaf of `wall()` kind `FD`, storey, hinge, width, closed / open direction, #142; both for `export_plans.py`), `swing` (`SWING`: object → degrees about its pivot from
 as built to its other state; the back hall's three door leaves; glTF node `extras.swing` in
@@ -342,8 +342,14 @@ the pivot, glTF axis, radians]). `panel_door(…, leaf=)` puts a single leaf ope
 hinged at the lining's corner, with the `SWING` that closes it; `gap=` (#153: the Windfang leaf 3 cm) stands the open leaf that far off the wall,
 so its levers clear it, and moves the `PIVOT` to the point the `SWING` turn maps the open hinge onto the lining's corner (the closed leaf is unchanged). `swap` (`SWAP`, house only: object → (group,
 alternative?); glTF node `extras.swap`, `extras.swap_alt`) names objects of which the viewer shows one side.
-`layers` (house only, #148: `{name: layer_of(name, collection)}`, `"haus"` | `"einbauten"` | `"moebel"`, `None` = outside the layers; glTF node
-`extras.layer`) and `drains` (`DRAINS`: dict(kind, at = (x, y, z), level = `"EG"` | `"OG"`); glTF `scene.extras.drains`).
+`layers` (#148: `{name: layer_of(name, collection)}`, `"haus"` | `"einbauten"` | `"moebel"`, `None` = outside the layers; glTF node
+`extras.layer`), `layer_list` (the layer list: `LAYERS` = `[{key, title, default, looks}]` in order, haus / einbauten / moebel with looks
+`skizze`, `massen`, `detail` and defaults `skizze`, `skizze`, `aus`; wasser with looks `["ein"]`, default `aus`; glTF `scene.extras.layers`;
+adding a layer = one `LAYERS` entry plus a `layer_of` rule, the viewer needs no change) and `drains` (`DRAINS`: dict(kind, at = (x, y, z), level = `"EG"` | `"OG"`); glTF `scene.extras.drains`).
+The sub-model builds (`build_ofen()` … `build_elternbad()`) spread `sub_layers()` into their Blueprint: `layers` for every object (a sub-model
+object `<Page>_<rest>` is `moebel` when `EG_<rest>` or `OG_<rest>` is in `FURNITURE`, wider than the page's own furniture set, else `layer_of`),
+`drains` and `layer_list` = the `LAYERS` entries present among its objects, in `LAYERS` order (`wasser` only when `DRAINS` is not empty), every
+`default` `skizze` (the pages' former wire look; `wasser` `aus`).
 `layer_of(name, collection)`: `moebel` = exactly `FURNITURE`; the collection `Umgebung` none; `einbauten` by name suffix
 (`_Sanitaer`, `_Kueche`, `_Herd`, `_Speis`, `_Wandlampen`), `Ofen` / `Werkstattofen` in the name, `EG_Garderobe` and `EG_Tafel*`;
 `haus` the rest. `DRAINS` is a registry like `FIRES`, filled by `drain(kind, x, y, z)` (level `OG` when z > `Z_OG` − 0.3) from
@@ -378,7 +384,7 @@ Standard library only ([ADR-002-MLQS](../architecture/adr-002-mlqs-gltf-own-writ
 - **One node per GEO object.** The name is the object name, `translation` is the pivot,
   `rotation` the `TURN` yaw.
   `extras.collection` holds the collection; `extras.smooth` marks `SMOOTH` objects,
-  `extras.furniture` the `FURNITURE` objects, `extras.layer` the viewer layer (house only; omitted for `None`, the
+  `extras.furniture` the `FURNITURE` objects, `extras.layer` the viewer layer (house and sub-models; omitted for `None`, the
   surroundings).
 - **One primitive per material**, with `POSITION`, `NORMAL` (flat, or averaged within a
   Part for smooth objects), `_RND` and uint32 indices. Accessor `min`/`max` are the stored
@@ -386,7 +392,7 @@ Standard library only ([ADR-002-MLQS](../architecture/adr-002-mlqs-gltf-own-writ
 - **Materials** `FL_<name>`: a `pbrMetallicRoughness` approximation. The full `MAT_DEF` entry,
   `kind` and paint go in `extras`. Materials of open Parts are `doubleSided`.
 - **`scene.extras`:** `room_lights`, `ROOM_LIGHT_H`, `wall_lights`, `outside_lights`, `Z_OG`, `W_OUT`, `D_OUT`, `RIDGE_Z`,
-  the garden layout, `drains` (house only: the `DRAINS` points, omitted when empty) and (house only, not the Ofen) `tour = {fps, frames}`, the camera keys of
+  the garden layout, `layers` (the layer list, house and sub-models; a version without it falls back in the viewer), `drains` (the `DRAINS` points, omitted when empty; sub-models too) and (house only, not the Ofen) `tour = {fps, frames}`, the camera keys of
   `tour.build_tour()` as JSON, `routes = [{name, frames}]` (the viewer's shorter routes, i.e.
   `ROUTES[1:]`) and `spots = [{name, group, entries, cam, at, fov}]` (`SPOTS`).
 - **Hidden node `GA_Grasbuschel`:** the grass clump, with `_H` (0 at the root … 1 at the tip).
@@ -503,50 +509,58 @@ sequenceDiagram
     participant Ma as materials.js
     participant Li as lighting.js
     participant U as toolbar.js
-    participant S as stages.js
     participant Ly as layers.js
+    participant V as viewstate.js
     M->>M: versionen.json, ?v= (versions.js)
     M->>L: load BASE_URL [+ v/<id>/] + frechenlehen.glb
     L-->>M: {root, objects, byName, extras}
-    M->>Ma: TSL materials from the material extras
+    M->>Ly: layerList(extras.layers, nodes) (fallback for an old version)
+    M->>V: readEbenen(URL ebenen=, sun=) -> looks {layer: look}
+    M->>Ma: lookSets(material extras): a TSL material set per look, built on first use
     M->>M: ink.js lines, garden.js grass and shrubs
     M->>Li: sun, hemisphere, sky, light pool (or per-site lights with hires)
     M->>Li: prewarm(compileAsync), before the first frame
-    U->>S: progress p (Darstellung drop-down)
-    S-->>M: weights {sketch, massing, detail, built, furnished}
-    M->>M: uPaper, uDetail, uInk, dusk from the weights
-    U->>M: layer switches {haus, einbauten, moebel, wasser}
-    M->>Ly: layerShown(layerOf(node), switches, furnished) per node and ink group; createDrains(extras.drains)
-    Ly-->>M: visibility per node; Wasser dots (blue, over everything)
+    U->>M: Ebenen menu: setLook(layer, look)
+    M->>Ly: layerOf(node), shown(look), inkShown(look), environment(looks, sun) per node and ink group
+    Ly-->>M: per node: its look's material set or hidden; ink groups; garden, fire, dusk, Licht enabled
+    M->>Ly: createDrains(extras.drains)
+    Ly-->>M: Wasser dots (blue, over everything), shown iff Wasser is Ein
+    M->>V: ebenenQuery(looks, list) -> URL and saved view
     M->>Li: before each draw: update(camera, indoors)
 ```
 
-- **`stages.js`.** `weights(p)` gives five weights that sum to 1, with a smoothstep blend
-  between neighbouring stages. `stageAt(p)` gives the nearest stage. No three.js.
-- **`layers.js`** (#148, [ADR-006-QVMH](../architecture/adr-006-qvmh-layers-beside-stages.md)). `layerOf(userData)` = `extras.layer`, else (a
-  plan version without it) `Umgebung` → `null`, furniture → `moebel`, the rest → `haus`; `layerShown(layer, state, furnished)`: `null` is always shown,
-  `moebel` is `state.moebel ?? furnished` (three-state), the others `state[layer] !== false`. `drainDots(drains)` maps the
+- **`layers.js`** (#148, [ADR-006-QVMH](../architecture/adr-006-qvmh-layers-beside-stages.md); `stages.js` and the stage blend are gone). No three.js
+  except `createDrains`. `layerOf(userData)` = `extras.layer`, else (a
+  plan version without it) `Umgebung` → `null`, furniture → `moebel`, the rest → `haus`; `layerList(extras, nodes)` = `extras.layers`, else the
+  fallback (Haus, plus Möbel when nodes carry `furniture`); `lookOf(layer, looks)`; `shown(look)` = not Aus; `inkShown(look)` = Skizze or Massenmodell;
+  `envLook(looks)` = the Haus look; `furnished(looks)` = Möbel not Aus; `environment(looks, sun)` = `{garden` (one-hot weight of the Haus look,
+  `null` when Haus is Aus), `fire` (Einbauten Detail), `dusk` (Abend and Haus Detail), `light` (Licht enabled iff Haus Detail)`}`;
+  `tourLooks(list, looks)` = every layer with a Detail look at Detail. `drainDots(drains)` maps the
   `scene.extras.drains` points to y-up dots with their cutaway level; `createDrains(drains)` builds one `THREE.Group` `Wasser` of
   `MeshBasicMaterial` spheres (r 7 cm, `0x1e88e5`, `depthTest` off, `renderOrder` 10, no shadow, no clicks), hidden by default;
   `available` is false for a version without drains. Pure parts are Vitest-tested.
 - **`materials.js`.** One `MeshStandardNodeMaterial` per `FL_*` material, built from the
   extras: plain, wood (noise along the grain, ramp, `_rnd` variation), speck, bump, alpha,
   emit, image (`texture()` over `positionLocal` / `size`, loaded in the background; a missing
-  file is logged). The colour is `mix(paper, clay, …)` → `mix(clay, detail, uDetail)`. In Skizze the
+  file is logged). The colour is `mix(paper, clay, …)` → `mix(clay, detail, uDetail)`. **A material set per look**
+  (`LOOK_UNIFORMS`: Skizze `uPaper` 1 / `uDetail` 0, Massenmodell 0 / 0, Detail 0 / 1; `makeLookSet(defs, look, opts)`;
+  `lookSets(defs, opts)` builds a set on first use and caches it): the uniforms are fixed per set, so layers can
+  differ in one frame and a look switches at once (no blend). A texture is loaded once per image and shared by every set (one
+  `textures` map per `lookSets`). Glass writes depth except in Detail's set. `uDusk` is one uniform shared by every set. In Skizze the
   surfaces are paper and write depth, so the ink lines are hidden-line.
 - **`roomdims.js`** + **`dimlines.js`** + **`occlusion.js`** (Maße). The `dim` entry of `main.js`' `features`
-  table (`viewstate.js` `FLAGS`, default off): per `scene.extras.room_dims` line a line group drawn twice (solid,
+  table (`viewstate.js` `FLAGS`, default off on the house; a sub-model page has its own `dim` switch for its `dims`, default An): per `scene.extras.room_dims` line a line group drawn twice (solid,
   depth-tested; faint, without depth test) and a label (`data-room` from `room_dims_room`, else `i >> 1`); a label
   takes the first visible point of 10 … 90 % along its line (preferred 30 % E-W / 70 % N-S, raised by `RAISED_BY`
   2.2 m when none on the floor), tested against triangles baked from the core's `room_dims_occluders`
-  (`occlusion.js`; a swinging door by the Raycaster); placed only when camera, stage, cutaway, switch, window or a
+  (`occlusion.js`; a swinging door by the Raycaster); placed only when camera, layer look, cutaway, switch, window or a
   door changed. Labels yield to the Vorlagen links, the toolbar, the title box and the Rundgang bar.
 - **`swap.js`** (#131). `swapGroups(objects)`: per `extras.swap` group which side shows (`shown(o)` feeds
   `applyVisibility`); `main.js` swaps a group on a click (press and release within 6 px and 500 ms) whose first
   visible ray hit belongs to it.
 - **`markers.js`** (Vorlagen). One `<a target="_blank">` per anchored Bereich of
   `scene.extras.vorlagen`, placed by a CSS transform at its projected anchor; `update(camera, state)`
-  runs right before each `renderer.render` (so after every view change, resize, cutaway or stage
+  runs right before each `renderer.render` (so after every view change, resize, cutaway or layer look
   switch), `hide()` when a plan sheet opens. It is the `fotos` entry of `main.js`' `features` table (switch via `viewstate.js` `FLAGS`, default on;
   `flagQuery` writes only values that differ from the default; `update` gets `on`). `markerVisible()` (pure, Vitest) decides by storey,
   distance, cutaway, route, `hires` and plan; then one `Raycaster` ray from the camera to the anchor
@@ -574,27 +588,33 @@ sequenceDiagram
   - **Grass:** an `InstancedMesh` of the clump, scattered per 25 cm cell, outside
     `no_grass`, within 30 m of the house, at 25 % of Blender's density.
   - **Shrubs:** an ink circle in Skizze, a clay blob in Massenmodell, a leaf cloud in
-    Detailmodell and Gebaut. The leaves grow about a per-instance centre, an
+    Detail. The leaves grow about a per-instance centre, an
     `InstancedBufferAttribute`.
-- **Visibility.** `main.js` feeds materials, lights and garden a merged view
-  (`built + furnished`), so Eingerichtet looks like Gebaut. One `applyVisibility()` (on
-  progress, cutaway and layer changes) shows an object iff the cutaway does not hide it and its layer is shown
-  (`layerShown()`: Möbel = the stage is Eingerichtet unless the switch says otherwise); the fire follows Einbauten; the Wasser dots show
-  iff the switch is on and the version has drains, only those of the topmost shown storey (`cut=eg`: `base`, else `og`). The Skizze lines
-  (`ink.js`) are grouped by collection, level and layer (`Ink_EG_base`; a swap alternative's lines a group of its own, filtered by `swaps.shown`) and
-  follow the same rule; the furniture's lines are built only when Möbel is forced on below Eingerichtet (`ink.addFurniture()`).
-- **`toolbar.js`.** The one navigation panel of every page (house and sub-models): three custom
+- **Visibility and looks** (house, `main.js`). The state is `looks` (`{layer: look}`) and `sun`; one `setLook(layer, look)` and
+  `applyState()` do materials, visibility, ink, environment and `saveView()` (no `setProgress`, no weights). `applyVisibility()` (on
+  look and cutaway changes) shows an object iff the cutaway does not hide it and its layer's look is not Aus, and assigns
+  `o.material` from the set of that look (`lookSets`), so Haus Skizze and Möbel Detail share a frame. The garden, sky, paper and
+  shadows follow the Haus look (`environment()`); the fire follows Einbauten Detail; dusk and the Licht switch need Haus Detail; the
+  Wasser dots show iff Wasser is Ein and the version has drains, only those of the topmost shown storey (`cut=eg`: `base`, else
+  `og`). The ink lines (`ink.js`) are grouped by collection, level and layer (`Ink_EG_base`; a swap alternative's lines a group of
+  its own, filtered by `swaps.shown`), one fixed-opacity material, a group shows iff its layer's `inkShown` (no ink fade); the
+  furniture's lines are built when Möbel is Skizze or Massenmodell (`ink.addFurniture()`). Behaviours that were "Eingerichtet"
+  (`moving`: slides, swings, lifts; table swap; `roomdims.js` placement) act on `furnished(looks)` and not while touring. The
+  Rundgang sets `tourLooks` and Abend at its start and restores the looks the user did not change at Beenden. Looks and Licht are read once
+  from the URL at start; switching between house entries keeps them.
+- **`toolbar.js`.** The one navigation panel of every page (house and sub-models): custom
   drop-downs (button + `role="listbox"`, always open below; keys ↑ ↓ Enter Esc), Reset and, on
-  the house, the light switch (Tag | Abend, `aria-pressed` on the current half) and the **Ebenen** group (house only: one toggle per
-  `viewstate.js` `LAYERS` entry, `aria-pressed` = shown, `data-layer`; a second row under the toolbar from 1280 px, `ui.css`; a layer the
-  loaded version lacks is disabled; Reset restores the defaults). Modell (house entries Ganzes Haus / Erdgeschoss / 1. Stock, a
-  separator, the sub-model pages grouped by storey under the headings Erdgeschoss and 1. Stock: `PAGES`
-  entries carry `eg` / `og`), Darstellung (levels) and Standpunkt (group headings; "Eigene
-  Ansicht" appears after a camera move). A page passes its entries, levels, spots, routes and
-  callbacks. The house entries switch the cutaway in place (`all` / `eg` / `noroof`, URL `cut=`
-  kept); a sub-model entry navigates to its page (relative URLs).
-- **`ui.js`.** The house page's title and its toolbar wiring (stage labels as levels, light switch
-  enabled from p 1.5). `body.dataset.stage`/`cutaway` mirror the state. With a non-empty version
+  the house, the light switch (Tag | Abend, `aria-pressed` on the current half, enabled while Haus is Detail). The **Ebenen** menu
+  (every page, `ebenenMenu(api)`; replaces Darstellung) is a drop-down captioned "Ansicht" whose layer rows (title and current look) open
+  their looks inline (an accordion, so it works on a phone), `data-layer` / `data-look`, only the layer's looks plus Aus; it stays open after
+  a choice, Escape or an outside click closes it; the list is `layerList()` (house) or the page's `scene.extras.layers` (sub-model). Modell
+  (house entries Ganzes Haus / Erdgeschoss / 1. Stock, a separator, the sub-model pages grouped by storey under the headings Erdgeschoss and
+  1. Stock: `PAGES` entries carry `eg` / `og`; then the group **Pläne**, the six plan sheets: on the house page `plan`, elsewhere it opens
+  `./?plan=<key>`) and Standpunkt (group headings; "Eigene Ansicht" appears after a camera move). A page passes its entries, `ebenen` api, spots,
+  routes and callbacks. The house entries switch the cutaway in place (`all` / `eg` / `noroof`, URL `cut=` kept); a sub-model entry navigates
+  to its page (relative URLs). Beside it the on/off switches of `FLAGS`: Maße and Fotos on the house, Maße (`dim`, default An) on a sub-model page.
+- **`ui.js`.** The house page's title and its toolbar wiring (the Ebenen menu, light switch
+  enabled while Haus is Detail). `body.dataset.ebenen` (the written `ebenen=` value) and `cutaway` mirror the state. With a non-empty version
   list the title box holds the drop-down **Version** (`toolbar.js` `dropdown()`: Aktuell, then the
   versions as "<id> <name>"; the button stays inside the box: a long name is cut with an ellipsis and carries a `title` tooltip, #158); a frozen version adds `fl-frozen` (tinted box). Choosing navigates
   (`main.js` flushes the view, then `versionHref`).
@@ -607,34 +627,35 @@ sequenceDiagram
   `frechenlehen:<page>:<entry>` (prefix: GitHub Pages shares its origin with other repos), value =
   the query string the URL carries; `initialQuery(search, storage, key)`: the URL's view wins, else
   the stored one, else the default; reads and writes tolerate a missing or throwing storage.
-  `cleanView(search)` drops malformed view keys (cam/at not three finite numbers, p not finite, fov
+  `cleanView(search)` drops malformed view keys (cam/at not three finite numbers, fov
   outside 10…90, a broken %-escape) before use and before saving. An entry's default view is
-  never stored; Reset removes the entry's key. `LAYERS` = `[key, label, default]` (`haus` true, `einbauten` true, `moebel` `null`, `wasser` false)
-  with `layerValue(q, key)` (absent key = the default) and `layerQuery(layers)` (writes only values that differ from it, `&key=0|1`); the
-  keys are view keys, valid only as `0` / `1`. The house also stores the last-used entry
-  (`frechenlehen:index:last`), which a bare URL opens.
+  never stored; Reset removes the entry's key. `VIEW_KEYS` = `cam`, `at`, `cut`, `fov`, `sun`, `ebenen` and the `FLAGS` keys; the old keys
+  (`p`, `haus`, `einbauten`, `moebel`, `wasser`, `look`) are no view keys: **no old links** (owner's review 2026-12-04), a stored or shared view
+  with them opens the defaults. `ebenenQuery(looks, list)` writes `&ebenen=haus.detail,moebel.aus` (only layers that differ from their
+  default; token `aus`) and `readEbenen(q, list, base)` reads it on top of `base` (default: every layer's default), ignoring unknown layers
+  and looks; `sun=1` is read directly. `FLAGS` = `[key, caption, default]` (`dim` Maße, `fotos` Fotos on), `flagQuery` writes only differing
+  values. The house also stores the last-used entry (`frechenlehen:index:last`), which a bare URL opens.
 - **Standpunkte.** On the house, `main.js` lists `extras.spots` (filtered by entry) as the
   Standpunkte and `extras.tour` (first, labelled "Um und durch das Haus" in `main.js`) plus `extras.routes`
   as the Routen group. An outside spot restores orbiting; an inside spot (eye level inside the house footprint
   and below a storey's ceiling) uses the paused-route look-around: orbit target `LOOK` (5 cm)
   ahead, `maxPolarAngle` π, zoom and pan off; an inside spot's look-at target is a point in its room, not inside a
   wall Part (`test_interior_spots_look_at_a_point_in_the_room`, #151). A house entry with nothing saved opens at its
-  standard Standpunkt and keeps the current Darstellung.
+  standard Standpunkt and keeps the current layer looks.
 - **`tour.js`.** The Rundgang: `createTour` takes the list of routes and plays the chosen one (it
   has no start button; the toolbar's Routen group calls `enter(i)`); it builds its own tour bar
   (play/pause, scrubber, "Endlos", "Beenden"), the only bar of the page. A playing route is not
-  saved and not written to the URL; `main.js` puts the Darstellung it started from back at
-  its end unless the user changed it during the route. Playback is time-based at `SPEED = 0.75`: `step(t, dt, T, loop)` advances
+  saved and not written to the URL; `main.js` stores the looks and Licht at its start and puts back at
+  its end each one the user did not change during the route. Playback is time-based at `SPEED = 0.75`: `step(t, dt, T, loop)` advances
   (dt clamped) and wraps or clamps, `poseAt(frames, fps, t)` lerps between keys (yaw unwrapped),
   `fovFor(lens, aspect)` turns the lens into a vertical fov (`2·atan(18/lens/aspect)` landscape,
   `2·atan(18/lens)` portrait, as Blender's sensor fit AUTO), re-applied on resize. Orientation:
   direction `(cos p·cos y, cos p·sin y, sin p)` through `yup` and `camera.lookAt`. While playing,
-  OrbitControls are off; on pause their target sits 5 cm ahead of the camera. Start: stage
-  Eingerichtet, cutaway Ganzes Haus, `EG_Haustuer` rotated 90°. Beenden: door closed, previous
+  OrbitControls are off; on pause their target sits 5 cm ahead of the camera. Start: every
+  layer with a Detail look at Detail, Möbel on, Abend, cutaway Ganzes Haus, `EG_Haustuer` rotated 90°. Beenden: door closed, previous
   camera, target and fov restored. `drawDue` caps drawing at 30 fps while the tour is on; the
   sun stays anchored to a fixed copy of the start target.
-- **Sub-model pages.** `submodel.js` draws a sub-model page (views, looks Drahtmodell / Masse /
-  Gerendert, walls, grid, sun, dimension lines from `dims`); `ofen.js`, `desk.js`, `bad.js`,
+- **Sub-model pages.** `submodel.js` draws a sub-model page (views, layers with looks, walls, grid, sun, dimension lines from `dims`); `ofen.js`, `desk.js`, `bad.js`,
   `kueche.js`, `gaeste_wc.js`, `regal.js`, `schrankbett.js`, `gaestebad.js` and `elternbad.js` only configure it. Nodes with `extras.slide` roll there and back,
   edge lines included (`slides.js`: every 4 s one, picked at random, in 2 s, eased); nodes with
   `extras.swing` turn about their origin (the hinge) to their other state and back, their edge
@@ -644,15 +665,33 @@ sequenceDiagram
   sink together on one clock (`liftingNodes()`: 3 s up, 4 s rest, 3 s down, 4 s rest), nodes with
   `extras.crank` turning with them (also without a lift: the Schrankbett), nodes with `extras.fold`
   folding about their own hinge in that turning frame (its feet). `main.js`
-  moves them too, in stage Eingerichtet outside the Rundgang (else as built), and draws while
+  moves them too, while Möbel is on and outside the Rundgang (else as built), and draws while
   they move and their travel is in view, throttled like a fire. `submodel.js` builds the same
   `toolbar.js` panel on every sub-model page: the page config `views` (`{key: [label, cam, at]}`)
-  are its Standpunkte, the three looks its Darstellung (one constant in `submodel.js`). A lamp piece
+  are its Standpunkte. A lamp piece
   cut down to no triangle is set invisible, not drawn with 0 indices (#159; the hook's `empty()` lists meshes drawn with nothing in them).
+- **Layers on the sub-model pages** (#148, owner's review 2026-12-04; `submodel-looks.js`, pure, Vitest-tested). The page's layers are
+  its `scene.extras.layers` (from `sub_layers()`), the state `looks = {layer: look}` as on the house (`layers.js` and `viewstate.js` are
+  shared); the old global `setLook(name)` (Drahtmodell / Masse / Gerendert, `look=`) is gone. `objectDraw(look)` gives per object `{visible
+  (not Aus), set ('surface' | 'massen' | 'detail'), lines (Skizze only), solid (Massenmodell, Detail)}`; this differs from the house on purpose:
+  **Massenmodell has no ink here** (the old Masse had none; the house's `inkShown` has it).
+  - *Surfaces.* Per mesh by its layer's look: Skizze → `surface` (translucent white, no depth write, no shadow, the old wire look), Massenmodell /
+    Detail → the set of that look from `lookSets(defs, …)` (`materials.js`, lazy; the shared texture per image: `textures` counts the loads);
+    Aus → `mesh.visible = false` with its lines; `castShadow` only for a non-transparent material.
+  - *Lines.* One group per layer (`lineGroups[layer]`), every object's edge lines and the slide / swing / lift inner groups in their layer's
+    group; a group shows iff its layer is Skizze.
+  - *Page-wide things* (`pageDraw(looks, list)`, from `backdropLook`): the Haus look, a page without Haus (the Ofen) its first non-Wasser layer
+    ([`run-2026-12-04-1224-2`](../../DECISIONS.md#run-2026-12-04-1224-2)). Grid `fine` / `coarse` iff Skizze; `floor` iff Massenmodell or
+    Detail; the room's plane walls `line` in Skizze, `solid` otherwise, hidden when Aus; the fire iff Einbauten is Detail. Objects of the page
+    (the Bad's and Gäste-WC's walls, layer Haus) take their look like any object.
+  - *Cutaway* (#110, `applyCut`): the triangles of a room's walls are culled per object for those that draw solid; Skizze objects are not cut.
+  - *Wasser:* the drain dots (`createDrains()` of `layers.js`, reused) iff Wasser is Ein, no depth test. *Maße:* the dimension lines have their own switch
+    (`dim`, default An), independent of the layers. *Reset* = every layer at its default and Maße An.
+  - Page hooks `window.__ofen`, … replaced `setLook(name)` / `look()` by `setLook(layer, look)`, `setLooks(map)` and `looks()`; `dims` counts the lines.
 - **View in the URL.** `main.js` and `submodel.js` read `?cam=&at=` (model coordinates) plus
-  `p`/`cut` (house; `plan`, `hires` and `v` kept beside the view) or `look` (sub-models) on load (`viewstate.initialQuery`) and write them back
-  with `history.replaceState`, debounced to 300 ms, on every controls change, stage, cutaway or look
-  change, and into the saved view. Not while a route plays.
+  `ebenen`, `sun`, `cut` (house; `plan`, `hires` and `v` kept beside the view) or `ebenen`, `dim` (sub-models) on load (`viewstate.initialQuery`) and write them back
+  with `history.replaceState`, debounced to 300 ms, on every controls change, layer look or cutaway
+  change, and into the saved view. Not while a route plays. `look=`, `p=` and the other old keys are not read.
 - **`blueprint-watch.js`** (Vite plugin, dev server only, off under Vitest): watches `code/*.py`;
   a save runs `npm run blueprint` (debounced, one export at a time, again if saved meanwhile)
   and then sends a full reload; a failed export is logged and does not reload. `export_gltf.py`
@@ -680,8 +719,8 @@ sequenceDiagram
   it stale, "Update bereit – neu laden"). `index.html` links `public/manifest.webmanifest`
   and `icon-180.png` (192 and 512 in the manifest). The Playwright project `preview` blocks
   service workers except in `e2e-preview/offline.spec.js`.
-- **Test hook.** `window.__fl` (`setProgress`, `setCutaway`, `setSurfaces`, `lookFrom`,
-  `project`, state getters incl. `lights` (visible room / outside lights), `layers` (the switches, Möbel `null` = the stage decides), `drains()` (the visible dots), `hires`, `pixelRatio`,
+- **Test hook.** `window.__fl` (`setLook(layer, look)`, `setLooks(map)`, `setCutaway`, `setSurfaces`, `lookFrom`,
+  `project`, state getters incl. `lights` (visible room / outside lights), `looks` (`{layer: look}`; `progress` / `setProgress` are gone), `drains()` (the visible dots), `hires`, `pixelRatio`,
   `tour`, `tourKey`, `slides`, `doors`), only outside production builds; `window.__ofen`
   / `window.__desk` / `window.__bad` / `window.__kueche` / `window.__gaeste_wc` / `window.__regal` / `window.__schrankbett` / `window.__gaestebad` / `window.__elternbad` on the sub-model pages.
 
@@ -728,32 +767,33 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 [ADR-003-SKGB](../architecture/adr-003-skgb-webgpu-tsl.md) (WebGPURenderer + TSL),
 [ADR-004-CTPY](../architecture/adr-004-ctpy-offline-precache-service-worker.md) (offline web app),
 [ADR-005-JXWL](../architecture/adr-005-jxwl-plan-versions-source-snapshots.md) (plan versions),
-[ADR-006-QVMH](../architecture/adr-006-qvmh-layers-beside-stages.md) (layers beside the stages).
+[ADR-006-QVMH](../architecture/adr-006-qvmh-layers-beside-stages.md) (layers with a look each, replacing the stages).
 
 | Decision | Alternatives considered | Why |
 |---|---|---|
 | The core's output is called **Blueprint** | "Model" | "Model" means the whole 3D house (scene, `.blend`). |
 | The **parity test** pinned the Blender build to `tests/golden/blender_snapshot.json` (per object: counts, bbox, materials, `rnd` hash) and checked the saved `.blend`; removed with the Blender backend going dormant (below), last green at `7805879` | Visual checks only | Moving code between core and backends can change the output silently. Deliberate changes regenerated the golden. |
 | The **Blender backend is dormant** (issue #35): scripts kept, compiled by `tests/test_blender_scripts.py`; no rebuild, save, still or parity test; `frechenlehen.blend` frozen at `7805879` | Keep maintaining both outputs; delete the Blender scripts | Faster dev cycles (no Blender rebuild per change, two Blender starts less per full check); kept code makes re-enabling cheap. The compile check catches only syntax rot, not API drift against the core; the Blender BVH camera-clearance check is dormant too ([decision](../../DECISIONS.md#run-2026-11-15-1633-4)). |
-| Stages change by **crossfade** | Construction build-up | Smaller scope; build-up is a later candidate. |
+| A look switches **at once** (no blend between looks; a material set per look) | A crossfade of the five stages (the old way); one material with per-object uniforms; a construction build-up | Fixed uniforms per set keep the TSL graphs unchanged and let layers differ in one frame; the cost (memory, compile time) is paid lazily. |
 | A sub-model may bring **its own walls** (`gaeste_wc.py`: the Duschbad's north wall; `bad.py` did with the niche front wall until #135 removed it) | Walls in `build_eg()`, only fixtures in the module | The sub-model page must show them; one place describes the room (ADR-001-XEWL). Outer walls stay in `build_eg()`. |
-| Speis shelves and drywall are **built-ins** (`EG_Speis`, `EG_Waende`, stage Gebaut); the OG's Bauernschränke are **furniture** (`EG_Moebel`, Eingerichtet) | All built-ins | The shelves and the drywall are floor-to-ceiling joinery of the house like the kitchen; a freestanding wooden cupboard is movable. |
+| Speis shelves and drywall are **built-ins** (`EG_Speis`, `EG_Waende`, layer Einbauten / Haus); the OG's Bauernschränke are **furniture** (`EG_Moebel`, layer Möbel) | All built-ins | The shelves and the drywall are floor-to-ceiling joinery of the house like the kitchen; a freestanding wooden cupboard is movable. |
 | The house's **one sliding leaf** is the Bad Nadine & Till's door (#134): `<c>_Schiebetuer` built parked open, `SLIDE` / `Blueprint.slide` / `slides.js` roll it shut in the viewer; its plan sign is `SLIDING` (no swing in `DOORS`, no wall cut). The Speistür is a hinged `interior()` door. The Besenschrank is **furniture** in `house_core`, the Abzug a wall in `EG_Waende` | A hinged leaf (all other doors); a swing symbol | Frosted-glass leaf after the Windfang doors that must not swing into the Bad's fixtures; built open so the Rundgang walks through; the viewer keeps animating the slides of frozen versions (`versionen/`). The Besenschrank belongs to the furnishing and the Abzug is a wall of the old Küche, far from the U. |
 | The Bad Großeltern's north wall is one **`schrankwand()`** (172.5 × 60 × 2.385, two bays, 5 mm clear of the shaft) with the north window closed; the opening to the bedroom gets two glass sliding leaves (#135 B) | Keep Schrank and Kommode; `hc.bauernschrank()` | The sketch of #135 wants one closed run of cupboard from the west wall to the shaft; its sliding door is an open question. |
-| **Layers beside the stages**; drains as points, not Parts ([ADR-006-QVMH](../architecture/adr-006-qvmh-layers-beside-stages.md), #148) | Layers replacing the stages; drains as small Parts | The Rundgang, film, Standpunkte, `p=` links and e2e tests hang on the five stages; points draw no `rnd` and never reach the plan sheets or the tour clearance. |
+| **Layers with a look each replace the stages**, on the house and the nine sub-model pages; the layer list is data (`LAYERS`, `scene.extras.layers`); **no old links** (`p=`, `haus=`, `look=`, …); drains as points, not Parts ([ADR-006-QVMH](../architecture/adr-006-qvmh-layers-beside-stages.md), #148; [`run-2026-12-04-0808-4`](../../DECISIONS.md#run-2026-12-04-0808-4), [`-5`](../../DECISIONS.md#run-2026-12-04-0808-5)) | Layers beside the stages (the first version); a layer list in the viewer; keep reading old links; drains as small Parts | The owner asked for a look per layer, a data-driven list and no Darstellung menu, and for no consideration of old links (plan versions still load via a fallback list). Points draw no `rnd` and never reach the plan sheets or the tour clearance. |
+| Sub-model pages: **Skizze = the old Drahtmodell, Massenmodell = Masse (no ink), Detail = Gerendert**; page-wide grid, floor and plane walls follow Haus (a page without Haus: its first non-Wasser layer); the dimension lines a separate switch Maße (default An) | The house's Massenmodell with ink; the Ofen's backdrop always on; Maße as a layer | Keeps the old pictures (a baseline comparison against the deployed pages showed no difference); no page-specific data ([`run-2026-12-04-1224-2`](../../DECISIONS.md#run-2026-12-04-1224-2), open). |
 | The Küche's lamps sit evenly over each wall's run, the Heizraum wall's inner two 13 cm beside the cooktop (`WANDLAMPEN_EG`) | All four evenly spaced | Two evenly spaced lamps would hang with their edge over the cooktop. |
 | The Rundgang and the Standpunkte Küche / Speis enter the U north of the table and see the Speis from the old Küche through its east door; the Bad is entered from the bedroom through the bare opening (since #135 one room: no niche wall, no leaf; the route looks at the Schrankwand) | Keep the old route | The old one looked through the now closed drywall and walked through the open Bad door's leaf. |
-| One **navigation panel** (`toolbar.js`: Modell, Darstellung, Standpunkt, Reset) on every page | Per-page buttons; a link per sub-model | The same controls at the same place everywhere; one page list in one place. |
+| One **navigation panel** (`toolbar.js`: Modell, Ebenen, Standpunkt, Reset) on every page | Per-page buttons; a link per sub-model | The same controls at the same place everywhere; one page list in one place. |
 | Routes are a **group inside the Standpunkt drop-down** | A 4th "Routen" drop-down | Three drop-downs everywhere. |
 | The **cutaway is the house entries** of the Modell drop-down (Ganzes Haus `all`, Erdgeschoss `eg`, 1. Stock `noroof`) | Separate cut buttons | Today's `cut=` values stay, so `show.py`, `shot.js` and every URL stay valid. |
 | **Custom drop-downs** (button + `role="listbox"`) that always open below | Native `<select>`; `appearance: base-select` | A native macOS select opens over the chosen entry, i.e. upwards far down the list; `base-select` is Chrome-only. e2e tests click `role=button`, then `role=option`. |
 | The **URL wins over `localStorage`**, which holds the same query string, one saved view per model entry | Storage wins; a JSON state; one view per page | `show.py`, `shot.js`, the blueprint-watch reload and shared links all open `?cam=…`: one format, one parser. Each house entry opens at its own view. |
 | **Standpunkte and routes live in `tour.py`**, exported in `scene.extras` | JS literals in `main.js` | ADR-001-XEWL: model facts once in the core; the golden and pytest machinery is there. Sub-model views stay in the page config (not used anywhere else). |
 | **Inside spots use the look-around of the paused route** | Plain orbit around a room point | An orbit target in the room swings the camera through walls. |
-| Starting a route sets Eingerichtet + Ganzes Haus; the Darstellung drop-down stays usable; another Standpunkt or Modell ends it; **a route is not saved** | Keep the chosen level; save the route time | Matches the film. Beenden restores the view from before; a half-played route on reopening would surprise. |
+| Starting a route sets every layer to Detail + Abend and Ganzes Haus; the Ebenen menu stays usable; another Standpunkt or Modell ends it; **a route is not saved** | Keep the chosen looks; save the route time | Matches the film. Beenden restores the layers the user did not touch; a half-played route on reopening would surprise. |
 | **Short routes must be closed** (`build_tour` smooths cyclically, `step()` wraps with `% T`) | Jump back on loop | A seamless Endlos; a pytest enforces it. |
 | Leaves are modelled **open** (kitchen door 90° into the Küche) | Closed | The Rundgang walks through the kitchen door and looks into the Speis aisle. |
-| The back hall's three doors **swing in the viewer** (`SWING`), the film keeps them as built | Static doors; animate in the film too | They show where the doors get in each other's way; the film camera and its clearance stay fixed. Moving only in Eingerichtet, as the Bad's leaves: the Skizze lines don't follow. |
+| The back hall's three doors **swing in the viewer** (`SWING`), the film keeps them as built | Static doors; animate in the film too | They show where the doors get in each other's way; the film camera and its clearance stay fixed. Moving only while Möbel is on, as the Bad's leaves: the Skizze lines don't follow. |
 | The desk lifts by **own registries `LIFT` + `CRANK` on one shared clock** | Reuse `SLIDE` with a dz | `slides.js` moves one random slide node at a time: top and devices would part. The spindles ride with the top, inside the solid housings when low. |
 | The Schrankbett folds by **`CRANK` without a `LIFT`, its feet by `FOLD`** on the lift clock | A new fold registry for the bed; an axis on `SWING`; parenting the feet to the bed | `CRANK` already carries axis + angle through core → glTF → `slides.js`; `FOLD` composes one hinge turn in the node's turning frame (a few lines in `liftingNodes`) without node hierarchies. The bed folds in step with the Büro desk in the house. |
 | Back door and Windfang door are **built by the Gäste-WC (Duschbad) sub-model** | Only the Duschbad door in the module | The page shows all three swinging doors; one builder for house and page. |
@@ -776,9 +816,9 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 | **Cross boards** in the core, **per storey** | In `paint.py` from mesh islands; one EG object | Both backends show them; per storey so the Erdgeschoss entry hides the OG boards. |
 | Windrose area = star square + four letter squares (`WR_LABEL_HALF` 0.6 m); the viewer ignores it | Blender font bounding boxes | The letters' real extent needs Blender font metrics. The viewer draws no rose, so grass grows there. |
 | **Skizze is hidden-line**; no lines for `SMOOTH` objects | X-ray lines; lines everywhere | Interior parts and ~1,600 pebbles would be ink noise. |
-| Garden per stage: circles → clay blobs → grass and leaves | Edge lines for every leaf | ~1,400 leaves per shrub would be ink noise. |
+| Garden by Haus look: circles → clay blobs → grass and leaves | Edge lines for every leaf | ~1,400 leaves per shrub would be ink noise. |
 | The **cutaway hides whole collections**; `Verschalung_West` goes with `Dach` | Section planes with caps | Simplest; section cuts are a later candidate. |
-| The page **opens at Skizze** (the lowest Darstellung, with no saved view); the light switch is off below p 1.5 | Autoplay | Starting from the first line is the point of "Vom Strich zum Haus". |
+| The page **opens at Skizze** (Haus and Einbauten Skizze, with no saved view); the light switch is enabled only while Haus is Detail | Autoplay | Starting from the first line is the point of "Vom Strich zum Haus". |
 | **Room-light height** `ROOM_LIGHT_H` is a core fact read by `film.py` and the viewer | A height per backend | One source of truth (ADR-001-XEWL). |
 | Shrub leaves grow about a **per-instance centre** attribute | `positionLocal.mul(uDetail)` | In three.js 0.187 `positionLocal` is already instance-transformed when `positionNode` runs. `instancedBufferAttribute(typedArray, 'vec3')` drops the instanced flag, so a real `InstancedBufferAttribute` is needed. |
 | e2e runs headless Chromium with `--use-angle=metal` (WebGL2 path) | SwiftShader | SwiftShader took 1.6 s per frame; headless Chromium has no WebGPU. The WebGPU path is checked by hand. |
@@ -815,7 +855,7 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 | **`plans/*.svg` committed**, a test that they equal a fresh export | Generated and git-ignored like the `.glb` | Ready to send; `git diff plans/` shows what a change did to the drawings. Every core change re-exports them. |
 | **One basin builder `waschbecken()`** in the core for all six washbasins, with its own `random.Random(16)` per call (`bad.py` passes one drawn from its stream) | A sub-model module; one builder per kind; the global stream | One design in six places is one function. Basin edits shift no other part's `rnd`. |
 | Waschbeckenständer in **`Metall`** (metal 1.0) | `Stahl` | Chrome is a mirror metal; the viewer lights metal ≥ 0.5 with an env map, so it renders bright. |
-| **`Keramik` neutral white** (0.95, 0.95, 0.95) | The former slightly warm (0.90, 0.90, 0.88) | The basins should be "strahlend weiß". The warm look in the house's Gebaut/Eingerichtet stages is the evening light, which stays. |
+| **`Keramik` neutral white** (0.95, 0.95, 0.95) | The former slightly warm (0.90, 0.90, 0.88) | The basins should be "strahlend weiß". The warm look in the house at Abend is the evening light, which stays. |
 | **Vorlagen manifest** in `code/vorlagen.py`, exported to glb extras and a small JSON; one page `vorlagen.html?b=<key>` | A list in the web page; the pages parsing the 39 MB glb; one HTML per Bereich | One source (ADR-001-XEWL); the pages stay light; a new Bereich needs no new file. |
 | Vorlagen **markers as DOM links** over the canvas, hidden by a ray against the wall objects | Sprites in the scene | Real links (href, new tab, cursor, testable in the production build), no click-vs-orbit handling; furniture does not hide a marker. |
 | **Every raster image of `input/` assigned**, copies ≤ 1600 px committed | An exclusion list; originals; Pillow at build | "Alle Fotos" without a list to maintain; the originals sum to ~150 MB; CI has no `sips`. |

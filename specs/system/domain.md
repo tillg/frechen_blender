@@ -1,7 +1,7 @@
 ---
 title: "Domain: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-03
+edited: 2026-12-04
 ---
 
 # Domain: Frechenlehen house model
@@ -48,7 +48,7 @@ the team uses them:
 | **Component** | A named building part (e.g. entrance door). The name of a reference photo in `input/` is the component it shows. |
 | **Route** | A camera path in `tour.py` (`ROUTES`): orbit / path / turn / stair / hold segments; turning speed `TURN` and pause length `PAUSE` are one variable each. Each route is closed: it ends at its start pose. "Um und durch das Haus" (`ROUTE`) is the film's and the viewer's first; "Durch die Stube & Küche" is a shorter walk only the viewer plays. |
 | **Camera key** | One smoothed frame of a route at 25 fps: position (x, y, z), yaw, pitch (radians, model z-up) and lens (mm, 36 mm sensor width). `tour.build_tour(route)` bakes a route into them; the film (first route) and the viewer (all routes) play them. |
-| **Rundgang** (viewer) | Live playback of the chosen route's camera keys in the viewer, in stage Eingerichtet with the whole house and the entrance door open; it can pause (then the user looks around), be scrubbed, loop ("Endlos") and be left ("Beenden"). It is started from the Routen group of the Standpunkt drop-down. A playing route is neither saved nor written to the URL; when it ends, the Darstellung it started from returns unless the user changed it meanwhile. |
+| **Rundgang** (viewer) | Live playback of the chosen route's camera keys in the viewer, with every layer at Detail, Abend, the whole house and the entrance door open; it can pause (then the user looks around), be scrubbed, loop ("Endlos") and be left ("Beenden"). It is started from the Routen group of the Standpunkt drop-down. A playing route is neither saved nor written to the URL; when it ends, every layer the user did not change meanwhile (and the Licht choice) returns to what it was. |
 | **Standpunkt** | A named camera pose of a model entry in `tour.py` (`SPOTS`: name, group, entries, camera, look-at point, vertical field of view). Outside Standpunkte (groups Außen, Übersicht) are orbited around their look-at point; inside ones (groups Erdgeschoss, 1. Stock) stand in the room, as a rule at eye height `EYE` in a corner (a room's first is named after it, e.g. "Bibliothek - Ecke hinten rechts"; exception: "Bibliothek - Klavierspieler", seated on the piano bench, eye 1.25 m), and the mouse looks around in place (no orbit, zoom or pan). The first Standpunkt of an entry is its standard (house: Von Südosten). Sub-models list their own views (Schräg, Von oben, …) from their page config. After the user moves the camera, the drop-down shows **Eigene Ansicht**. |
 | **Collection** | Blender grouping. The house lives in `Haus` with sub-collections `FL_EG`, `FL_OG`, `FL_Dach`, `FL_Balkone`, `FL_Umgebung`, `FL_Referenz`. In the `.glb` it is `extras.collection` per node. |
 | **rnd** | A random value per Part, stored per face, that varies the shade of boards and slabs. |
@@ -73,17 +73,17 @@ the team uses them:
 | **Speis** | The pantry's built-ins: from the Flur wall south shelf A (60), a middle aisle (92) and shelf B (60) on the drywall, both open to the aisle, along x from the Heizraum wall to the Küche wall, to the ceiling. Its south wall to the Essen is the closed **Trockenwand** (thin plastered drywall, 9 cm, from the Essen's west wall to the Küche wall). The **Speistür** (opening 90) is a hinged panel door in the Küche wall over the aisle, hinged south, open flat into the old Küche. |
 | **Bauernschrank** | A freestanding old-pine cupboard (`bauernschrank()`, furniture): 1.80 × 2.05 in the OG Flur, in Saschi's room and in the Schlafzimmer Nadine & Till; 1.40 wide in the Bichlach; 1.575 × 2.25 in the Essen on the Stube wall. |
 | **Room dimensions** (Maße) | Per plan room its width (E-W) and depth (N-S), wall face to wall face through the room's label point (`room_dims`), plus extra lines (`ROOM_DIMS_EXTRA`); shown by the viewer's switch Maße. |
-| **Lift / Crank** | A group of objects that moves straight up together to its other state and back (`LIFT`: the Büro desk top with its devices), and an object turning about its pivot while they move (`CRANK`: the desk's hand wheel; also without a lift: the Schrankbett folding up 90° about x), and one folding about a hinge of its own in its turning frame meanwhile (`FOLD`: the Schrankbett's feet folding onto its underside). All on one clock. Like slide and swing, the viewer animates them in Eingerichtet only, outside the Rundgang; Blender and the film keep them as built (desk low, bed down). |
+| **Lift / Crank** | A group of objects that moves straight up together to its other state and back (`LIFT`: the Büro desk top with its devices), and an object turning about its pivot while they move (`CRANK`: the desk's hand wheel; also without a lift: the Schrankbett folding up 90° about x), and one folding about a hinge of its own in its turning frame meanwhile (`FOLD`: the Schrankbett's feet folding onto its underside). All on one clock. Like slide and swing, the viewer animates them while Möbel is on, outside the Rundgang; Blender and the film keep them as built (desk low, bed down). |
 | **Schrankbett terms** | **Gehäuse** (the 45 cm deep case on the Yoga room's north wall in the corner with the west wall, since 2026-11-25 without the former **Seitenschränke**: the **Nische** between its two sides, a **Blende** over it up to the ceiling), **Klappbett** (the folding bed, lying area 1.40 × 2.00, built **ausgeklappt** = folded down; **hochgeklappt** its framed, six-panel underside closes the niche flush with the case), **Klappfüße** (its feet, folding onto the underside). |
 | **Kurbelgestell** | The Büro desk's cast-iron crank frame after `schreibtischgestell.jpg`, under a solid cherry (Kirschbaum) top. |
 | **Bildschirm** | A monitor pane of the Schreibtisch whose material shows a screen image (a screenshot) instead of a colour or procedural texture. |
-| **Stage** | One of five looks of the house in the viewer: **Skizze** (sketch), **Massenmodell** (massing model), **Detailmodell** (detailed model), **Gebaut** (built reality), **Eingerichtet** (furnished: Gebaut plus furniture). The Darstellung drop-down chooses it; the internal progress `p` is 0…4 (the URL value), and the stages blend only in the code. |
+| **Look** (Darstellung of one layer) | How the viewer draws one layer: **Aus** (hidden), **Skizze** (sketch: ink lines on paper, hidden-line), **Massenmodell** (clay surfaces, soft shadows, ink lines on the house), **Detail** (real materials). Wasser offers only Aus / **Ein** (its dots have no look). Chosen per layer in the Ebenen menu, from any look to any at once (no blend); every look is a material set of its own, so layers differ within one frame. Since #148 this replaces the five stages (Skizze, Massenmodell, Detailmodell, Gebaut, Eingerichtet, the internal progress `p`) and, on a sub-model page, the Darstellung Drahtmodell / Masse / Gerendert (Skizze = the former Drahtmodell, Massenmodell = Masse, Detail = Gerendert). |
 | **Modell** (drop-down) | The model-entry chooser at the top right of every viewer page: **Ganzes Haus**, **Erdgeschoss**, **1. Stock** │ the sub-models by storey, under the headings **Erdgeschoss** (Ofen, Schreibtisch, Bad Oma & Opa, Küche, Gäste-WC, Schrank im Büro) and **1. Stock** (Schrankbett, Gästebad, Bad Nadine & Till). The three house entries are the **cutaway**: roof and OG hidden or not (`cut=` `all` / `eg` / `noroof`), the ground never hidden. |
-| **Layer** (Ebene) | A group of the house's objects the house page switches on and off beside the stages (#148): **Haus** (the shell and everything not in another layer), **Einbauten** (the fixed interiors: sanitary, kitchen, stoves, Speis, Garderobe, built-in cupboards, the Wandlampen), **Möbel** (the loose furnishings = `FURNITURE`, the objects the stage Eingerichtet adds) and **Wasser** (the drains, off by default). The surroundings (collection `Umgebung`, the grass) belong to no layer and are always shown. A layer is a property of an object (`house_core.layer_of()`), not geometry. |
+| **Layer** (Ebene) | A group of objects with one look at a time, on every viewer page (#148, [ADR-006](../architecture/adr-006-qvmh-layers-beside-stages.md)): **Haus** (the shell and everything not in another layer), **Einbauten** (the fixed interiors: sanitary, kitchen, stoves, Speis, Garderobe, built-in cupboards, the Wandlampen), **Möbel** (the loose furnishings = `FURNITURE`) and **Wasser** (the drains: Aus / Ein). The list is data (`house_core.LAYERS`: key, title, default look, looks; glTF `scene.extras.layers`), so a new layer needs no viewer change. The surroundings (collection `Umgebung`, the grass) belong to no layer and follow the Haus look. A layer is a property of an object (`house_core.layer_of()`), not geometry. A sub-model page lists the layers present among its objects (`house_core.sub_layers()`; a sub-model object `<Page>_<rest>` is Möbel when `EG_<rest>` / `OG_<rest>` is furniture; Wasser only when it has drains). |
+| **Maße** (sub-model) | The sub-model page's dimension lines, a switch Aus / An independent of the layers, default An (they showed only in Drahtmodell before). On the house the switch Maße shows the room dimensions, default off. |
 | **Drain** (Abfluss) | The point where a fixture's water leaves (`DRAINS`, recorded by `drain()`: toilets, bidet, basins (a double basin is one bowl, one drain), showers, tub, Briol sink, kitchen sink, the washer; 20 in the house; the dishwasher has none). A drain is a point with its storey, not a Part: no `rnd`, nothing on the plan sheets. The viewer draws it as a blue dot in the layer Wasser. |
-| **Darstellung** | The level of rendering of a model entry, chosen in its drop-down: the five stages for the house, Drahtmodell / Masse / Gerendert for a sub-model. Skizze / Drahtmodell is the lowest. |
-| **Reset** | The button beside the drop-downs: forgets the current entry's saved view and returns it to its lowest Darstellung and its standard Standpunkt. |
-| **Saved view** | Per model entry, the browser (`localStorage`, key `frechenlehen:<page>:<entry>`) keeps the last Darstellung and camera pose as the same query string the URL uses. The URL wins over it; a bare house URL opens the last-used house entry. An entry's default view is never stored. A view key that is malformed (cam/at not three finite numbers, p not finite, fov outside 10…90) is dropped before use and before saving. |
+| **Reset** | The button beside the drop-downs: forgets the current entry's saved view and returns it to its default layer looks (Maße An on a sub-model page, Licht Tag) and its standard Standpunkt. |
+| **Saved view** | Per model entry, the browser (`localStorage`, key `frechenlehen:<page>:<entry>`) keeps the last layer looks and camera pose as the same query string the URL uses. The URL wins over it; a bare house URL opens the last-used house entry. An entry's default view is never stored. A view key that is malformed (cam/at not three finite numbers, fov outside 10…90) is dropped before use and before saving. |
 | **Clay / Ink / Paper** | The off-white Massenmodell material / the dark Skizze line colour / the Skizze background and surface colour. Surfaces drawn in paper hide the lines behind them (**hidden-line**). |
 | **Garden layout** | The shared description of the garden: ground area, no-grass areas, grass density, clump shape and shrub placements. Each backend plants from it in its own way. |
 | **No-grass area** | A rectangle where no grass grows: around house walls, terrace, gravel strip, beds, annex and the EG balcony (`no_grass`). The **windrose area** (`windrose`: star square plus four letter squares) is separate: Blender keeps grass off it, the viewer ignores it. |
@@ -101,7 +101,7 @@ the team uses them:
 | **Full check** (final check) | Everything: all pytest incl. slow tests, Vitest, all Playwright projects except `@eye` (`scripts/check.sh full`); once at the end of a change, at archive and on request. Known bugs in `specs/bugs/` don't count as new failures. |
 | **Slow test** | A pytest test marked `slow` (plan-sheet determinism and currency: they export the sheets again); not in the quick check. |
 | **`@eye` test** | A Playwright test that only makes pictures for a human (stills along the Rundgang); not in the default run, `--grep @eye` runs it. |
-| **View URL** | The viewer's URL state: house `?cam=x,y,z&at=x,y,z&p=0…4&cut=` `all` / `noroof` / `eg`, sub-model pages `?cam=&at=&look=`, model coordinates (z up). |
+| **View URL** | The viewer's URL state: house `?cam=x,y,z&at=x,y,z&ebenen=<layer>.<look>,…&sun=1&cut=` `all` / `noroof` / `eg`, sub-model pages `?cam=&at=&ebenen=…&dim=0`, model coordinates (z up); `ebenen=` lists only looks that differ from the layer's default (token `aus` for Aus). Old keys (`p`, `haus`, `einbauten`, `moebel`, `wasser`, `look`) are not read. |
 | **Vorlage** | A reference picture in `input/` the model was built after (photo, sketch, drawing, plan render); each belongs to exactly one Bereich, with a German caption (a picture that repeats a shown one is a **Doppel**, `DOPPELT`, and not shown), and is copied (≤ 1600 px JPEG) to `web/public/vorlagen/<key>/`. |
 | **Bereich** | An area of the house the Vorlagen are sorted by (`code/vorlagen.py` `BEREICHE`): a room or room group, Außen & Garten, Ganzes Haus (elements found all over the house) or Pläne; one page each (`vorlagen.html?b=<key>`). |
 | **Marker** (Vorlagen) | The link "Fotos: <Bereich>" over the house viewer at a Bereich's anchor; it opens the Bereich's page. Pläne has none. |
@@ -194,59 +194,44 @@ erDiagram
     DIMENSION_CHAIN ||--o{ OPENING : "dimensions"
 ```
 
-## Stages of the viewer
+## Layers and looks of the viewer
+
+Every viewer page (the house and the nine sub-models) shows its objects in **layers**
+([ADR-006](../architecture/adr-006-qvmh-layers-beside-stages.md), #148); each layer has one **look** at a time,
+chosen in the Ebenen menu. There are no stages, no timeline bar and no Play.
 
 ```mermaid
 stateDiagram-v2
     direction LR
-    Skizze --> Massenmodell: p 0 → 1
-    Massenmodell --> Detailmodell: p 1 → 2
-    Detailmodell --> Gebaut: p 2 → 3
-    Gebaut --> Eingerichtet: p 3 → 4
-    note right of Skizze: visible ink lines on paper (hidden-line)
-    note right of Massenmodell: clay surfaces, soft shadows, lines fade out
-    note right of Detailmodell: real materials, daylight
-    note right of Gebaut: dusk sky, low sun, warm lights nearest the camera
-    note right of Eingerichtet: like Gebaut, with furniture
+    [*] --> Aus: layer default (house: Möbel, Wasser; sub-model: Wasser)
+    [*] --> Skizze: layer default (house: Haus, Einbauten; sub-model: all others)
+    Aus --> Skizze
+    Skizze --> Massenmodell
+    Massenmodell --> Detail
+    Detail --> Aus
+    note right of Skizze: ink lines on paper (hidden-line)
+    note right of Massenmodell: clay surfaces, soft shadows; ink lines on the house, none on a sub-model page
+    note right of Detail: real materials
+    note left of Aus: any look to any look, at once, no blend
 ```
 
-- **The Darstellung drop-down** jumps to a stage; there is no timeline bar and no Play.
-- **Layers beside the stages** (house page, #148,
-  [ADR-006](../architecture/adr-006-qvmh-layers-beside-stages.md)). A stage is a preset; the four layer
-  switches override it for their layer. With no layer switch touched every view is the stage's own.
-
-```mermaid
-stateDiagram-v2
-    direction LR
-    state "Haus (on)" as Haus
-    state "Einbauten (on)" as Einbauten
-    state "Wasser (off)" as Wasser
-    state "Möbel: stage decides" as MoebelAuto
-    state "Möbel on" as MoebelOn
-    state "Möbel off" as MoebelOff
-    [*] --> MoebelAuto
-    MoebelAuto --> MoebelOn: switch (shown from Skizze on)
-    MoebelAuto --> MoebelOff: switch (hidden even in Eingerichtet)
-    MoebelOn --> MoebelAuto: switch
-    MoebelOff --> MoebelAuto: switch
-    Haus --> Haus: switch (on / off)
-    Einbauten --> Einbauten: switch (on / off)
-    Wasser --> Wasser: switch (on / off)
-```
-
-  Haus, Einbauten and Wasser are plain on / off switches; **Möbel is three-state**: by default the stage
-  decides (shown in Eingerichtet only), a switch forces it on or off. Wasser draws the drain dots over
-  everything (no depth test), only those of the topmost shown storey (cutaway). The garden and the
-  surroundings are not in a layer. A layer shows in the URL only when it differs from its default
-  (`haus=0`, `einbauten=0`, `moebel=0|1`, `wasser=1`). The per-layer look (house as a grid, furniture
-  rendered) is not built: an open question on #148.
+- **Per-layer looks.** Haus in Skizze and Möbel in Detail show in one frame (a material set per look). The
+  look of a layer is Aus or one of the looks its `LAYERS` entry offers (Wasser: Ein only; its drain dots are drawn
+  over everything, no depth test, only those of the topmost shown storey (cutaway)).
+- **Environment follows Haus.** Garden, sky and paper follow the Haus look (a sub-model page without a Haus layer,
+  the Ofen, takes its grid, floor and plane walls from its first non-Wasser layer); Haus Aus hides the garden. The
+  fires follow Einbauten Detail.
+- **"Furnished" is Möbel on.** Doors swing, the dining table swaps and the room dimensions place around furniture
+  while Möbel is not Aus (not in the Rundgang).
+- **Defaults.** House: Haus and Einbauten Skizze, Möbel and Wasser Aus (the start view looks as the old Skizze).
+  Sub-model page: every layer Skizze (the old Drahtmodell), Wasser Aus, Maße An. A layer shows in the URL only when it
+  differs from its default (`ebenen=haus.detail,moebel.massen`).
 - **The light switch** "Licht" (beside Reset, house only) shows the light it is in, ☀ Tag | ☾ Abend with
   the current half pressed (2026-11-25: one toggle labelled with its state read as the action), and
-  switches between day and dusk lighting from Detailmodell on. Set by hand it is part of the entry's view
-  (`sun=0|1`, saved and restored with it); any stage change resets it to follow the stage.
-- **Garden per stage.** In Skizze, each shrub is one ink circle and there is no grass. In
-  Massenmodell, shrubs are clay blobs and there is no grass. In Detailmodell and Gebaut,
-  grass and leaves grow in with the detail blend.
+  switches between day and dusk lighting while Haus is Detail (otherwise it is disabled). Only this switch makes
+  dusk (no look implies it); it is part of the entry's view (`sun=1`, saved and restored with it).
+- **Garden by Haus look.** In Skizze, each shrub is one ink circle and there is no grass. In
+  Massenmodell, shrubs are clay blobs and there is no grass. In Detail, grass and leaves grow.
 
 ## Actors
 
@@ -319,7 +304,7 @@ flowchart LR
   natural wood.
 - **Every frozen version stays loadable** by today's viewer
   ([ADR-005-JXWL](../architecture/adr-005-jxwl-plan-versions-source-snapshots.md)): a viewer change
-  reads extras an old version lacks with defaults (no `extras.layer`: furniture → Möbel, else Haus; no
-  drains: the layer Wasser disabled); a committed snapshot is never edited.
+  reads extras an old version lacks with defaults (no `extras.layers` / `extras.layer`: the list Haus, plus Möbel when nodes are furniture; no
+  drains: the layer Wasser disabled); a committed snapshot is never edited. Plan versions are the one compatibility kept: old *links* are not read.
 - **Every route camera** (film and viewer Rundgang, all routes) and every inside Standpunkt stay ≥ 0.25 m from all geometry and never
   passes through a wall.
