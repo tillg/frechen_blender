@@ -163,7 +163,7 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
     sx, sy = SPUELE, YS + 0.087                                     # sink: as the old one, from the wall
     B(o, "Stahl", sx - 0.23, sx + 0.23, sy, sy + 0.46, zt, zt + 0.003)
     B(o, "Stahl", sx - 0.20, sx + 0.20, sy + 0.03, sy + 0.40, zt + 0.003, zt + 0.004)
-    hc.drain("spuele", sx, sy + 0.215, zt + 0.003)
+    hc.drain("spuele", sx + dx, sy + 0.215 + dy, zt + 0.003)                                # page coordinates (#175)
     B(o, "Stahl", sx - 0.015, sx + 0.015, YS + 0.047, YS + 0.077, zt, zt + 0.26)              # tap
     B(o, "Stahl", sx - 0.01, sx + 0.01, YS + 0.077, YS + 0.247, zt + 0.235, zt + 0.255)
     cx0, cx1, cy0, cy1 = KOCHFELD
