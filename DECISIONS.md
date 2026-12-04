@@ -87,6 +87,11 @@ Choices made while nobody was there to ask are logged here
   - [13:55 — #156: the Tafel on the south wall between the Werkstattofen and the Büro door; its two Wandlampen flank it; LOW bugs after the owner's new issue](#run-2026-12-03-0816-9)
   - [16:10 — Retro, second half: CLAUDE.md's plan-PNG path; the quick check's 60 s; false positives of the bug hunts](#run-2026-12-03-0816-10)
   - [16:25 — Bug hunt paused at 4 MEDIUM after 15 rounds; waiting in 10-minute slices, one more round per hour](#run-2026-12-03-0816-11)
+- [2026-12-04 08:08 — /work: process the GitHub issues, then find and fix bugs](#run-2026-12-04-0808)
+  - [08:15 — Order #167, #135, #148, stacked in that order from `main`](#run-2026-12-04-0808-1)
+  - [08:40 — #135 B: two telescopic glass leaves on the Bad side, closing against the shaft, parked together south in front of the WC wall](#run-2026-12-04-0808-2)
+  - [08:40 — #135 built in a worktree from `main` while #167's full check runs; rebased onto #167 before its push](#run-2026-12-04-0808-3)
+  - [09:00 — #148: the layers replace the stages on the house page; the layer list comes from the glTF; looks Aus / Skizze / Massenmodell / Detail; the old stages map onto layer presets](#run-2026-12-04-0808-4)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -920,3 +925,52 @@ Choices made while nobody was there to ask are logged here
 - **Why:** further rounds cost much and found only false positives or cosmetic items; the open PRs and questions now wait for the user.
 - **Alternatives:** keep spawning hunt rounds (high cost, low yield); end the run (the skill forbids it).
 - **Consequences:** the report lists 4 MEDIUM, not 20.
+
+# 2026-12-04 08:08 — /work: process the GitHub issues, then find and fix bugs {#run-2026-12-04-0808}
+
+- **Started by:** `/work` (an `/autonomous` run)
+- **Task, as given:**
+
+  > /work: process the GitHub issues, then find and fix bugs
+
+## 08:15 — Order #167, #135, #148, stacked in that order from `main` {#run-2026-12-04-0808-1}
+
+- **Status:** open
+- **Context:** open work: #167 (bug, LOW, `[new]`), #135 (answer to the sliding-door question: Variante B), #148 (answer: rebuild the layers, data-driven, per-layer look, no Darstellung menu). #155 has no answer. The machine runs at load 15–25; yesterday three render tests timed out on unchanged `main` too.
+- **Question:** in which order, and how to branch?
+- **Decision:** bugs first (#167), then the oldest answered issue (#135), then #148; each branch stacked on the one before, the first from `main` (`3e880bd`). A Playwright test that times out is re-run alone and checked against unchanged `main` before it counts as red.
+- **Why:** the order the `/work` skill sets; all three touch `code/`, `plans/` or the viewer, so they stack.
+- **Alternatives:** #148 first (largest, the user's main interest) — the skill puts bugs first; the bug is small.
+- **Consequences:** #135 waits for #167's PR, #148 for #135's.
+
+## 08:40 — #135 B: two telescopic glass leaves on the Bad side, closing against the shaft, parked together south in front of the WC wall {#run-2026-12-04-0808-2}
+
+- **Status:** open
+- **Context:** the owner chose variant B (the whole opening 225 between Bad Großeltern and bedroom, two glass sliding leaves). The drawing (`question/135-bad-grosseltern`, `bad_grosseltern_schiebetuer.svg`) shows them closed on the Bad side, the northern leaf to y 12.35, through the shaft (x 2.04..2.358, y 12.12..12.471). Parking is not drawn. North of the opening there is no wall on either side (Bad: 14 cm to the shaft; bedroom: the Werkstattofen); south on the bedroom side hangs Wandlampe 27 (y 9.37); south on the Bad side the WC zone's east wall is free for 1.42 m (y 8.656..10.076, tiles only).
+- **Question:** where do the leaves run and park, and where do they close?
+- **Decision:** both leaves on the Bad side on two rails, glass in pine like #134's leaf; closed they span y 10.076 .. 12.12 (the shaft's south face closes the rest), each about 1.04 with 4 cm overlap; open both stack south over y ≈ 9.04 .. 10.08 in front of the WC wall. Built open (as #134), the viewer rolls them shut and open (`SLIDE`).
+- **Why:** the only wall long enough to park on; the drawn closed position cuts the shaft; the same build and animation as #134.
+- **Alternatives:** bedroom side (the lamp 27 and the stove block both ends); bi-parting (no room north); the drawn position through the shaft.
+- **Consequences:** the leaves cover the WC wall's tiles when open (5 cm off them); PR says what differs from the drawing.
+
+## 08:40 — #135 built in a worktree from `main` while #167's full check runs; rebased onto #167 before its push {#run-2026-12-04-0808-3}
+
+- **Status:** open
+- **Overrides:** "Branch the next one from the branch of the issue before it" (`.claude/skills/work/SKILL.md` › Stacked branches) — for the build only.
+- **Context:** #167's full check runs for an hour or more at this load and needs the main checkout untouched; #167 is not committed yet (commit only after a green full check).
+- **Question:** wait, or build #135 in parallel?
+- **Decision:** a worker builds #135 in `.worktrees/i135` on `issue/135-bad-schiebetueren` from `main`; before its push the branch is rebased onto `issue/167-rundgang-ende` (its own unpushed commits only), so the PRs still stack.
+- **Why:** the two touch different code (`tour.py` vs `bad.py`/`house_core.py`); only README/functional.md lines overlap.
+- **Alternatives:** wait idle for the full check.
+- **Consequences:** Show screenshots for #135 are taken in the main checkout after the rebase (the dev server serves only that clone).
+
+## 09:00 — #148: the layers replace the stages on the house page; the layer list comes from the glTF; looks Aus / Skizze / Massenmodell / Detail; the old stages map onto layer presets {#run-2026-12-04-0808-4}
+
+- **Status:** open
+- **Overrides:** ADR-006-QVMH "layers beside the stages" — superseded by the owner's answer on #148 (2026-12-03 16:09): the menu "Darstellung" goes away, every layer gets its own look.
+- **Context:** the owner asked: layers dynamic (new ones from the data, no program change); each layer Aus or one of Skizze / Massenmodell / Detail; a top-level button "Ebenen" with a sub-menu of all layers, each with a sub-menu of its looks; the "Darstellung" menu goes away. Today the look is global (one material per name, global uniforms `uPaper`/`uDetail`/`uInk`; `setProgress(p)` blends the five stages; Gebaut and Eingerichtet switch to dusk; doors swing and the table swaps only in Eingerichtet). The plan sheets sit in the Darstellung menu. The sub-model pages share the toolbar and have their own Darstellung (Drahtmodell / Maße / Gerendert) but no layers.
+- **Question:** the open points the answer leaves: (1) what replaces Gebaut's dusk, (2) Eingerichtet for the Rundgang and the film, (3) old links with `p=`, (4) where the plan sheets go, (5) the sub-model pages' Darstellung, (6) defaults, (7) the Wasser dots' looks, (8) who decides what follows "the stage" (garden, sky, room-dimension placement, door swings, table swap).
+- **Decision:** the house page loses the stages. `scene.extras.layers` (from a `LAYERS` list in the core: key, title, default look, looks) drives the menu, the URL and the state; nodes keep `extras.layer`. Each look is a material set of its own (fixed uniforms), so layers can differ in the same frame; ink lines per layer follow its look. (1) dusk only from the Licht switch (Tag/Abend); (2) the Rundgang (and so the film) sets every layer to Detail and Abend, as Eingerichtet did, and restores the user's layers after; (3) `p=` still read: 0 → all Skizze, 1 → all Massenmodell, 2 → all Detail, 3 → all Detail + Abend, 4 → all Detail incl. Möbel + Abend; the old `haus=`/`moebel=`… switches too; written now as one key `ebenen=<key>.<look>,…` (only non-defaults); (4) the plan sheets move to the Modell menu; (5) the sub-model pages keep their own Darstellung menu (they have no layers); (6) defaults as today's start: Haus and Einbauten Skizze, Möbel and Wasser Aus; (7) Wasser offers only Aus / Ein (its dots have no look) — a layer's looks are part of its data; (8) garden, sky and paper follow the Haus layer's look; doors swing, the table swaps and the room dimensions place as "furnished" while Möbel is on. Old plan versions without `extras.layers` get a fallback list (Haus, plus Möbel when nodes are marked furniture). No animated blend between looks: a look switches at once.
+- **Why:** the owner's words for the menu, the looks and the data-driven list; every other point keeps today's pictures (start view, Rundgang, film, old links, versions) as close as possible.
+- **Alternatives:** keep the stages as presets inside the Ebenen menu (the owner said the Darstellung menu goes); one global look with layers only on/off (not what was asked); Wasser with four looks that all look the same.
+- **Consequences:** a spec change `specs/changes/148-ebenen/`; ADR-006 superseded by a new ADR at archive; the e2e tests of the Darstellung menu on the house page and of the stages are rewritten to the layer menu (the feature they test is removed at the owner's request); `show.py` writes `ebenen=` instead of `p=4`.

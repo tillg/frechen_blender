@@ -576,3 +576,16 @@ def test_interior_spots_look_at_a_point_in_the_room():
     inside = lambda p: any(all(lo[k] <= p[k] <= hi[k] for k in range(3)) for lo, hi in boxes)
     assert inside((9.2, 9.4, 1.0))                                            # the wall stub of #151 is among them
     assert [s[0] for s in tour.SPOTS if s[1] in ("Erdgeschoss", "1. Stock") and inside(s[4])] == []
+
+
+def test_route_walks_out_facing_the_house():
+    """Issue #167: on the way out to the start point the camera turns towards the house while it walks (at TURN, left
+    past the east facade) instead of looking into the meadow for 13 s and spinning round at the end: once outside, the
+    house's centre is more than 60 deg off the view for at most 4 s, and the closing turn spins less than 30 deg."""
+    f = tour.build_tour(tour.ROUTE)
+    out = max(i for i, p in enumerate(f) if p[0] < 14.6 and p[2] < 2) + 1      # the first frame outside, at the end
+    off = [abs(math.degrees(math.remainder(p[3] - math.atan2(house_core.HOUSE_C[1] - p[1], house_core.HOUSE_C[0] - p[0]),
+                                           2 * math.pi))) for p in f[out:]]
+    assert sum(o > 60 for o in off) <= 4 * tour.FPS, sum(o > 60 for o in off) / tour.FPS
+    still = [p for p in f[out:] if math.dist(p[:2], tour.START) < 1e-6]
+    assert abs(math.degrees(still[-1][3] - still[0][3])) < 30
