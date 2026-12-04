@@ -201,6 +201,18 @@ test('Beenden restores the user\'s looks and Licht', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Ebenen', exact: true })).toHaveAttribute('aria-expanded', 'true');
 });
 
+test('Beenden restores the user\'s cutaway', async ({ page }) => {
+  await page.goto('/?cam=3,-6,5&at=3,3,1&cut=eg');
+  await page.waitForFunction(() => window.__fl?.ready === true);
+  expect(await page.evaluate(() => document.body.dataset.cutaway)).toBe('eg');
+  await page.evaluate(() => window.__fl.tour.enter(0));
+  expect(await page.evaluate(() => document.body.dataset.cutaway)).toBe('all');
+  await page.getByRole('button', { name: 'Beenden' }).click();
+  expect(await page.evaluate(() => document.body.dataset.cutaway)).toBe('eg');
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => location.search)).toContain('cut=eg');
+});
+
 test('choosing a Standpunkt ends the route and keeps that Standpunkt', async ({ page }) => {
   await open(page);
   await choose(page, 'Standpunkt', 'Um und durch das Haus');

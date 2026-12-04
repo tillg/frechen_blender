@@ -115,7 +115,7 @@ kennen, ist der Schalter ausgegraut; **Fotos** (nur Haus): ein zweiter Schalter 
   und zum Standard-Standpunkt zurück und vergisst das Gemerkte (Ansicht, Ebenen, Licht); die globalen Schalter Maße und Fotos bleiben.
 
 **Routen**: live im Browser mit 0,75-facher Geschwindigkeit (alle Ebenen auf Detail, Abend, ganzes Haus,
-Haustür offen; „Beenden“ stellt die Ebenen und das Licht von vorher wieder her). Jede Route endet, wo sie beginnt; mit „Endlos“ läuft sie ohne Sprung immer wieder.
+Haustür offen; „Beenden“ stellt die Ebenen, das Licht und den Schnitt (Ganzes Haus / Erdgeschoss / 1. Stock) von vorher wieder her). Jede Route endet, wo sie beginnt; mit „Endlos“ läuft sie ohne Sprung immer wieder.
 Unten Abspielen/Anhalten, Zeitleiste, „Endlos“ und „Beenden“ (zurück zur vorigen Kameraposition);
 angehalten kann man sich mit der Maus umschauen. Ein anderer Standpunkt oder ein anderes Modell
 beendet die Route.
