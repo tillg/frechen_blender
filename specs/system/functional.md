@@ -297,7 +297,7 @@ Blender backend. What the scripts make:
      back corner (turn, pause at the Kamin), into its Bad through the door to the west wall, turns
      right until its back is to the wall, pauses, walks straight out; peeks into the NE room opposite, the SW room
      and the end Bad, Yoga back corner (turn)
-  4. down the stairs, out to the start point, turn to face the house, pause; the route is closed
+  4. down the stairs, out to the start point, the head turning on the way (at `TURN`, the shorter way) to face the house (#167: no long look into the meadow), pause; the route is closed
 
 ### Web viewer (`web/`)
 

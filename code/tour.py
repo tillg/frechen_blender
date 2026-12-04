@@ -6,7 +6,7 @@ piano) -> stairs -> OG: peeks into the first room on the right and the Waschküc
 back corner (turn, pause at the Kamin), into its Bad past the double basin to the showers' fronts (turn round, pause) and out ->
 peek into the NE room opposite ->
 peeks into the SW room and the Bad at the end -> Yoga, back corner (turn) -> down the stairs, out
-to the start point, turn to face the house, pause (closed route: the viewer can loop it).
+to the start point, turning on the way to face the house, pause (closed route: the viewer can loop it).
 
 Pure Python (no bpy), like house_core. build_tour() bakes ROUTE into smoothed per-frame camera
 keys (x, y, z, yaw, pitch, lens) in model coordinates (z up; lens in mm, 36 mm sensor width).
@@ -101,9 +101,9 @@ ROUTE = [
     ("path", [(5.2, 11.2), (3.66, 9.2), (3.66, 8.3), (4.2, 7.6), (6.9, 7.6), (7.25, 8.0), (7.62, 8.0)],
      OG, WALK),
     ("stair", (7.62, 8.0, OG), (11.19, 8.0, EYE), STAIR_SPEED),
-    ("path", [(11.19, 8.0), (11.6, 8.0), (11.8, 7.5), (12.3, 7.2), (13.6, 7.10), (14.9, 6.98), (17.0, 6.6),
-              START], EYE, WALK),                                         # out to the start point
-    turn((*HOUSE_C, 3.0), L), ("hold", PAUSE),                            # face the house
+    ("path", [(11.19, 8.0), (11.6, 8.0), (11.8, 7.5), (12.3, 7.2), (13.6, 7.10), (14.9, 6.98)], EYE, WALK),
+    ("path", [(14.9, 6.98), (17.0, 6.6), START], EYE, WALK, (*HOUSE_C, 3.0)),   # out to the start point, turning
+    turn((*HOUSE_C, 3.0)), ("hold", PAUSE),                               # (the shorter way) to face the house (#167)
 ]
 
 # ---------------------------------------------------------------- the viewer's routes and Standpunkte
@@ -204,8 +204,9 @@ def build_frames(route=ROUTE):
                 d = math.dist((x, y), (lx, ly))
                 frames.append((x, y, z, heading(lx - x, ly - y), math.atan2(lz - z, d), lens_out))
         elif kind in ("path", "stair"):
+            look = None
             if kind == "path":
-                _, pts, z, speed = seg
+                _, pts, z, speed, *look = seg          # optional target: turn to face it while walking
                 pts3 = [(x, y, z) for x, y in pts]
             else:
                 _, a, b, speed = seg
@@ -224,6 +225,8 @@ def build_frames(route=ROUTE):
                 lens = lens_out if p[0] > 18 else (lens_in if p[0] < 15.5 or p[2] > 2 else
                                                    lens_in + (lens_out - lens_in) * (p[0] - 15.5) / 2.5)
                 walk.append((p[0], p[1], p[2], yaw, pitch, lens))
+            if look:
+                walk = face_while_walking(walk, *look)
             if frames:                                   # face the way before walking off
                 frames += turn_frames(frames[-1], walk[0][3], walk[0][4])
             frames += walk
@@ -235,6 +238,21 @@ def build_frames(route=ROUTE):
         elif kind == "hold":
             frames += [frames[-1]] * int(seg[1] * FPS)
     return frames
+
+
+def face_while_walking(walk, target):
+    """The walk's frames with the head turning from the way ahead to target (x, y, z) at TURN, the shorter way, then
+    keeping target in view (#167)."""
+    (tx, ty, tz), out, d0 = target, [], None
+    for i, (x, y, z, yaw, pitch, lens) in enumerate(walk):
+        d = math.remainder(heading(tx - x, ty - y) - yaw, 2 * math.pi)
+        if d0 is not None:                                            # continuous: the same turn as before
+            d += 2 * math.pi * round((d0 - d) / (2 * math.pi))
+        d0 = d
+        w = min(1.0, i / FPS / (abs(d) / math.radians(TURN))) if d else 1.0
+        tp = math.atan2(tz - z, math.dist((x, y), (tx, ty)))
+        out.append((x, y, z, yaw + w * d, pitch + w * (tp - pitch), lens))
+    return out
 
 
 def unwrap(vals):
