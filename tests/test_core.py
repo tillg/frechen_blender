@@ -3514,6 +3514,18 @@ def test_submodel_layer_examples():
     assert [l["key"] for l in house_core.build_desk().layer_list] == ["haus", "moebel"]          # no fixtures, no drains
 
 
+@pytest.mark.parametrize("page", ["", "bad", "kueche", "gaeste_wc", "gaestebad", "elternbad"])
+def test_drains_sit_at_their_fixture(page):
+    """Issue #175: every drain of the house and of a sub-model page lies at its fixture (within 0.5 m of a fixture's
+    vertex; floors, walls and ceilings don't count), in the page's own coordinates."""
+    bp = getattr(house_core, "build_" + page if page else "build")()
+    assert bp.drains
+    for d in bp.drains:
+        near = min(math.dist(d["at"], v) for (_, o), g in bp.geo.items()
+                   if not any(w in o for w in ("Boden", "Waende", "Decke")) for v in g["v"])
+        assert near < 0.5, (page, d)
+
+
 def test_submodel_floors_run_through_the_door_openings():
     """Issue #152: on a sub-model page the floor also covers every door opening of its walls (a threshold as wide as the
     opening and as deep as the wall, ending at the wall's outer face), at the height of the room's floor, exactly one
