@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drainDots, layerOf, layerShown } from './layers.js';
+import { drainDots, envLook, furnished, inkShown, layerList, layerOf, layerShown, lookOf, shown } from './layers.js';
 
 describe('layers (#148)', () => {
   it('the exported layer wins; an old plan version falls back: furniture -> moebel, surroundings -> none, else haus', () => {
@@ -33,5 +33,39 @@ describe('layers (#148)', () => {
     expect(dots[0].at).toEqual([1, 0.32, -2]);
     expect(dots[1].kind).toBe('dusche');
     expect(drainDots(undefined)).toEqual([]);
+  });
+});
+
+describe('looks per layer (#148)', () => {
+  const LIST = [
+    { key: 'haus', title: 'Haus', default: 'skizze', looks: ['skizze', 'massen', 'detail'] },
+    { key: 'moebel', title: 'Möbel', default: 'aus', looks: ['skizze', 'massen', 'detail'] },
+  ];
+
+  it('layerList is extras.layers; an old plan version falls back to Haus, plus Möbel when nodes are marked furniture', () => {
+    expect(layerList({ layers: LIST }, [])).toEqual(LIST);
+    const fb = layerList({}, [{ collection: 'EG' }, { collection: 'EG', furniture: true }]);
+    expect(fb.map((l) => l.key)).toEqual(['haus', 'moebel']);
+    expect(fb[0]).toMatchObject({ default: 'skizze', looks: ['skizze', 'massen', 'detail'] });
+    expect(fb[1].default).toBe('aus');
+    expect(layerList({}, [{ collection: 'EG' }]).map((l) => l.key)).toEqual(['haus']);
+    expect(layerList(undefined, undefined).map((l) => l.key)).toEqual(['haus']);
+  });
+
+  it("lookOf is the layer's look in the state, else its default", () => {
+    expect(lookOf(LIST[0], { haus: 'detail' })).toBe('detail');
+    expect(lookOf(LIST[0], {})).toBe('skizze');
+    expect(lookOf(LIST[1], {})).toBe('aus');
+  });
+
+  it('shown: not Aus; inkShown: Skizze and Massenmodell only; envLook: the Haus look; furnished: Möbel not Aus', () => {
+    expect(['aus', 'skizze', 'massen', 'detail', 'ein'].map(shown)).toEqual([false, true, true, true, true]);
+    expect(['aus', 'skizze', 'massen', 'detail', 'ein'].map(inkShown)).toEqual([false, true, true, false, false]);
+    expect(envLook({ haus: 'massen', moebel: 'detail' })).toBe('massen');
+    expect(envLook({ haus: 'aus' })).toBe('aus');
+    expect(envLook({})).toBe('skizze');
+    expect(furnished({ moebel: 'detail' })).toBe(true);
+    expect(furnished({ moebel: 'aus' })).toBe(false);
+    expect(furnished({})).toBe(false);
   });
 });

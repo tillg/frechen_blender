@@ -12,6 +12,20 @@ export const layerOf = (u) => u.layer ?? (u.collection === 'Umgebung' ? null : u
 export const layerShown = (layer, state, furnished) => layer === null
   || (layer === 'moebel' ? (state.moebel ?? furnished) : state[layer] !== false);
 
+// The Ebenen menu's data (#148): the layer list comes from extras.layers (code/house_core.py LAYERS); a plan version without
+// it offers Haus, plus Möbel when its nodes are marked furniture. nodes: the nodes' extras.
+const FULL = ['skizze', 'massen', 'detail'];
+export const layerList = (extras, nodes) => (extras?.layers?.length ? extras.layers : [
+  { key: 'haus', title: 'Haus', default: 'skizze', looks: FULL },
+  ...((nodes ?? []).some((u) => u.furniture) ? [{ key: 'moebel', title: 'Möbel', default: 'aus', looks: FULL }] : []),
+]);
+// a look is 'aus' | 'skizze' | 'massen' | 'detail' (| 'ein' for Wasser); looks = {layer key: look}
+export const lookOf = (layer, looks) => looks[layer.key] ?? layer.default;
+export const shown = (look) => look !== 'aus';
+export const inkShown = (look) => look === 'skizze' || look === 'massen';   // the ink lines p = 0..1 drew
+export const envLook = (looks) => looks.haus ?? 'skizze';                    // garden, sky and paper follow the Haus look
+export const furnished = (looks) => (looks.moebel ?? 'aus') !== 'aus';       // what "Eingerichtet" was: doors swing, table swaps
+
 // the drains as dots: model point (y-up) and the cutaway level it goes with (an old file has none)
 export const drainDots = (drains) => (drains ?? []).map((d) => ({
   kind: d.kind, at: [d.at[0], d.at[2], -d.at[1]], level: d.level === 'OG' ? 'og' : 'base',

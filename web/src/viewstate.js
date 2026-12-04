@@ -13,7 +13,40 @@ export const flagValue = (q, key) => (q.has(key) ? q.get(key) === '1' : FLAGS.fi
 export const LAYERS = [['haus', 'Haus', true], ['einbauten', 'Einbauten', true], ['moebel', 'Möbel', null], ['wasser', 'Wasser', false]];
 export const layerValue = (q, key) => (q.has(key) ? q.get(key) === '1' : LAYERS.find(([k]) => k === key)[2]);
 export const layerQuery = (layers) => LAYERS.filter(([k, , d]) => layers[k] !== d).map(([k]) => `&${k}=${layers[k] ? 1 : 0}`).join('');
-const VIEW_KEYS = ['cam', 'at', 'p', 'cut', 'look', 'fov', 'sun', ...FLAGS.map(([k]) => k), ...LAYERS.map(([k]) => k)];
+const VIEW_KEYS = ['cam', 'at', 'p', 'cut', 'look', 'fov', 'sun', 'ebenen', ...FLAGS.map(([k]) => k), ...LAYERS.map(([k]) => k)];
+
+// the layers' looks (#148, layers.js): `&ebenen=haus.detail,moebel.aus`, only the layers that differ from their default
+// (looks: {layer key: look}; a layer the object lacks is at its default)
+export const ebenenQuery = (looks, list) => {
+  const kv = list.filter((l) => looks[l.key] !== undefined && looks[l.key] !== l.default).map((l) => `${l.key}.${looks[l.key]}`);
+  return kv.length ? `&ebenen=${kv.join(',')}` : '';
+};
+// the looks of the URL on top of base (default: every layer's default); unknown layers and looks are ignored
+export function readEbenen(q, list, base = Object.fromEntries(list.map((l) => [l.key, l.default]))) {
+  const out = { ...base };
+  for (const pair of (q.get('ebenen') ?? '').split(',')) {
+    const [key, look] = pair.split('.');
+    const layer = list.find((l) => l.key === key);
+    if (layer && (look === 'aus' || layer.looks.includes(look))) out[key] = look;
+  }
+  return out;
+}
+// old links (read, never written): p = the stage (0 Skizze, 1 Massenmodell, 2 Detail, 3 + Abend, 4 + Möbel), haus= / einbauten=
+// (0 = Aus), moebel= (1 = on at the picture's look, 0 = Aus), wasser=1; -> {looks, sun}, sun null where nothing says it
+const PICTURE = ['skizze', 'massen', 'detail', 'detail', 'detail'];
+export function legacy(q, list) {
+  const has = (k) => list.some((l) => l.key === k);
+  const looks = Object.fromEntries(list.map((l) => [l.key, l.default]));
+  const n = q.has('p') && Number.isFinite(Number(q.get('p'))) && q.get('p') !== '' ? Math.min(Math.max(Math.round(Number(q.get('p'))), 0), 4) : null;
+  const look = PICTURE[n ?? 0];
+  if (n !== null) for (const k of ['haus', 'einbauten']) if (has(k)) looks[k] = look;
+  if (n === 4 && has('moebel')) looks.moebel = 'detail';
+  for (const k of ['haus', 'einbauten']) if (has(k) && q.get(k) === '0') looks[k] = 'aus';
+  if (has('moebel') && q.has('moebel')) looks.moebel = q.get('moebel') === '1' ? look : q.get('moebel') === '0' ? 'aus' : looks.moebel;
+  if (has('wasser') && q.get('wasser') === '1') looks.wasser = 'ein';
+  const sun = q.has('sun') ? Number(q.get('sun')) : n === null ? null : n >= 3 ? 1 : 0;
+  return { looks, sun };
+}
 
 export const storageKey = (page, entry) => `frechenlehen:${page}:${entry}`;
 
@@ -48,6 +81,7 @@ const VALID = {
   p: (v) => v !== '' && Number.isFinite(Number(v)),
   fov: (v) => v !== '' && Number(v) >= 10 && Number(v) <= 90,
   sun: (v) => v === '0' || v === '1',                              // Tag / Abend set by hand
+  ebenen: (v) => /^[a-z]\w*\.[a-z]+(,[a-z]\w*\.[a-z]+)*$/.test(v),
   ...Object.fromEntries([...FLAGS, ...LAYERS].map(([k]) => [k, (v) => v === '0' || v === '1'])),
 };
 // raw pairs, not URLSearchParams.toString(): that would escape the commas of cam=x,y,z

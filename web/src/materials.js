@@ -72,6 +72,29 @@ export function makeMaterials(defs, { uPaper, uDetail, uDusk = float(1), texture
   return out;
 }
 
+// A look (#148) is a material set with fixed uniforms: paper (Skizze) / clay (Massenmodell) / real materials (Detail). Each layer
+// of the house page gets the set of its look, so layers can differ in one frame; a look switches at once (no blend).
+export const LOOK_UNIFORMS = { skizze: { paper: 1, detail: 0 }, massen: { paper: 0, detail: 0 }, detail: { paper: 0, detail: 1 } };
+
+// opts as makeMaterials without uPaper/uDetail (uDusk is shared by passing the same one to every set)
+export function makeLookSet(defs, look, opts) {
+  const u = LOOK_UNIFORMS[look];
+  if (!u) throw new Error(`no material set for look '${look}'`);
+  const uPaper = float(u.paper), uDetail = float(u.detail);
+  const set = makeMaterials(defs, { ...opts, uPaper, uDetail });
+  for (const m of Object.values(set)) {
+    Object.assign(m.userData, { look, uPaper, uDetail });
+    if (m.userData.alpha !== undefined) m.depthWrite = look !== 'detail';   // glass: only Detail sees through the windows
+  }
+  return set;
+}
+
+// look -> its set, built on first use (every set is a full copy of the node materials: compile cost)
+export function lookSets(defs, opts) {
+  const built = {};
+  return (look) => (built[look] ??= makeLookSet(defs, look, opts));
+}
+
 // A metal shows only what it reflects, and the viewer has no world: fully metallic materials
 // (metal >= 0.5: Metall, Spiegel, ...) would render black. They get envMap (a PMREM of a neutral world,
 // light above, mid grey below, made by roomEnvironment() once the renderer is up); the rest stays lit by the scene's lights only.

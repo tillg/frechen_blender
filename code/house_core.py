@@ -2992,6 +2992,17 @@ class Blueprint:
     swap: dict = None      # SWAP: object -> (group, alternative?) (house only; a click in the viewer swaps, #131)
     layers: dict = None    # object -> its viewer layer "haus" | "einbauten" | "moebel", None = outside the layers (house only, #148)
     drains: list = ()      # DRAINS: where the water leaves (house only; the viewer's layer Wasser, #148)
+    layer_list: list = ()  # LAYERS: the viewer's layers for its Ebenen menu (house only, #148)
+
+
+# The viewer's layers in menu order (#148; scene.extras.layers): key, title, default look ("aus" = off) and the looks it
+# offers besides Aus. A new layer is an entry here plus a rule in layer_of(); the viewer builds menu, URL and state from it.
+LAYERS = [
+    {"key": "haus", "title": "Haus", "default": "skizze", "looks": ["skizze", "massen", "detail"]},
+    {"key": "einbauten", "title": "Einbauten", "default": "skizze", "looks": ["skizze", "massen", "detail"]},
+    {"key": "moebel", "title": "Möbel", "default": "aus", "looks": ["skizze", "massen", "detail"]},
+    {"key": "wasser", "title": "Wasser", "default": "aus", "looks": ["ein"]},      # the drains: dots, no look of their own
+]
 
 
 def layer_of(name, collection):
@@ -3026,7 +3037,8 @@ def build():
                      wall_lights=list(WALL_LIGHTS), turn=dict(TURN), slide=dict(SLIDE), swing=dict(SWING), lift=dict(LIFT), crank=dict(CRANK),
                      fold=dict(FOLD), doors=list(DOORS), sliding=list(SLIDING), french=list(FRENCH), plan_rooms=list(PLAN_ROOMS), plan=dict(PLAN),
                      stairs=list(STAIRS), room_dims=room_dims(GEO, PARTS, FURNITURE), swap=dict(SWAP),
-                     layers={n: layer_of(n, c) for c, n in GEO}, drains=list(DRAINS))
+                     layers={n: layer_of(n, c) for c, n in GEO}, drains=list(DRAINS),
+                     layer_list=[dict(l, looks=list(l["looks"])) for l in LAYERS])
 
 
 def build_ofen():

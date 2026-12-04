@@ -3462,6 +3462,17 @@ def test_layers_every_object_one_layer_moebel_is_the_furniture_set():
     assert BP.layers["Gelaende"] is None and BP.layers["Terrasse"] is None   # the surroundings: outside the layers
 
 
+def test_every_layer_of_layer_of_is_a_LAYERS_key():
+    """#148: the viewer's menu is built from LAYERS; every layer an object can get is in it (None = outside the layers)."""
+    keys = [l["key"] for l in house_core.LAYERS]
+    assert keys == ["haus", "einbauten", "moebel", "wasser"] and len(set(keys)) == 4
+    assert set(BP.layers.values()) - {None} <= set(keys)
+    for l in house_core.LAYERS:
+        assert l["default"] in ("aus", *l["looks"]) and l["title"]
+    assert BP.layer_list == house_core.LAYERS
+    assert house_core.build_bad().layer_list == ()
+
+
 def test_submodel_floors_run_through_the_door_openings():
     """Issue #152: on a sub-model page the floor also covers every door opening of its walls (a threshold as wide as the
     opening and as deep as the wall, ending at the wall's outer face), at the height of the room's floor, exactly one

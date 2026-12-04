@@ -415,3 +415,19 @@ def test_layers_and_drains_in_the_house_export(glb):
     assert len(drains) == len(BP.drains) == 20
     assert {"kind", "at", "level"} <= set(drains[0])
     assert all("Drain" not in n["name"] for n in house_nodes(glb))
+
+
+def test_house_export_has_extras_layers(glb, tmp_path):
+    """#148: scene.extras.layers = the core's LAYERS (key, title, default look, looks), in menu order; a sub-model has none."""
+    layers = glb["gltf"]["scenes"][0]["extras"]["layers"]
+    assert [l["key"] for l in layers] == ["haus", "einbauten", "moebel", "wasser"]
+    assert [l["default"] for l in layers] == ["skizze", "skizze", "aus", "aus"]
+    assert [l["title"] for l in layers] == ["Haus", "Einbauten", "Möbel", "Wasser"]
+    assert layers[0]["looks"] == layers[1]["looks"] == layers[2]["looks"] == ["skizze", "massen", "detail"]
+    assert layers[3]["looks"] == ["ein"]
+    assert layers == BP.layer_list
+    out = tmp_path / "bad.glb"
+    subprocess.run([sys.executable, str(ROOT / "code" / "export_gltf.py"), str(out), "--bad"], check=True)
+    data = out.read_bytes()
+    g = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
+    assert "layers" not in g["scenes"][0]["extras"]

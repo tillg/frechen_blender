@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cleanView, FLAGS, LAYERS, layerQuery, layerValue, flagQuery, flagValue, hasView, initialQuery, remove, storageKey, write } from './viewstate.js';
+import { cleanView, ebenenQuery, legacy, readEbenen, FLAGS, LAYERS, layerQuery, layerValue, flagQuery, flagValue, hasView, initialQuery, remove, storageKey, write } from './viewstate.js';
 
 describe('viewstate (the saved view per model entry)', () => {
   beforeEach(() => localStorage.clear());
@@ -148,5 +148,77 @@ describe('viewstate: the layer switches (#148)', () => {
     expect(hasView('?wasser=1')).toBe(true);
     expect(cleanView('?wasser=2&moebel=1&haus=x')).toBe('?moebel=1');
     expect(initialQuery('?moebel=1&p=2', null, 'k')).toBe('?moebel=1&p=2');
+  });
+});
+
+describe('Ebenen in the URL (#148)', () => {
+  const q = (s) => new URLSearchParams(s);
+  const LIST = [
+    { key: 'haus', default: 'skizze', looks: ['skizze', 'massen', 'detail'] },
+    { key: 'einbauten', default: 'skizze', looks: ['skizze', 'massen', 'detail'] },
+    { key: 'moebel', default: 'aus', looks: ['skizze', 'massen', 'detail'] },
+    { key: 'wasser', default: 'aus', looks: ['ein'] },
+  ];
+  const DEF = { haus: 'skizze', einbauten: 'skizze', moebel: 'aus', wasser: 'aus' };
+
+  it('ebenenQuery writes only non-defaults, in list order, Aus as the token aus', () => {
+    expect(ebenenQuery(DEF, LIST)).toBe('');
+    expect(ebenenQuery({ ...DEF, haus: 'detail', moebel: 'massen' }, LIST)).toBe('&ebenen=haus.detail,moebel.massen');
+    expect(ebenenQuery({ ...DEF, einbauten: 'aus', wasser: 'ein' }, LIST)).toBe('&ebenen=einbauten.aus,wasser.ein');
+    expect(ebenenQuery({ haus: 'detail' }, LIST)).toBe('&ebenen=haus.detail');          // a layer the state lacks = default
+  });
+
+  it('readEbenen round-trips, starts from the defaults, ignores unknown layers and looks', () => {
+    const looks = { ...DEF, haus: 'detail', einbauten: 'aus', moebel: 'massen', wasser: 'ein' };
+    expect(readEbenen(q(ebenenQuery(looks, LIST)), LIST)).toEqual(looks);
+    expect(readEbenen(q(''), LIST)).toEqual(DEF);
+    expect(readEbenen(q('ebenen=haus.detail,dach.detail,moebel.glitzer,wasser.detail,xx'), LIST)).toEqual({ ...DEF, haus: 'detail' });
+    expect(readEbenen(q('ebenen=haus.massen'), LIST, { ...DEF, haus: 'detail', moebel: 'detail' }))
+      .toEqual({ ...DEF, haus: 'massen', moebel: 'detail' });                           // explicit pairs win over the base
+  });
+
+  it('legacy maps p 0..4 to looks and Licht (the table of the domain doc), a fractional p to the nearest stage', () => {
+    const at = (p) => legacy(q(`p=${p}`), LIST);
+    expect(at(0)).toEqual({ looks: DEF, sun: 0 });
+    expect(at(1)).toEqual({ looks: { ...DEF, haus: 'massen', einbauten: 'massen' }, sun: 0 });
+    expect(at(2)).toEqual({ looks: { ...DEF, haus: 'detail', einbauten: 'detail' }, sun: 0 });
+    expect(at(3)).toEqual({ looks: { ...DEF, haus: 'detail', einbauten: 'detail' }, sun: 1 });
+    expect(at(4)).toEqual({ looks: { ...DEF, haus: 'detail', einbauten: 'detail', moebel: 'detail' }, sun: 1 });
+    expect(at(1.4).looks.haus).toBe('massen');
+    expect(at(1.6).looks.haus).toBe('detail');
+    expect(at(9).looks.moebel).toBe('detail');
+    expect(at(-3).looks).toEqual(DEF);
+  });
+
+  it('legacy: no p = the defaults and no Licht; haus=0 / einbauten=0 / moebel=0|1 / wasser=1 apply on top; an explicit sun= wins', () => {
+    expect(legacy(q(''), LIST)).toEqual({ looks: DEF, sun: null });
+    expect(legacy(q('haus=0&einbauten=0&wasser=1'), LIST).looks).toEqual({ ...DEF, haus: 'aus', einbauten: 'aus', wasser: 'ein' });
+    expect(legacy(q('p=4&moebel=0'), LIST).looks.moebel).toBe('aus');
+    expect(legacy(q('p=2&moebel=1'), LIST).looks.moebel).toBe('detail');                // on at the picture's look
+    expect(legacy(q('p=0&moebel=1'), LIST).looks.moebel).toBe('skizze');
+    expect(legacy(q('haus=1&einbauten=1&moebel=1'), LIST).looks).toEqual({ ...DEF, moebel: 'skizze' });
+    expect(legacy(q('p=3&sun=0'), LIST).sun).toBe(0);
+    expect(legacy(q('p=0&sun=1'), LIST).sun).toBe(1);
+    expect(legacy(q('sun=1'), LIST).sun).toBe(1);
+  });
+
+  it('legacy leaves out layers the list lacks (an old plan version)', () => {
+    const old = [LIST[0]];
+    expect(legacy(q('p=4&wasser=1&moebel=1'), old).looks).toEqual({ haus: 'detail' });
+  });
+
+  it('ebenen is a view key: hasView sees it, cleanView keeps a well-formed value and drops a malformed one', () => {
+    expect(hasView('?ebenen=haus.detail')).toBe(true);
+    expect(cleanView('?ebenen=haus.detail,moebel.aus&p=2')).toBe('?ebenen=haus.detail,moebel.aus&p=2');
+    expect(cleanView('?ebenen=&p=2')).toBe('?p=2');
+    expect(cleanView('?ebenen=haus&p=2')).toBe('?p=2');
+    expect(cleanView('?ebenen=haus.detail,,x&p=2')).toBe('?p=2');
+  });
+
+  it('a stored view brings its ebenen back', () => {
+    const key = storageKey('index', 'haus');
+    localStorage.clear();
+    write(localStorage, key, '?cam=1,2,3&at=0,0,0&ebenen=haus.detail');
+    expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.detail&hires=on');
   });
 });
