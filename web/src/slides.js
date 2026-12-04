@@ -2,15 +2,14 @@ import { Quaternion, Vector3 } from 'three/webgpu';
 
 // The sliding doors (node extras.slide; the Bad Großeltern's two telescopic leaves since #135, the
 // Elternbad's door since #134; #186): each door has a clock of its own, it rolls to its other end of
-// travel in ROLL s (eased in and out), waits a random time, rolls back. The Bad's leaves (names
-// *_Schiebetuer_<n>) roll together as one door and wait SLIDE_WAIT_BAD s (about every 5 s), any other
-// door SLIDE_WAIT s. The doors by the back hall (node extras.swing,
+// travel in ROLL s (eased in and out), waits a random SLIDE_WAIT s (4..6, about every 5 s), rolls back.
+// The Bad's leaves (names *_Schiebetuer_<n>) roll together as one door. The doors by the back hall (node extras.swing,
 // code/gaeste_wc.py) the same way: every DOOR_PERIOD s one swings to its other state in DOOR_SWING s.
 // The Büro door (code/regal.py, node name *_Buerotuer) has a clock of its own: it swings to its other
 // state in BUERO_SWING s, rests there 4 s, swings back (every BUERO_PERIOD s), so one sees how it clears
 // the bookcase. The Büro desk (code/desk.py, node extras.lift / extras.crank) cranks up in LIFT_ROLL s,
 // rests, cranks down (every LIFT_PERIOD s), its top and devices together, the hand wheel turning.
-export const PERIOD = 4, ROLL = 2, SLIDE_WAIT_BAD = [4, 6], SLIDE_WAIT = [3, 7], DOOR_PERIOD = 3, DOOR_SWING = 3, BUERO_PERIOD = 6, BUERO_SWING = 2;
+export const PERIOD = 4, ROLL = 2, SLIDE_WAIT = [4, 6], DOOR_PERIOD = 3, DOOR_SWING = 3, BUERO_PERIOD = 6, BUERO_SWING = 2;
 export const LIFT_PERIOD = 7, LIFT_ROLL = 3;
 
 // n leaves, rand() in [0, 1). Returns tick(t) for rising t (seconds) -> each leaf's position:
@@ -54,8 +53,7 @@ export function slidingNodes(objects, rand = Math.random) {
   const nodes = objects.filter((o) => o.userData.slide).map((obj) => ({ obj, home: obj.position.clone(),
     by: obj.position.clone().fromArray(obj.userData.slide) }));
   const door = nodes.map((n) => n.obj.name.replace(/_\d$/, ''));
-  const clocks = Object.fromEntries([...new Set(door)].map((d) => [d, createDoor(rand,
-    /_\d$/.test(nodes[door.indexOf(d)].obj.name) ? SLIDE_WAIT_BAD : SLIDE_WAIT)]));
+  const clocks = Object.fromEntries([...new Set(door)].map((d) => [d, createDoor(rand, SLIDE_WAIT)]));
   let pos = nodes.map(() => 0);
   return {
     nodes,

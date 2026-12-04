@@ -194,7 +194,7 @@ von der Tür (auf Dusche und Wanne).
 
 Teilmodell **Bad Nadine & Till** (`elternbad.html`): das Bad zwischen Waschküche und Schlafzimmer im 1. Stock
 (Issues #3, #33, #134) mit seinen vier Wänden und Maßen: an der Nordwand von der Tür aus WC (Achse 40 von der Ostwand), Bidet (60 weiter westlich), Dusche 1 und Dusche 2 (je 81 breit, 90 tief, durch Glas getrennt, die zweite im NW-Eck; die erste mit Regenbrause an der Decke), darüber das Oberlicht zur Waschküche (1,70 m bis zur Decke, Issue #61, Pfosten auf den beiden Glaswänden); Doppelwaschbecken 100 und Spiegel 100 × 85 im Holzrahmen ab 117
-an der Südwand westlich des Fensters; das Fenster 88; die Tür 93 im Süden der Ostwand als Schiebetür aus Milchglas in Kiefernrahmen (wie die Windfangtüren), auf einer Schiene an der Badseite, geöffnet nach Norden; in der Web-Ansicht fährt sie mit der Ebene Möbel auf und zu, nach einer Zufallszeit von 3 bis 7 Sekunden Pause, unabhängig von den anderen Türen. Standpunkte schräg, von oben und von der Tür.
+an der Südwand westlich des Fensters; das Fenster 88; die Tür 93 im Süden der Ostwand als Schiebetür aus Milchglas in Kiefernrahmen (wie die Windfangtüren), auf einer Schiene an der Badseite, geöffnet nach Norden; in der Web-Ansicht fährt sie mit der Ebene Möbel auf und zu, nach einer Zufallszeit von 4 bis 6 Sekunden Pause (wie die Glastüren im Bad der Großeltern), unabhängig von den anderen Türen. Standpunkte schräg, von oben und von der Tür.
 
 **Fotos & Vorlagen** (`vorlagen.html`, Issue #31): alle Bilder aus `input/`, nach denen das Haus gebaut
 ist, nach Bereichen des Hauses – Stube (Ofen, Ofenbank, Sofa, Sessel …), Küche & Essen, Garderobe &
