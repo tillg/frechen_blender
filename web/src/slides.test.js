@@ -23,7 +23,7 @@ describe('createSlides (the Bad sub-model\'s sliding leaves)', () => {
   it('slidingNodes moves the nodes with extras.slide by their travel, back to as built when off', () => {
     const a = new Object3D(), b = new Object3D();
     a.name = 'a'; a.userData.slide = [-1, 0, 0]; a.position.set(2, 0, 0);
-    const s = slidingNodes([a, b], () => 0.25);   // wait 3 + 0.25 * 4 = 4 s (#186)
+    const s = slidingNodes([a, b], () => 0);      // wait 4 s (#186, #188)
     expect(s.nodes.map((n) => n.obj.name)).toEqual(['a']);
     expect(s.update(0)).toBe(false);                      // nothing moved
     expect(s.update(5)).toBe(true);
@@ -188,22 +188,22 @@ describe('slidingNodes: each sliding door on its own clock with a random wait (#
     expect(rows.some((r) => r.EG_Schiebetuer_1 > 0 && r.EG_Schiebetuer_1 < 1)).toBe(true);
   });
 
-  it('the Bad door waits 4..6 s between moves (roll 2 s), the other doors 3..7 s', () => {
+  it('every sliding door waits 4..6 s between moves (roll 2 s)', () => {
     const lo = starts(sample(() => 0, 30), 'EG_Schiebetuer_1'), hi = starts(sample(() => 0.9999, 40), 'EG_Schiebetuer_1');
     expect(lo.map((t) => Math.round(t))).toEqual([4, 10, 16, 22, 28]);        // 4 s waits + 2 s rolls
     expect(hi.map((t) => Math.round(t))).toEqual([6, 14, 22, 30, 38]);        // 6 s waits
     const olo = starts(sample(() => 0, 30), 'OG_Schiebetuer'), ohi = starts(sample(() => 0.9999, 40), 'OG_Schiebetuer');
-    expect(olo.map((t) => Math.round(t))).toEqual([3, 8, 13, 18, 23, 28]);   // 3 s waits
-    expect(ohi.map((t) => Math.round(t))).toEqual([7, 16, 25, 34]);           // 7 s waits
+    expect(olo.map((t) => Math.round(t))).toEqual([4, 10, 16, 22, 28]);      // 4 s waits
+    expect(ohi.map((t) => Math.round(t))).toEqual([6, 14, 22, 30, 38]);      // 6 s waits
   });
 
   it('OG_Schiebetuer has a clock of its own, apart from the Bad door', () => {
-    const rows = sample(() => 0, 12);
+    const draws = [0, 0.9999]; let k = 0;                                      // Bad door waits 4 s, OG door 6 s
+    const rows = sample(() => draws[k++] ?? 0, 12);
     const at = (t) => rows.find((r) => Math.abs(r.t - t) < 1e-6);
-    expect(at(3.5).EG_Schiebetuer_1).toBe(0);
-    expect(at(3.5).OG_Schiebetuer).toBeGreaterThan(0);                         // moves while the Bad door rests
     expect(at(4.5).EG_Schiebetuer_1).toBeGreaterThan(0);
-    expect(at(7).OG_Schiebetuer).toBe(1);
+    expect(at(4.5).OG_Schiebetuer).toBe(0);                                    // moves while the Bad door rests
+    expect(at(7).OG_Schiebetuer).toBeGreaterThan(0);
   });
 
   it('the telescopic leaves keep their own travel while moving together', () => {
