@@ -128,8 +128,11 @@ edited: 2026-12-03
     shutters); along the whole north wall from the west wall to the shaft (5 mm clear of it) one pine
     Schrankwand 172.5 × 60 × 2.385 (two bays of two doors with raised panels, knobs; furniture, stage
     Eingerichtet). Floor: limestone in the southern 1.42 m, oak elsewhere (#86), part of the sub-model. The east
-    opening to the bedroom stays bare: a sliding door there (the sketch's "Schieb") waits for the owner's answer on
-    #135. The plan room is "Bad Großeltern" (no separate "WC Großeltern")
+    opening to the bedroom (y 10.076 .. 12.12, up to the shaft block) is closed by two glass sliding leaves (#135,
+    variant B) on the Bad's side: pine frame with Milchglas as the Bad Nadine & Till's leaf, each on its own rail at its
+    own depth (east faces 2.5 and 9 cm off the wall face), 4 cm overlap closed; built open, both stacked south in
+    front of the WC zone (5 mm clear of its tiles); sub-model page and Eingerichtet roll them, the EG sheet draws a
+    sliding symbol per leaf. The plan room is "Bad Großeltern" (no separate "WC Großeltern")
   - Duschbad by the back hall (sub-model page Gäste-WC; after `input/2026-11-27 input/hintereingang_optionen.svg`,
     variant B): one room 204.8 × 129.9, in the east a walk-in shower 90 × 130 on the room's limestone floor
     (limestone walls to 2.0, head on the east wall, glass 75 from the south wall, the entry 55 north of
@@ -501,7 +504,7 @@ sequenceDiagram
 
 The model has no runtime state. In Blender (dormant) the one animated part is the entrance door
 (`EG_Haustuer`), which `film.py` rotates 90° around its pivot during the film. In the viewer,
-the back hall's three doors, the Büro door and the Bad Nadine & Till's sliding door move on their own clocks (each one at its
+the back hall's three doors, the Büro door and the Bad Nadine & Till's sliding door (and the Bad Großeltern's two sliding leaves, #135) move on their own clocks (each one at its
 built or its other state, or on the way); otherwise the state is the model entry (cutaway all / noroof / eg or a sub-model), the Darstellung
 (house progress `p` 0–4), the four layer switches (Haus, Einbauten, Wasser on / off; Möbel stage / on / off), the Standpunkt (or Eigene Ansicht), a forced dusk value from the light
 switch (cleared by any stage change, saved with the entry's view), the saved view per entry, the Rundgang
