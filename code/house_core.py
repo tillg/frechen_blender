@@ -3185,8 +3185,8 @@ def build_schrankbett():
     random.seed(22)
     dims = schrankbett.schrankbett_neu(walls=True)
     ax, ay = schrankbett.SCHRANKBETT_AT
-    room_floor("Schrankbett", [(schrankbett.WAENDE[0] - ax, schrankbett.WAENDE[1] - ax, schrankbett.WAENDE[2] - ay,
-                                schrankbett.WAENDE[3] - ay)], False, 75)
+    room_floor("Schrankbett", [(schrankbett.WAENDE[0] - ax, schrankbett.WAENDE[1] - ax, schrankbett.WAENDE[2] - ay - 0.96,
+                                schrankbett.WAENDE[3] - ay)], False, 75)   # #181: south under the unfolded bed (to -2.21) + margin
     wandlampen_der(WANDLAMPEN_OG, "Schrankbett", schrankbett.SCHRANKBETT_AT, schrankbett.WAENDE)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, set(), dims, crank=dict(CRANK), fold=dict(FOLD), wall_lights=list(WALL_LIGHTS),

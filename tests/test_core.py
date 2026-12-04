@@ -510,6 +510,22 @@ def test_schrankbett_submodel():
     assert H((1.0, 0.15, 1.0)) == ["Putz"] and H((2.0, 0.15, 2.0)) == ["Putz"]
 
 
+def test_schrankbett_floor_lies_under_the_unfolded_bed():
+    """Issue #181: the page's floor (Schrankbett_Boden, _Bodenbelag) covers the xy extent of every other object
+    except the walls (bed down, feet, mattress, case), not just the wall box."""
+    bp = house_core.build_schrankbett()
+    house_core.build()                                                    # restore the registries
+    ext = lambda names: [(lo, hi) for n in names for _, lo, hi in _parts(bp, ("Schrankbett", n))]
+    floor = ext(("Schrankbett_Boden", "Schrankbett_Bodenbelag"))
+    fx0, fx1 = min(lo[0] for lo, _ in floor), max(hi[0] for _, hi in floor)
+    fy0, fy1 = min(lo[1] for lo, _ in floor), max(hi[1] for _, hi in floor)
+    rest = ext([n for c, n in bp.geo if c == "Schrankbett" and n not in
+                ("Schrankbett_Boden", "Schrankbett_Bodenbelag", "Schrankbett_Waende")])
+    assert rest and min(lo[1] for lo, _ in rest) < -2.1
+    for lo, hi in rest:
+        assert fx0 <= lo[0] and hi[0] <= fx1 and fy0 <= lo[1] and hi[1] <= fy1, (lo, hi, (fx0, fx1, fy0, fy1))
+
+
 def test_schrankbett_fold_clears():
     """The bed folds up about its pivot (5 deg steps) without going through the case's back, the
     floor (finish 12 mm), the Blende or the ceiling, nor out of its niche sideways; folded up it lies
