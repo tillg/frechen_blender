@@ -1,7 +1,7 @@
 // Bad Nadine & Till sub-model page (elternbad.html): the OG Bad between Waschküche and Schlafzimmer of
 // house_core.build_elternbad() (code/elternbad.py, issue #3) with the pieces of its four walls, drawn by
 // submodel.js. Model origin: the room's inner SW corner; the room spans x 0..3.00, y 0..2.22: along the north wall
-// from the east the toilet, the bidet and two walk-in showers (glass between them, #134), the double basin on the
+// from the east the toilet, the bidet and the walk-in double shower (#134), the double basin on the
 // south wall west of the window, a glazed sliding leaf at the south end of the east wall.
 import { startSubmodel } from './submodel.js';
 

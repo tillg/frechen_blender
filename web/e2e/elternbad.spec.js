@@ -8,7 +8,7 @@ const file = new URL('../public/elternbad.glb', import.meta.url);
 const glb = existsSync(file) ? readFileSync(file) : null;
 const DIMS = glb ? JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).scenes[0].extras.dims : [];
 
-test('Bad Nadine & Till page draws showers, toilet and basin with the core dimensions, without errors', async ({ page }) => {
+test('Bad Nadine & Till page draws the double shower, toilet and basin with the core dimensions, without errors', async ({ page }) => {
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -17,10 +17,10 @@ test('Bad Nadine & Till page draws showers, toilet and basin with the core dimen
   expect(await page.evaluate(() => window.__elternbad.edges)).toBeGreaterThan(50);
   expect(DIMS.length).toBeGreaterThan(10);
   await expect(page.locator('.dim')).toHaveCount(DIMS.length);
-  for (const t of ['Raumbreite 300', 'Raumtiefe 222', 'Dusche 1 81', 'Dusche 2 81', 'Bidet 36', 'WC 40', 'Doppelwaschbecken 100', 'Spiegel 100 × 85', 'Tür 93', 'Fenster 88']) {   // #134
+  for (const t of ['Raumbreite 300', 'Raumtiefe 222', 'Doppeldusche 162', 'Bidet 36', 'WC 40', 'Doppelwaschbecken 100', 'Spiegel 100 × 85', 'Tür 93', 'Fenster 88']) {   // #134
     await expect(page.locator('.dim', { hasText: t })).toBeVisible();
   }
-  await expect(page.locator('.dim', { hasText: 'Glas 90' })).toHaveCount(2);   // #191: both shower panes
+  await expect(page.locator('.dim', { hasText: 'Glas 90' })).toHaveCount(1);   // #191: the shower's one pane
   for (const [view, look] of [['Schräg', 'Skizze'], ['Von oben', 'Massenmodell'], ['Von der Tür', 'Detail']]) {
     await choose(page, 'Standpunkt', view);
     await chooseAllLooks(page, look);

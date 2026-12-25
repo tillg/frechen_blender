@@ -1,7 +1,7 @@
 ---
 title: "Architecture: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-04
+edited: 2026-12-25
 ---
 
 # Architecture: Frechenlehen house model
@@ -240,17 +240,17 @@ flowchart LR
   passes `slide`, `main.js` / `submodel.js` animate it while Möbel is on through `slides.js` like the SWING doors. Along the north
   wall from the east wall: the toilet at `TX` = `WO` − 0.40 facing south, the bidet (`hc.bidet()`, `BIX` = `TX` − 0.60, 36 wide: floor-standing, the
   toilet's foot and pedestal, an open oval bowl, a deck mixer, no cistern; own `random.Random(17)`), `wainscot` behind both
-  (north and east wall, `sides="ne"`), then two walk-in showers to the west wall (`hc.shower(…, tray=False)` twice, `SD` = 0.90
-  deep from the north wall, the floor runs through, drain and glass on its 0.018 top): the first to the glass `GE` (20 clear
-  of the bidet), the second to the glass `GM` and the west wall (equal widths), the second's head on the west wall (`HU` =
-  0.30 from the north wall), the first `head=None` plus a rain head hung from the ceiling, so the north wall stays free above
-  `SILL`; `limestone()` on the west wall (`CLAD` 2.0) and the north wall to `SILL` = 1.70: the north wall is the Waschküche
+  (north and east wall, `sides="ne"`), then the walk-in double shower to the west wall (2026-12-25; `hc.shower(…, tray=False)` twice, one call per
+  place, `SD` = 0.90 deep from the north wall, the floor runs through, drain and glass on its 0.018 top): one glass `GE` (20 clear
+  of the bidet), none at its middle `GM` (the west place's `glass=[]`), the west place's head on the west wall (`HU` =
+  0.30 from the north wall), the east one's on the north wall over its drain; that riser is the one thing on the north wall above
+  `SILL`, 12 mm clear of its face (the slabs end at `SILL`); `limestone()` on the west wall (`CLAD` 2.0) and the north wall to `SILL` = 1.70: the north wall is the Waschküche
   partition with the Oberlicht above. On the south wall west of the window the `hc.waschbecken(taps=2)` doppelt `BW` 100 (15 cm clear of the
   reveal) at `BX` under a `wood_mirror()` 100 × 85 (`MZ` 1.17) with two Wandlampen, one more left of the window (`LX`). Own
   `random.Random(3)` for mirror and cladding, `random.Random(134)` for the door,
   `random.Random(4)` for the sub-model floor; the fixtures of #33 drew 22 global values, burnt (`OLD_DRAWS`, `hc.restream()`).
   It returns its dimension lines (Raumbreite, Raumtiefe, …). The Oberlicht: `OBERLICHT` =
-  (`WI` + 0.10, `WO` − 0.10), `PFOSTEN` = (`GM`, `GE`); `build_og()` and `waende()` both cut the north wall with a `wall()`
+  (`WI` + 0.10, `WO` − 0.10), `PFOSTEN` = (`GM`, `GE`) (the shower's middle, its glass line); `build_og()` and `waende()` both cut the north wall with a `wall()`
   kind `I` op from `SILL` to the ceiling (one random draw, as the plain wall; the Oberlicht half a metre high under the 2.20 room height) and call `oberlicht(c, dx, dy, z0, z1)`:
   a pine (`Innentuer`) lining of the full wall depth (sill and jambs 5 cm, mullions 6 cm, a 7 cm head board under the
   ceiling), Milchglas 8 mm in the wall's middle, beads 2 × 2 cm on both sides, one rnd (`random.Random(30)`), in

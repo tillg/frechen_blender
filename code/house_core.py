@@ -971,8 +971,8 @@ def wc_mirror(coll, wx, wy, fx, fy, z=0.0):
 
 def shower(coll, x0, x1, y0, y1, glass, head, z=0.0, tray=True):
     """Shower tray, glass panels [(xa, ya, xb, yb) along an open edge], head on wall `head`
-    = (wx, wy, fx, fy) (None: no wall head, the caller hangs one from the ceiling). tray=False: walk-in, the room's
-    floor runs through (drain and glass on its 0.018 top)."""
+    = (wx, wy, fx, fy): riser, arm and rose. tray=False: walk-in, the room's floor runs through (drain and glass
+    on its 0.018 top)."""
     o = coll + "_Sanitaer"
     zb = z + 0.045 if tray else z + 0.018
     if tray:
@@ -983,8 +983,6 @@ def shower(coll, x0, x1, y0, y1, glass, head, z=0.0, tray=True):
     for xa, ya, xb, yb in glass:
         box(coll, o, "Glas", xa - 0.004, xb + 0.004, ya - 0.004, yb + 0.004, zb, z + 2.0)
         box(coll, o, "Metall", xa - 0.012, xb + 0.012, ya - 0.012, yb + 0.012, z + 2.0, z + 2.02)
-    if not head:
-        return
     M = at_wall(*head)
     (xa, ya), (xb, yb) = M(-0.012, 0.0), M(0.012, 0.03)
     box(coll, o, "Metall", xa, xb, ya, yb, z + 1.0, z + 2.05)                      # riser

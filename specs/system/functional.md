@@ -1,7 +1,7 @@
 ---
 title: "Functional: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-04
+edited: 2026-12-25
 ---
 
 # Functional: Frechenlehen house model
@@ -41,7 +41,7 @@ edited: 2026-12-04
     the cooktop, not over it), two beside the south window, one on the Stube wall north of the Bauernschrank; the Flur's two over the Garderobe's hat shelf at 2.20
   - open stair with turned railing, also around the OG stairwell
   - floors: limestone in the EG corridor (running through the door to the back Windfang, no
-    threshold), the Bäder (the Gästebad with its WC, shower and tub, the Bad Nadine & Till with its two showers) and
+    threshold), the Bäder (the Gästebad with its WC, shower and tub, the Bad Nadine & Till with its double shower) and
     all four WCs (the back hall's Duschbad too); in the Bad Großeltern the southern 1.42 m strip (WC, shower),
     oak planks elsewhere (#86: all of the Bad north of it)
   - Ofenbett in the Stube: a plastered triangular stove in the NW corner (legs 1.00 along the Flur and west wall, front 1.41 on the hypotenuse
@@ -219,13 +219,14 @@ edited: 2026-12-04
     over the east wall), built open and parked north over the wall; in the viewer (sub-model page and house with
     Möbel on, outside the Rundgang) it rolls over the opening and back. Entering and walking west, along the
     right-hand (north) wall: the toilet (40 from the east wall, Taubenblau tiles on the north and east wall), the
-    bidet 60 further west (floor-standing, like the toilet), then two walk-in showers to the west wall, 90 deep,
-    of equal width (no tray: the limestone floor runs through, a drain each), a glass pane 20 clear of the bidet
-    and one between the showers; the second shower's head on the west wall, the first one's a rain head hung
-    from the ceiling, so the north wall stays free above 1.70; the strip's walls in limestone slabs to 2 m like
+    bidet 60 further west (floor-standing, like the toilet), then one walk-in double shower to the west wall
+    (2026-12-25; before, two showers with a glass between them), 162 × 90 (no tray: the limestone floor runs
+    through), its one glass pane 20 clear of the bidet; two places with a drain each and two equal heads, each fed
+    by a riser on a wall: one on the west wall, one on the north wall, whose top stands free in front of the
+    Oberlicht; the strip's walls in limestone slabs to 2 m like
     the Bad Großeltern's, on the north wall (the Waschküche partition) only to 1.70; above it, up to the ceiling,
     the Oberlicht (half a metre high): Milchglas in three fields in a pine lining of the full wall depth, 10 cm
-    short of the corners, the mullions on the two glass lines, so the Bad's window lights the Waschküche; on the
+    short of the corners, one mullion on the glass line, one at the shower's middle, so the Bad's window lights the Waschküche; on the
     south (outer) wall west of the window the Waschbecken doppelt 100 under the wood-framed mirror 100 × 85 with
     two Wandlampen, one more left of the window
   - the four WCs (the WC in the Bad Großeltern's southern strip, the Duschbad's, the WC 2,30 and the Gästebad's WC, tiled on its south and east wall only), after
@@ -355,7 +356,7 @@ Blender backend. What the scripts make:
     the standard, Südwesten, Nordosten, Nordwesten), Übersicht (Von oben, Schräg von Südosten; EG
     and 1. Stock), Erdgeschoss (Stube, Küche, Speis, Bibliothek - Ecke hinten rechts, Bibliothek -
     Klavierspieler, Oma & Opa) and 1. Stock (Nadine & Till, Waschküche, Saschi, Bichlach, Jugend,
-    Yoga, Bad Nadine & Till: in the door towards the two showers, Flur oben - Bauernschrank: across the
+    Yoga, Bad Nadine & Till: in the door towards the double shower, Flur oben - Bauernschrank: across the
     Flur at the Bauernschrank, Gästebad: just inside the door, tub ahead, shower and WC left, basin right),
     each inside group at eye height (1.6 m) in the room, except Klavierspieler: seated on
     the piano bench (eye 1.25 m), looking over the keys and the piano into the room; listed in

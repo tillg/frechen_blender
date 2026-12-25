@@ -4,12 +4,13 @@ south end of the east wall is a sliding leaf (#134): Milchglas in a pine frame w
 a rail on the Bad's side of the wall, built open (parked north over the east wall, so the Rundgang walks through) and
 rolled 0.96 south over the opening by SLIDE (the viewer, stage Eingerichtet); the opening has the lining and casing of the
 other doors. Entering and walking west, along the right-hand (north) wall, from the east: the toilet (axis 40 from the east
-wall), the bidet 60 further west, 20 free to the glass of the first walk-in shower, a second glass, the second shower in the
-NW corner: both 90 deep from the north wall and of equal width, the room's limestone floor running through, clad in
-limestone like the Bad Großeltern's, the west wall to 2.0, the north wall only to 1.70: that wall is the partition to the
-Waschküche, whose top half metre is the Oberlicht (#30, #61; oberlicht(): Milchglas in a pine lining from 1.70 to the
-ceiling, its two mullions on the two glass lines, where the panes end), so nothing else on it reaches above 1.70: the second
-shower's head sits on the west wall, the first one's hangs from the ceiling (a rain head). Taubenblau tiles behind toilet
+wall), the bidet 60 further west, 20 free to the glass of the walk-in double shower, which runs to the west wall (request
+2026-12-25: one shower, no glass between its two places): 90 deep from the north wall, the room's limestone floor running
+through, clad in limestone like the Bad Großeltern's, the west wall to 2.0, the north wall only to 1.70: that wall is the
+partition to the Waschküche, whose top half metre is the Oberlicht (#30, #61; oberlicht(): Milchglas in a pine lining from
+1.70 to the ceiling, one mullion on the glass line, where the pane ends, one at the shower's middle). Both heads are fed by a
+riser on a wall: one on the west wall, one on the north wall (fixed below 1.70, its top stands free in front of the
+Oberlicht; nothing else on that wall reaches above 1.70). Taubenblau tiles behind toilet
 and bidet and on the east wall down to the door. On the south (outer) wall west of the window the Waschbecken doppelt 100
 under a mirror 100 x 85 in a 10 cm wooden frame with two Wandlampen over it, one more lamp left of the window (seen from
 inside).
@@ -20,7 +21,6 @@ house_core.build_elternbad() wraps it at the origin with the pieces of the room'
 as the Blueprint of web/elternbad.html. The floor is the house's limestone (BATHS_OG); the sub-model lays the
 same slabs itself.
 """
-import math
 import random
 import house_core as hc
 
@@ -31,17 +31,17 @@ FENSTER = (6.84, 7.72)                       # the window in the south wall (bui
 TUER = (0.65, 1.58)                          # the opening in the east wall: a sliding leaf (tuer())
 OLD_DOOR_DRAWS, OLD_DRAWS = 7, 22            # global random draws of the hinged leaf of #3 (build_og()) and of the fixtures
                                              # of #33 (elternbad_neu()): burnt, so later parts keep their rnd (#134)
-SD = 0.90                                    # the showers: 90 deep from the north wall
-YP = YN - SD                                 # their front edge (the glass ends there)
+SD = 0.90                                    # the double shower: 90 deep from the north wall
+YP = YN - SD                                 # its front edge (the glass ends there)
 TX = WO - 0.40                               # toilet axis on the north wall: 40 from the east wall
 BIX, BIW = TX - 0.60, 0.36                   # bidet axis (60 west of the toilet's) and width
-GE = BIX - BIW / 2 - 0.20                    # the first shower's east glass: 20 clear of the bidet
-GM = (WI + GE) / 2                           # the glass between the showers: both of equal width
-HU = 0.30                                    # the second shower's head: 30 from the north wall
-SILL = 1.70                                  # north wall (Waschküche): nothing above it, the Oberlicht's sill (#30; #61: half
+GE = BIX - BIW / 2 - 0.20                    # the shower's glass, its east end: 20 clear of the bidet
+GM = (WI + GE) / 2                           # the shower's middle: a place (head, drain) on each side
+HU = 0.30                                    # the west wall's head: 30 from the north wall
+SILL = 1.70                                  # north wall (Waschküche): only the riser above it, the Oberlicht's sill (#30; #61: half
                                              # as high as the first 1.00, at the ceiling)
 OBERLICHT = (WI + 0.10, WO - 0.10)           # the Oberlicht in the north wall: SILL up to the ceiling, 10 cm piers
-PFOSTEN = (GM, GE)                           # its two mullions: on the glass lines (the panes end on them)
+PFOSTEN = (GM, GE)                           # its two mullions: the shower's middle, the glass line (the pane ends on it)
 FY = TUER[1] + 0.07 + 0.01                   # east wall tiles: from 1 cm past the door's casing to the north wall
 BW, BD = 1.00, 0.47                          # Waschbecken doppelt: 15 cm clear of the window's reveal
 BX = WI + 0.05 + BW / 2                      # its axis, 5 cm off the west wall (basin, mirror and their lamps)
@@ -160,18 +160,14 @@ def elternbad_neu(c="Elternbad", x0=0.0, y0=0.0, z=0.0, walls=False):
     for d in (-MW / 4, MW / 4):
         hc.wandlampe(c, BX + d + dx, YS + dy, 0, 1, z + hc.WANDLAMPE_SPIEGEL_H)
     hc.wandlampe(c, LX + dx, YS + dy, 0, 1, z + hc.WANDLAMPE_H)
-    # north wall: the two walk-in showers (no tray: the limestone floor runs through; limestone on the west wall behind the
-    # second one and on the north wall behind both, to SILL; the second head on the west wall's slabs, the first a rain head
-    # in the ceiling), toilet and bidet on the north wall's tiles
+    # north wall: the walk-in double shower (no tray: the limestone floor runs through; limestone on the west wall and, to
+    # SILL, on the north wall; two places with a drain each, no glass between them, one head on a riser on the west wall's
+    # slabs, one on the north wall's), toilet and bidet on the north wall's tiles
     hc.limestone(c, False, WI + dx, 1, YP + dy, YN + dy, z + 0.018, z + CLAD, rng)
     hc.limestone(c, True, YN + dy, -1, WI + ST + dx, GE - 0.005 + dx, z + 0.018, z + SILL, rng)
-    hc.shower(c, WI + dx, GM + dx, YP + dy, YN + dy, [(GM + dx, YP + dy, GM + dx, YN + dy)],
-              (WI + ST + dx, YN - HU + dy, 1, 0), z=z, tray=False)
-    hc.shower(c, GM + dx, GE + dx, YP + dy, YN + dy, [(GE + dx, YP + dy, GE + dx, YN + dy)], None, z=z, tray=False)
-    o, zc, cx, cy = c + "_Sanitaer", z + hc.Z_OG_TOP - hc.Z_OG, (GM + GE) / 2 + dx, YN - 0.45 + dy
-    hc.xy_prism(c, o, "Metall", [(cx + 0.12 * math.cos(2 * math.pi * i / 16), cy + 0.12 * math.sin(2 * math.pi * i / 16))
-                                 for i in range(16)], zc - 0.03, zc - 0.01, 0.5)                 # rain head
-    hc.box(c, o, "Metall", cx - 0.012, cx + 0.012, cy - 0.012, cy + 0.012, zc - 0.01, zc, 0.5)   # its drop pipe
+    hc.shower(c, WI + dx, GM + dx, YP + dy, YN + dy, [], (WI + ST + dx, YN - HU + dy, 1, 0), z=z, tray=False)
+    hc.shower(c, GM + dx, GE + dx, YP + dy, YN + dy, [(GE + dx, YP + dy, GE + dx, YN + dy)],
+              ((GM + GE) / 2 + dx, YN - ST + dy, 0, -1), z=z, tray=False)
     hc.toilet(c, TX + dx, YN + dy, 0, -1, z=z)
     hc.bidet(c, BIX + dx, YN + dy, 0, -1, z=z)
     hc.wainscot(c, z, GE + 0.006 + dx, WO + dx, FY + dy, YN + dy, (WO + dx, WO + dx), sides="ne")
@@ -182,9 +178,7 @@ def elternbad_neu(c="Elternbad", x0=0.0, y0=0.0, z=0.0, walls=False):
                                            (xb - ELTERNBAD_AT[0], yb - ELTERNBAD_AT[1], zb), s)
     f, top, yf = 0.02, 2.10, YN - 0.75
     ma, mb = BX - MW / 2, BX + MW / 2
-    return [S(WI, YN - 0.05, top, GM, YN - 0.05, top, f"Dusche 2 {cm(WI, GM)}"),
-            S(GM, YN - 0.05, top, GE, YN - 0.05, top, f"Dusche 1 {cm(GM, GE)}"),
-            S(GM + 0.05, YP, f, GM + 0.05, YN, f, f"Glas {cm(YP, YN)}"),
+    return [S(WI, YN - 0.05, top, GE, YN - 0.05, top, f"Doppeldusche {cm(WI, GE)}"),
             S(GE + 0.05, YP, f, GE + 0.05, YN, f, f"Glas {cm(YP, YN)}"),
             S(GE, yf, f, BIX - BIW / 2, yf, f, cm(GE, BIX - BIW / 2)),
             S(BIX - BIW / 2, yf, f, BIX + BIW / 2, yf, f, f"Bidet {cm(0, BIW)}"),
