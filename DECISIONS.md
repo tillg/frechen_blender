@@ -102,6 +102,7 @@ Choices made while nobody was there to ask are logged here
 - [2026-12-26 10:56 — Finish the changes after the refused Bauantrag](#run-2026-12-26-1056)
   - [10:58 — Stay on `tillg/nach-bauantrag`: no issue, no PR, no merge, no archive](#run-2026-12-26-1056-1)
   - [11:48 — Commit with fifteen tests red that this computer cannot pass; they are red without the change too](#run-2026-12-26-1056-2)
+  - [13:20 — Retro: ignore `.worktrees/`; leave the Mac-only test setup to the owner](#run-2026-12-26-1056-3)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -1087,3 +1088,13 @@ Choices made while nobody was there to ask are logged here
 - **Why:** `test_no_photo_shown_twice` was red in the baseline before the change; the fourteen Playwright tests were run against `d4a0a27` on the same computer and failed there as well (`gaeste_wc` at an earlier wait). Two more `dims` tests failed in the parallel run and passed alone; the red `dims` test passes with a longer wait.
 - **Alternatives:** change the tests' waits — weakens them for the computers that can pass them; add the user to the group `render` — a system right, the owner's call.
 - **Consequences:** run `bash scripts/check.sh full` once on the Mac before the merge. The plan sheets' "Modellstand" hash differs between macOS and Linux (seen on older commits too), so `test_plans_equal_a_fresh_export` will ask there for a re-export of `plans/`.
+
+## 13:20 — Retro: ignore `.worktrees/`; leave the Mac-only test setup to the owner {#run-2026-12-26-1056-3}
+
+- **Status:** open
+- **Context:** `nach-bauantrag`, retro of the run. `CLAUDE.md` puts worktrees into `.worktrees/`, but git did not ignore it. The browser tests and `web/shot.js` ask for the macOS graphics backend (`--use-angle=metal`), one Python test needs `sips`, and the plan sheets' "Modellstand" hash depends on the platform.
+- **Question:** which of these to fix without the owner?
+- **Decision:** only `.gitignore` gets `.worktrees/`.
+- **Why:** it changes no behaviour. The others change the test setup or a test, and the permission given covers only expectations of the old house.
+- **Alternatives:** choose the graphics flag by platform, skip the `sips` test on Linux — proposed in the report.
+- **Consequences:** on Linux the full check stays red until one of them is done.
