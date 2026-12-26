@@ -1757,7 +1757,7 @@ def test_wandlampen_eg_placements():
                                                                           # 31: gone, #61)
             ((0.31, 6.55), S, e),                                         # 32 Duschbad: over the mirror (#61; 33, 34 gone)
             ((0.85, 5.475), L, n), ((0.31, 7.1655), L, e),                # 35, 36 Duschbad; back hall
-            ((0.5, 0.45), L, n), ((0.5, 4.945), L, s),                    # #87: Heizung, Elektroraum (the annex)
+            ((1.179, 0.45), L, n), ((1.179, 4.945), L, s),                # #87: Heizung, Elektroraum (the annex)
             ] + [((round(2.772 + 2.4 * (k + 0.5) / 4, 4), 3.64), L, s) for k in range(2)] \
               + [((2.772, round(0.415 + 3.225 * (k + 0.5) / 4, 4)), L, e) for k in (0, 3)] \
               + [((2.772, 1.4625), L, e), ((2.772, 2.5925), L, e)] \
@@ -2183,7 +2183,7 @@ def test_gaestebad_door_is_a_swinging_leaf():
     """Issue #190: the Gästebad's hinged door (hinged south at TUER[0], lying flat in the room as built) is an object of
     its own, <c>_Gaestebadtuer, with a PIVOT and a SWING (a half turn through the room) that closes it into the lining;
     house and sub-model alike. Its rnd draws are the old leaf's: every other part keeps its rnd (values from main at 7c11b08;
-    the hash since the double shower of 2026-12-25, which shifted only the rnd of its own parts and the toilet beside it)."""
+    the hash since the refused Bauantrag, which changed only balconies, terrace, gravel and annex, tests/test_bauantrag.py)."""
     import gaestebad as g, hashlib
     sub = house_core.build_gaestebad()
     house_core.build()                                                    # restore the registries
@@ -2204,7 +2204,7 @@ def test_gaestebad_door_is_a_swinging_leaf():
         mid = turned(0.5)                                                 # half way it swings through the room, not the wall
         assert min(x for x, y in mid) < 2.57 - 0.5 and max(x for x, y in mid) < 2.57 + 0.12
     rs = sorted(round(r, 12) for gm in BP.geo.values() for r in gm["r"])
-    assert hashlib.sha1(repr(rs).encode()).hexdigest() == "d1d0cd620bbb6bb9498f3ff4504213e6c73dff3f"
+    assert hashlib.sha1(repr(rs).encode()).hexdigest() == "f1e9be2fd15bc9363b924b5d111c492dcc459065"
     r = lambda c, o, i=0: BP.geo[(c, o)]["r"][i]
     assert r("Dach", "Dach_Sparren") == pytest.approx(0.846392514163397, abs=1e-12)
     assert r("OG", "OG_Waende", -1) == pytest.approx(0.4181314192130591, abs=1e-12)

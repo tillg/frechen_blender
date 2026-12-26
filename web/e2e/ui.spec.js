@@ -30,9 +30,9 @@ test('"Erdgeschoss" also hides the OG and its balconies', async ({ page }) => {
   await open(page);
   await choose(page, 'Modell', 'Erdgeschoss');
   expect(await page.evaluate(() => document.body.dataset.cutaway)).toBe('eg');
-  for (const n of ['Dach', 'OG_Waende', 'OG_Decke_EG', 'OG_Laeden_Querbretter', 'Balkon_OG_Nord', 'Balkon_OG_Ost', 'Balkon_OG_Sued'])
+  for (const n of ['Dach', 'OG_Waende', 'OG_Decke_EG', 'OG_Laeden_Querbretter', 'OG_Verschlag', 'Balkon_OG_Ost', 'Balkon_OG_Sued'])
     expect(await vis(page, n)).toBe(false);
-  for (const n of ['Gelaende', 'EG_Waende', 'Balkon_EG_Nord']) expect(await vis(page, n)).toBe(true);
+  for (const n of ['Gelaende', 'EG_Waende', 'Kies_Nord']) expect(await vis(page, n)).toBe(true);
   // the OG workshop stove's fire goes with the OG (it floated over the EG), the EG fires stay
   expect(await page.evaluate(() => window.__fl.fires())).toEqual(['EG', 'EG', 'EG', 'EG', 'EG']);   // #65: the Wamsler gone, #131: back on the Flur wall
   await chooseLook(page, 'haus', 'Detail');

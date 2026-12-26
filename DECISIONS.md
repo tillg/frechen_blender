@@ -1,7 +1,7 @@
 ---
 title: "Decisions"
 created: 2026-11-08
-edited: 2026-12-04
+edited: 2026-12-26
 ---
 
 Choices made while nobody was there to ask are logged here
@@ -99,6 +99,9 @@ Choices made while nobody was there to ask are logged here
   - [16:20 — Bug hunt: after 5 rounds (1 MEDIUM, 2 LOW) wait in 10-minute slices, one more round per hour](#run-2026-12-04-1224-3)
   - [19:50 — #186: a clock per sliding door; the Bad Großeltern's two leaves together, every 4–6 s; still only while Möbel is on](#run-2026-12-04-1224-4)
   - [23:59 — #190/#191: the Gästebad door swings a half turn from flat; glass depths only on the bath sub-model pages](#run-2026-12-04-1224-5)
+- [2026-12-26 10:56 — Finish the changes after the refused Bauantrag](#run-2026-12-26-1056)
+  - [10:58 — Stay on `tillg/nach-bauantrag`: no issue, no PR, no merge, no archive](#run-2026-12-26-1056-1)
+  - [11:48 — Commit with eleven tests red that this computer cannot pass; they are red without the change too](#run-2026-12-26-1056-2)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -1055,3 +1058,32 @@ Choices made while nobody was there to ask are logged here
 - **Why:** #190 leaves the agreed built state and the plans alone; #191 extends the existing „Glas N“ convention to every pane and keeps the house's Maße readable.
 - **Alternatives:** #190 open 90° — changes the built pose and the plan's leaf; #191 also in the house's Maße — many short lines over the whole plan.
 - **Consequences:** if the glass depths are wanted in the house too, a follow-up adds them to `room_dims` of the bath rooms.
+
+# 2026-12-26 10:56 — Finish the changes after the refused Bauantrag {#run-2026-12-26-1056}
+
+- **Started by:** `/autonomous` (driving the change `nach-bauantrag`)
+- **Task, as given:**
+
+  > Abendjoga ist wieder. Bitte bau das komplett fertig, lass alle Tests laufen. und push und commit es, sodass ich es mir morgen früh anschauen kann.
+
+## 10:58 — Stay on `tillg/nach-bauantrag`: no issue, no PR, no merge, no archive {#run-2026-12-26-1056-1}
+
+- **Status:** open
+- **Overrides:** `CLAUDE.md` › GitHub issues — work starts with an issue and its branch `issue/<n>-<slug>`.
+- **Context:** `nach-bauantrag`; the owner opened this workspace with its own branch and asked for commit and push only, to look at the result in the morning.
+- **Question:** file an issue, open a PR, merge or archive?
+- **Decision:** none of them; commits are pushed to `tillg/nach-bauantrag`, the change directory stays with `status: applied`.
+- **Why:** a merge to `main` deploys GitHub Pages, and `/spec:archive` waits for the owner's approval.
+- **Alternatives:** PR and merge as in the `/work` runs — nobody asked for it here.
+- **Consequences:** `specs/system/` still describes the state before; after the owner's look: `/spec:archive`, then PR or merge.
+
+## 11:48 — Commit with eleven tests red that this computer cannot pass; they are red without the change too {#run-2026-12-26-1056-2}
+
+- **Status:** open
+- **Overrides:** `CLAUDE.md` › Working rules — the full check is green before a change is done.
+- **Context:** `nach-bauantrag`, final check on a Linux computer. `test_vorlagen.py` › `test_no_photo_shown_twice` calls the macOS tool `sips`. Ten Playwright tests (six in `tour.spec.js`, one each in `looks`, `shot`, `stages`, `viewer`) need a real frame rate; Chromium has no access to the GPU here (the user is not in the group `render`) and draws below one frame per second.
+- **Question:** are these failures caused by the change?
+- **Decision:** no; commit. The Playwright run used a scratch configuration with Linux graphics flags and a 5 min timeout; no test and no repo configuration was changed for it.
+- **Why:** `test_no_photo_shown_twice` was red in the baseline before the change; the ten Playwright tests were run against `d4a0a27` on the same computer and failed there as well.
+- **Alternatives:** change the tests' waits — weakens them for the computers that can pass them; add the user to the group `render` — a system right, the owner's call.
+- **Consequences:** run `bash scripts/check.sh full` once on the Mac before the merge. The plan sheets' "Modellstand" hash differs between macOS and Linux (seen on older commits too), so `test_plans_equal_a_fresh_export` will ask there for a re-export of `plans/`.

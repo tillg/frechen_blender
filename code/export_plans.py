@@ -589,14 +589,12 @@ def chains(bp, st, sec):
 
 
 def annex_chains(st):
-    """Two more chains on the EG's south side, outside the house's three (#78): the annex (house_core.ANNEX, in the
-    EG only) from its west face to the main house's west wall and the main house's width, then the overall length
-    including it. Positions in m, half centimetres: {side: [width, overall]}."""
+    """One more chain on the EG's south side, outside the house's three (#78): the annex's width (house_core.ANNEX, in
+    the EG only; flush with the main house's west wall) and the rest of the house. Positions in m, half centimetres:
+    {side: [width]}."""
     if st != "EG":
         return {}
-    a0, a1 = house_core.ANNEX[:2]
-    ends = [half_cm(a0), half_cm(house_core.W_OUT)]
-    return {"S": [[ends[0], 0.0, half_cm(a1), ends[1]], ends]}
+    return {"S": [[half_cm(v) for v in (*house_core.ANNEX[:2], house_core.W_OUT)]]}
 
 
 def dim_chains(bp, st, sec, T, box):
