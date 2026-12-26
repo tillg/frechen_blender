@@ -1,7 +1,7 @@
 ---
 feature: nach-bauantrag
 title: "Domain: Umbau nach dem abgelehnten Bauantrag"
-status: proposed
+status: applied
 order: 2
 created: 2026-12-26
 edited: 2026-12-26

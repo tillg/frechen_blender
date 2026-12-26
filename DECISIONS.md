@@ -101,7 +101,7 @@ Choices made while nobody was there to ask are logged here
   - [23:59 — #190/#191: the Gästebad door swings a half turn from flat; glass depths only on the bath sub-model pages](#run-2026-12-04-1224-5)
 - [2026-12-26 10:56 — Finish the changes after the refused Bauantrag](#run-2026-12-26-1056)
   - [10:58 — Stay on `tillg/nach-bauantrag`: no issue, no PR, no merge, no archive](#run-2026-12-26-1056-1)
-  - [11:48 — Commit with eleven tests red that this computer cannot pass; they are red without the change too](#run-2026-12-26-1056-2)
+  - [11:48 — Commit with fifteen tests red that this computer cannot pass; they are red without the change too](#run-2026-12-26-1056-2)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -1077,13 +1077,13 @@ Choices made while nobody was there to ask are logged here
 - **Alternatives:** PR and merge as in the `/work` runs — nobody asked for it here.
 - **Consequences:** `specs/system/` still describes the state before; after the owner's look: `/spec:archive`, then PR or merge.
 
-## 11:48 — Commit with eleven tests red that this computer cannot pass; they are red without the change too {#run-2026-12-26-1056-2}
+## 11:48 — Commit with fifteen tests red that this computer cannot pass; they are red without the change too {#run-2026-12-26-1056-2}
 
 - **Status:** open
 - **Overrides:** `CLAUDE.md` › Working rules — the full check is green before a change is done.
-- **Context:** `nach-bauantrag`, final check on a Linux computer. `test_vorlagen.py` › `test_no_photo_shown_twice` calls the macOS tool `sips`. Ten Playwright tests (six in `tour.spec.js`, one each in `looks`, `shot`, `stages`, `viewer`) need a real frame rate; Chromium has no access to the GPU here (the user is not in the group `render`) and draws below one frame per second.
+- **Context:** `nach-bauantrag`, final check on a Linux computer. `test_vorlagen.py` › `test_no_photo_shown_twice` calls the macOS tool `sips`. Fourteen Playwright tests (six in `tour.spec.js`, two in `desk`, one each in `dims`, `gaeste_wc`, `looks`, `shot`, `stages`, `viewer`) fail; most of them need a real frame rate: Chromium has no access to the GPU here (the user is not in the group `render`) and draws below one frame per second.
 - **Question:** are these failures caused by the change?
 - **Decision:** no; commit. The Playwright run used a scratch configuration with Linux graphics flags and a 5 min timeout; no test and no repo configuration was changed for it.
-- **Why:** `test_no_photo_shown_twice` was red in the baseline before the change; the ten Playwright tests were run against `d4a0a27` on the same computer and failed there as well.
+- **Why:** `test_no_photo_shown_twice` was red in the baseline before the change; the fourteen Playwright tests were run against `d4a0a27` on the same computer and failed there as well (`gaeste_wc` at an earlier wait). Two more `dims` tests failed in the parallel run and passed alone; the red `dims` test passes with a longer wait.
 - **Alternatives:** change the tests' waits — weakens them for the computers that can pass them; add the user to the group `render` — a system right, the owner's call.
 - **Consequences:** run `bash scripts/check.sh full` once on the Mac before the merge. The plan sheets' "Modellstand" hash differs between macOS and Linux (seen on older commits too), so `test_plans_equal_a_fresh_export` will ask there for a re-export of `plans/`.

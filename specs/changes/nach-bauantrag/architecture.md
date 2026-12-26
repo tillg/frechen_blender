@@ -1,7 +1,7 @@
 ---
 feature: nach-bauantrag
 title: "Architecture: Umbau nach dem abgelehnten Bauantrag"
-status: proposed
+status: applied
 order: 3
 created: 2026-12-26
 edited: 2026-12-26
