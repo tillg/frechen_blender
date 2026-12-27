@@ -8,6 +8,7 @@ sys.path.insert(0, str(ROOT / "code"))
 import house_core  # noqa: E402
 
 BP = house_core.build()
+OPENINGS = [dict(o) for o in house_core.OPENINGS]      # a later sub-model build clears the list
 W_OUT, D_OUT, Z_OG = house_core.W_OUT, house_core.D_OUT, house_core.Z_OG
 SILL = 3.62                                    # the OG windows' sill
 NORTH_DOORS = [(3.88, 4.78), (6.97, 7.87), (10.03, 10.95), (12.91, 13.80)]
@@ -32,7 +33,7 @@ def names():
 
 def test_north_balconies_gone_doors_kept():
     assert {n for n in names() if n.startswith("Balkon")} == {"Balkon_OG_Ost", "Balkon_OG_Sued"}
-    north = [(o["a"], o["b"]) for o in house_core.OPENINGS
+    north = [(o["a"], o["b"]) for o in OPENINGS
              if o["ax"] == "x" and abs(o["face"] - D_OUT) < 1e-6 and o["kind"] == "FD" and o["sill"] >= Z_OG]
     assert sorted(north) == NORTH_DOORS
 

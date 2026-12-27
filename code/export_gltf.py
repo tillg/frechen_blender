@@ -67,16 +67,18 @@ class Writer:
         return len(self.accessors) - 1
 
 
-def object_primitives(g, parts, smooth, piv):
+def object_primitives(g, parts, smooth, piv, spans=None):
     """Per material: positions, normals, rnd and indices. One vertex per face corner; flat
     normals, or (smooth objects) normals averaged over equal positions within a Part.
-    Returns ({material: (pos, nrm, rnd, idx)}, materials used by open Parts)."""
+    Returns ({material: (pos, nrm, rnd, idx)}, materials used by open Parts). spans: filled with, per Part, where its
+    indices lie: {material: (first index, count)}."""
     prims, open_mats = {}, set()
     for first, n in parts:
         faces, is_open = mesh_ops.orient(g["v"], g["f"][first:first + n])
         if is_open:
             open_mats.update(g["m"][first:first + n])
         fn = [mesh_ops.newell([g["v"][i] for i in f]) for f in faces]
+        had = {m: len(p[3]) for m, p in prims.items()}
         if smooth:
             acc = {}
             for f, nv in zip(faces, fn):
@@ -95,6 +97,8 @@ def object_primitives(g, parts, smooth, piv):
                 rnd.append(r)
             for t in mesh_ops.triangulate(pts):
                 idx += [base + t[0], base + t[1], base + t[2]]
+        if spans is not None:
+            spans.append({m: (had.get(m, 0), len(p[3]) - had.get(m, 0)) for m, p in prims.items() if len(p[3]) > had.get(m, 0)})
     return prims, open_mats
 
 
@@ -127,13 +131,22 @@ def export(path, bp=None):
         piv, turn = bp.pivot.get(name, (0.0, 0.0, 0.0)), (bp.turn or {}).get(name, 0.0)
         if turn:                                             # stored unturned, the node turns it
             g = {**g, "v": [house_core.local(p, piv, turn) for p in g["v"]]}
-        prims, open_mats = object_primitives(g, bp.parts[(coll, name)], name in bp.smooth, (0.0, 0.0, 0.0) if turn else piv)
+        spans = []
+        prims, open_mats = object_primitives(g, bp.parts[(coll, name)], name in bp.smooth, (0.0, 0.0, 0.0) if turn else piv, spans)
+        leaves = {}                                          # material -> [[leaf, first index, count]] (web/src/openable.js)
+        for k, o in enumerate(bp.openable):
+            if o["key"] == (coll, name):
+                for m in prims:
+                    own = [s[m] for s in spans[o["parts"][0]:o["parts"][1]] if m in s]
+                    if own:                                  # a leaf's Parts follow each other, so its indices do too
+                        leaves.setdefault(m, []).append([k, own[0][0], sum(n for _, n in own)])
         for m in open_mats:
             mats[names.index(m)]["doubleSided"] = True
         meshes.append({"name": name, "primitives": [
             {"attributes": {"POSITION": w.accessor(pos, "VEC3"), "NORMAL": w.accessor(nrm, "VEC3"),
                             "_RND": w.accessor(rnd, "SCALAR")},
-             "indices": w.accessor(idx, "INDEX"), "material": names.index(m)}
+             "indices": w.accessor(idx, "INDEX"), "material": names.index(m),
+             **({"extras": {"leaves": leaves[m]}} if m in leaves else {})}
             for m, (pos, nrm, rnd, idx) in prims.items()]})
         node = {"name": name, "mesh": len(meshes) - 1, "extras": {"collection": coll}}
         if name in bp.smooth:
@@ -209,6 +222,10 @@ def export(path, bp=None):
         extras["room_dims"] = jsonable(bp.room_dims)
         extras["room_dims_room"] = house_core.room_dims_rooms()   # the room of each line (#131: extra lines)
         extras["room_dims_occluders"] = house_core.room_dim_occluders(bp.geo)   # what hides them (roomdims.js)
+    if bp.openable:                                          # the leaves a click opens and closes, hinge in the node's frame
+        extras["openable"] = [{"node": o["key"][1], "opening": o["opening"], "turn": math.radians(o["deg"]), "shut": o["shut"],
+                               "hinge": list(yup([h - q for h, q in zip(o["hinge"], bp.pivot.get(o["key"][1], (0.0, 0.0, 0.0)))]))}
+                              for o in bp.openable]
     if bp.drains:                                            # where the water leaves (web/src/drains.js, #148)
         extras["drains"] = jsonable(bp.drains)
     if bp.layer_list:                                        # the layers of the Ebenen menu (web/src/layers.js, #148)

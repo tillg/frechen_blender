@@ -46,9 +46,30 @@ export function createDoor(rand, [lo, hi], roll = ROLL) {
   };
 }
 
+// Clicked doors (web/src/openable.js, main.js): a click takes a door off its clock and moves it to its other state in
+// CLICK_TURN s, where it stays until the next click (or clear(): a Rundgang). at(key, t, auto): its position, auto if never clicked.
+export const CLICK_TURN = 1.2;
+export function createClicks(turn = CLICK_TURN) {
+  const clicked = new Map();
+  const at = (key, t, auto = 0) => {
+    const c = clicked.get(key);
+    if (!c) return auto;
+    const s = Math.min(Math.max((t - c.t0) / turn, 0), 1);
+    return c.from + (c.to - c.from) * s * s * (3 - 2 * s);
+  };
+  return {
+    at,
+    toggle(key, t, auto = 0) {
+      const from = at(key, t, auto), c = clicked.get(key);
+      clicked.set(key, { from, to: c ? 1 - c.to : from > 0.5 ? 0 : 1, t0: t });
+    },
+    clear: () => clicked.clear(),
+  };
+}
+
 // The scene nodes with extras.slide (glTF metres) and their positions as built. The leaves of one
 // door (same name without the trailing _<digit>) move together on one clock. update(t, on)
-// moves them (on false: as built, the clock runs on) and says whether any moved; state() for the
+// moves them (on false: as built, the clock runs on; a clicked one stays where the click put it) and says whether any moved; state() for the
 // test hooks: per node name its position 0..1 and its offset in x.
 export function slidingNodes(objects, rand = Math.random) {
   const nodes = objects.filter((o) => o.userData.slide).map((obj) => ({ obj, home: obj.position.clone(),
@@ -56,11 +77,14 @@ export function slidingNodes(objects, rand = Math.random) {
   const door = nodes.map((n) => n.obj.name.replace(/_\d$/, ''));
   const clocks = Object.fromEntries([...new Set(door)].map((d) => [d, createDoor(rand, SLIDE_WAIT)]));
   let pos = nodes.map(() => 0);
+  const clicks = createClicks();
   return {
     nodes,
+    toggle: (obj, t) => { const k = nodes.findIndex((n) => n.obj === obj); clicks.toggle(door[k], t, pos[k]); },
+    release: clicks.clear,
     update(t, on = true) {
       const at = Object.fromEntries(Object.entries(clocks).map(([d, c]) => [d, c(t)])),
-        now = door.map((d) => at[d]), next = on ? now : nodes.map(() => 0);
+        next = door.map((d) => clicks.at(d, t, on ? at[d] : 0));
       const moved = next.some((f, k) => f !== pos[k]);
       pos = next;
       nodes.forEach((n, k) => n.obj.position.copy(n.home).addScaledVector(n.by, pos[k]));
@@ -89,10 +113,13 @@ export function swingingNodes(objects, rand = Math.random) {
   };
   const turn = new Quaternion(), up = new Vector3(0, 1, 0);
   let pos = nodes.map(() => 0);
+  const clicks = createClicks();
   return {
     nodes,
+    toggle: (obj, t) => { const k = nodes.findIndex((n) => n.obj === obj); clicks.toggle(k, t, pos[k]); },
+    release: clicks.clear,
     update(t, on = true) {
-      const now = tick(t), next = on ? now : nodes.map(() => 0);
+      const now = tick(t), next = nodes.map((n, k) => clicks.at(k, t, on ? now[k] : 0));
       const moved = next.some((f, k) => f !== pos[k]);
       pos = next;
       nodes.forEach((n, k) => n.obj.quaternion.multiplyQuaternions(turn.setFromAxisAngle(up, n.by * pos[k]), n.home));
