@@ -13,6 +13,7 @@ import { createMarkers } from './markers.js';
 import { createRoomDims } from './roomdims.js';
 import { liftingNodes, slidingNodes, swingingNodes } from './slides.js';
 import { swapGroups } from './swap.js';
+import { openableLeaves } from './openable.js';
 import { createTour, drawDue, LOOK } from './tour.js';
 import { createUI } from './ui.js';
 import { cleanView, ebenenQuery, FLAGS, flagQuery, flagValue, hasView, initialQuery, read, readEbenen, remove, safeStorage, storageKey, write } from './viewstate.js';
@@ -105,13 +106,19 @@ const lifts = liftingNodes(bp.objects);
 const liftBoxes = lifts.nodes.map((n) => n.obj.updateMatrixWorld(true) || new THREE.Box3().setFromObject(n.obj)
   .union(new THREE.Box3().setFromObject(n.obj).translate(new THREE.Vector3(0, n.lift, 0))));
 scene.add(bp.root, ink.group, garden.group, fire.group);
+// the windows and doors a click opens and closes (openable.js); a leaf cut out of its mesh joins the node's meshes
+const openables = openableLeaves(bp, (node) => nodeMeshes.get(node), (node, from, mesh) => {
+  matName.set(mesh, matName.get(from));
+  surfaces.push(mesh);
+  nodeMeshes.get(node).push(mesh);
+}, ink);
 const swaps = swapGroups(bp.objects);                             // #131: the dining table, a click swaps 2.00 <-> 3.00
 // the on/off switches (viewstate.js FLAGS), each with what it shows: { available (does the file have it: an
 // old plan version has no room_dims, Maße is disabled), update(camera, state), hide() }. Their state is kept in
 // the view like the light; an unavailable one stays off, so it never reaches the URL.
 const features = {
   fotos: createMarkers(bp, yup),                                          // Fotos: the Vorlagen links in the rooms (code/vorlagen.py); first: Maße's labels yield to them
-  dim: createRoomDims(bp, yup, scene, swings.nodes.map((n) => n.obj)),   // Maße: the room dimensions (code/house_core.py room_dims)
+  dim: createRoomDims(bp, yup, scene, swings.nodes.map((n) => n.obj), openables.moved),   // Maße: the room dimensions (code/house_core.py room_dims)
 };
 const flags = Object.fromEntries(FLAGS.filter(([k]) => features[k].available).map(([k, , d = false]) => [k, d]));   // only the available ones: flagQuery leaves the others out
 const flagApi = Object.fromEntries(FLAGS.map(([k]) => [k, {
@@ -190,17 +197,30 @@ function applyLineVisibility() {
   for (const l of ink.group.children) l.visible = !HIDE[cut].includes(l.userData.level) && inkShown(nodeLook(l.userData.layer)) && swaps.shown(l);
   ink.group.visible = ink.group.children.some((l) => l.visible);
 }
-// a click (press and release within 6 px and 500 ms) on a shown object of a swap group swaps the group (#131)
+// a click (press and release within 6 px and 500 ms) on a shown object of a swap group swaps the group (#131), one on a
+// window or door opens or closes it (not in a route: it shows them as built)
+let clock = 0;                                             // the render loop's time, s
+function clickDoor(hit) {
+  if (tour.state !== 'off') return false;
+  const leaf = openables.pick(clickRay.ray, hit, seen);
+  if (leaf !== null) { openables.toggle(leaf, clock); return true; }
+  for (const doors of [swings, slides]) {                  // the doors that move on their own: they obey and stay
+    const n = hit && doors.nodes.find(({ obj }) => { for (let p = hit.object; p; p = p.parent) if (p === obj) return true; return false; });
+    if (n) { doors.toggle(n.obj, clock); return true; }
+  }
+  return false;
+}
+const seen = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 const clickRay = new THREE.Raycaster();
 let press = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { press = { x: e.clientX, y: e.clientY, t: performance.now() }; });
 renderer.domElement.addEventListener('pointerup', (e) => {
-  if (!press || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6 || performance.now() - press.t > 500) return;
+  if (e.button !== 0 || !press || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6 || performance.now() - press.t > 500) return;
   const r = renderer.domElement.getBoundingClientRect();
   clickRay.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
-  const seen = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
   const hit = clickRay.intersectObjects(surfaces, false).find((h) => seen(h.object));
   const group = hit && swaps.groupOf(hit.object);
+  if (clickDoor(hit)) { applyLineVisibility(); dirty = true; return; }
   if (!group) return;
   swaps.swap(group);
   applyVisibility();
@@ -406,7 +426,7 @@ await renderer.init();
 envMap = roomEnvironment(renderer);                                // metals reflect a neutral room, not black
 setsBuilt.forEach((look) => setReflections(rawSets(look), envMap));
 await lights.prewarm(() => renderer.compileAsync(scene, camera));   // fast mode: no stall at the first dusk
-let draws = 0, lastDraw = -Infinity, t0;
+let draws = 0, lastDraw = -Infinity, t0, turning = false;
 renderer.setAnimationLoop((now) => {
   if (plan) return;                                                 // a plan sheet covers the 3D view
   const touring = tour.state !== 'off';
@@ -414,7 +434,11 @@ renderer.setAnimationLoop((now) => {
   const p = camera.position, inside = indoors(bp.extras, [p.x, -p.z, p.y]);
   if (garden.setIndoors(!hires && inside)) dirty = true;            // hires (film capture) keeps the grass
   const t = now / 1000 - (t0 ??= now / 1000), moving = furnished(looks) && !touring;
+  clock = t;
+  if (touring) for (const d of [slides, swings, openables]) d.release();
+  if (openables.update(t)) { dirty = true; turning = true; } else turning = false;
   const rolling = slides.update(t, moving), swinging = swings.update(t, moving), lifting = lifts.update(t, moving);
+  if (rolling || swinging) ink.follow();
   // tour, fire, rolling leaves, swinging doors, the desk: ≤ 30 fps, less GPU load; otherwise only after a change
   if (touring || (!dirty && (fireInView() || (rolling && inView(slideBoxes)) || (swinging && inView(swingBoxes.filter((b, i) => swings.nodes[i].obj.visible)))
       || (lifting && inView(liftBoxes))))) {
@@ -425,7 +449,7 @@ renderer.setAnimationLoop((now) => {
   lastDraw = now;
   fire.tick(now / 1000);
   lights.update(p, inside);                                         // fast mode, dusk: the pool to the nearest sites
-  const motion = !!(rolling || swinging || lifting);                  // a leaf moves: a line of sight may change
+  const motion = !!(rolling || swinging || lifting || turning);                  // a leaf moves: a line of sight may change
   for (const [k, f] of Object.entries(features)) f.update(camera, { on: !!flags[k], touring, hires, plan, cut, camInside: inside, furnished: furnished(looks), motion });   // the switches: hidden in a route and the film capture
   renderer.render(scene, camera);
   draws++;
@@ -452,6 +476,7 @@ if (import.meta.env.MODE !== 'production') {
     fires: () => fire.group.children.filter((g) => g.visible).map((g) => g.userData.collection),   // shown fires' collections
     slides: slides.state,                                                       // sliding leaves (the Elternbad's, #134)
     doors: swings.state,                                                        // the doors by the back hall
+    openings: openables.state,                                                  // clicked windows and doors: opening -> 0 as built .. 1
     swaps: swaps.alt,                                                           // #131: swap group -> alternative shown?
     lift: lifts.state,                                                          // the Büro desk (code/desk.py)
     dimsCost: (n = 60) => {                                                     // ms per placement search of the room dimensions

@@ -346,6 +346,7 @@ the pivot, glTF axis, radians]). `panel_door(…, leaf=)` puts a single leaf ope
 hinged at the lining's corner, with the `SWING` that closes it; `gap=` (#153: the Windfang leaf 3 cm) stands the open leaf that far off the wall,
 so its levers clear it, and moves the `PIVOT` to the point the `SWING` turn maps the open hinge onto the lining's corner (the closed leaf is unchanged). `swap` (`SWAP`, house only: object → (group,
 alternative?); glTF node `extras.swap`, `extras.swap_alt`) names objects of which the viewer shows one side.
+`openable` (`OPENABLE`, house only: the leaves a click opens, recorded by `wall()`, `glazed_door()`, `panel_door()`, `entrance_door()` and `build_annex()`).
 `layers` (#148: `{name: layer_of(name, collection)}`, `"haus"` | `"einbauten"` | `"moebel"`, `None` = outside the layers; glTF node
 `extras.layer`), `layer_list` (the layer list: `LAYERS` = `[{key, title, default, looks}]` in order, haus / einbauten / moebel with looks
 `skizze`, `massen`, `detail` and defaults `skizze`, `skizze`, `aus`; wasser with looks `["ein"]`, default `aus`; glTF `scene.extras.layers`;
@@ -557,11 +558,17 @@ sequenceDiagram
   depth-tested; faint, without depth test) and a label (`data-room` from `room_dims_room`, else `i >> 1`); a label
   takes the first visible point of 10 … 90 % along its line (preferred 30 % E-W / 70 % N-S, raised by `RAISED_BY`
   2.2 m when none on the floor), tested against triangles baked from the core's `room_dims_occluders`
-  (`occlusion.js`; a swinging door by the Raycaster); placed only when camera, layer look, cutaway, switch, window or a
+  (`occlusion.js`, without the leaves that a click has opened; a swinging door by the Raycaster); placed only when camera, layer look, cutaway, switch, window or a
   door changed. Labels yield to the Vorlagen links, the toolbar, the title box and the Rundgang bar.
 - **`swap.js`** (#131). `swapGroups(objects)`: per `extras.swap` group which side shows (`shown(o)` feeds
   `applyVisibility`); `main.js` swaps a group on a click (press and release within 6 px and 500 ms) whose first
   visible ray hit belongs to it.
+- **`openable.js`** (windows and doors on a click). `scene.extras.openable` lists the leaves (node, opening, hinge in the node's
+  frame, `turn` in radians, `shut`), a primitive's `extras.leaves` their index ranges `[leaf, first, count]`. At its first click a
+  leaf is cut out of its merged mesh (own index over the shared attributes; the range in the merged index becomes
+  degenerate) and out of the baked ink lines (`ink.cutLeaf`), then turns about its hinge. `pick()` also takes an open
+  leaf's closed place, so a click through an open window shuts it. `slides.js` `createClicks()` holds the clicked state, also of the doors with a clock
+  (`toggle()`, `release()`), whose ink lines follow them (`ink.follow()`). A version without `openable` has only those doors.
 - **`markers.js`** (Vorlagen). One `<a target="_blank">` per anchored Bereich of
   `scene.extras.vorlagen`, placed by a CSS transform at its projected anchor; `update(camera, state)`
   runs right before each `renderer.render` (so after every view change, resize, cutaway or layer look
@@ -571,7 +578,7 @@ sequenceDiagram
   against the visible `vorlagen_walls` objects hides it behind a wall. `vorlagen.js` +
   `vorlagen-data.js` render `vorlagen.html` from `public/vorlagen.json` (index or `?b=<key>`).
 - **`ink.js`.** `EdgesGeometry` (30°) per mesh except `SMOOTH` and furniture objects, merged into one
-  `LineSegments` per collection.
+  `LineSegments` per collection; a swinging or sliding door has its own (`Ink_<object>`), so has a leaf once clicked (`Ink_leaf_<n>`).
 - **`lighting.js`.** Day: sun from Blender's angle, hemisphere, sky. Dusk: low warm sun,
   deep-blue sky, warm room and outside-lamp lights. `createLighting(…, { hires })`:
   - **Fast mode** (default): a **light pool** of `ROOM_N` = 6 `PointLight`s and `OUTSIDE_N` = 2
@@ -871,6 +878,7 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 | **Room dimensions measured with rays on the plan's room section** (`room_parts`, `ROOM_CUT`), 3 cm over the floor | Bounding boxes of wall Parts; floor + 1 cm | Non-box walls and L-shaped rooms; one wall definition shared with the plan sheets; the floor coverings end at 1.8 cm. |
 | Maße labels: **baked-triangle occlusion** (`occlusion.js`), placed only on change; the switch **global**, read at page load | three.js `Raycaster` per frame; per-entry state like the light | 0.7 … 2 ms instead of 80 … 600 ms per placement; changing the Modell entry never flips it. |
 | **Tall kitchen cabinets end 1.5 cm under the ceiling** (`kueche.ZH` 2.385) | To the ceiling face | A Part reaching `CEIL − 0.01` divides rooms in `room_parts`; the Küche's room and its dimensions would split. |
+| Openable leaves are **index ranges cut out at the first click** | A GEO object and glTF node per leaf | 76 leaves × 2–3 materials would cost some 200 draw calls in every frame; objects, plans and `rnd` stay |
 | **Swap groups** (`SWAP`) for a variant shown by a click, the alternative built with **no global draws** | A plan version per variant; a second house | One house, one film; every other Part keeps its `rnd`; the plans and the Rundgang see the base side. |
 
 ## Data

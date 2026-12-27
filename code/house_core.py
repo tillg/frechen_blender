@@ -169,6 +169,7 @@ SLIDING = []   # every sliding leaf, for its symbol on the plan sheets (export_p
                # leaf = xy box of the leaf as built (parked), by = (dx, dy) of its closing travel)
 FRENCH = []    # every french door leaf (wall() kind FD), for its swing symbol on the plan sheets: dict(c=collection,
                # hinge=(x, y), w=leaf width, closed / open = unit directions from the hinge as in DOORS)
+OPENABLE = []   # the leaves a click opens and closes in the viewer: openable(), panel_door()
 STAIRS = []    # every stair, for the plan sheets' stair symbol (export_plans.py): dict(storeys=(bottom, top),
                # lo / hi = plan box (x, y), risers = x of each riser from the bottom up (first and last = the
                # stair's ends), y = its walking line, rise, run)
@@ -302,6 +303,19 @@ def boards(coll, obj, mat, P, u0, u1, zb, zt, t0, t1, bw, holes=(), cuts=(), alt
 
 
 # ---------------------------------------------------------------- walls with openings
+def openable(coll, obj, first, hinge, closed, other, opening):
+    """Record the Parts of (coll, obj) from number `first` on as one leaf the viewer opens and closes on a click
+    (web/src/openable.js): it turns about the vertical through hinge (x, y) from the direction `closed` (hinge to free
+    edge as built, shut) to `other`, together with the other leaves of its opening."""
+    deg = math.degrees(math.atan2(closed[0] * other[1] - closed[1] * other[0], closed[0] * other[0] + closed[1] * other[1]))
+    OPENABLE.append(dict(key=(coll, obj), parts=(first, len(PARTS[(coll, obj)])), hinge=(hinge[0], hinge[1], 0.0), deg=deg,
+                         opening=opening, shut=True))
+
+
+def n_parts(coll, obj):
+    return len(PARTS.get((coll, obj), ()))
+
+
 def wall(coll, x0, x1, y0, y1, z0, z1, ops=(), out=0, mat="Putz", proud=0):
     """Straight wall (axis-aligned box) with openings.
 
@@ -332,6 +346,11 @@ def wall(coll, x0, x1, y0, y1, z0, z1, ops=(), out=0, mat="Putz", proud=0):
     def H(door, u, tf, s, z):                                    # handle on a sash's room side (shares its rnd)
         (balkon_klinke if door else fenster_griff)(coll, fo, X, u, tf, s, z, st["r"])
 
+    def leaf(first, ua, ub, left, half):                         # a sash ua..ub is built: hinged on its outer stile
+        if out:                                                  # (left: at ua), at the room-side face, opens into the room
+            openable(coll, fo, first, X(ua if left else ub, tm - out * half, 0), X(1 if left else -1, 0, 0), X(0, -out, 0),
+                     "%s_%s_%.2f_%.2f" % (coll, kind, *X((a + b) / 2, tm, 0)[:2]))
+
     cur = u0
     for op in sorted(ops):
         st["r"] = random.random()
@@ -349,7 +368,7 @@ def wall(coll, x0, x1, y0, y1, z0, z1, ops=(), out=0, mat="Putz", proud=0):
             continue
         tm, fd, fw = (t0 + t1) / 2, 0.04, 0.06
         if kind == "GD":
-            glazed_door(B, fo, a, b, sill, head, tm, -out, H)
+            glazed_door(B, fo, a, b, sill, head, tm, -out, H, lambda: n_parts(coll, fo), leaf)
             continue
         F = "Laerche"
         B(F, a, a + fw, tm - fd, tm + fd, sill, head, fo)
@@ -364,7 +383,7 @@ def wall(coll, x0, x1, y0, y1, z0, z1, ops=(), out=0, mat="Putz", proud=0):
             rows = 3 if zb - za > 1.48 else 2
             sw, sf, gb = (b - a - 2 * fw) / n, 0.05, 0.03
             for k in range(n):                                   # sashes
-                sa, sb = a + fw + k * sw, a + fw + (k + 1) * sw
+                sa, sb, first = a + fw + k * sw, a + fw + (k + 1) * sw, n_parts(coll, fo)
                 B(F, sa, sa + sf, tm - 0.03, tm + 0.03, za, zb, fo)
                 B(F, sb - sf, sb, tm - 0.03, tm + 0.03, za, zb, fo)
                 B(F, sa, sb, tm - 0.03, tm + 0.03, za, za + sf * 1.4, fo)
@@ -377,6 +396,7 @@ def wall(coll, x0, x1, y0, y1, z0, z1, ops=(), out=0, mat="Putz", proud=0):
                 if out:                                          # handle: room side, stile towards the middle
                     u = sb - sf / 2 if (sa + sb) / 2 < (a + b) / 2 or n == 1 else sa + sf / 2
                     H(kind == "FD", u, tm - 0.03 * out, -out, sill + 1.05 if kind == "FD" else (za + zb) / 2)
+                leaf(first, sa, sb, k == 0, 0.03)
                 if kind == "FD" and out:                         # swing symbol: hinged at the jamb, 90 deg into the room
                     ju, cl = (sa, 1) if k == 0 else (sb, -1)
                     FRENCH.append(dict(c=coll, hinge=X(ju, tm, 0)[:2], w=sw, closed=X(cl, 0, 0)[:2],
@@ -389,11 +409,12 @@ def wall(coll, x0, x1, y0, y1, z0, z1, ops=(), out=0, mat="Putz", proud=0):
     B(mat, cur, u1, t0, t1, z0, z1)
 
 
-def glazed_door(B, fo, a, b, sill, head, tm, s=0, H=None):
+def glazed_door(B, fo, a, b, sill, head, tm, s=0, H=None, count=lambda: 0, leaf=lambda *_: None):
     """Terrace door after glass_door_to_terrasse.jpg: larch frame, leaves of ~0.95 m (at least
     two), each with 2 x 4 panes. Also used for the big west windows. s: +1 / -1 = the room side across
     the wall, where each leaf gets a handle on its stile towards the middle (0: none) from H (wall()'s
-    handle maker): a door the Balkontür lever at 1.05, a window (sill from 0.1) the Fenster handle mid-leaf."""
+    handle maker): a door the Balkontür lever at 1.05, a window (sill from 0.1) the Fenster handle mid-leaf. count, leaf:
+    wall()'s number of Parts so far and its recorder of a finished leaf."""
     M, fw = "Laerche", 0.07
     B(M, a, a + fw, tm - 0.045, tm + 0.045, sill, head, fo)
     B(M, b - fw, b, tm - 0.045, tm + 0.045, sill, head, fo)
@@ -403,7 +424,7 @@ def glazed_door(B, fo, a, b, sill, head, tm, s=0, H=None):
     lw = (b - a - 2 * fw) / n
     za, zb = sill + 0.03, head - fw
     for k in range(n):
-        la, lb = a + fw + k * lw, a + fw + (k + 1) * lw
+        la, lb, first = a + fw + k * lw, a + fw + (k + 1) * lw, count()
         st, tr, br = 0.07, 0.07, 0.12
         B(M, la, la + st, tm - 0.035, tm + 0.035, za, zb, fo)
         B(M, lb - st, lb, tm - 0.035, tm + 0.035, za, zb, fo)
@@ -419,6 +440,7 @@ def glazed_door(B, fo, a, b, sill, head, tm, s=0, H=None):
         if s:
             u = lb - st / 2 if (la + lb) / 2 < (a + b) / 2 else la + st / 2
             H(sill < 0.1, u, tm + 0.035 * s, s, sill + 1.05 if sill < 0.1 else (za + zb) / 2)
+        leaf(first, la, lb, (la + lb) / 2 < (a + b) / 2, 0.035)
 
 
 def interior(coll, x0, x1, y0, y1, doors=(), z0=0.0, z1=Z_EG_TOP, head=DOOR_H, ops=()):
@@ -479,20 +501,23 @@ def panel_door(coll, ax, a, b, t0, t1, z0, head, swing, hinge, flat=True, style=
             uh += su * gap
             L = lambda w, d, uh=uh, su=su: (uh + su * (d + LT / 2), tf + swing * w)
 
-        ol = o
-        if leaf:                                                  # own object, turning about the point that closes it
+        # what closes the leaf: a turn about the point that brings it into the lining (the viewer opens and closes it)
+        wc = P(-su if flat else su, 0, 0)                         # the closed leaf runs from the lining's corner along u
+        wo, wr = P(su, 0, 0) if flat else P(0, swing, 0), P(0, swing, 0)        # open direction; into the room
+        if flat:                                                  # a half turn, the sign sweeps it through the room
+            deg = math.copysign(180.0, wo[0] * wr[1] - wo[1] * wr[0])
+        else:
+            deg = math.degrees(math.atan2(wo[0] * wc[1] - wo[1] * wc[0], wo[0] * wc[0] + wo[1] * wc[1]))
+        sw = math.radians(deg)
+        (qx, qy), (cx, cy), (cs, sn) = P(*L(0, -LT / 2), 0)[:2], P(u0, tf, 0)[:2], (math.cos(sw), math.sin(sw))
+        rx, ry = cx - (cs * qx - sn * qy), cy - (sn * qx + cs * qy)        # (I - R) p = c - R q
+        k = (1 - cs) ** 2 + sn ** 2
+        pivot = (((1 - cs) * rx - sn * ry) / k, (sn * rx + (1 - cs) * ry) / k, z0)
+        ol = leaf or o
+        if leaf:                                                  # an object of its own
             assert hinge != "ab"
-            ol, wc = leaf, P(-su if flat else su, 0, 0)           # the closed leaf runs from the lining's corner along u
-            wo, wr = P(su, 0, 0) if flat else P(0, swing, 0), P(0, swing, 0)    # open direction; into the room
-            if flat:                                              # a half turn, the sign sweeps it through the room
-                SWING[leaf] = math.copysign(180.0, wo[0] * wr[1] - wo[1] * wr[0])
-            else:
-                SWING[leaf] = math.degrees(math.atan2(wo[0] * wc[1] - wo[1] * wc[0], wo[0] * wc[0] + wo[1] * wc[1]))
-            sw = math.radians(SWING[leaf])
-            (qx, qy), (cx, cy), (cs, sn) = P(*L(0, -LT / 2), 0)[:2], P(u0, tf, 0)[:2], (math.cos(sw), math.sin(sw))
-            rx, ry = cx - (cs * qx - sn * qy), cy - (sn * qx + cs * qy)    # (I - R) p = c - R q
-            k = (1 - cs) ** 2 + sn ** 2
-            PIVOT[leaf] = (((1 - cs) * rx - sn * ry) / k, (sn * rx + (1 - cs) * ry) / k, z0)
+            SWING[leaf], PIVOT[leaf] = deg, pivot
+        first = n_parts(coll, ol)
 
         def part(w0, w1, d0, d1, za, zb, r=rl, m=mat, L=L, ol=ol):   # leaf-local: w from hinge, d across
             (ua, ta), (ub, tb) = L(w0, d0), L(w1, d1)
@@ -504,6 +529,9 @@ def panel_door(coll, ax, a, b, t0, t1, z0, head, swing, hinge, flat=True, style=
                           open=P(0, swing, 0)[:2], leaf=xy_box(P(*L(0, -0.07), 0), P(*L(LW, 0.07), 0))))  # + levers
         (glazed_leaf if style == "glazed" else six_panel_leaf)(part, LW, LH)
         door_levers(part, LW)
+        if not leaf:
+            OPENABLE.append(dict(key=(coll, o), parts=(first, n_parts(coll, o)), hinge=(*pivot[:2], 0.0), deg=deg,
+                                 opening="%s_door_%.2f_%.2f" % (coll, *P((a + b) / 2, tf, 0)[:2]), shut=False))
 
 
 def door_levers(part, LW, z=1.04):
@@ -648,6 +676,7 @@ def entrance_door():
         lbox(c, o, "Eisen", P, hu - 0.13, hu + 0.012, ts + s * 0.04, ts + s * 0.055, 1.10, 1.125)
     lbox(c, o, "Metall", P, b - fw - 0.11, b - fw - 0.05, tm + 0.025, tm + 0.04, 1.40, 1.45)
     PIVOT[o] = P(a + fw, tm, 0)
+    openable(c, o, 0, P(a + fw + 0.004, tm - 0.025, 0), P(1, 0, 0), P(0, -1, 0), "EG_Haustuer")
     DOORS.append(dict(c=c, z=0.0, hinge=P(a + fw, tm, 0)[:2], w=b - a - 2 * fw, closed=P(1, 0, 0)[:2],
                       open=P(0, -1, 0)[:2],                                 # opens inwards (film.py: +90 deg)
                       leaf=xy_box(P(a + fw + 0.004, tm - 0.08, 0), P(b - fw - 0.004, tm + 0.08, 0))))
@@ -2237,9 +2266,11 @@ def build_annex():
     for ua, ub in ((door[0] - fw, door[0]), (door[1], door[1] + fw)):
         lbox(c, o, M, PY, ua, ub, x0 - T - 0.02, x0, 0.0, dh + fw, r)
     lbox(c, o, M, PY, door[0], door[1], x0 - T - 0.02, x0, dh, dh + fw, r)
+    first = n_parts(c, o)
     boards(c, o, "Tuer", PY, door[0] + 0.004, door[1] - 0.004, const(0.01), const(dh - 0.004),
            x0 + 0.02, x0 + 0.06, 0.13)
     lbox(c, o, "Eisen", PY, door[0] + 0.08, door[0] + 0.12, x0 + 0.005, x0 + 0.02, 1.0, 1.15)
+    openable(c, o, first, PY(door[1] - 0.004, x0 + 0.02, 0), PY(-1, 0, 0), PY(0, -1, 0), "EG_Schuppentuer")   # outwards: small rooms
     # flat roof: against the house on two sides, 3 cm in front of the boards in the west, an overhang in the south
     # (own object in the Dach collection, so "Ohne Dach" / "Nur EG" open the annex too)
     box("Dach", "Dach_Anbau", "Dach", x0 - T - 0.03, x1, y0 - 0.32, y1, zr, ANNEX_TOP)
@@ -3081,6 +3112,7 @@ class Blueprint:
     swap: dict = None      # SWAP: object -> (group, alternative?) (house only; a click in the viewer swaps, #131)
     layers: dict = None    # object -> its viewer layer "haus" | "einbauten" | "moebel", None = outside the layers (house only, #148)
     drains: list = ()      # DRAINS: where the water leaves (house only; the viewer's layer Wasser, #148)
+    openable: list = ()    # OPENABLE: the leaves a click opens and closes (house only)
     layer_list: list = ()  # LAYERS: the viewer's layers for its Ebenen menu (house only, #148)
 
 
@@ -3129,7 +3161,7 @@ def build():
     OPENINGS.clear(); GABLE_WIN.clear(); PIVOT.clear(); TURN.clear(); SLIDE.clear(); SWING.clear(); SMOOTH.clear()
     LIFT.clear(); CRANK.clear(); FOLD.clear()
     LEAVES.clear(); DOORS.clear(); SLIDING.clear(); FRENCH.clear(); OUTSIDE_LIGHTS.clear(); FIRES.clear(); DRAINS.clear(); STAIRS.clear()
-    WALL_LIGHTS.clear()
+    WALL_LIGHTS.clear(); OPENABLE.clear()
     random.seed(22)
     build_eg(); build_og(); build_slabs(); build_roof(); build_outside(); build_sanitary()
     build_cladding()
@@ -3141,7 +3173,7 @@ def build():
                      wall_lights=list(WALL_LIGHTS), turn=dict(TURN), slide=dict(SLIDE), swing=dict(SWING), lift=dict(LIFT), crank=dict(CRANK),
                      fold=dict(FOLD), doors=list(DOORS), sliding=list(SLIDING), french=list(FRENCH), plan_rooms=list(PLAN_ROOMS), plan=dict(PLAN),
                      stairs=list(STAIRS), room_dims=room_dims(GEO, PARTS, FURNITURE), swap=dict(SWAP),
-                     layers={n: layer_of(n, c) for c, n in GEO}, drains=list(DRAINS),
+                     layers={n: layer_of(n, c) for c, n in GEO}, drains=list(DRAINS), openable=list(OPENABLE),
                      layer_list=[dict(l, looks=list(l["looks"])) for l in LAYERS])
 
 

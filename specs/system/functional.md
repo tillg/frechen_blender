@@ -392,6 +392,12 @@ Blender backend. What the scripts make:
   from their default only (`aus` for Aus) and the saved view keeps it. **Old links are not read** (`p=`,
   `haus=`, `einbauten=`, `moebel=`, `wasser=`, `look=` open the defaults). A plan version without layer data
   falls back (Haus, plus Möbel when nodes are furniture); one without drains has Wasser disabled.
+- **Windows and doors on a click** (house viewer, 2026-12-27). A click (no drag) on a window sash, french or terrace door
+  leaf, inner door leaf, the entrance or an annex door turns it to its other state in 1.2 s, in every look and with its ink lines; all leaves
+  of an opening move together. Windows and glazed doors open 90° into the room, the annex's outside door outwards. A click through an
+  open window shuts it. The doors that move on their own (back hall, Büro, Gästebad, sliding) obey too, also with Möbel
+  off, and then stay. Not in a Rundgang, which puts everything back as built; not kept in the URL. Fixed: the gable
+  glazing and the Oberlicht. Shutters, cabinets and the sub-model pages take no click.
 - **Sub-model pages' layers.** Skizze is the former Drahtmodell (see-through surfaces, edge lines, floor grid,
   wall planes as lines), Massenmodell the former Masse (clay, no ink), Detail the former Gerendert (real
   materials, floor, solid wall planes; the cutaway culls the walls of drawn-solid objects, as before). The

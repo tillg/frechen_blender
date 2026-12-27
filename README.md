@@ -80,6 +80,11 @@ Koordinaten: Ursprung = äußere SW-Ecke, +X = Osten, +Y = Norden, Meter.
 Das Haus im Browser, frei drehbar. Jede Ebene hat ihre eigene Darstellung „Vom Strich zum Haus“: **Skizze** (Tuschelinien
 auf Papier), **Massenmodell** (weißes Modell mit Schatten) oder **Detail** (echte Materialien); Abend gibt es als Licht dazu (warmes Licht nur in den Räumen und Außenleuchten, die der Kamera am nächsten sind – tagsüber sind alle aus). Für Desktop-Browser.
 
+**Fenster und Türen** (nur Haus): Ein Klick öffnet oder schließt sie, in jeder Darstellung: alle Fenster und Balkontüren (beide Flügel
+zusammen, nach innen), die Terrassentüren, Haustür, Hintertür, Schuppentür (nach außen) und alle Innentüren. Durch ein offenes Fenster
+geklickt, geht es wieder zu. Türen, die sich sonst von selbst bewegen, bleiben nach dem Klick so stehen. Im Rundgang ist alles wie
+gebaut. Fest verglast und ohne Flügel sind die Giebelfenster und das Oberlicht. Der Klick auf den Esstisch tauscht ihn wie bisher.
+
 **Navigation** (oben rechts, auf jeder Seite gleich): drei Auswahlfelder, die immer nach unten aufklappen,
 dazu **Licht** (nur Haus, nur wenn die Ebene Haus auf Detail steht): ein Schalter „☀ Tag | ☾ Abend“, die gerade aktive Hälfte ist dunkel
 hinterlegt; die Tageszeit gilt für alle Hauseinträge und steht in der URL (`sun=1` für Abend, Tag ist der Standard); **Maße** (in jeder Darstellung der Ebenen; auf den Teilmodellen ist An der Standard, `dim=0` in der URL, wenn aus): ein Schalter
