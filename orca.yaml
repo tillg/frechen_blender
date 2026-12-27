@@ -1,0 +1,9 @@
+# Orca: prepares every new worktree (.venv and web/node_modules are not in git)
+scripts:
+  setup: |
+    python3 -m venv .venv
+    .venv/bin/pip install -q -r requirements-dev.txt
+    cd web
+    npm ci
+    npx playwright install chromium
+setupAgentStartupPolicy: wait-for-setup

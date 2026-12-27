@@ -236,7 +236,7 @@ Plänen (in Blender erst wieder, wenn es neu gebaut wird).
 ## Tests
 
 - Einmalig: `python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt` und
-  `cd web && npm install`
+  `cd web && npm install` (neue Orca-Worktrees erledigen das selbst: `orca.yaml`)
 - Schnell (nach jeder Änderung, ≤ 60 s): `bash scripts/check.sh quick` – Python-Tests ohne
   die langsamen (`pytest -m "not slow"`) und Vitest, mit Zeit pro Teil
 - Vollständig: `bash scripts/check.sh full` – alle Python-Tests (auch die langsamen,
