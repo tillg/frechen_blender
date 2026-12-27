@@ -47,8 +47,8 @@ test('hires: dusk turns the room lights on and the sun down; they stay in the re
 
 test('hires: dusk switches the outside lamps on: a warm light at every bulb of OUTSIDE_LIGHTS', () => {
   const L = createLighting(new THREE.Scene(), extras, new THREE.Vector3(), undefined, hires);
-  expect(extras.outside_lights.length).toBe(8);
-  expect(L.outsideLights.length).toBe(8);
+  expect(extras.outside_lights.length).toBe(10);
+  expect(L.outsideLights.length).toBe(10);
   L.outsideLights.forEach((l, i) => {
     const [x, y, z] = extras.outside_lights[i];
     expect(l.position.toArray()).toEqual([x, z, -y]);

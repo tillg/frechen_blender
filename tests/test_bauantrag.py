@@ -87,16 +87,70 @@ def test_gravel_replaces_south_terrace_and_eg_balcony():
     terrace and of the EG balcony, each with a ragged Kiessaum that grass may grow through."""
     x0, x1, y0, y1, *_ = bbox(("Umgebung", "Terrasse"))
     assert x0 >= W_OUT - 1e-9 and y0 >= -1e-9 and abs(x1 - (W_OUT + 4.0)) < 1e-9 and abs(y1 - D_OUT) < 1e-9
-    for name, rect in (("Sued", (2.358, W_OUT, -2.6, -0.25)), ("Nord", (0.17, 5.86, D_OUT, 14.08))):
+    for name, rect in (("Sued", (2.358, W_OUT + 4.0, -2.6, 0.0)), ("Nord", (0.17, 5.86, D_OUT, 14.08))):
         kx0, kx1, ky0, ky1, _, top = bbox(("Umgebung", "Kies_" + name))
         assert all(abs(p - q) < 1e-9 for p, q in zip((kx0, kx1, ky0, ky1), rect)), name
         assert -0.05 < top < 0
         assert "Kies_" + name in house_core.NO_GRASS and "Kiessaum_" + name not in house_core.NO_GRASS
         s = bbox(("Umgebung", "Kiessaum_" + name))
-        assert s[0] < kx0 - 0.2 and s[1] > kx1 + 0.2 and s[5] < top                  # wider, just below the gravel
+        assert s[0] < kx0 - 0.2 and s[5] < top                                       # wider, just below the gravel
+        # the south one ends flush with the east paving (request 2026-12-27), the north one runs out there too
+        assert abs(s[1] - x1) < 1e-9 if name == "Sued" else s[1] > kx1 + 0.2
         assert {"Kies_" + name, "Kiessaum_" + name} <= set(house_core.PLAN["ground"])
         assert all(BP.layers[k + name] is None for k in ("Kies_", "Kiessaum_"))
     assert bbox(("Umgebung", "Kiessaum_Sued"))[2] < -2.9 and bbox(("Umgebung", "Kiessaum_Nord"))[3] > 14.3
-    # the ground outside the gravel's edge keeps its grass: a spot of the old paved SE corner and of the old annex
-    for x, y in ((17.5, -2.0), (-1.2, 2.0)):
+    # the ground outside the gravel's edge keeps its grass: a spot south of the old terrace and of the old annex
+    for x, y in ((17.5, -4.0), (-1.5, 2.0)):
         assert not any(a < x < b and c < y < d for a, b, c, d in BP.garden.no_grass)
+
+
+def test_gravel_along_the_back():
+    """Request 2026-12-27: gravel at the back of the house too, before the back door and the annex's door, from the bed to
+    the SW corner, running out raggedly into the lawn."""
+    x0, x1, y0, y1, _, top = bbox(("Umgebung", "Kies_West"))
+    assert -1.5 < x0 < -1.0 and abs(x1 + 0.025) < 1e-9                                # up to the boards
+    assert abs(y0 - 0.225) < 1e-9 and abs(y1 - bbox(("Umgebung", "Beet_West"))[2]) < 1e-9
+    assert -0.05 < top < 0
+    s = bbox(("Umgebung", "Kiessaum_West"))
+    assert s[0] < x0 - 0.2 and s[2] < y0 - 0.1 and abs(s[1] - x1) < 1e-9 and s[5] < top
+    assert "Kies_West" in house_core.NO_GRASS and "Kiessaum_West" not in house_core.NO_GRASS
+    assert {"Kies_West", "Kiessaum_West"} <= set(house_core.PLAN["ground"])
+
+
+def test_lamps_either_side_of_the_annex_door():
+    """Request 2026-12-27: like the two beside the back door: same wall plane, height and distance from the door."""
+    west = sorted((y, x, z) for x, y, z in BP.outside_lights if x < 0)
+    assert len(west) == 4 and len({(round(x, 6), round(z, 6)) for _, x, z in west}) == 1
+    (a, b), (c, d) = [y for y, *_ in west[:2]], [y for y, *_ in west[2:]]
+    assert abs((a + b) / 2 - 3.90) < 1e-6                                             # centred on the annex door
+    assert abs((3.43 - a) - (7.408 - c)) < 0.02 and abs((b - 4.37) - (d - 8.377)) < 0.02   # clear of the door's frame
+
+
+def test_all_gravel_has_the_same_light_tone():
+    """Request 2026-12-27: the gravel whiter, everywhere: no gravel part is shaded darker by its rnd."""
+    lo, hi, _ = house_core.MAT_DEF["Kies"]["speck"]
+    assert min(lo) > 0.4 and min(hi) > 0.75 and min(house_core.MAT_DEF["Kiesel"]["rgba"][:3]) > 0.65
+    assert {r for g in BP.geo.values() for m, r in zip(g["m"], g["r"]) if m == "Kies"} == {0.5}
+
+
+def test_no_joint_bed_over_the_gravel_strip():
+    """The east paving's dark joint bed ends at the gravel strip; it lay over it and hid the gravel."""
+    strips = [(lo, hi) for _, lo, hi in parts(("Umgebung", "Kiesstreifen"))]
+    for _, lo, hi in (p for p in parts(("Umgebung", "Terrasse")) if p[0] == "Fuge"):
+        assert not any(all(lo[k] < b[k] - 1e-6 and hi[k] > a[k] + 1e-6 for k in (0, 1)) for a, b in strips), (lo, hi)
+
+
+def test_paved_path_from_the_back_door():
+    """Request 2026-12-27: a paved path, about 20 m long, leads from the back door straight away from the house: granite
+    slabs with joints as on the east side, on top of the gravel, no grass on it, clear of the bed and the windrose."""
+    x0, x1, y0, y1, _, top = bbox(("Umgebung", "Weg"))
+    assert abs(x1 + 0.025) < 1e-9 and 19.5 < x1 - x0 < 20.5 and x0 > house_core.GROUND[0]
+    assert y0 < 7.408 and y1 > 8.377 and y1 - y0 < 1.5 and y1 < house_core.BED_WEST[2]          # as wide as the door
+    ps = list(parts(("Umgebung", "Weg")))
+    slabs = [(lo, hi) for m, lo, hi in ps if m == "Granit"]
+    assert {m for m, _, _ in ps} == {"Granit", "Fuge"} and len(slabs) > 40
+    assert all(hi[k] - lo[k] > 0.25 for lo, hi in slabs for k in (0, 1))                          # no slivers
+    for i, (a, b) in enumerate(slabs):
+        assert not any(a[0] < d[0] and b[0] > c[0] and a[1] < d[1] and b[1] > c[1] for c, d in slabs[i + 1:])
+    assert bbox(("Umgebung", "Kies_West"))[5] < top < 0
+    assert "Weg" in house_core.NO_GRASS and "Weg" in house_core.PLAN["ground"] and BP.layers["Weg"] is None

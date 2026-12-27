@@ -327,7 +327,7 @@ def test_wandlampe_after_the_photo():
 def test_outside_lights_at_the_lamp_bulbs():
     """Every gooseneck wall lamp records its filament centre (0.38 m out from the wall, 8.5 cm below the
     rosette) so the viewer can switch the lamps on at dusk; the filament glows only then."""
-    assert len(BP.outside_lights) == 8
+    assert len(BP.outside_lights) == 10
     assert (5.55, -0.38, 1.865) in [tuple(round(c, 3) for c in p) for p in BP.outside_lights]
     assert all(round(z, 3) == 1.865 for *_, z in BP.outside_lights)
     assert house_core.MAT_DEF["Gluehfaden"].get("night") is True
@@ -771,7 +771,7 @@ def test_ofen_bed_wandlampe():
     assert _rosettes(BP, ("EG", "EG_Ofen_Wandlampen")) == [((9.06, 5.495), 2.1, (1, 0))]
     assert any(math.dist(p, (9.06 + 0.5, 5.495, 2.05)) < 1e-6 for p in BP.wall_lights)
     assert not hasattr(BP, "lamp_lights") and not hasattr(house_core, "LAMP_LIGHTS")
-    assert "GluehfadenAn" not in house_core.MAT_DEF and len(BP.outside_lights) == 8
+    assert "GluehfadenAn" not in house_core.MAT_DEF and len(BP.outside_lights) == 10
 
 
 def test_east_og_balcony_windows_are_french_doors():
@@ -2183,7 +2183,7 @@ def test_gaestebad_door_is_a_swinging_leaf():
     """Issue #190: the Gästebad's hinged door (hinged south at TUER[0], lying flat in the room as built) is an object of
     its own, <c>_Gaestebadtuer, with a PIVOT and a SWING (a half turn through the room) that closes it into the lining;
     house and sub-model alike. Its rnd draws are the old leaf's: every other part keeps its rnd (values from main at 7c11b08;
-    the hash since the refused Bauantrag, which changed only balconies, terrace, gravel and annex, tests/test_bauantrag.py)."""
+    the hash since the gravel, the path and the two lamps at the back and one light tone for all gravel, 2026-12-27, tests/test_bauantrag.py)."""
     import gaestebad as g, hashlib
     sub = house_core.build_gaestebad()
     house_core.build()                                                    # restore the registries
@@ -2204,7 +2204,7 @@ def test_gaestebad_door_is_a_swinging_leaf():
         mid = turned(0.5)                                                 # half way it swings through the room, not the wall
         assert min(x for x, y in mid) < 2.57 - 0.5 and max(x for x, y in mid) < 2.57 + 0.12
     rs = sorted(round(r, 12) for gm in BP.geo.values() for r in gm["r"])
-    assert hashlib.sha1(repr(rs).encode()).hexdigest() == "f1e9be2fd15bc9363b924b5d111c492dcc459065"
+    assert hashlib.sha1(repr(rs).encode()).hexdigest() == "cb4d7f3dae5b55e808283e5d9073ef7f70a43550"
     r = lambda c, o, i=0: BP.geo[(c, o)]["r"][i]
     assert r("Dach", "Dach_Sparren") == pytest.approx(0.846392514163397, abs=1e-12)
     assert r("OG", "OG_Waende", -1) == pytest.approx(0.4181314192130591, abs=1e-12)

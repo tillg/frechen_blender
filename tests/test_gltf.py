@@ -122,7 +122,7 @@ def test_garden_extras(glb):
     assert ex["garden"]["DENSITY"] == house_core.DENSITY and ex["garden"]["FAR_DENS"] == house_core.FAR_DENS
     assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 70 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer, #65: 1, #66: 12 more, #87: 2 more, #131: 4 fewer, the Tafel's 4 for 2
     assert ex["ROOM_LIGHT_H"] == house_core.ROOM_LIGHT_H
-    assert ex["outside_lights"] == [list(p) for p in BP.outside_lights] and len(ex["outside_lights"]) == 8
+    assert ex["outside_lights"] == [list(p) for p in BP.outside_lights] and len(ex["outside_lights"]) == 10
     assert "lamp_lights" not in ex                                        # no always-on lamps (#22)
     import fire                                                           # the fire component's layout
     assert len(ex["fires"]) == len(BP.fires) == 6 and ex["fires"][0]["tongues"] == fire.tongues(BP.fires[0]["w"], BP.fires[0]["h"], seed=0)   # #65: the Wamsler gone, #131: back
