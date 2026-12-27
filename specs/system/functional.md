@@ -1,7 +1,7 @@
 ---
 title: "Functional: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-25
+edited: 2026-12-27
 ---
 
 # Functional: Frechenlehen house model
@@ -25,7 +25,8 @@ edited: 2026-12-25
     (the Yoga room's two merged into one twice as wide, 1.98, on 2026-11-25)
   - larch cladding of the whole west side and the east gable, cut around the openings; spaced
     slats over the gable windows
-  - larch balconies with cut-out balusters
+  - larch balconies with cut-out balusters on the OG's east and south side; the four OG north doors have no
+    balcony but a Verschlag, a parapet of the same boards in the door's reveal, up to the window sills
   - outside lamps
 - **Interior:**
   - panelled interior doors (opened; flat ones 7.5 cm off the wall), every door with handles: black
@@ -189,7 +190,7 @@ edited: 2026-12-25
   - Bichlach (OG, NE; 2026-11-25): its door in the Flur wall moved towards the stair, the opening 15 cm
     east of the stair hole (11.40 .. 12.28, hinged west, opened 90°); a double bed (two mattresses, 1.86 ×
     2.00) with its head on the west wall and a nightstand either side, clear of the leaf and 90 cm before
-    the north balcony door; on the freed wall between door and east wall a two-seater linen sofa (`sofa(n=2)`,
+    the north door; on the freed wall between door and east wall a two-seater linen sofa (`sofa(n=2)`,
     the Stube's one seat narrower), its back to the wall, under the room's Wandlampe; on the same wall
     piece's Flur face the small country desk (`schreibplatz(at=…)`, top 110 × 55, grain along x) with its
     chair to the south; furniture. The Rundgang walks in through the new door
@@ -249,9 +250,10 @@ edited: 2026-12-25
     hung on the wall, two wall taps with cross handles) on Taubenblau tiles under a mirror 80 × 85 in a 10 cm
     wooden frame with one Wandlampe; the south wall's top half metre is the Bad's Oberlicht, the four
     Wandlampen over the table hang under it (rosettes at 1.10)
-- **Annex** (SW corner): Elektroraum and Heizung, larch-clad timber walls, flat roof, plank
+- **Annex** (SW corner, flush with the west wall): Elektroraum and Heizung, larch-clad timber walls, flat roof, plank
   door outside, panel door between the rooms.
-- **Surroundings:** granite terrace with gravel strip and soil beds, ground.
+- **Surroundings:** granite paving on the east (entrance) side with gravel strip and soil beds; gravel along the
+  south wall and before the EG north door that runs out raggedly into the lawn; ground.
 - **Garden layout:** no-grass areas, grass density, clump shape and shrub placements in the
   beds.
 
@@ -273,9 +275,9 @@ change; the same model always gives byte-identical files.
   name and its net area computed from the model (Musikraum and Büro are one room, "Bibliothek";
   the Bad Großeltern is one room, "Bad Großeltern", since #135). Dimension chains on all four sides in the
   architect's style (ticks, cm below 1 m, superscript 5 for half centimetres): openings, walls
-  and rooms, overall; on the EG's south side two more chains for the annex (its width, overall length including it).
+  and rooms, overall; on the EG's south side one more chain for the annex (its width and the rest of the house).
 - **Ansicht Nord / Ost / Süd / West:** hidden-line elevation of the facade (walls, windows,
-  shutters, cladding, roof, balconies, annex, terrace, lamps), grey ground band, level marks
+  shutters, cladding, roof, balconies, Verschläge, annex, paving, lamps), grey ground band, level marks
   ±0,00, OK FFB OG, eaves and ridge, and the overall width.
 - **Title block:** Frechenlehen, sheet name, M 1:100, the model state (hash); scale bar; north
   arrow on the floor plans. The viewer shows the same sheets under Modell › Pläne.
@@ -298,7 +300,7 @@ Blender backend. What the scripts make:
   1. orbit outside, enter at the east door, which swings open
   2. EG: Stube round the sofa to the seating corner (turn, pause at the sofa and Ofen), Essen at the end of the table (turn,
      pause), Küche: into the U (south of the table), through the Speistür down the Speis aisle, out through the Küche door, Großeltern: into their Bad (look at the Schrankwand and the west window, then on to the WC and
-     the shower, pause at each), then turn at the wall beside the balcony door,
+     the shower, pause at each), then turn at the wall beside the north door,
      back door (turn, pause), Bibliothek back corner (turn, pause at the piano)
   3. up the stairs; OG: peeks into the first room on the right and the Waschküche, Schlafen SE
      back corner (turn, pause at the Kamin), into its Bad through the door to the west wall, turns

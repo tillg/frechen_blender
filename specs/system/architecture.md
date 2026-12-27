@@ -1,7 +1,7 @@
 ---
 title: "Architecture: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-25
+edited: 2026-12-27
 ---
 
 # Architecture: Frechenlehen house model
@@ -306,6 +306,10 @@ flowchart LR
   storey (`Laeden_Querbretter`, `OG_Laeden_Querbretter`). Each board keeps its shutter's
   `rnd`. `build_cross_boards(colls)` takes the collections (house: EG, OG); the Regal and
   Elternbad pages call it for theirs (`Regal_Laeden_Querbretter`, `Elternbad_Laeden_Querbretter`, #99).
+- **Outside** (`build_outside()`): `balcony()` (OG east and south) and `verschlag()` (`OG_Verschlag`, in the reveals of
+  `OG_NORTH_DOORS`, top at `OG_SILL`) share the board work in `railing()`; `build_terrace()` lays the east paving,
+  `gravel()` a Kiesfläche with its Kiessaum (`Kies_*`, `Kiessaum_*`), `build_annex()` the annex on `ANNEX` (x0 = 0, the
+  west wall). New parts draw from their own `random.Random`; the draws of the removed ones are burnt.
 - **Garden layout** (`garden_layout()`): ground, no-grass rectangles computed from `GEO`,
   windrose rectangles, density field, the grass clump and the shrub placements.
 - **Room lights.** `ROOM_LIGHTS` (x, y, floor z) plus `ROOM_LIGHT_H`, the light height above
@@ -432,7 +436,7 @@ and writes `eg.svg`, `og.svg` (Grundrisse) and `nord.svg`, `ost.svg`, `sued.svg`
   "15 STG 18.0/25.5". Room labels from `PLAN_ROOMS` with the net area of the region round the
   anchor in a section just below the ceiling (`ROOM_CUT`, openings closed by their lintels).
   Dimension chains on all four sides scanned from the section (openings, walls and rooms,
-  overall; rounded cumulatively so they sum up; the EG's south side has two more, `annex_chains()`: the annex's width and the overall length including it, #78). Elevations: level marks (±0,00, OK FFB OG,
+  overall; rounded cumulatively so they sum up; the EG's south side has one more, `annex_chains()`: the annex's width and the rest of the house, #78). Elevations: level marks (±0,00, OK FFB OG,
   eaves, ridge) and the overall width.
 - **Sheet.** A3 landscape, `viewBox="0 0 420 297"` in mm (1 m = 10 mm), frame, the heading
   "Frechenlehen" top left (Georgia, set like the viewer's title), title block with
@@ -809,6 +813,10 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 | The **Version drop-down sits in the title box**, house page only | In the toolbar; on every page | Sub-models are not versioned; the toolbar is full on the iPad; the title box says what is shown. |
 | Vorlagen markers open in the **same window in a home-screen app** (`navigator.standalone`, `display-mode: standalone`) | Always the same window | Desktop keeps its new tab; a new window would leave the offline store. |
 | The Flur **Garderobe has its own module** `garderobe.py`, not part of the Duschbad's | In `house_core` or `gaeste_wc.py` | It stands in the Flur, not in the Duschbad; `house_core` is already large. |
+| The **Verschlag stands inside the door's reveal**, its top at the OG window sill (0.92 above the floor) | In front of the wall; the balcony's 0.95 | Nothing projects from the facade, the shutters still close; the owner asked for the window height. |
+| The **annex roof ends 3 cm in front of the west cladding** | A 30 cm overhang | The refused Bauantrag: the annex must not stand out beyond the wall. |
+| **Kiesfläche = the speckled `Kies` plate with 15 stones per m²** | The pebble strip's 260 per m² | Tens of MB of pebbles in the `.glb` otherwise. |
+| **Chromium's graphics flags by platform** in `web/gpu.js` (Playwright, `shot.js`, `film.mjs`) | Metal only | The tests and pictures run on the Mac and on Linux; the Mac's flags are unchanged. |
 | Removed or rebuilt parts' **random draws are burnt** with `restream()` | Let later `rnd` shift | Untouched parts keep their look, so a change shows only where it was made. |
 | Look: **same palette, recognisably the same house** as the Blender renders | Pixel parity | A starting point, tuned in later iterations. |
 | The core holds the **garden layout**; each backend scatters and grows plants itself | Core computes every instance; web-only garden | Shared layout without forcing Geometry Nodes or `mathutils.noise` into pure Python. Blades and leaves differ in detail, by design. |

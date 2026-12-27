@@ -1,7 +1,7 @@
 ---
 title: "Decisions"
 created: 2026-11-08
-edited: 2026-12-26
+edited: 2026-12-27
 ---
 
 Choices made while nobody was there to ask are logged here
@@ -1069,32 +1069,32 @@ Choices made while nobody was there to ask are logged here
 
 ## 10:58 — Stay on `tillg/nach-bauantrag`: no issue, no PR, no merge, no archive {#run-2026-12-26-1056-1}
 
-- **Status:** open
+- **Status:** confirmed
 - **Overrides:** `CLAUDE.md` › GitHub issues — work starts with an issue and its branch `issue/<n>-<slug>`.
 - **Context:** `nach-bauantrag`; the owner opened this workspace with its own branch and asked for commit and push only, to look at the result in the morning.
 - **Question:** file an issue, open a PR, merge or archive?
 - **Decision:** none of them; commits are pushed to `tillg/nach-bauantrag`, the change directory stays with `status: applied`.
 - **Why:** a merge to `main` deploys GitHub Pages, and `/spec:archive` waits for the owner's approval.
 - **Alternatives:** PR and merge as in the `/work` runs — nobody asked for it here.
-- **Consequences:** `specs/system/` still describes the state before; after the owner's look: `/spec:archive`, then PR or merge.
+- **Consequences:** `specs/system/` still describes the state before; after the owner's look: `/spec:archive`, then PR or merge. 2026-12-27: the owner approved archive, PR and merge.
 
 ## 11:48 — Commit with fifteen tests red that this computer cannot pass; they are red without the change too {#run-2026-12-26-1056-2}
 
-- **Status:** open
+- **Status:** confirmed
 - **Overrides:** `CLAUDE.md` › Working rules — the full check is green before a change is done.
 - **Context:** `nach-bauantrag`, final check on a Linux computer. `test_vorlagen.py` › `test_no_photo_shown_twice` calls the macOS tool `sips`. Fourteen Playwright tests (six in `tour.spec.js`, two in `desk`, one each in `dims`, `gaeste_wc`, `looks`, `shot`, `stages`, `viewer`) fail; most of them need a real frame rate: Chromium has no access to the GPU here (the user is not in the group `render`) and draws below one frame per second.
 - **Question:** are these failures caused by the change?
 - **Decision:** no; commit. The Playwright run used a scratch configuration with Linux graphics flags and a 5 min timeout; no test and no repo configuration was changed for it.
 - **Why:** `test_no_photo_shown_twice` was red in the baseline before the change; the fourteen Playwright tests were run against `d4a0a27` on the same computer and failed there as well (`gaeste_wc` at an earlier wait). Two more `dims` tests failed in the parallel run and passed alone; the red `dims` test passes with a longer wait.
 - **Alternatives:** change the tests' waits — weakens them for the computers that can pass them; add the user to the group `render` — a system right, the owner's call.
-- **Consequences:** run `bash scripts/check.sh full` once on the Mac before the merge. The plan sheets' "Modellstand" hash differs between macOS and Linux (seen on older commits too), so `test_plans_equal_a_fresh_export` will ask there for a re-export of `plans/`.
+- **Consequences:** run `bash scripts/check.sh full` once on the Mac before the merge. The plan sheets' "Modellstand" hash differs between macOS and Linux (seen on older commits too), so `test_plans_equal_a_fresh_export` will ask there for a re-export of `plans/`. 2026-12-27: with the GPU (group `render`) 231 of 236 Playwright tests are green; three `tour` tests, one in `looks` and, at times, one in `stages` stay red here. The owner approved the merge knowing this.
 
 ## 13:02 — Retro: ignore `.worktrees/`; leave the Mac-only test setup to the owner {#run-2026-12-26-1056-3}
 
-- **Status:** open
+- **Status:** confirmed
 - **Context:** `nach-bauantrag`, retro of the run. `CLAUDE.md` puts worktrees into `.worktrees/`, but git did not ignore it. The browser tests and `web/shot.js` ask for the macOS graphics backend (`--use-angle=metal`), one Python test needs `sips`, and the plan sheets' "Modellstand" hash depends on the platform.
 - **Question:** which of these to fix without the owner?
 - **Decision:** only `.gitignore` gets `.worktrees/`.
 - **Why:** it changes no behaviour. The others change the test setup or a test, and the permission given covers only expectations of the old house.
 - **Alternatives:** choose the graphics flag by platform, skip the `sips` test on Linux — proposed in the report.
-- **Consequences:** 2026-12-27, approved by the owner: `web/gpu.js` picks the graphics flags by platform and the `sips` test is skipped where `sips` is missing. On this Linux computer the tests that need a frame rate stay red until the user is in the group `render`.
+- **Consequences:** 2026-12-27, approved by the owner: `web/gpu.js` picks the graphics flags by platform and the `sips` test is skipped where `sips` is missing. On this Linux computer the tests that need a frame rate stay red until the user is in the group `render`. Promoted to `specs/system/architecture.md` › Key decisions.
