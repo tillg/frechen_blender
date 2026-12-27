@@ -1,7 +1,7 @@
 ---
 title: "Architecture: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-25
+edited: 2026-12-27
 ---
 
 # Architecture: Frechenlehen house model
@@ -80,7 +80,7 @@ flowchart TB
 | Blender MCP server | How the agent runs code in the open Blender (`execute_blender_code`). |
 | three.js 0.187 | Viewer: `WebGPURenderer` with TSL node materials. It falls back to WebGL2 automatically ([ADR-003-SKGB](../architecture/adr-003-skgb-webgpu-tsl.md)). |
 | Vite 8 | Bundler and dev server for `web/`; vanilla JS, no framework. |
-| pytest · Vitest · Playwright | Python tests, web unit tests, browser e2e (headless Chromium on the real GPU via `--use-angle=metal`, WebGL2 path). pytest runs from a repo-local `.venv` (`requirements-dev.txt`); `pytest.ini` registers the marker `slow` (plan-sheet determinism and currency) with `--strict-markers`. Playwright starts no server of its own: project `dev` tests `/`, project `preview` the build under `/frechen_blender/` (setup project `build` runs `npm run build` first), both on the one dev server on 5377; tests tagged `@eye` are left out unless `@eye` is on the command line. `scripts/check.sh quick\|full` runs and times the two check tiers. |
+| pytest · Vitest · Playwright | Python tests, web unit tests, browser e2e (headless Chromium on the real GPU via `web/gpu.js`: ANGLE on Metal, on Linux on Vulkan; WebGL2 path). pytest runs from a repo-local `.venv` (`requirements-dev.txt`); `pytest.ini` registers the marker `slow` (plan-sheet determinism and currency) with `--strict-markers`. Playwright starts no server of its own: project `dev` tests `/`, project `preview` the build under `/frechen_blender/` (setup project `build` runs `npm run build` first), both on the one dev server on 5377; tests tagged `@eye` are left out unless `@eye` is on the command line. `scripts/check.sh quick\|full` runs and times the two check tiers. |
 | GitHub Actions + Pages | Builds the `.glb`, the plan sheets (`export_plans.py`, so Pages never serves stale `plans/`) and the viewer on push to `main` and publishes `web/dist`. |
 | ffmpeg | Encodes the film frames to H.264 MP4. |
 | YouTube (`~/.claude/skills/youtube/yt`) | Hosts the Rundgang film, unlisted; the README links the newest upload (`just film-publish`, issue #80). |
@@ -306,6 +306,10 @@ flowchart LR
   storey (`Laeden_Querbretter`, `OG_Laeden_Querbretter`). Each board keeps its shutter's
   `rnd`. `build_cross_boards(colls)` takes the collections (house: EG, OG); the Regal and
   Elternbad pages call it for theirs (`Regal_Laeden_Querbretter`, `Elternbad_Laeden_Querbretter`, #99).
+- **Outside** (`build_outside()`): `balcony()` (OG east and south) and `verschlag()` (`OG_Verschlag`, in the reveals of
+  `OG_NORTH_DOORS`, top at `OG_SILL`) share the board work in `railing()`; `build_terrace()` lays the east paving,
+  `gravel()` a Kiesfläche with its Kiessaum (`Kies_*`, `Kiessaum_*`), `build_annex()` the annex on `ANNEX` (x0 = 0, the
+  west wall). New parts draw from their own `random.Random`; the draws of the removed ones are burnt.
 - **Garden layout** (`garden_layout()`): ground, no-grass rectangles computed from `GEO`,
   windrose rectangles, density field, the grass clump and the shrub placements.
 - **Room lights.** `ROOM_LIGHTS` (x, y, floor z) plus `ROOM_LIGHT_H`, the light height above
@@ -432,7 +436,7 @@ and writes `eg.svg`, `og.svg` (Grundrisse) and `nord.svg`, `ost.svg`, `sued.svg`
   "15 STG 18.0/25.5". Room labels from `PLAN_ROOMS` with the net area of the region round the
   anchor in a section just below the ceiling (`ROOM_CUT`, openings closed by their lintels).
   Dimension chains on all four sides scanned from the section (openings, walls and rooms,
-  overall; rounded cumulatively so they sum up; the EG's south side has two more, `annex_chains()`: the annex's width and the overall length including it, #78). Elevations: level marks (±0,00, OK FFB OG,
+  overall; rounded cumulatively so they sum up; the EG's south side has one more, `annex_chains()`: the annex's width and the rest of the house, #78). Elevations: level marks (±0,00, OK FFB OG,
   eaves, ridge) and the overall width.
 - **Sheet.** A3 landscape, `viewBox="0 0 420 297"` in mm (1 m = 10 mm), frame, the heading
   "Frechenlehen" top left (Georgia, set like the viewer's title), title block with
@@ -809,6 +813,10 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 | The **Version drop-down sits in the title box**, house page only | In the toolbar; on every page | Sub-models are not versioned; the toolbar is full on the iPad; the title box says what is shown. |
 | Vorlagen markers open in the **same window in a home-screen app** (`navigator.standalone`, `display-mode: standalone`) | Always the same window | Desktop keeps its new tab; a new window would leave the offline store. |
 | The Flur **Garderobe has its own module** `garderobe.py`, not part of the Duschbad's | In `house_core` or `gaeste_wc.py` | It stands in the Flur, not in the Duschbad; `house_core` is already large. |
+| The **Verschlag stands inside the door's reveal**, its top at the OG window sill (0.92 above the floor) | In front of the wall; the balcony's 0.95 | Nothing projects from the facade, the shutters still close; the owner asked for the window height. |
+| The **annex roof ends 3 cm in front of the west cladding** | A 30 cm overhang | The refused Bauantrag: the annex must not stand out beyond the wall. |
+| **Kiesfläche = the speckled `Kies` plate with 15 stones per m²** | The pebble strip's 260 per m² | Tens of MB of pebbles in the `.glb` otherwise. |
+| **Chromium's graphics flags by platform** in `web/gpu.js` (Playwright, `shot.js`, `film.mjs`) | Metal only | The tests and pictures run on the Mac and on Linux; the Mac's flags are unchanged. |
 | Removed or rebuilt parts' **random draws are burnt** with `restream()` | Let later `rnd` shift | Untouched parts keep their look, so a change shows only where it was made. |
 | Look: **same palette, recognisably the same house** as the Blender renders | Pixel parity | A starting point, tuned in later iterations. |
 | The core holds the **garden layout**; each backend scatters and grows plants itself | Core computes every instance; web-only garden | Shared layout without forcing Geometry Nodes or `mathutils.noise` into pure Python. Blades and leaves differ in detail, by design. |
@@ -821,7 +829,7 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 | The page **opens at Skizze** (Haus and Einbauten Skizze, with no saved view); the light switch is enabled only while Haus is Detail | Autoplay | Starting from the first line is the point of "Vom Strich zum Haus". |
 | **Room-light height** `ROOM_LIGHT_H` is a core fact read by `film.py` and the viewer | A height per backend | One source of truth (ADR-001-XEWL). |
 | Shrub leaves grow about a **per-instance centre** attribute | `positionLocal.mul(uDetail)` | In three.js 0.187 `positionLocal` is already instance-transformed when `positionNode` runs. `instancedBufferAttribute(typedArray, 'vec3')` drops the instanced flag, so a real `InstancedBufferAttribute` is needed. |
-| e2e runs headless Chromium with `--use-angle=metal` (WebGL2 path) | SwiftShader | SwiftShader took 1.6 s per frame; headless Chromium has no WebGPU. The WebGPU path is checked by hand. |
+| e2e runs headless Chromium on the real GPU (`web/gpu.js`: `--use-angle=metal`, on Linux `vulkan`; WebGL2 path) | SwiftShader | SwiftShader took 1.6 s per frame; headless Chromium has no WebGPU. The WebGPU path is checked by hand. |
 | **Open Parts** (lamp cones) are exported double-sided | Guess an orientation | An open surface has no well-defined outward side. |
 | The route lives in its own module **`code/tour.py`**, not in the Blueprint | `ROUTE` in `house_core.py` or `film.py` | The route can be edited apart from house and film. |
 | The `.glb` carries the **baked, smoothed camera keys** as JSON in `scene.extras.tour` | Export the segments and re-implement the baking in JS; binary accessor | One implementation of the route math (ADR-001-XEWL); JSON is small and matches room lights and garden. |

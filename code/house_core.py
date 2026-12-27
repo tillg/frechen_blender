@@ -28,7 +28,8 @@ EAVE_OH, GABLE_OH = 1.34, 1.49          # overhang at eaves (N/S) and gables (E/
 Z_EG_TOP, Z_OG, Z_OG_TOP, Z_ATTIC = 2.40, 2.70, 4.90, 5.10
 DOOR_H = 2.0                            # interior door height
 SOFFIT = 0.02                           # board layer under the roof
-ANNEX = (-1.64, 2.358, 0.25, 5.145)     # Elektroraum/Heizung annex, outside x0, x1, y0, y1 (plan)
+ANNEX = (0.0, 2.358, 0.25, 5.145)       # Elektroraum/Heizung annex, outside x0, x1, y0, y1: flush with the west wall (Bauantrag refused)
+ANNEX_XM = (ANNEX[0] + ANNEX[1]) / 2    # the middle of its rooms
 ANNEX_TOP = 2.42                        # its flat roof top (elevations)
 
 
@@ -1448,9 +1449,9 @@ def build_stairs():
 def build_og():
     c, z0, z1 = "OG", Z_OG, Z_OG_TOP
     fd = lambda a, b: (a, b, z0, 4.60, "FD", 1)
-    win = lambda a, b, sh=1: (a, b, 3.62, 4.60, "W", sh)
+    win = lambda a, b, sh=1: (a, b, OG_SILL, 4.60, "W", sh)
     wall(c, 0, W_OUT, 12.485, D_OUT, z0, z1,
-         [fd(3.88, 4.78), fd(6.97, 7.87), fd(10.03, 10.95), fd(12.91, 13.80)], out=+1)
+         [fd(*d) for d in OG_NORTH_DOORS], out=+1)
     wall(c, 0, 0.31, 5.12, 12.485, z0, z1, [
         (8.96, 8.96 + 2 * 0.99, z0 + 0.75, z1, "W"),     # Yoga: twice as wide, the window behind the wall bed merged
         (6.77, 7.76, z0 + 0.75, z1, "W"), (5.72, 6.32, 4.18, 4.78, "W")], out=-1)   # into it (2026-11-25); wall below,
@@ -1765,9 +1766,43 @@ def baluster_cut(s):
     return 0.0
 
 
-def balcony(name, x0, x1, y0, y1, ztop, sides, ph=0.95):
-    """After balcony_structure.png: larch boards with a baluster-shaped cut-out at every joint,
-    horizontal rail boards at top and bottom, flat handrail, heavy edge beam over the slab
+RAIL_H = 0.045            # thickness of a railing's handrail
+
+
+def railing(c, name, P, u0, u1, z0, z1, over=0.03, rng=random):
+    """The boards of a balcony's outer side (after balcony_structure.png) from u0 to u1, z0 to z1: a baluster-shaped
+    cut-out at every joint, a rail board at top and bottom, the handrail on z1, `over` longer at both ends."""
+    M, rb = "Laerche", 0.10                                  # rb: height of the rail boards
+    nb = max(1, round((u1 - u0) / 0.12))
+    bw = (u1 - u0) / nb
+    ct, cb = z1 - rb - 0.06, z0 + rb + 0.06                  # cut-out top / bottom
+    ss = [i / 24 for i in range(25)]
+    for j in range(nb):
+        ua, ub = u0 + j * bw, u0 + (j + 1) * bw
+        right = [(ub, z0)]
+        if j < nb - 1:
+            right += [(ub - baluster_cut(q), ct - (ct - cb) * q) for q in reversed(ss)]
+        right += [(ub, z1)]
+        left = [(ua, z1)]
+        if j > 0:
+            left += [(ua + baluster_cut(q), ct - (ct - cb) * q) for q in ss]
+        left += [(ua, z0)]
+        prism(c, name, M, P, right + left, 0.0, 0.028, rng.random())
+    lbox(c, name, M, P, u0, u1, 0.028, 0.05, z0, z0 + rb, rng.random())                 # bottom rail
+    lbox(c, name, M, P, u0, u1, 0.028, 0.05, z1 - rb, z1, rng.random())                 # top rail
+    lbox(c, name, M, P, u0 - over, u1 + over, -0.05, 0.08, z1, z1 + RAIL_H, rng.random())  # handrail
+
+
+def verschlag():
+    """The OG north doors without their balcony (Bauantrag refused): in each reveal a parapet like the balcony's outer
+    side, from the floor to the OG windows' sill. It stays behind the facade, so the shutters close in front of it."""
+    P, rng = lambda u, d, z: (u, D_OUT - 0.085 + d, z), random.Random(2025)
+    for a, b in OG_NORTH_DOORS:
+        railing("OG", "OG_Verschlag", P, a + 0.005, b - 0.005, Z_OG + 0.02, OG_SILL - RAIL_H, over=0.0, rng=rng)
+
+
+def balcony(name, x0, x1, y0, y1, ztop, sides):
+    """After balcony_structure.png: railing() on the open sides, heavy edge beam over the slab
     with the joist heads showing underneath, spruce underside."""
     c, M = "Balkone", "Laerche"
     box(c, name, "Putz", x0, x1, y0, y1, ztop - 0.25, ztop)
@@ -1776,50 +1811,28 @@ def balcony(name, x0, x1, y0, y1, ztop, sides, ph=0.95):
             "E": ("y", y0, y1, lambda u, d, z: (x1 + d, u, z)),
             "W": ("y", y0, y1, lambda u, d, z: (x0 - d, u, z))}
     corner = {"N": "WE", "S": "WE", "E": "SN", "W": "SN"}   # side met at u0 / at u1
-    raised = ztop > 0.1
-    zr0 = ztop - (0.02 if raised else 0.0)                   # boards stand on the edge beam
-    zr1 = ztop + ph - 0.045                                  # handrail on top
-    rb = 0.10                                                # height of the rail boards
+    zr0 = ztop - 0.02                                        # boards stand on the edge beam
+    zr1 = ztop + 0.95 - RAIL_H                               # handrail on top
     for s in sides:
         ax, u0, u1, P = edge[s]
         lo, hi = corner[s]
         e0, e1 = (0.07 if lo in sides else 0), (0.07 if hi in sides else 0)
         u0e, u1e = u0 - e0, u1 + e1
-        if raised:
-            lbox(c, name, M, P, u0e, u1e, 0.0, 0.07, ztop - 0.27, zr0)          # edge beam
-        bw = 0.12
-        nb = max(1, round((u1e - u0e) / bw))
-        bw = (u1e - u0e) / nb
-        ct, cb = zr1 - rb - 0.06, zr0 + rb + 0.06                           # cut-out top / bottom
-        ss = [i / 24 for i in range(25)]
-        for j in range(nb):
-            ua, ub = u0e + j * bw, u0e + (j + 1) * bw
-            right = [(ub, zr0)]
-            if j < nb - 1:
-                right += [(ub - baluster_cut(q), ct - (ct - cb) * q) for q in reversed(ss)]
-            right += [(ub, zr1)]
-            left = [(ua, zr1)]
-            if j > 0:
-                left += [(ua + baluster_cut(q), ct - (ct - cb) * q) for q in ss]
-            left += [(ua, zr0)]
-            prism(c, name, M, P, right + left, 0.0, 0.028)
-        lbox(c, name, M, P, u0e, u1e, 0.028, 0.05, zr0, zr0 + rb)                 # bottom rail
-        lbox(c, name, M, P, u0e, u1e, 0.028, 0.05, zr1 - rb, zr1)                 # top rail
-        lbox(c, name, M, P, u0e - 0.03, u1e + 0.03, -0.05, 0.08, zr1, zr1 + 0.045)  # handrail
-    if raised:
-        box(c, name, "FichteX", x0, x1, y0, y1, ztop - 0.27, ztop - 0.25)
-        zj = (ztop - 0.41, ztop - 0.27)
-        if "E" in sides and "W" not in sides:            # east balcony: joists run east-west
-            n = int((y1 - y0) / 1.1)
-            for k in range(n + 1):
-                y = y0 + 0.1 + (y1 - y0 - 0.2) * k / n
-                box(c, name, "FichteX", x0, x1 + 0.12, y - 0.06, y + 0.06, *zj)
-        else:                                             # north / south: joists run north-south
-            n = int((x1 - x0) / 1.1)
-            ya, yb = (y0, y1 + 0.12) if "N" in sides else (y0 - 0.12, y1)
-            for k in range(n + 1):
-                x = x0 + 0.1 + (x1 - x0 - 0.2) * k / n
-                box(c, name, "FichteY", x - 0.06, x + 0.06, ya, yb, *zj)
+        lbox(c, name, M, P, u0e, u1e, 0.0, 0.07, ztop - 0.27, zr0)              # edge beam
+        railing(c, name, P, u0e, u1e, zr0, zr1)
+    box(c, name, "FichteX", x0, x1, y0, y1, ztop - 0.27, ztop - 0.25)
+    zj = (ztop - 0.41, ztop - 0.27)
+    if "E" in sides and "W" not in sides:            # east balcony: joists run east-west
+        n = int((y1 - y0) / 1.1)
+        for k in range(n + 1):
+            y = y0 + 0.1 + (y1 - y0 - 0.2) * k / n
+            box(c, name, "FichteX", x0, x1 + 0.12, y - 0.06, y + 0.06, *zj)
+    else:                                             # north / south: joists run north-south
+        n = int((x1 - x0) / 1.1)
+        ya, yb = (y0, y1 + 0.12) if "N" in sides else (y0 - 0.12, y1)
+        for k in range(n + 1):
+            x = x0 + 0.1 + (x1 - x0 - 0.2) * k / n
+            box(c, name, "FichteY", x - 0.06, x + 0.06, ya, yb, *zj)
 
 
 OUTSIDE_LIGHTS = []   # (x, y, z) filament centre of every wall lamp: the viewer lights them at dusk
@@ -2012,8 +2025,8 @@ WANDLAMPEN_EG = [
     (0.31, gaeste_wc.BM, 1, 0, WANDLAMPE_SPIEGEL_H),       # 32 Duschbad (#61): over the mirror (33, 34: gone)
     (gaeste_wc.TX, 5.475, 0, 1, WANDLAMPE_H),              # 35 Duschbad: over the cistern
     (0.31, _mid(gaeste_wc.YF, 7.408), 1, 0, WANDLAMPE_H),    # 36 back hall: north wall .. back door
-    (0.5, ANNEX[2] + 0.20, 0, 1, WANDLAMPE_H),             # Heizung (#87): south wall, east of the partition door
-    (0.5, ANNEX[3] - 0.20, 0, -1, WANDLAMPE_H),            # Elektroraum (#87): north wall, east of the partition door
+    (ANNEX_XM, ANNEX[2] + 0.20, 0, 1, WANDLAMPE_H),        # Heizung (#87): middle of the south wall
+    (ANNEX_XM, ANNEX[3] - 0.20, 0, -1, WANDLAMPE_H),       # Elektroraum (#87): middle of the north wall
 ]
 
 
@@ -2033,21 +2046,25 @@ def wandlampen_der(lampen, coll, origin, rect):
             wandlampe(coll, wx - origin[0], wy - origin[1], fx, fy, h[0] if h else WANDLAMPE_H)
 
 
+STRIP = 0.25              # width of the pebble strip along the walls
+SOUTH_TERRACE_DRAWS = (1, 220)   # what the refused south terrace drew: its joint bed, its slabs
+
+
 def build_terrace():
-    """After terrasse_and_outside_lamps.jpeg: granite slabs of mixed size in rows along the
-    wall, a pebble strip against the wall, soil beds for the bushes (garden.py plants them).
-    South part as drawn in the plan (from the annex, 3.0 m deep), running on into the east paving."""
+    """After terrasse_and_outside_lamps.jpeg: granite slabs of mixed size in rows along the east
+    wall (the entrance), a pebble strip against the south and east wall, soil beds for the bushes
+    (garden.py plants them). The south terrace was refused (Bauantrag): gravel()."""
     c = "Umgebung"
-    tw, td, tx, strip = 4.0, 3.0, ANNEX[1], 0.25            # east width, south depth, west end
-    bed_e = (W_OUT, W_OUT + strip + 0.6, 7.9, 12.8)          # east, north of the entrance
+    tw, tx = 4.0, ANNEX[1]                                   # east width, west end of the south pebbles
+    bed_e = (W_OUT, W_OUT + STRIP + 0.6, 7.9, 12.8)          # east, north of the entrance
     bed_w = (-0.70, -0.025, 8.7, 12.8)                       # west, north of the back door
     door = (6.3, 7.7)                                        # threshold in front of the entrance
-    box(c, "Terrasse", "Fuge", tx, W_OUT + tw, -td, 0, -0.10, -0.025)
+    restream(random.getstate(), SOUTH_TERRACE_DRAWS[0])
     box(c, "Terrasse", "Fuge", W_OUT, W_OUT + tw, 0, D_OUT, -0.10, -0.025)
     rows = [0.6, 0.45, 0.6, 0.5, 0.6, 0.45, 0.55, 0.6]
 
-    def slabs(axis, r0, r1, l0, l1):
-        """Rows across r (r0 -> r1), slabs of random length along l. axis "x": l = x, r = y."""
+    def slabs(r0, r1, l0, l1):
+        """Rows across x (r0 -> r1), slabs of random length along y (l)."""
         r, i = r0, 0
         step = 1 if r1 > r0 else -1
         while (r1 - r) * step > 0.05:
@@ -2059,21 +2076,17 @@ def build_terrace():
                 if l1 - (l + ln) < 0.3:
                     ln = l1 - l
                 la, lb, l, g = l, l + ln, l + ln, 0.006
-                if axis == "x":
-                    box(c, "Terrasse", "Granit", la + g, lb - g, ra + g, rb - g, -0.05, -0.01)
-                else:
-                    box(c, "Terrasse", "Granit", ra + g, rb - g, la + g, lb - g, -0.05, -0.01)
+                box(c, "Terrasse", "Granit", ra + g, rb - g, la + g, lb - g, -0.05, -0.01)
             r += step * d
             i += 1
 
-    slabs("x", -strip, -td, tx, W_OUT + tw)
-    slabs("x", 0, -strip, W_OUT + strip, W_OUT + tw)                  # SE corner, strip row
-    slabs("y", W_OUT + strip, bed_e[1], 0, bed_e[2])                  # first row stops at the bed
-    slabs("y", bed_e[1], W_OUT + tw, 0, D_OUT)
-    box(c, "Terrasse", "Granit", W_OUT, W_OUT + strip, door[0], door[1], -0.05, -0.01)
+    restream(random.getstate(), SOUTH_TERRACE_DRAWS[1])
+    slabs(W_OUT + STRIP, bed_e[1], 0, bed_e[2])                  # first row stops at the bed
+    slabs(bed_e[1], W_OUT + tw, 0, D_OUT)
+    box(c, "Terrasse", "Granit", W_OUT, W_OUT + STRIP, door[0], door[1], -0.05, -0.01)
     # pebble strip (gravel bed + pebbles)
-    strips = [(tx, W_OUT + strip, -strip, 0), (W_OUT, W_OUT + strip, 0, door[0]),
-              (W_OUT, W_OUT + strip, door[1], bed_e[2])]
+    strips = [(tx, W_OUT + STRIP, -STRIP, 0), (W_OUT, W_OUT + STRIP, 0, door[0]),
+              (W_OUT, W_OUT + STRIP, door[1], bed_e[2])]
     for x0, x1, y0, y1 in strips:
         box(c, "Kiesstreifen", "Kies", x0, x1, y0, y1, -0.10, -0.035)
         n = int((x1 - x0) * (y1 - y0) * 260)
@@ -2083,10 +2096,39 @@ def build_terrace():
         box(c, name, "Erde", x0, x1, y0, y1, -0.10, -0.02)          # brown soil, above the joint base
 
 
-def pebble(x, y):
-    r = random.uniform(0.018, 0.035)
-    sx, sy, sz = r * random.uniform(1.0, 1.5), r * random.uniform(0.8, 1.1), r * random.uniform(0.45, 0.65)
-    a = random.uniform(0, math.pi)
+def gravel(name, x0, x1, y0, y1, out, rng):
+    """Gravel in place of a refused terrace or balcony: the Kiesfläche Kies_<name> over the rectangle, against the wall
+    on one side (out: -1 / +1 = it runs away from the wall to the south / north), and round its three free sides the
+    Kiessaum_<name>, a ragged edge a little lower that the grass grows through, with stray stones ever thinner
+    into the lawn."""
+    c, top = "Umgebung", -0.035
+    box(c, "Kies_" + name, "Kies", x0, x1, y0, y1, -0.10, top, 0.5)
+    yw, yf = (y1, y0) if out < 0 else (y0, y1)                # the wall's end, the free end
+    la, lb = abs(yf - yw), x1 - x0
+    knots = [rng.uniform(0.10, 0.85) for _ in range(int((2 * la + lb) / 0.45) + 2)]   # the edge's reach, every 45 cm
+
+    def reach(l):                                             # at length l along the three free sides, smooth
+        k, t = divmod(l / 0.45, 1)
+        t = (1 - math.cos(math.pi * t)) / 2
+        return knots[int(k)] * (1 - t) + knots[int(k) + 1] * t + rng.uniform(-0.04, 0.04)
+    steps = lambda n, L: [L * (k + 0.5) / n for k in range(n)]
+    na, nb = round(la / 0.10), round(lb / 0.10)
+    pts = [(x0, yw)] + [(x0 - reach(l), yw + out * l) for l in steps(na, la)]
+    pts += [(x0 + l, yf + out * reach(la + l)) for l in steps(nb, lb)]
+    pts += [(x1 + reach(la + lb + l), yf - out * l) for l in steps(na, la)] + [(x1, yw)]
+    xy_prism(c, "Kiessaum_" + name, "Kies", pts, -0.10, top - 0.007, 0.5)
+    fade = 1.1                                                # how far stray stones lie from the Kiesfläche
+    for _ in range(int((lb + 2 * fade) * (la + fade) * 15)):
+        x, d = rng.uniform(x0 - fade, x1 + fade), rng.uniform(0.02, la + fade)
+        off = max(x0 - x, x - x1, d - la, 0.0)       # distance from the Kiesfläche
+        if rng.random() > off / fade:
+            pebble(x, yw + out * d, rng)
+
+
+def pebble(x, y, rng=random):
+    r = rng.uniform(0.018, 0.035)
+    sx, sy, sz = r * rng.uniform(1.0, 1.5), r * rng.uniform(0.8, 1.1), r * rng.uniform(0.45, 0.65)
+    a = rng.uniform(0, math.pi)
     ca, sa = math.cos(a), math.sin(a)
     v = []
     for i in range(5):                                        # 5 latitude rings x 8
@@ -2098,16 +2140,20 @@ def pebble(x, y):
     f = [(i * 8 + j, i * 8 + (j + 1) % 8, (i + 1) * 8 + (j + 1) % 8, (i + 1) * 8 + j)
          for i in range(4) for j in range(8)]
     f += [list(range(8))[::-1], list(range(32, 40))]
-    add("Umgebung", "Kiesel", "Kiesel", v, f)
+    add("Umgebung", "Kiesel", "Kiesel", v, f, None if rng is random else rng.random())
+
+
+OG_SILL = 3.62             # the sill of the OG windows with shutters
+OG_NORTH_DOORS = [(3.88, 4.78), (6.97, 7.87), (10.03, 10.95), (12.91, 13.80)]   # french doors (x), each with a verschlag()
 
 
 def build_outside():
-    balcony("Balkon_OG_Nord", 0.17, 14.45, D_OUT, 14.17, Z_OG, "NEW")
+    restream(random.getstate(), 169)                         # the refused north balcony of the OG
     balcony("Balkon_OG_Ost", W_OUT, 16.085, 0.95, 11.75, Z_OG, "NES")
     balcony("Balkon_OG_Sued", 9.00, 12.93, -1.10, 0, Z_OG, "SEW")
-    balcony("Balkon_EG_Nord", 0.17, 5.86, D_OUT, 14.08, 0.0, "NEW", ph=0.90)
+    restream(random.getstate(), 81)                          # the refused one under it
     build_terrace()
-    for x in (5.55, 8.85, 14.3):                             # south terrace wall
+    for x in (5.55, 8.85, 14.3):                             # south wall
         lamp(x, 0.0, 1.95, 0, -1)
     for y in (0.7, 5.7, 9.3):                                # east terrace wall
         lamp(W_OUT, y, 1.95, 1, 0)
@@ -2116,16 +2162,22 @@ def build_outside():
     c = "Umgebung"
     build_annex()
     box(c, "Gelaende", "Wiese", -20, 35, -25, 35, -0.30, -0.05)
+    verschlag()
+    rng = random.Random(2026)
+    gravel("Sued", ANNEX[1], W_OUT, -2.6, -STRIP, -1, rng)
+    gravel("Nord", 0.17, 5.86, D_OUT, 14.08, 1, rng)
     SMOOTH.update({"Kiesel", "Aussenleuchten"})
 
 
 def build_annex():
-    """Elektroraum (north) and Heizung (south) in the SW corner, after the plan of 2026-10-19
-    (replaces the shed): timber-framed walls (plan: wood hatching, 0.20 m) clad with vertical
-    larch boards, flat roof with overhang (OG plan, top from the elevations; object Dach_Anbau),
-    plank door in the west wall, panel door from the Elektroraum to the Heizung."""
+    """Elektroraum (north) and Heizung (south) in the SW corner, after the plan of 2026-10-19 but
+    flush with the main house's west wall (the wider one was refused, 2026-12-25): timber-framed
+    walls (plan: wood hatching, 0.20 m) clad with vertical larch boards, flat roof with an overhang
+    to the south only (top from the elevations; object Dach_Anbau), plank door in the west wall,
+    panel door from the Elektroraum to the Heizung."""
     c, o, M, T, t = "EG", "EG_Anbau", "Laerche", 0.025, 0.20
     x0, x1, y0, y1 = ANNEX
+    st = random.getstate()
     zr, ym = ANNEX_TOP - 0.15, 2.59                         # roof underside, partition (south face)
     door, dh, fw = (3.50, 4.30), 2.10, 0.07                 # outside door (west wall)
     box(c, o, "Decke", x0, x1, y0, y1, -0.30, 0.0)          # floor slab
@@ -2133,19 +2185,18 @@ def build_annex():
     box(c, o, "Putz", x0, x0 + t, door[1], y1, 0, zr)
     box(c, o, "Putz", x0, x0 + t, door[0], door[1], dh, zr)
     box(c, o, "Putz", x0 + t, x1, y0, y0 + t, 0, zr)        # south
-    box(c, o, "Putz", x0 + t, x1, y1 - t, y1, 0, zr)        # north (against the WC wall east of x=0)
+    box(c, o, "Putz", x0 + t, x1, y1 - t, y1, 0, zr)        # north (against the WC wall)
     box(c, o, "Putz", x1 - t, x1, y0 + t, y1 - t, 0, zr)    # east, against the house
-    da, db = -1.14, -0.34                                   # partition with door
+    da, db = x0 + 0.50, x0 + 1.30                           # partition with door
     box(c, o, "Putz", x0 + t, da, ym, ym + t, 0, zr)
     box(c, o, "Putz", db, x1 - t, ym, ym + t, 0, zr)
     box(c, o, "Putz", da, db, ym, ym + t, DOOR_H, zr)
     panel_door(c, "x", da, db, ym, ym + t, 0, DOOR_H, -1, "b")
-    # boards outside: west (round the SW corner), south, the free part of the north face
+    # boards outside: west (round the SW corner, on in the plane of the main cladding), south
     PY, PX = frame("y"), frame("x")
-    boards(c, o, M, PY, y0 - T, y1 + T, const(0.02), const(zr), x0 - T, x0, 0.17,
+    boards(c, o, M, PY, y0 - T, y1, const(0.02), const(zr), x0 - T, x0, 0.17,
            holes=[(door[0] - fw, door[1] + fw, const(0.0), const(dh + fw), False)])
     boards(c, o, M, PX, x0, x1, const(0.02), const(zr), y0 - T, y0, 0.17)
-    boards(c, o, M, PX, x0, -T, const(0.02), const(zr), y1, y1 + T, 0.17)
     # plank door: trim in the board layer, leaf in the wall
     r = random.random()
     for ua, ub in ((door[0] - fw, door[0]), (door[1], door[1] + fw)):
@@ -2154,11 +2205,10 @@ def build_annex():
     boards(c, o, "Tuer", PY, door[0] + 0.004, door[1] - 0.004, const(0.01), const(dh - 0.004),
            x0 + 0.02, x0 + 0.06, 0.13)
     lbox(c, o, "Eisen", PY, door[0] + 0.08, door[0] + 0.12, x0 + 0.005, x0 + 0.02, 1.0, 1.15)
-    # flat roof with overhang; it stops at the house wall, west of the house it overlaps it
-    xr, yr0, yr1 = x0 - 0.30, y0 - 0.32, y1 + 0.27
+    # flat roof: against the house on two sides, 3 cm in front of the boards in the west, an overhang in the south
     # (own object in the Dach collection, so "Ohne Dach" / "Nur EG" open the annex too)
-    xy_prism("Dach", "Dach_Anbau", "Dach", [(xr, yr0), (x1, yr0), (x1, y1), (-T, y1), (-T, yr1), (xr, yr1)],
-             zr, ANNEX_TOP)
+    box("Dach", "Dach_Anbau", "Dach", x0 - T - 0.03, x1, y0 - 0.32, y1, zr, ANNEX_TOP)
+    restream(st, 91)                                         # what the wider annex drew
 
 
 # ---------------------------------------------------------------- furniture (plans of 2026-10-19)
@@ -2679,8 +2729,8 @@ PLAN_ROOMS = [
     ("Großeltern", "EG", 4.3, 10.8), ("Bad Großeltern", "EG", 1.7, 10.6),
     ("Flur", "EG", 1.75, 7.5), ("Duschbad", "EG", 0.95, 6.3), ("Flur", "EG", 5.0, 7.4),
     ("Neuer Windfang", "EG", 13.5, 7.5), ("Bibliothek", "EG", 12.9, 10.7), ("Küche", "EG", 4.4, 2.3),
-    ("Speis", "EG", 4.006, 4.79), ("Stube", "EG", 11.7, 3.2), ("Elektroraum", "EG", 0.35, 3.9),
-    ("Heizung", "EG", 0.35, 1.5),
+    ("Speis", "EG", 4.006, 4.79), ("Stube", "EG", 11.7, 3.2), ("Elektroraum", "EG", ANNEX_XM, 3.9),
+    ("Heizung", "EG", ANNEX_XM, 1.5),
     ("Schlafen bzw. Yoga", "OG", 3.2, 10.6), ("Schlafen", "OG", 7.6, 10.6), ("Schlafen", "OG", 11.9, 10.6),
     ("Flur", "OG", 6.0, 7.4), ("Bad", "OG", 1.4, 7.6), ("Schlafen", "OG", 4.1, 3.2),
     ("Bad", "OG", 7.1, 1.5), ("Hauswirtschaftsraum", "OG", 7.1, 3.2), ("WC", "OG", 9.32, 5.0),
@@ -2730,7 +2780,7 @@ DENSITY = 90                                # grass clumps per m² close to the 
 NEAR, FAR, FAR_DENS = 14.0, 28.0, 0.15      # density falls off from NEAR to FAR (relative)
 HOUSE_C = (7.44, 6.44)
 NO_GRASS = ["EG_Waende", "Terrasse", "Kiesstreifen", "Beet_Ost", "Beet_West", "Dach_Anbau",
-            "Balkon_EG_Nord"]
+            "Kies_Sued", "Kies_Nord"]
 BEDS = ("Beet_Ost", "Beet_West")
 # what the plan sheets (export_plans.py) need to know about the objects: the masonry (Parts of the wall
 # material in these objects are hatched in the cut), the window/door frames (no room dividers), the
@@ -2738,7 +2788,7 @@ BEDS = ("Beet_Ost", "Beet_West")
 # storey's collection
 PLAN = dict(wall_suffix="_Waende", wall_objects=("EG_Anbau",), wall_mat="Putz", frame_suffix="_Fenster_Tueren",
             skip_words=("Boden", "Decke", "Wandlampen"),   # Wandlampen: below the EG cut, not drawn (#22)
-            ground=("Gelaende", "Kiesel", "Kiesstreifen", *BEDS),
+            ground=("Gelaende", "Kiesel", "Kiesstreifen", "Kies_Sued", "Kies_Nord", "Kiessaum_Sued", "Kiessaum_Nord", *BEDS),
             extra_collections=("Balkone",), extra_objects=("Verschalung_West",),
             stair_objects=("EG_Treppe",))   # drawn as the stair symbol (STAIRS), not cut or projected
 

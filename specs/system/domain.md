@@ -1,7 +1,7 @@
 ---
 title: "Domain: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-25
+edited: 2026-12-27
 ---
 
 # Domain: Frechenlehen house model
@@ -9,7 +9,7 @@ edited: 2026-12-25
 ## Purpose
 
 A 3D model of the house **Frechenlehen**: an Alpine-style family house with two storeys, a
-pitched roof, larch cladding on the west and the gables, balconies, a terrace and a small annex. The model is built from
+pitched roof, larch cladding on the west and the gables, balconies, a paved entrance side and a small annex. The model is built from
 the architect's plans and from detail photos. It serves the family (the owner, Till) to
 see the house, walk through it on film, explore it in the browser and show it to others.
 The README (German) is the user-facing description.
@@ -86,7 +86,10 @@ the team uses them:
 | **Saved view** | Per model entry, the browser (`localStorage`, key `frechenlehen:<page>:<entry>`) keeps the last layer looks and camera pose as the same query string the URL uses. The URL wins over it; a bare house URL opens the last-used house entry. An entry's default view is never stored. A view key that is malformed (cam/at not three finite numbers, fov outside 10…90) is dropped before use and before saving. |
 | **Clay / Ink / Paper** | The off-white Massenmodell material / the dark Skizze line colour / the Skizze background and surface colour. Surfaces drawn in paper hide the lines behind them (**hidden-line**). |
 | **Garden layout** | The shared description of the garden: ground area, no-grass areas, grass density, clump shape and shrub placements. Each backend plants from it in its own way. |
-| **No-grass area** | A rectangle where no grass grows: around house walls, terrace, gravel strip, beds, annex and the EG balcony (`no_grass`). The **windrose area** (`windrose`: star square plus four letter squares) is separate: Blender keeps grass off it, the viewer ignores it. |
+| **No-grass area** | A rectangle where no grass grows: around house walls, the east paving, gravel strip, the two Kiesflächen, beds and annex (`no_grass`). The **windrose area** (`windrose`: star square plus four letter squares) is separate: Blender keeps grass off it, the viewer ignores it. |
+| **Kiesfläche** | A gravel area without grass: `Kies_Sued` along the south wall, `Kies_Nord` before the EG north door. |
+| **Kiessaum** | The ragged edge of a Kiesfläche (`Kiessaum_Sued`, `Kiessaum_Nord`): thinner gravel and stray stones that grass grows through. |
+| **Verschlag** | The wooden parapet in the reveal of each of the four OG north doors (`OG_Verschlag`), built like a balcony's outer side, up to the sill height of the OG windows (0.92 above the floor). |
 | **Clump** (Grasbüschel) | One grass instance: 6 curved, tapering blades, 0.3–0.6 m tall. |
 | **Shrub** (Strauch) | A rounded leafy bush in one of the beds (`Beet_Ost`, `Beet_West`), placed in groups of three with a gap. |
 | **Room light** | A warm fill light at a `ROOM_LIGHTS` site (x, y, floor z), `ROOM_LIGHT_H` above the floor; only the Speis has one, every other room is lit by its Wandlampen. In Blender, one film fill light per site. In the viewer (fast mode) by day none is on; at dusk the `ROOM_N` sites nearest the camera (room and wall lights ranked together) are lit; with `hires=on` every site has its own light. |
@@ -115,7 +118,8 @@ erDiagram
     HOUSE ||--|| ROOF : has
     HOUSE ||--o{ DRAIN : "water leaves at (layer Wasser)"
     HOUSE ||--|{ LAYER : "viewer groups objects in"
-    HOUSE ||--o{ BALCONY : has
+    HOUSE ||--o{ BALCONY : "has (OG east and south)"
+    OPENING ||--o| VERSCHLAG : "closed below by (OG north doors)"
     STOREY ||--|{ ROOM : contains
     STOREY ||--|{ WALL : contains
     WALL ||--o{ OPENING : has
@@ -128,7 +132,9 @@ erDiagram
     COMPONENT }o--|| MATERIAL : uses
     FURNITURE }o--|| MATERIAL : uses
     HOUSE ||--|| SURROUNDINGS : "sits in"
-    SURROUNDINGS ||--o{ GARDEN : "terrace, beds, meadow"
+    SURROUNDINGS ||--o{ GARDEN : "east paving, beds, meadow"
+    SURROUNDINGS ||--o{ KIESFLAECHE : "south, north"
+    KIESFLAECHE ||--|| KIESSAUM : "runs out into the lawn as"
     ROUTE ||--|{ ROUTE_SEGMENT : has
     ROUTE ||--|{ CAMERA_KEY : "baked into"
     MODEL_ENTRY ||--|{ STANDPUNKT : lists
@@ -159,7 +165,8 @@ erDiagram
     GLB ||--|| VIEWER : "loaded by"
 ```
 
-- **House:** a main block of 14.885 × 12.887 m with an annex (Elektroraum, Heizung) in the SW corner.
+- **House:** a main block of 14.885 × 12.887 m with an annex (Elektroraum, Heizung) that fills
+  its SW corner and ends flush with the west wall.
 - **Storeys:** EG and OG. They are joined by an open stair with 15 risers (18.0/25.5 cm) and
   a stairwell in the OG slab.
 - **Rooms:** EG has Stube, Küche/Essen, Bibliothek, Speis, Oma & Opa (bedroom open to its Bad,

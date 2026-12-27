@@ -4,12 +4,13 @@
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { gpuArgs } from './gpu.js';
 
 const [url = 'http://localhost:5377/', first = '0', last] = process.argv.slice(2);
 const OUT = fileURLToPath(new URL('../tmp/film_web/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] });
+const browser = await chromium.launch({ args: gpuArgs() });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('console', (m) => { if (m.type() === 'error') console.log('console:', m.text()); });
 await page.clock.install();

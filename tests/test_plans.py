@@ -527,25 +527,23 @@ def test_the_north_opening_chain_has_the_edges_of_the_north_openings():
 
 
 def test_the_eg_south_side_dimensions_the_annex_in_x():
-    """#78: the annex (Elektroraum/Heizung, x -1.64 .. 2.358) stood out of the main house and was not dimensioned in
-    x. On the EG's south side two more chains lie outside the three of the house: the annex's width (its projection
-    beyond the west wall, then to the main house's west wall) and the overall length including it. Only the EG shows
-    the annex; the chains are rounded to half centimetres and sum to their ends."""
+    """#78: on the EG's south side one more chain lies outside the three of the house: the annex's width (x 0 .. 2.358,
+    flush with the west wall since the refused Bauantrag) and the rest of the house. Only the EG shows the annex; the
+    chain is rounded to half centimetres and sums to the house's width."""
     A = house_core.ANNEX
     ext = ep.annex_chains("EG")
     assert set(ext) == {"S"} and ep.annex_chains("OG") == {}
-    width, overall = ext["S"]
-    assert width == [ep.half_cm(A[0]), 0.0, ep.half_cm(A[1]), ep.half_cm(house_core.W_OUT)]
-    assert overall == [ep.half_cm(A[0]), ep.half_cm(house_core.W_OUT)]
-    assert ep.fmt_dim(overall[1] - overall[0]) == "16.52⁵"
+    (width,) = ext["S"]
+    assert width == [0.0, ep.half_cm(A[1]), ep.half_cm(house_core.W_OUT)]
+    assert [ep.fmt_dim(b - a) for a, b in zip(width, width[1:])] == ["2.36", "12.52⁵"]
     assert CHAINS["EG"]["S"][2] == [0.0, ep.half_cm(house_core.W_OUT)]       # the house's own chains stay
 
 
-def test_the_annex_chains_are_drawn_below_the_house_chains(sheets):
+def test_the_annex_chain_is_drawn_below_the_house_chains(sheets):
     root = ET.parse(sheets / "eg.svg").getroot()
     text = "".join(root.itertext())
-    assert "16.52⁵" in text and "1.64" in text
-    assert "16.52⁵" not in "".join(ET.parse(sheets / "og.svg").getroot().itertext())
+    assert "12.52⁵" in text and "16.52⁵" not in text
+    assert "12.52⁵" not in "".join(ET.parse(sheets / "og.svg").getroot().itertext())
 
 
 def test_chains_are_drawn_on_the_floor_plans(sheets):
