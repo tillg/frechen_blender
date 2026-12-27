@@ -33,6 +33,21 @@ for (const look of ['skizze', 'detail']) {
   });
 }
 
+test('only the left button opens; the room dimensions show through the open door', async ({ page }) => {
+  const errors = await open(page, `/?cam=7.3,-4,1.7&at=7.3,2,0.6&fotos=0&dim=1&${DETAIL}`);
+  const at = await page.evaluate(() => window.__fl.project(7.0, 0.2, 1.3));
+  const labels = () => page.evaluate(() => [...document.querySelectorAll('.fl-dim:not([hidden])')].map((e) => e.textContent));
+  await page.mouse.click(at.x, at.y, { button: 'right' });
+  await page.mouse.click(at.x, at.y, { button: 'middle' });
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.__fl.openings())).toEqual({});
+  const shut = await labels();
+  await page.mouse.click(at.x, at.y);
+  await page.waitForFunction(() => Object.values(window.__fl.openings())[0] === 1, null, { timeout: 15000 });
+  await expect.poll(async () => (await labels()).length).toBeGreaterThan(shut.length);
+  expect(errors).toEqual([]);
+});
+
 test('the entrance door and an inner door obey; a route shows everything as built', async ({ page }) => {
   const errors = await open(page, `/?cam=20,7,1.8&at=14.8,7,1.2&fotos=0&${DETAIL}`);
   await click(page, 14.75, 6.8, 1.1);

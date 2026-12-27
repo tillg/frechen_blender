@@ -9,8 +9,9 @@ import * as THREE from 'three';
 const CHUNK = 24;                                          // triangles per bounding box
 
 // objects: top-level objects (their visibility decides); returns { blocked(from, to): boolean } for the
-// visible ones, from/to THREE.Vector3
-export function createOcclusion(objects) {
+// visible ones, from/to THREE.Vector3. moved(leaf): has an openable leaf (geometry.userData.leaves, openable.js) left its
+// place? Its triangles are chunks of their own, passed over while it has.
+export function createOcclusion(objects, moved = () => false) {
   const chunks = [];
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   for (const owner of objects) {
@@ -19,8 +20,11 @@ export function createOcclusion(objects) {
       if (!m.isMesh) return;
       const pos = m.geometry.attributes.position, idx = m.geometry.index;
       const n = idx ? idx.count / 3 : pos.count / 3;
-      for (let t0 = 0; t0 < n; t0 += CHUNK) {
-        const k = Math.min(CHUNK, n - t0), tris = new Float32Array(9 * k);
+      const leaves = [...m.geometry.userData.leaves ?? []].sort((p, q) => p[1] - q[1]).map(([leaf, first, count]) => [leaf, first / 3, (first + count) / 3]);
+      for (let t0 = 0, k; t0 < n; t0 += k) {
+        const next = leaves.find(([, , end]) => end > t0), leaf = next && next[1] <= t0 ? next[0] : undefined;
+        k = Math.min(CHUNK, (leaf !== undefined ? next[2] : next ? next[1] : n) - t0);
+        const tris = new Float32Array(9 * k);
         const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
         for (let t = 0; t < k; t++) {
           for (const [j, v] of [a, b, c].entries()) {
@@ -30,7 +34,7 @@ export function createOcclusion(objects) {
             for (let d = 0; d < 3; d++) { min[d] = Math.min(min[d], v.getComponent(d)); max[d] = Math.max(max[d], v.getComponent(d)); }
           }
         }
-        chunks.push({ owner, min, max, tris });
+        chunks.push({ owner, leaf, min, max, tris });
       }
     });
   }
@@ -40,7 +44,7 @@ export function createOcclusion(objects) {
     o[0] = from.x; o[1] = from.y; o[2] = from.z;
     r[0] = (to.x - from.x) / len; r[1] = (to.y - from.y) / len; r[2] = (to.z - from.z) / len;
     for (const ch of chunks) {
-      if (!ch.owner.visible) continue;
+      if (!ch.owner.visible || (ch.leaf !== undefined && moved(ch.leaf))) continue;
       let t0 = 0, t1 = far;                                // slab test against the chunk's box
       for (let d = 0; d < 3 && t0 <= t1; d++) {
         if (Math.abs(r[d]) < 1e-12) { if (o[d] < ch.min[d] || o[d] > ch.max[d]) t1 = -1; continue; }

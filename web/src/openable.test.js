@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { openableLeaves, splitLeaves } from './openable.js';
+import { createOcclusion } from './occlusion.js';
+import { inkLines } from './ink.js';
 import { createClicks, swingingNodes } from './slides.js';
 
 // a wall quad (triangles 0..1) and a 1 x 1 sash (2..3) in the plane z = 0, hinged at x = 0
@@ -54,6 +56,47 @@ describe('openable leaves', () => {
     expect([...rest.index.array]).toEqual([0, 1, 2, 0, 2, 3]);
     expect([...parts[0][1].index.array]).toEqual([4, 5, 6, 4, 6, 7]);
     expect(openableLeaves({ byName: {}, extras: {} }, () => []).leaves).toEqual([]);
+  });
+});
+
+describe('open leaves, what is behind them and their lines', () => {
+  it('a click through two open windows shuts the near one, whichever was opened first', () => {
+    const near = model(), far = model();
+    far.mesh.name = 'F'; far.mesh.position.z = -3; far.mesh.updateMatrixWorld(true);
+    const nodes = { W: near.mesh, F: far.mesh }, meshes = new Map([[near.mesh, [near.mesh]], [far.mesh, [far.mesh]]]);
+    far.mesh.geometry.userData.leaves = [[1, 6, 6]];
+    const leaf = (node) => ({ node, opening: node, hinge: [0, 0, 0], turn: Math.PI / 2, shut: true });
+    const leaves = openableLeaves({ byName: nodes, extras: { openable: [leaf('W'), leaf('F')] } }, (o) => meshes.get(o));
+    leaves.toggle(1, 0); leaves.toggle(0, 0); leaves.update(9);
+    const ray = new THREE.Ray(new THREE.Vector3(0.5, 0.5, 5), new THREE.Vector3(0, 0, -1));
+    expect(leaves.pick(ray, undefined)).toBe(0);
+  });
+  it('an opened leaf no longer hides what is behind it (Maße), a closed one does', () => {
+    const { mesh, leaves } = model(), o = createOcclusion([mesh], leaves.moved);
+    const through = (x) => o.blocked(new THREE.Vector3(x, 0.4, 5), new THREE.Vector3(x, 0.4, -5));
+    expect([through(0.6), through(3)]).toEqual([true, true]);
+    leaves.toggle(0, 0); leaves.update(9);
+    expect([through(0.6), through(3)]).toEqual([false, true]);
+    leaves.toggle(0, 10); leaves.update(19);
+    expect(through(0.6)).toBe(true);
+  });
+  it('the ink lines leave the baked ones and turn with the leaf; a swinging door takes its own along', () => {
+    const { mesh } = model(), root = new THREE.Group(), door = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 0.1));
+    mesh.userData = { collection: 'EG' }; door.name = 'EG_D_Tuer'; door.userData = { collection: 'EG', swing: 1 }; door.position.set(5, 0, 0);
+    root.add(mesh, door);
+    const bp = { root, objects: [mesh, door], byName: { W: mesh }, extras: { openable: [{ node: 'W', opening: 'w', hinge: [0, 0, 0], turn: Math.PI / 2, shut: true }] } };
+    const ink = inkLines(bp), baked = ink.group.children.find((l) => l.name === 'Ink_EG_base').geometry.attributes.position;
+    const near = () => { let n = 0; for (let i = 0; i < baked.count; i++) if (baked.getX(i) > 0 && baked.getX(i) < 1.5) n++; return n; };   // the sash's own ends at x = 1
+    expect(near()).toBeGreaterThan(0);
+    const meshes = [mesh], leaves = openableLeaves(bp, () => meshes, (_, __, m) => meshes.push(m), ink);
+    leaves.toggle(0, 0); leaves.update(9);
+    expect(near()).toBe(0);
+    const line = ink.group.children.find((l) => l.name === 'Ink_leaf_0');
+    expect(line.rotation.y).toBeCloseTo(Math.PI / 2);
+    door.rotation.y = 1; ink.follow();
+    const own = ink.group.children.find((l) => l.name === 'Ink_EG_D_Tuer');
+    expect(new THREE.Vector3(0, 0, 0).applyMatrix4(own.matrix).x).toBeCloseTo(5);
+    expect(new THREE.Euler().setFromRotationMatrix(own.matrix).y).toBeCloseTo(1);
   });
 });
 

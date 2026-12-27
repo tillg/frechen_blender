@@ -23,14 +23,14 @@ export function roomDimVisible(storey, s) {
 export const placementKey = (cam, s) => [...cam, s.on, s.touring, s.hires, s.plan, s.cut, s.furnished, s.size, s.marks,
   s.motion ? Math.random() : ''].join();
 
-// bp: the loaded blueprint; yup: model -> three.js coords; moving: objects that move (their occlusion is not baked). Returns available (the file has room_dims),
+// bp: the loaded blueprint; yup: model -> three.js coords; moving: objects that move (their occlusion is not baked); leafMoved(leaf): openable.js moved(). Returns available (the file has room_dims),
 // update(camera, state) (call where a frame is drawn; state as roomDimVisible's plus furnished (Möbel on), motion) and hide().
 // What hides a dimension is named by the core (extras.room_dims_occluders), read with a default.
-export function createRoomDims(bp, yup, scene, moving = []) {
+export function createRoomDims(bp, yup, scene, moving = [], leafMoved = undefined) {
   const dims = bp.extras.room_dims ?? [];
   const named = (bp.extras.room_dims_occluders ?? []).map((n) => bp.byName[n]).filter(Boolean);
   const occluders = named.filter((o) => moving.includes(o));          // a swinging door: tested by the Raycaster, as it moves
-  const still = createOcclusion(named.filter((o) => !moving.includes(o)));   // the rest: baked, fast
+  const still = createOcclusion(named.filter((o) => !moving.includes(o)), leafMoved);   // the rest: baked, fast
   const color = 0x2f86e0;                                 // brighter than the sub-models' lines: on dark floors
   const solid = new THREE.LineBasicNodeMaterial({ color });
   const ghost = new THREE.LineBasicNodeMaterial({ color, depthTest: false, transparent: true, opacity: 0.3 });

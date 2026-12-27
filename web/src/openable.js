@@ -56,11 +56,12 @@ export function openableLeaves(bp, meshesOf, added = () => {}, ink = null) {
     leaves,
     // the leaf under the click: the one hit, or an open window whose opening the ray passes before it hits anything
     pick(ray, hit, seen = () => true) {
+      let near = null, d = hit ? hit.distance : Infinity;
       for (const [k, { box, pivot }] of cut) {
         const p = leaves[k].shut && at(k) > 0.5 && seen(pivot) && ray.intersectBox(box, new THREE.Vector3());
-        if (p && (!hit || p.distanceTo(ray.origin) < hit.distance)) return k;
+        if (p && p.distanceTo(ray.origin) < d) { near = k; d = p.distanceTo(ray.origin); }
       }
-      if (!hit) return null;
+      if (near !== null || !hit) return near;
       if (hit.object.userData.leaf !== undefined) return hit.object.userData.leaf;
       const i = hit.faceIndex * 3;
       return hit.object.geometry.userData.leaves?.find(([, start, count]) => i >= start && i < start + count)?.[0] ?? null;
@@ -71,6 +72,7 @@ export function openableLeaves(bp, meshesOf, added = () => {}, ink = null) {
       clicks.toggle(opening, t);
       pos[opening] ??= 0;
     },
+    moved: (k) => at(k) > 0,                                 // no longer where it was built (occlusion.js)
     release: clicks.clear,                                   // as built again (a Rundgang)
     update(t) {                                              // says whether any moved
       let moved = false;

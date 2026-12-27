@@ -16,9 +16,9 @@ OPENINGS = [dict(o) for o in house_core.OPENINGS]      # a later sub-model build
 
 
 def points(o, turned=False):
-    """The leaf's vertices per Part [(material, [points])], as built or turned to its other state."""
+    """The leaf's vertices per Part [(material, [points])], as built or turned to its other state (turned 0.5: halfway)."""
     g, parts = BP.geo[o["key"]], BP.parts[o["key"]]
-    a, (px, py, _) = math.radians(o["deg"]) if turned else 0.0, o["hinge"]
+    a, (px, py, _) = math.radians(o["deg"]) * turned, o["hinge"]
     c, s = math.cos(a), math.sin(a)
     out = []
     for first, n in parts[o["parts"][0]:o["parts"][1]]:
@@ -60,6 +60,19 @@ def test_every_door_leaf_is_openable_or_an_object_that_swings():
             if o["key"][1] != "EG_Haustuer":                                  # built open: the other state is in the lining
                 cx, cy = (d["hinge"][k] + d["closed"][k] * d["w"] / 2 for k in (0, 1))
                 assert math.dist(centre(o, True)[:2], (cx, cy)) < 0.06, (d, o)
+
+
+def test_a_half_turn_sweeps_through_the_room():
+    """A door built flat on its wall passes the room side of the wall halfway, not the wall."""
+    flat = 0
+    for d in BP.doors:
+        (x0, y0), (x1, y1) = d["leaf"]
+        for o in BP.openable:
+            if abs(o["deg"]) == pytest.approx(180) and x0 < centre(o)[0] < x1 and y0 < centre(o)[1] < y1 and abs(centre(o)[2] - d["z"] - 1.05) < 0.3:
+                flat += 1
+                c, h = centre(o, 0.5), o["hinge"]
+                assert (c[0] - h[0]) * d["open"][0] + (c[1] - h[1]) * d["open"][1] > d["w"] / 2 - 0.1, (d, o)
+    assert flat >= 6
 
 
 def test_entrance_and_annex_door():

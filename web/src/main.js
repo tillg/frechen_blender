@@ -118,7 +118,7 @@ const swaps = swapGroups(bp.objects);                             // #131: the d
 // the view like the light; an unavailable one stays off, so it never reaches the URL.
 const features = {
   fotos: createMarkers(bp, yup),                                          // Fotos: the Vorlagen links in the rooms (code/vorlagen.py); first: Maße's labels yield to them
-  dim: createRoomDims(bp, yup, scene, swings.nodes.map((n) => n.obj)),   // Maße: the room dimensions (code/house_core.py room_dims)
+  dim: createRoomDims(bp, yup, scene, swings.nodes.map((n) => n.obj), openables.moved),   // Maße: the room dimensions (code/house_core.py room_dims)
 };
 const flags = Object.fromEntries(FLAGS.filter(([k]) => features[k].available).map(([k, , d = false]) => [k, d]));   // only the available ones: flagQuery leaves the others out
 const flagApi = Object.fromEntries(FLAGS.map(([k]) => [k, {
@@ -215,7 +215,7 @@ const clickRay = new THREE.Raycaster();
 let press = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { press = { x: e.clientX, y: e.clientY, t: performance.now() }; });
 renderer.domElement.addEventListener('pointerup', (e) => {
-  if (!press || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6 || performance.now() - press.t > 500) return;
+  if (e.button !== 0 || !press || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6 || performance.now() - press.t > 500) return;
   const r = renderer.domElement.getBoundingClientRect();
   clickRay.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
   const hit = clickRay.intersectObjects(surfaces, false).find((h) => seen(h.object));

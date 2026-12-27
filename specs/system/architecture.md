@@ -558,7 +558,7 @@ sequenceDiagram
   depth-tested; faint, without depth test) and a label (`data-room` from `room_dims_room`, else `i >> 1`); a label
   takes the first visible point of 10 … 90 % along its line (preferred 30 % E-W / 70 % N-S, raised by `RAISED_BY`
   2.2 m when none on the floor), tested against triangles baked from the core's `room_dims_occluders`
-  (`occlusion.js`; a swinging door by the Raycaster); placed only when camera, layer look, cutaway, switch, window or a
+  (`occlusion.js`, without the leaves that a click has opened; a swinging door by the Raycaster); placed only when camera, layer look, cutaway, switch, window or a
   door changed. Labels yield to the Vorlagen links, the toolbar, the title box and the Rundgang bar.
 - **`swap.js`** (#131). `swapGroups(objects)`: per `extras.swap` group which side shows (`shown(o)` feeds
   `applyVisibility`); `main.js` swaps a group on a click (press and release within 6 px and 500 ms) whose first
@@ -578,7 +578,7 @@ sequenceDiagram
   against the visible `vorlagen_walls` objects hides it behind a wall. `vorlagen.js` +
   `vorlagen-data.js` render `vorlagen.html` from `public/vorlagen.json` (index or `?b=<key>`).
 - **`ink.js`.** `EdgesGeometry` (30°) per mesh except `SMOOTH` and furniture objects, merged into one
-  `LineSegments` per collection.
+  `LineSegments` per collection; a swinging or sliding door has its own (`Ink_<object>`), so has a leaf once clicked (`Ink_leaf_<n>`).
 - **`lighting.js`.** Day: sun from Blender's angle, hemisphere, sky. Dusk: low warm sun,
   deep-blue sky, warm room and outside-lamp lights. `createLighting(…, { hires })`:
   - **Fast mode** (default): a **light pool** of `ROOM_N` = 6 `PointLight`s and `OUTSIDE_N` = 2
