@@ -1097,4 +1097,4 @@ Choices made while nobody was there to ask are logged here
 - **Decision:** only `.gitignore` gets `.worktrees/`.
 - **Why:** it changes no behaviour. The others change the test setup or a test, and the permission given covers only expectations of the old house.
 - **Alternatives:** choose the graphics flag by platform, skip the `sips` test on Linux — proposed in the report.
-- **Consequences:** on Linux the full check stays red until one of them is done.
+- **Consequences:** 2026-12-27, approved by the owner: `web/gpu.js` picks the graphics flags by platform and the `sips` test is skipped where `sips` is missing. On this Linux computer the tests that need a frame rate stay red until the user is in the group `render`.

@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { gpuArgs } from './gpu.js';
 
 const APP = 5377;   // the one dev server (CLAUDE.md): / the viewer, /frechen_blender/ the build
 
@@ -11,9 +12,9 @@ export default defineConfig({
   grepInvert: process.argv.some((a) => a.includes('@eye')) ? undefined : /@eye/,
   use: {
     viewport: { width: 1280, height: 720 },
-    // real GPU (Metal via ANGLE) instead of SwiftShader; WebGPU is still off in headless
+    // real GPU (via ANGLE, gpu.js) instead of SwiftShader; WebGPU is still off in headless
     // Chromium, so the viewer runs on its WebGL2 fallback here
-    launchOptions: { args: ['--use-angle=metal', '--enable-gpu'] },
+    launchOptions: { args: gpuArgs() },
   },
   projects: [
     { name: 'dev', testDir: 'e2e', use: { baseURL: `http://localhost:${APP}/` } },

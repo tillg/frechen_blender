@@ -1,7 +1,9 @@
 """code/vorlagen.py: every reference picture of input/ sorted into one Bereich of the house, its
 downsized copy under web/public/vorlagen/, and the marker anchors of the house viewer (issue #31)."""
-import itertools, json, struct, subprocess, sys, tempfile, unicodedata
+import itertools, json, shutil, struct, subprocess, sys, tempfile, unicodedata
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "code"))
@@ -160,6 +162,7 @@ def average_hashes(paths, n=16):
         return out
 
 
+@pytest.mark.skipif(shutil.which("sips") is None, reason="needs sips (macOS)")
 def test_no_photo_shown_twice():
     """Bug (user, Fotos & Vorlagen): „die Toilette aus Mallnitz ist doppelt auf der Seite“ – toilette mallnitz.jpeg and
     bad_mallnitz.jpeg are the same photo at two sizes. No two shown copies are near-identical: their 16 x 16 average
