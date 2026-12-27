@@ -79,12 +79,12 @@ MAT_DEF = {
     "Wiese":      dict(speck=((0.05, 0.12, 0.025), (0.12, 0.20, 0.04), 3)),
     "Feuer":      dict(rgba=(1.0, 0.22, 0.02, 1), emit=2.0),               # flames (code/fire.py): outer
     "FeuerKern":  dict(rgba=(1.0, 0.70, 0.12, 1), emit=2.6),               # inner, brighter core
-    "Kies":       dict(speck=((0.30, 0.28, 0.25), (0.62, 0.60, 0.56), 150), bump=(150, 0.5)),
+    "Kies":       dict(speck=((0.44, 0.43, 0.41), (0.80, 0.79, 0.77), 150), bump=(150, 0.5)),
     "Erde":       dict(speck=((0.025, 0.014, 0.008), (0.07, 0.04, 0.022), 60), bump=(60, 0.6)),
     "Front":      dict(rgba=(0.12, 0.20, 0.30, 1), rough=0.45),              # painted cabinets (PAINT: RAL 5014)
     "Granit":     dict(speck=((0.30, 0.29, 0.26), (0.62, 0.58, 0.50), 220), hue=0.06),
     "Fuge":       dict(rgba=(0.16, 0.16, 0.15, 1)),
-    "Kiesel":     dict(rgba=(0.52, 0.50, 0.46, 1), rough=0.5),
+    "Kiesel":     dict(rgba=(0.72, 0.71, 0.69, 1), rough=0.5),
     "Ofenglas":   dict(rgba=(0.10, 0.08, 0.06, 0.15), alpha=0.15, rough=0.05),  # stove door
     "Leinen":     dict(rgba=(0.78, 0.74, 0.66, 1), rough=0.9),               # mattress
     "Bettwaesche": dict(rgba=(0.92, 0.91, 0.88, 1), rough=0.9),              # duvet, pillows
@@ -2046,7 +2046,9 @@ def wandlampen_der(lampen, coll, origin, rect):
             wandlampe(coll, wx - origin[0], wy - origin[1], fx, fy, h[0] if h else WANDLAMPE_H)
 
 
+BED_WEST = (-0.70, -0.025, 8.7, 12.8)   # the soil bed north of the back door (x0, x1, y0, y1)
 STRIP = 0.25              # width of the pebble strip along the walls
+PAVING_W = 4.0            # width of the east paving (the entrance)
 SOUTH_TERRACE_DRAWS = (1, 220)   # what the refused south terrace drew: its joint bed, its slabs
 
 
@@ -2055,12 +2057,13 @@ def build_terrace():
     wall (the entrance), a pebble strip against the south and east wall, soil beds for the bushes
     (garden.py plants them). The south terrace was refused (Bauantrag): gravel()."""
     c = "Umgebung"
-    tw, tx = 4.0, ANNEX[1]                                   # east width, west end of the south pebbles
+    tw, tx = PAVING_W, ANNEX[1]                              # east width, west end of the south pebbles
     bed_e = (W_OUT, W_OUT + STRIP + 0.6, 7.9, 12.8)          # east, north of the entrance
-    bed_w = (-0.70, -0.025, 8.7, 12.8)                       # west, north of the back door
     door = (6.3, 7.7)                                        # threshold in front of the entrance
     restream(random.getstate(), SOUTH_TERRACE_DRAWS[0])
-    box(c, "Terrasse", "Fuge", W_OUT, W_OUT + tw, 0, D_OUT, -0.10, -0.025)
+    r = random.random()                                      # the joint bed: beside the gravel strip and under the threshold
+    box(c, "Terrasse", "Fuge", W_OUT + STRIP, W_OUT + tw, 0, D_OUT, -0.10, -0.025, r)
+    box(c, "Terrasse", "Fuge", W_OUT, W_OUT + STRIP, door[0], door[1], -0.10, -0.025, r)
     rows = [0.6, 0.45, 0.6, 0.5, 0.6, 0.45, 0.55, 0.6]
 
     def slabs(r0, r1, l0, l1):
@@ -2088,23 +2091,27 @@ def build_terrace():
     strips = [(tx, W_OUT + STRIP, -STRIP, 0), (W_OUT, W_OUT + STRIP, 0, door[0]),
               (W_OUT, W_OUT + STRIP, door[1], bed_e[2])]
     for x0, x1, y0, y1 in strips:
-        box(c, "Kiesstreifen", "Kies", x0, x1, y0, y1, -0.10, -0.035)
+        random.random()                                      # its own shade once: all gravel is equally light
+        box(c, "Kiesstreifen", "Kies", x0, x1, y0, y1, -0.10, -0.035, 0.5)
         n = int((x1 - x0) * (y1 - y0) * 260)
         for _ in range(n):
             pebble(random.uniform(x0 + 0.02, x1 - 0.02), random.uniform(y0 + 0.02, y1 - 0.02))
-    for name, (x0, x1, y0, y1) in (("Beet_Ost", bed_e), ("Beet_West", bed_w)):
+    for name, (x0, x1, y0, y1) in (("Beet_Ost", bed_e), ("Beet_West", BED_WEST)):
         box(c, name, "Erde", x0, x1, y0, y1, -0.10, -0.02)          # brown soil, above the joint base
 
 
-def gravel(name, x0, x1, y0, y1, out, rng):
-    """Gravel in place of a refused terrace or balcony: the Kiesfläche Kies_<name> over the rectangle, against the wall
-    on one side (out: -1 / +1 = it runs away from the wall to the south / north), and round its three free sides the
-    Kiessaum_<name>, a ragged edge a little lower that the grass grows through, with stray stones ever thinner
-    into the lawn."""
+def gravel(name, u0, u1, t0, t1, out, rng, ax="x", flush=False):
+    """Gravel at a wall that runs along ax (u along it, t across), in place of a refused terrace or balcony and along the
+    back: the Kiesfläche Kies_<name> over the rectangle, against the wall on one side (out: -1 / +1 = it runs away
+    from the wall to the south, west / north), and round its three free sides the Kiessaum_<name>, a ragged edge a
+    little lower that the grass grows through, with stray stones ever thinner into the lawn. flush: a straight end at u1,
+    nothing beyond it."""
     c, top = "Umgebung", -0.035
+    P = (lambda u, t: (u, t)) if ax == "x" else (lambda u, t: (t, u))
+    (x0, y0), (x1, y1) = P(u0, t0), P(u1, t1)
     box(c, "Kies_" + name, "Kies", x0, x1, y0, y1, -0.10, top, 0.5)
-    yw, yf = (y1, y0) if out < 0 else (y0, y1)                # the wall's end, the free end
-    la, lb = abs(yf - yw), x1 - x0
+    tw, tf = (t1, t0) if out < 0 else (t0, t1)                # the wall's end, the free end
+    la, lb = abs(tf - tw), u1 - u0
     knots = [rng.uniform(0.10, 0.85) for _ in range(int((2 * la + lb) / 0.45) + 2)]   # the edge's reach, every 45 cm
 
     def reach(l):                                             # at length l along the three free sides, smooth
@@ -2113,16 +2120,34 @@ def gravel(name, x0, x1, y0, y1, out, rng):
         return knots[int(k)] * (1 - t) + knots[int(k) + 1] * t + rng.uniform(-0.04, 0.04)
     steps = lambda n, L: [L * (k + 0.5) / n for k in range(n)]
     na, nb = round(la / 0.10), round(lb / 0.10)
-    pts = [(x0, yw)] + [(x0 - reach(l), yw + out * l) for l in steps(na, la)]
-    pts += [(x0 + l, yf + out * reach(la + l)) for l in steps(nb, lb)]
-    pts += [(x1 + reach(la + lb + l), yf - out * l) for l in steps(na, la)] + [(x1, yw)]
-    xy_prism(c, "Kiessaum_" + name, "Kies", pts, -0.10, top - 0.007, 0.5)
+    pts = [(u0, tw)] + [(u0 - reach(l), tw + out * l) for l in steps(na, la)]
+    pts += [(u0 + l, tf + out * reach(la + l)) for l in steps(nb, lb)]
+    pts += [(u1, pts[-1][1])] if flush else [(u1 + reach(la + lb + l), tf - out * l) for l in steps(na, la)]
+    pts += [(u1, tw)]
+    xy_prism(c, "Kiessaum_" + name, "Kies", [P(*q) for q in pts], -0.10, top - 0.007, 0.5)
     fade = 1.1                                                # how far stray stones lie from the Kiesfläche
     for _ in range(int((lb + 2 * fade) * (la + fade) * 15)):
-        x, d = rng.uniform(x0 - fade, x1 + fade), rng.uniform(0.02, la + fade)
-        off = max(x0 - x, x - x1, d - la, 0.0)       # distance from the Kiesfläche
-        if rng.random() > off / fade:
-            pebble(x, yw + out * d, rng)
+        u, d = rng.uniform(u0 - fade, u1 + fade), rng.uniform(0.02, la + fade)
+        off = max(u0 - u, u - u1, d - la, 0.0)       # distance from the Kiesfläche
+        if rng.random() > off / fade and not (flush and u > u1 - 0.05):
+            pebble(*P(u, tw + out * d), rng)
+
+
+def build_path(rng):
+    """The paved path from the back door (west) straight away from the house, 20 m to the edge of the meadow: granite
+    slabs in rows across it, one or two per row, on a joint bed over the gravel."""
+    c, o, g = "Umgebung", "Weg", 0.006
+    x0, x1, y0, y1 = GROUND[0] + 0.02, -0.025, 7.29, 8.49       # the door is 7.408 .. 8.377
+    box(c, o, "Fuge", x0, x1, y0, y1, -0.10, -0.025, 0.5)
+    x = x1
+    while x > x0 + 1e-6:
+        d = rng.choice((0.45, 0.5, 0.55, 0.6))
+        if x - d - x0 < 0.4:                                  # no sliver at the end
+            d = x - x0
+        cuts = [y0, y1] if rng.random() < 0.25 else [y0, rng.uniform(y0 + 0.4, y1 - 0.4), y1]
+        for a, b in zip(cuts, cuts[1:]):
+            box(c, o, "Granit", x - d + g, x - g, a + g, b - g, -0.05, -0.01, rng.random())
+        x -= d
 
 
 def pebble(x, y, rng=random):
@@ -2163,9 +2188,19 @@ def build_outside():
     build_annex()
     box(c, "Gelaende", "Wiese", -20, 35, -25, 35, -0.30, -0.05)
     verschlag()
+    x1 = W_OUT + PAVING_W                                    # the south gravel ends with the paving before the entrance
+    gravel("Sued", ANNEX[1], x1, -2.6, -STRIP, -1, random.Random(2026), flush=True)
+    box(c, "Kies_Sued", "Kies", W_OUT + STRIP, x1, -STRIP, 0, -0.10, -0.035, 0.5)   # up to the paving, beside the pebble strip
     rng = random.Random(2026)
-    gravel("Sued", ANNEX[1], W_OUT, -2.6, -STRIP, -1, rng)
+    for _ in range(6177):                                    # what the shorter south gravel drew: the others keep their edge
+        rng.random()
     gravel("Nord", 0.17, 5.86, D_OUT, 14.08, 1, rng)
+    gravel("West", ANNEX[2] - 0.025, BED_WEST[2], -1.225, -0.025, -1, rng, "y")   # the back: SW corner to the bed
+    build_path(random.Random(2027))
+    st = random.getstate()
+    for y in (3.075, 4.725):                                 # either side of the annex's door (west)
+        lamp(-0.025, y, 1.95, -1, 0)
+    restream(st, 0)                                          # they came later: no draw of the house's stream
     SMOOTH.update({"Kiesel", "Aussenleuchten"})
 
 
@@ -2780,7 +2815,7 @@ DENSITY = 90                                # grass clumps per m² close to the 
 NEAR, FAR, FAR_DENS = 14.0, 28.0, 0.15      # density falls off from NEAR to FAR (relative)
 HOUSE_C = (7.44, 6.44)
 NO_GRASS = ["EG_Waende", "Terrasse", "Kiesstreifen", "Beet_Ost", "Beet_West", "Dach_Anbau",
-            "Kies_Sued", "Kies_Nord"]
+            "Kies_Sued", "Kies_Nord", "Kies_West", "Weg"]
 BEDS = ("Beet_Ost", "Beet_West")
 # what the plan sheets (export_plans.py) need to know about the objects: the masonry (Parts of the wall
 # material in these objects are hatched in the cut), the window/door frames (no room dividers), the
@@ -2788,7 +2823,8 @@ BEDS = ("Beet_Ost", "Beet_West")
 # storey's collection
 PLAN = dict(wall_suffix="_Waende", wall_objects=("EG_Anbau",), wall_mat="Putz", frame_suffix="_Fenster_Tueren",
             skip_words=("Boden", "Decke", "Wandlampen"),   # Wandlampen: below the EG cut, not drawn (#22)
-            ground=("Gelaende", "Kiesel", "Kiesstreifen", "Kies_Sued", "Kies_Nord", "Kiessaum_Sued", "Kiessaum_Nord", *BEDS),
+            ground=("Gelaende", "Kiesel", "Kiesstreifen", "Kies_Sued", "Kies_Nord", "Kies_West", "Weg",
+                    "Kiessaum_Sued", "Kiessaum_Nord", "Kiessaum_West", *BEDS),
             extra_collections=("Balkone",), extra_objects=("Verschalung_West",),
             stair_objects=("EG_Treppe",))   # drawn as the stair symbol (STAIRS), not cut or projected
 

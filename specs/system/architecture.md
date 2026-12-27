@@ -308,7 +308,7 @@ flowchart LR
   Elternbad pages call it for theirs (`Regal_Laeden_Querbretter`, `Elternbad_Laeden_Querbretter`, #99).
 - **Outside** (`build_outside()`): `balcony()` (OG east and south) and `verschlag()` (`OG_Verschlag`, in the reveals of
   `OG_NORTH_DOORS`, top at `OG_SILL`) share the board work in `railing()`; `build_terrace()` lays the east paving,
-  `gravel()` a Kiesfläche with its Kiessaum (`Kies_*`, `Kiessaum_*`), `build_annex()` the annex on `ANNEX` (x0 = 0, the
+  `gravel()` a Kiesfläche with its Kiessaum (`Kies_*`, `Kiessaum_*`), `build_path()` the paved path `Weg` from the back door, `build_annex()` the annex on `ANNEX` (x0 = 0, the
   west wall). New parts draw from their own `random.Random`; the draws of the removed ones are burnt.
 - **Garden layout** (`garden_layout()`): ground, no-grass rectangles computed from `GEO`,
   windrose rectangles, density field, the grass clump and the shrub placements.

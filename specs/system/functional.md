@@ -27,7 +27,8 @@ edited: 2026-12-27
     slats over the gable windows
   - larch balconies with cut-out balusters on the OG's east and south side; the four OG north doors have no
     balcony but a Verschlag, a parapet of the same boards in the door's reveal, up to the window sills
-  - outside lamps
+  - outside lamps: gooseneck wall lamps on the south and east side and either side of the back door and of the
+    annex's door
 - **Interior:**
   - panelled interior doors (opened; flat ones 7.5 cm off the wall), every door with handles: black
     levers on both faces of hinged leaves, a room-side handle on each
@@ -253,7 +254,8 @@ edited: 2026-12-27
 - **Annex** (SW corner, flush with the west wall): Elektroraum and Heizung, larch-clad timber walls, flat roof, plank
   door outside, panel door between the rooms.
 - **Surroundings:** granite paving on the east (entrance) side with gravel strip and soil beds; gravel along the
-  south wall and before the EG north door that runs out raggedly into the lawn; ground.
+  south wall (east as far as the paving), before the EG north door and along the back (west, both doors) that runs out raggedly into the lawn;
+  a paved granite path, 1.20 wide and 20 m long, from the back door straight west; ground.
 - **Garden layout:** no-grass areas, grass density, clump shape and shrub placements in the
   beds.
 
