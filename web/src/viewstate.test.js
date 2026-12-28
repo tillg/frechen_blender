@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cleanView, ebenenQuery, readEbenen, FLAGS, flagQuery, flagValue, hasView, initialQuery, remove, storageKey, write } from './viewstate.js';
+import { cleanView, ebenenQuery, readEbenen, FLAGS, flagQuery, flagValue, hasView, initialQuery, readVariants, remove, storageKey, variantQuery, write } from './viewstate.js';
 
 describe('viewstate (the saved view per model entry)', () => {
   beforeEach(() => localStorage.clear());
@@ -196,5 +196,24 @@ describe('Ebenen in the URL (#148)', () => {
     localStorage.clear();
     write(localStorage, key, '?cam=1,2,3&at=0,0,0&ebenen=haus.detail');
     expect(initialQuery('?hires=on', localStorage, key)).toBe('?cam=1,2,3&at=0,0,0&ebenen=haus.detail&hires=on');
+  });
+});
+
+describe('the chosen variants (swap groups with a menu)', () => {
+  const list = [{ group: 'bruestung', title: 'Brüstung Nord', sides: ['Bretter', 'Glas'] }];
+  it('the URL names the groups that show their other side; the first side is not written', () => {
+    expect(variantQuery({ bruestung: true, Esstisch: true }, list)).toBe('&variante=bruestung');
+    expect(variantQuery({ bruestung: false }, list)).toBe('');
+    expect(variantQuery({}, [])).toBe('');
+  });
+  it('reads them back; an unknown group is ignored', () => {
+    expect(readVariants(new URLSearchParams('?variante=bruestung,dach'), list)).toEqual({ bruestung: true });
+    expect(readVariants(new URLSearchParams(''), list)).toEqual({ bruestung: false });
+    expect(readVariants(new URLSearchParams('?variante=bruestung'), [])).toEqual({});
+  });
+  it('is part of the view; a malformed one is dropped', () => {
+    expect(hasView('?variante=bruestung')).toBe(true);
+    expect(cleanView('?variante=bruestung&hires=on')).toBe('?variante=bruestung&hires=on');
+    expect(cleanView('?variante=%3Cb%3E')).toBe('');
   });
 });

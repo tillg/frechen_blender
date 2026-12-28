@@ -1,7 +1,7 @@
 ---
 title: "Functional: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-27
+edited: 2026-12-28
 ---
 
 # Functional: Frechenlehen house model
@@ -26,7 +26,11 @@ edited: 2026-12-27
   - larch cladding of the whole west side and the east gable, cut around the openings; spaced
     slats over the gable windows
   - larch balconies with cut-out balusters on the OG's east and south side; the four OG north doors have no
-    balcony but a Verschlag, a parapet of the same boards in the door's reveal, up to the window sills
+    balcony but a Verschlag, a parapet of the same boards in the door's reveal, up to the window sills; as a variant
+    a glass pane of the same height with slim steel edges instead. The menu **Brüstung Nord** (Bretter / Glas) in the
+    house page's title box chooses; the choice holds for all house entries, looks and the Rundgang and is kept in the
+    URL (`variante=bruestung` for Glas). The plan sheets show the boards (the menu is disabled on them); plan versions
+    without the variant have no menu
   - outside lamps: gooseneck wall lamps on the south and east side and either side of the back door and of the
     annex's door
 - **Interior:**

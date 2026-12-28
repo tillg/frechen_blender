@@ -16,7 +16,7 @@ import { swapGroups } from './swap.js';
 import { openableLeaves } from './openable.js';
 import { createTour, drawDue, LOOK } from './tour.js';
 import { createUI } from './ui.js';
-import { cleanView, ebenenQuery, FLAGS, flagQuery, flagValue, hasView, initialQuery, read, readEbenen, remove, safeStorage, storageKey, write } from './viewstate.js';
+import { cleanView, ebenenQuery, FLAGS, flagQuery, flagValue, hasView, initialQuery, read, readEbenen, readVariants, remove, safeStorage, storageKey, variantQuery, write } from './viewstate.js';
 import { dataBase, loadVersions, pick, versionHref } from './versions.js';
 import './offline.js';
 
@@ -112,7 +112,8 @@ const openables = openableLeaves(bp, (node) => nodeMeshes.get(node), (node, from
   surfaces.push(mesh);
   nodeMeshes.get(node).push(mesh);
 }, ink);
-const swaps = swapGroups(bp.objects);                             // #131: the dining table, a click swaps 2.00 <-> 3.00
+const VARIANTS = bp.extras.variants ?? [];                        // the swap groups chosen in the title box; an old plan version has none
+const swaps = swapGroups(bp.objects, VARIANTS.map((v) => v.group));   // #131: the dining table, a click swaps 2.00 <-> 3.00
 // the on/off switches (viewstate.js FLAGS), each with what it shows: { available (does the file have it: an
 // old plan version has no room_dims, Maße is disabled), update(camera, state), hide() }. Their state is kept in
 // the view like the light; an unavailable one stays off, so it never reaches the URL.
@@ -260,7 +261,7 @@ function flushView() {
   clearTimeout(saveTimer);
   saveTimer = 0;
   const view = `?cam=${zup(camera.position)}&at=${zup(controls.target)}&cut=${cut}`
-    + (viewFov !== FOV ? `&fov=${viewFov}` : '') + (sun ? '&sun=1' : '') + flagQuery(flags) + ebenenQuery(looks, list);
+    + (viewFov !== FOV ? `&fov=${viewFov}` : '') + (sun ? '&sun=1' : '') + flagQuery(flags) + variantQuery(swaps.alt, VARIANTS) + ebenenQuery(looks, list);
   // the entry's default (Reset) is kept as no saved view and a bare URL
   const std = standard(model), home = view === `?cam=${std.cam}&at=${std.at}&cut=${cutOf(model)}`;
   const extra = [plan && `plan=${plan}`, hires && 'hires=on', version && `v=${version.id}`].filter(Boolean);
@@ -301,6 +302,7 @@ function applyView(q) {                                             // the camer
 applyView(query);
 looks = readEbenen(query, list);                                    // the looks and the light are global: read at the start only, not per entry (switchModel)
 sun = query.get('sun') === '1' ? 1 : 0;
+for (const [group, on] of Object.entries(readVariants(query, VARIANTS))) swaps.set(group, on);   // global too
 applyState();
 for (const [k] of FLAGS) if (features[k].available) flags[k] = flagValue(query, k);           // the switches are global: read at the start only, not per entry (switchModel)
 controls.addEventListener('end', flushView);                        // pointer released: the URL follows at once, the debounce only for damping/wheel
@@ -369,6 +371,8 @@ const ui = createUI({
   isDusk,
   flags: flagApi,
   toggleSun: () => { if (tour.state !== 'off') touched.add('sun'); sun = isDusk() ? 0 : 1; applyState(); },
+  variants: VARIANTS.map(({ group, title, sides }) => ({ title, sides, get: () => swaps.alt[group],
+    set: (on) => { swaps.set(group, on); applyVisibility(); applyLineVisibility(); dirty = true; saveView(); } })),
   versions: VERSIONS,
   version,
   onVersion: (id) => { flushView(); location.href = location.pathname + versionHref(location.search, id); },   // a reload, the view kept

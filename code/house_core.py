@@ -1295,8 +1295,11 @@ ROOM_DIMS_EXTRA = [("Küche", "EG", 6.5, BAUERNSCHRANK_EG[0])]   # #131: room_di
                                                  # behind the Bauernschrank
 WAMSLER_X = (6.96 + 8.227) / 2                   # #131: the Wamsler's centre x (Küchentür's east jamb .. Abzug)
 SWAP = {"EG_Tisch": ("Esstisch", False), "EG_Stuehle": ("Esstisch", False),            # #131: object -> (group,
-           "EG_Tisch_Gross": ("Esstisch", True), "EG_Stuehle_Gross": ("Esstisch", True)}   # alternative?): the viewer
-                                                 # shows one side of a group, a click on it shows the other
+           "EG_Tisch_Gross": ("Esstisch", True), "EG_Stuehle_Gross": ("Esstisch", True),   # alternative?): the viewer
+           "OG_Verschlag": ("bruestung", False), "OG_Verschlag_Glas": ("bruestung", True)}   # shows one side of a group,
+                                                 # a click on it the other; the plan sheets draw the first side
+VARIANTS = [{"group": "bruestung", "title": "Brüstung Nord", "sides": ["Bretter", "Glas"]}]   # the swap groups chosen in a
+                                                 # menu of the viewer (title box) instead of by a click
 TROCKENWAND = (2.772, 5.49, 3.64, 3.73)          # the Speis's south wall (#61, #65): a drywall, x from the Essen's west
                                                  # wall to the Küche wall's end, y 9 thick (to the Küche wall's end)
 
@@ -1830,6 +1833,19 @@ def verschlag():
         railing("OG", "OG_Verschlag", P, a + 0.005, b - 0.005, Z_OG + 0.02, OG_SILL - RAIL_H, over=0.0, rng=rng)
 
 
+def verschlag_glas():
+    """The other variant of verschlag() (VARIANTS): in the same reveals and to the same height one pane of laminated safety
+    glass, held in a slim steel channel at each side, a steel cap on its free top edge. No random draw."""
+    P, z0 = lambda u, d, z: (u, D_OUT - 0.085 + d, z), Z_OG + 0.02
+    for a, b in OG_NORTH_DOORS:
+        B = lambda m, u0, u1, t, za, zb: lbox("OG", "OG_Verschlag_Glas", m, P, u0, u1, -t, t, za, zb, 0.5)
+        u0, u1 = a + 0.005, b - 0.005
+        B("Stahl", u0, u0 + 0.03, 0.02, z0, OG_SILL - 0.02)
+        B("Stahl", u1 - 0.03, u1, 0.02, z0, OG_SILL - 0.02)
+        B("Stahl", u0, u1, 0.02, OG_SILL - 0.02, OG_SILL)
+        B("Glas", u0 + 0.015, u1 - 0.015, 0.00875, z0 + 0.03, OG_SILL - 0.01)      # its edges in the steel
+
+
 def balcony(name, x0, x1, y0, y1, ztop, sides):
     """After balcony_structure.png: railing() on the open sides, heavy edge beam over the slab
     with the joist heads showing underneath, spruce underside."""
@@ -2198,7 +2214,7 @@ def pebble(x, y, rng=random):
 
 
 OG_SILL = 3.62             # the sill of the OG windows with shutters
-OG_NORTH_DOORS = [(3.88, 4.78), (6.97, 7.87), (10.03, 10.95), (12.91, 13.80)]   # french doors (x), each with a verschlag()
+OG_NORTH_DOORS = [(3.88, 4.78), (6.97, 7.87), (10.03, 10.95), (12.91, 13.80)]   # french doors (x), each with a verschlag() / verschlag_glas()
 
 
 def build_outside():
@@ -2217,6 +2233,7 @@ def build_outside():
     build_annex()
     box(c, "Gelaende", "Wiese", -20, 35, -25, 35, -0.30, -0.05)
     verschlag()
+    verschlag_glas()
     x1 = W_OUT + PAVING_W                                    # the south gravel ends with the paving before the entrance
     gravel("Sued", ANNEX[1], x1, -2.6, -STRIP, -1, random.Random(2026), flush=True)
     box(c, "Kies_Sued", "Kies", W_OUT + STRIP, x1, -STRIP, 0, -0.10, -0.035, 0.5)   # up to the paving, beside the pebble strip
@@ -3110,6 +3127,7 @@ class Blueprint:
     stairs: list = ()  # STAIRS: the stairs (plan sheets: stair symbol)
     room_dims: list = ()   # room_dims(): the two dimension lines of every PLAN_ROOMS room (house only; viewer switch Maße, #68)
     swap: dict = None      # SWAP: object -> (group, alternative?) (house only; a click in the viewer swaps, #131)
+    variants: list = ()    # VARIANTS: the swap groups the viewer offers in a menu (house only)
     layers: dict = None    # object -> its viewer layer "haus" | "einbauten" | "moebel", None = outside the layers (house only, #148)
     drains: list = ()      # DRAINS: where the water leaves (house only; the viewer's layer Wasser, #148)
     openable: list = ()    # OPENABLE: the leaves a click opens and closes (house only)
@@ -3172,7 +3190,7 @@ def build():
                      outside_lights=list(OUTSIDE_LIGHTS), fires=list(FIRES),
                      wall_lights=list(WALL_LIGHTS), turn=dict(TURN), slide=dict(SLIDE), swing=dict(SWING), lift=dict(LIFT), crank=dict(CRANK),
                      fold=dict(FOLD), doors=list(DOORS), sliding=list(SLIDING), french=list(FRENCH), plan_rooms=list(PLAN_ROOMS), plan=dict(PLAN),
-                     stairs=list(STAIRS), room_dims=room_dims(GEO, PARTS, FURNITURE), swap=dict(SWAP),
+                     stairs=list(STAIRS), room_dims=room_dims(GEO, PARTS, FURNITURE), swap=dict(SWAP), variants=[dict(v) for v in VARIANTS],
                      layers={n: layer_of(n, c) for c, n in GEO}, drains=list(DRAINS), openable=list(OPENABLE),
                      layer_list=[dict(l, looks=list(l["looks"])) for l in LAYERS])
 

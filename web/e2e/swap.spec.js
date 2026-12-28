@@ -17,7 +17,7 @@ test('a click on the dining table swaps the small and the big table, a drag does
   await page.waitForFunction(() => window.__fl?.ready === true);
   await page.mouse.click(small.x, small.y);
   await expect.poll(vis).toEqual([false, false, true, true]);
-  expect(await page.evaluate(() => window.__fl.swaps)).toEqual({ Esstisch: true });
+  expect(await page.evaluate(() => window.__fl.swaps)).toEqual({ Esstisch: true, bruestung: false });
   const big = await at(6.7225, 4.0, 0.76);                                    // on the big table's top, off the small one
   await page.mouse.click(big.x, big.y);
   await expect.poll(vis).toEqual([true, true, false, false]);

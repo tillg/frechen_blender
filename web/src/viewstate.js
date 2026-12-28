@@ -8,7 +8,7 @@
 // toolbar and the URL follow from this list.
 export const FLAGS = [['dim', 'Maße'], ['fotos', 'Fotos', true]];
 export const flagValue = (q, key) => (q.has(key) ? q.get(key) === '1' : FLAGS.find(([k]) => k === key)[2] ?? false);
-const VIEW_KEYS = ['cam', 'at', 'cut', 'fov', 'sun', 'ebenen', ...FLAGS.map(([k]) => k)];
+const VIEW_KEYS = ['cam', 'at', 'cut', 'fov', 'sun', 'ebenen', 'variante', ...FLAGS.map(([k]) => k)];
 
 // the layers' looks (#148, layers.js): `&ebenen=haus.detail,moebel.aus`, only the layers that differ from their default
 // (looks: {layer key: look}; a layer the object lacks is at its default)
@@ -26,6 +26,17 @@ export function readEbenen(q, list, base = Object.fromEntries(list.map((l) => [l
   }
   return out;
 }
+
+// the variants chosen in the title box (scene.extras.variants, swap.js): `&variante=<group>,…` names the groups that show
+// their second side (alt: {group: second side shown?}); unknown groups are ignored
+export const variantQuery = (alt, list) => {
+  const on = list.filter((v) => alt[v.group]).map((v) => v.group);
+  return on.length ? `&variante=${on.join(',')}` : '';
+};
+export const readVariants = (q, list) => {
+  const on = (q.get('variante') ?? '').split(',');
+  return Object.fromEntries(list.map((v) => [v.group, on.includes(v.group)]));
+};
 
 export const storageKey = (page, entry) => `frechenlehen:${page}:${entry}`;
 
@@ -60,6 +71,7 @@ const VALID = {
   fov: (v) => v !== '' && Number(v) >= 10 && Number(v) <= 90,
   sun: (v) => v === '0' || v === '1',                              // Tag / Abend set by hand
   ebenen: (v) => /^[a-z]\w*\.[a-z]+(,[a-z]\w*\.[a-z]+)*$/.test(v),
+  variante: (v) => /^[a-z]\w*(,[a-z]\w*)*$/.test(v),
   ...Object.fromEntries(FLAGS.map(([k]) => k).map((k) => [k, (v) => v === '0' || v === '1'])),
 };
 // raw pairs, not URLSearchParams.toString(): that would escape the commas of cam=x,y,z

@@ -1,7 +1,7 @@
 ---
 title: "Domain: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-27
+edited: 2026-12-28
 ---
 
 # Domain: Frechenlehen house model
@@ -91,6 +91,7 @@ the team uses them:
 | **Kiesfläche** | A gravel area without grass: `Kies_Sued` along the south wall, east to the outer edge of the entrance's paving (a straight end there), `Kies_Nord` before the EG north door, `Kies_West` along the back from the SW corner to the bed. |
 | **Kiessaum** | The ragged edge of a Kiesfläche (`Kiessaum_Sued`, `Kiessaum_Nord`): thinner gravel and stray stones that grass grows through. |
 | **Verschlag** | The wooden parapet in the reveal of each of the four OG north doors (`OG_Verschlag`), built like a balcony's outer side, up to the sill height of the OG windows (0.92 above the floor). |
+| **Variante** | One of the two sides of a swap group that the viewer offers in a menu in the title box (`VARIANTS`). There is one: **Brüstung Nord**, the four Verschläge as *Bretter* (shown first; plan sheets) or *Glas* (`OG_Verschlag_Glas`: a clear pane per door, same reveal and height, steel at the sides and on the top edge). The Esstisch-Variante is swapped by a click instead. |
 | **Clump** (Grasbüschel) | One grass instance: 6 curved, tapering blades, 0.3–0.6 m tall. |
 | **Shrub** (Strauch) | A rounded leafy bush in one of the beds (`Beet_Ost`, `Beet_West`), placed in groups of three with a gap. |
 | **Room light** | A warm fill light at a `ROOM_LIGHTS` site (x, y, floor z), `ROOM_LIGHT_H` above the floor; only the Speis has one, every other room is lit by its Wandlampen. In Blender, one film fill light per site. In the viewer (fast mode) by day none is on; at dusk the `ROOM_N` sites nearest the camera (room and wall lights ranked together) are lit; with `hires=on` every site has its own light. |

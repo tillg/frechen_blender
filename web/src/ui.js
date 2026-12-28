@@ -14,6 +14,7 @@ function el(tag, attrs = {}, text = '') {
 // api: { model (entry key), spots (drop-down items), ebenen (the Ebenen menu's api, toolbar.js), ebenenState() (the written
 // looks, for body.dataset.ebenen), lightEnabled(), getPlan(), setPlan(key | null), setCutaway(c), onModel(key), onSpot(value),
 // onReset(), isDusk(), toggleSun(), flags ({<viewstate.js FLAGS key>: {get(), set(on), enabled()}}),
+// variants [{title, sides [first, second], get() -> second side shown?, set(on)}],
 // versions [{id, name}] (versionen.json), version (the one shown, null = Aktuell), onVersion(id | null) }
 export function createUI(api) {
   const title = el('div', { className: 'fl-title' });
@@ -30,6 +31,15 @@ export function createUI(api) {
     title.append(version.field);
     title.classList.toggle('fl-frozen', !!api.version);
   }
+  // the model's variants (code/house_core.py VARIANTS): a drop-down each, below the version; a plan sheet draws the first side
+  const variants = api.variants.map((v) => {
+    const dd = dropdown(v.title, (on) => { v.set(on); dd.set(on); });
+    dd.field.classList.add('fl-version');
+    dd.setItems(v.sides.map((label, i) => ({ value: i === 1, label })));
+    dd.set(v.get());
+    title.append(dd.field);
+    return dd;
+  });
   document.body.append(title);
 
   let model = api.model;
@@ -59,6 +69,7 @@ export function createUI(api) {
     const plan = api.getPlan();
     tb.model.set(plan ? `plan:${plan}` : model);          // a sheet is named in Modell
     tb.spot.disabled = !!plan;                            // a sheet has no Standpunkt
+    for (const dd of variants) dd.disabled = !!plan;
     tb.refresh();
   }
 
