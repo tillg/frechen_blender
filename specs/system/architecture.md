@@ -1,7 +1,7 @@
 ---
 title: "Architecture: Frechenlehen house model"
 created: 2026-10-08
-edited: 2026-12-27
+edited: 2026-12-28
 ---
 
 # Architecture: Frechenlehen house model
@@ -307,7 +307,7 @@ flowchart LR
   `rnd`. `build_cross_boards(colls)` takes the collections (house: EG, OG); the Regal and
   Elternbad pages call it for theirs (`Regal_Laeden_Querbretter`, `Elternbad_Laeden_Querbretter`, #99).
 - **Outside** (`build_outside()`): `balcony()` (OG east and south) and `verschlag()` (`OG_Verschlag`, in the reveals of
-  `OG_NORTH_DOORS`, top at `OG_SILL`) share the board work in `railing()`; `build_terrace()` lays the east paving,
+  `OG_NORTH_DOORS`, top at `OG_SILL`) share the board work in `railing()`; `verschlag_glas()` builds the variant `OG_Verschlag_Glas` in the same reveals (no draws); `build_terrace()` lays the east paving,
   `gravel()` a Kiesfläche with its Kiessaum (`Kies_*`, `Kiessaum_*`), `build_path()` the paved path `Weg` from the back door, `build_annex()` the annex on `ANNEX` (x0 = 0, the
   west wall). New parts draw from their own `random.Random`; the draws of the removed ones are burnt.
 - **Garden layout** (`garden_layout()`): ground, no-grass rectangles computed from `GEO`,
@@ -345,7 +345,8 @@ degrees) about its own hinge in its turning frame meanwhile; glTF `extras.fold` 
 the pivot, glTF axis, radians]). `panel_door(…, leaf=)` puts a single leaf opened at 90° (or, #190, lying flat: the Gästebad's `_Gaestebadtuer`, `SWING` ±180° through the room, `PIVOT` midway between its open and closed hinge) into its own object,
 hinged at the lining's corner, with the `SWING` that closes it; `gap=` (#153: the Windfang leaf 3 cm) stands the open leaf that far off the wall,
 so its levers clear it, and moves the `PIVOT` to the point the `SWING` turn maps the open hinge onto the lining's corner (the closed leaf is unchanged). `swap` (`SWAP`, house only: object → (group,
-alternative?); glTF node `extras.swap`, `extras.swap_alt`) names objects of which the viewer shows one side.
+alternative?); glTF node `extras.swap`, `extras.swap_alt`) names objects of which the viewer shows one side; the plan sheets skip the alternatives (`export_plans.not_drawn()`).
+`variants` (`VARIANTS`, house only: `[{group, title, sides}]`; `scene.extras.variants`) lists the swap groups chosen in a menu, not by a click.
 `openable` (`OPENABLE`, house only: the leaves a click opens, recorded by `wall()`, `glazed_door()`, `panel_door()`, `entrance_door()` and `build_annex()`).
 `layers` (#148: `{name: layer_of(name, collection)}`, `"haus"` | `"einbauten"` | `"moebel"`, `None` = outside the layers; glTF node
 `extras.layer`), `layer_list` (the layer list: `LAYERS` = `[{key, title, default, looks}]` in order, haus / einbauten / moebel with looks
@@ -562,7 +563,9 @@ sequenceDiagram
   door changed. Labels yield to the Vorlagen links, the toolbar, the title box and the Rundgang bar.
 - **`swap.js`** (#131). `swapGroups(objects)`: per `extras.swap` group which side shows (`shown(o)` feeds
   `applyVisibility`); `main.js` swaps a group on a click (press and release within 6 px and 500 ms) whose first
-  visible ray hit belongs to it.
+  visible ray hit belongs to it. The groups of `scene.extras.variants` do not answer to a click: `ui.js` gives each a
+  drop-down in the title box (disabled on a plan sheet, absent where the file has no variants), `viewstate.js` the URL key
+  `variante=<group>,…` (the groups on their second side; global like the switches: read at the start, kept by Reset).
 - **`openable.js`** (windows and doors on a click). `scene.extras.openable` lists the leaves (node, opening, hinge in the node's
   frame, `turn` in radians, `shut`), a primitive's `extras.leaves` their index ranges `[leaf, first, count]`. At its first click a
   leaf is cut out of its merged mesh (own index over the shared attributes; the range in the merged index becomes
@@ -879,7 +882,8 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 | Maße labels: **baked-triangle occlusion** (`occlusion.js`), placed only on change; the switch **global**, read at page load | three.js `Raycaster` per frame; per-entry state like the light | 0.7 … 2 ms instead of 80 … 600 ms per placement; changing the Modell entry never flips it. |
 | **Tall kitchen cabinets end 1.5 cm under the ceiling** (`kueche.ZH` 2.385) | To the ceiling face | A Part reaching `CEIL − 0.01` divides rooms in `room_parts`; the Küche's room and its dimensions would split. |
 | Openable leaves are **index ranges cut out at the first click** | A GEO object and glTF node per leaf | 76 leaves × 2–3 materials would cost some 200 draw calls in every frame; objects, plans and `rnd` stay |
-| **Swap groups** (`SWAP`) for a variant shown by a click, the alternative built with **no global draws** | A plan version per variant; a second house | One house, one film; every other Part keeps its `rnd`; the plans and the Rundgang see the base side. |
+| **Swap groups** (`SWAP`) for a variant shown by a click, the alternative built with **no global draws** | A plan version per variant; a second house | One house, one film; every other Part keeps its `rnd`; the plans see the base side. |
+| The **parapet variant is chosen in the title box**, not by a click | A click on the parapet; a switch in the toolbar | A click there means the door behind it; the toolbar is full at 1280 px; the title box already says which house is shown. |
 
 ## Data
 

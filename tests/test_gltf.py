@@ -196,6 +196,15 @@ def test_furniture_objects_are_marked(glb):
     assert node(glb, "OG_Moebel")["extras"]["collection"] == "OG"      # "Nur EG" hides it
 
 
+def test_variants_in_scene_extras(glb):
+    """The variants the viewer's menu offers, and the two sides' nodes."""
+    x = glb["gltf"]["scenes"][0]["extras"]
+    assert x["variants"] == [{"group": "bruestung", "title": "Brüstung Nord", "sides": ["Bretter", "Glas"]}]
+    for name, alt in (("OG_Verschlag", False), ("OG_Verschlag_Glas", True)):
+        e = node(glb, name)["extras"]
+        assert (e["swap"], e["swap_alt"], e["layer"]) == ("bruestung", alt, "haus")
+
+
 def test_tour_keys_in_scene_extras(glb):
     import tour
     t = glb["gltf"]["scenes"][0]["extras"]["tour"]

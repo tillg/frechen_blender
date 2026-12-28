@@ -57,6 +57,31 @@ def test_verschlag_in_every_og_north_door():
     assert BP.layers["OG_Verschlag"] == "haus" and "OG_Verschlag" not in BP.furniture
 
 
+def test_glass_verschlag_as_the_other_variant():
+    """The variant Glas of the north doors' parapets: one clear pane per door in the same reveal and of the same height as
+    the boards, held by slim steel at both sides and along the top; the viewer shows the one or the other (SWAP group
+    "bruestung", VARIANTS: chosen in a menu, boards first)."""
+    ps = list(parts(("OG", "OG_Verschlag_Glas")))
+    assert {m for m, _, _ in ps} == {"Glas", "Stahl"} and len(ps) == 4 * len(NORTH_DOORS)
+    for a, b in NORTH_DOORS:
+        own = [(m, lo, hi) for m, lo, hi in ps if lo[0] >= a and hi[0] <= b]
+        (_, glo, ghi), = [p for p in own if p[0] == "Glas"]
+        steel = [p for p in own if p[0] == "Stahl"]
+        assert len(steel) == 3
+        assert glo[0] < a + 0.05 and ghi[0] > b - 0.05 and glo[2] < Z_OG + 0.08 and SILL - 0.03 < ghi[2] < SILL
+        assert 0.015 < ghi[1] - glo[1] < 0.025                                      # laminated safety glass
+        assert all(lo[1] < glo[1] and hi[1] > ghi[1] for _, lo, hi in steel)        # the steel holds the pane's edge
+        assert abs(max(hi[2] for _, _, hi in own) - SILL) < 1e-9
+        assert min(lo[2] for _, lo, _ in own) > Z_OG + 0.01
+        assert max(hi[1] for _, _, hi in own) < D_OUT
+        door = max(hi[1] for _, lo, hi in parts(("OG", "OG_Fenster_Tueren")) if lo[0] >= a - 1e-6 and hi[0] <= b + 1e-6
+                   and lo[1] > D_OUT - 0.41)
+        assert min(lo[1] for _, lo, _ in own) > door + 0.01
+    assert BP.swap["OG_Verschlag"] == ("bruestung", False) and BP.swap["OG_Verschlag_Glas"] == ("bruestung", True)
+    assert BP.variants == [{"group": "bruestung", "title": "Brüstung Nord", "sides": ["Bretter", "Glas"]}]
+    assert BP.layers["OG_Verschlag_Glas"] == "haus" and "OG_Verschlag_Glas" not in BP.furniture
+
+
 def test_annex_ends_with_the_west_wall():
     """The masonry ends at the main house's west face; its boards lie in the plane of the main cladding, whose boards they
     do not overlap; the flat roof ends just in front of them."""

@@ -226,6 +226,12 @@ def test_no_loose_furniture_on_any_sheet(views):
         assert not {o for o, _, _ in items} & BP.furniture, k
 
 
+def test_sheets_draw_only_the_first_side_of_a_variant(views):
+    """A swap group's alternative (SWAP) stands where its other side stands: the sheets draw the first side only."""
+    drawn = {o for items in views.values() for o, _, _ in items}
+    assert {"OG_Verschlag"} <= drawn and not drawn & {o for o, (_, alt) in BP.swap.items() if alt}
+
+
 def test_plans_show_the_kitchen_below_the_cut_and_the_stair_only_as_its_symbol(views):
     eg = {o for o, _, _ in views["EG"]}
     assert "EG_Kueche" in eg and not any(o.startswith("OG_") for o in eg)

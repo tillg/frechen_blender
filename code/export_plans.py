@@ -174,10 +174,15 @@ def is_wall(bp, obj, mat):
     return house_core.is_wall(bp.plan, obj, mat)
 
 
+def not_drawn(bp):
+    """The objects no sheet shows: loose furniture and the alternatives of the swap groups."""
+    return bp.furniture | {o for o, (_, alt) in (bp.swap or {}).items() if alt}
+
+
 def plan_objects(bp, st):
-    """What a Grundriss shows: the storey and its extras (balconies), without loose furniture, floors
-    and ceilings."""
-    return house_core.plan_objects(bp.plan, bp.furniture, st)
+    """What a Grundriss shows: the storey and its extras (balconies), without loose furniture, swap alternatives,
+    floors and ceilings."""
+    return house_core.plan_objects(bp.plan, not_drawn(bp), st)
 
 
 def in_leaf(bp, st, pts):
@@ -233,11 +238,11 @@ def clip_below(P, h):
 
 def solid_faces(bp):
     """Every face of the house's closed Parts, oriented outward: [(collection, object, material,
-    points, closed)]. Loose furniture and the garden are left out. A box is convex, so its faces
+    points, closed)]. Loose furniture, swap alternatives and the garden are left out. A box is convex, so its faces
     point away from its centre; other Parts are oriented by mesh_ops."""
-    out = []
+    out, skip = [], not_drawn(bp)
     for (c, o) in sorted(bp.geo):
-        if o in bp.furniture or o in bp.plan["ground"]:
+        if o in skip or o in bp.plan["ground"]:
             continue
         g = bp.geo[(c, o)]
         V = g["v"]

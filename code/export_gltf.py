@@ -228,6 +228,8 @@ def export(path, bp=None):
                               for o in bp.openable]
     if bp.drains:                                            # where the water leaves (web/src/drains.js, #148)
         extras["drains"] = jsonable(bp.drains)
+    if bp.variants:                                          # the swap groups chosen in a menu (web/src/ui.js)
+        extras["variants"] = jsonable(bp.variants)
     if bp.layer_list:                                        # the layers of the Ebenen menu (web/src/layers.js, #148)
         extras["layers"] = jsonable(bp.layer_list)
     if bp.fires:                                             # the fire component (code/fire.py, fire.js)

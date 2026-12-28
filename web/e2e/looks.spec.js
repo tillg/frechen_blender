@@ -122,11 +122,11 @@ test('doors swing and the table swaps only while Möbel is on', async ({ page })
   await page.waitForTimeout(4500);                                                  // a door would swing within 3 s
   expect((await pos()).every((p) => p === 0)).toBe(true);
   await click();
-  expect(await page.evaluate(() => window.__fl.swaps)).toEqual({ Esstisch: false });   // no table to hit
+  expect(await page.evaluate(() => window.__fl.swaps)).toEqual({ Esstisch: false, bruestung: false });   // no table to hit
   await page.evaluate(() => window.__fl.setLook('moebel', 'detail'));
   await page.waitForFunction(() => Object.values(window.__fl.doors()).some((s) => s.pos > 0), null, { timeout: 9000, polling: 16 });
   await click();
-  await expect.poll(() => page.evaluate(() => window.__fl.swaps)).toEqual({ Esstisch: true });
+  await expect.poll(() => page.evaluate(() => window.__fl.swaps)).toEqual({ Esstisch: true, bruestung: false });
   await page.evaluate(() => window.__fl.setLook('moebel', 'aus'));
   await page.waitForTimeout(100);
   expect((await pos()).every((p) => p === 0)).toBe(true);                           // as built again

@@ -834,7 +834,8 @@ def test_esstisch_variante_gross():
     the Bauernschrank's front (7.955), y 1.55 .. 4.55; 10 chairs (4 per long side, 70 apart, one at each end), objects
     EG_Tisch_Gross and EG_Stuehle_Gross (furniture), built without drawing from the global stream."""
     assert BP.swap == {"EG_Tisch": ("Esstisch", False), "EG_Stuehle": ("Esstisch", False),
-                          "EG_Tisch_Gross": ("Esstisch", True), "EG_Stuehle_Gross": ("Esstisch", True)}
+                          "EG_Tisch_Gross": ("Esstisch", True), "EG_Stuehle_Gross": ("Esstisch", True),
+                          "OG_Verschlag": ("bruestung", False), "OG_Verschlag_Glas": ("bruestung", True)}
     assert {"EG_Tisch_Gross", "EG_Stuehle_Gross"} <= BP.furniture
     parts = list(part_list(("EG", "EG_Tisch_Gross")))
     cx = (5.49 + 7.955) / 2
@@ -2203,7 +2204,7 @@ def test_gaestebad_door_is_a_swinging_leaf():
         assert all(2.57 - 1e-6 <= x <= 2.57 + 0.12 for x, y in cl) and all(g.TUER[0] <= y <= g.TUER[1] for x, y in cl), (c, cl[:4])
         mid = turned(0.5)                                                 # half way it swings through the room, not the wall
         assert min(x for x, y in mid) < 2.57 - 0.5 and max(x for x, y in mid) < 2.57 + 0.12
-    rs = sorted(round(r, 12) for gm in BP.geo.values() for r in gm["r"])
+    rs = sorted(round(r, 12) for (_, o), gm in BP.geo.items() if o != "OG_Verschlag_Glas" for r in gm["r"])   # came later, no draws
     assert hashlib.sha1(repr(rs).encode()).hexdigest() == "cb4d7f3dae5b55e808283e5d9073ef7f70a43550"
     r = lambda c, o, i=0: BP.geo[(c, o)]["r"][i]
     assert r("Dach", "Dach_Sparren") == pytest.approx(0.846392514163397, abs=1e-12)
