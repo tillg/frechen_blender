@@ -57,6 +57,32 @@ def test_verschlag_in_every_og_north_door():
     assert BP.layers["OG_Verschlag"] == "haus" and "OG_Verschlag" not in BP.furniture
 
 
+def test_verschlag_boards_let_light_through():
+    """Request 2026-12-28: eight wide cut-outs per door, as tall as the rail boards allow: half of the
+    parapets below the handrail is open (it was a tenth), no opening wider than 8.9 cm, no board thinner than 2.5 cm,
+    the boards closed behind the rail boards. The balconies keep theirs."""
+    def rows(key, keep):                                     # the boards' x intervals at a height, per height
+        g, out = BP.geo[key], {}
+        for first, n in BP.parts[key]:
+            front = max((g["f"][k] for k in range(first, first + n)), key=len)              # a board's baluster-cut face
+            P = [g["v"][i] for i in front]
+            if len(P) > 20 and keep(P):
+                for z in (Z_OG + 0.02 + 0.855 * k / 200 for k in range(200)):
+                    xs = [p[0] + (q[0] - p[0]) * (z - p[2]) / (q[2] - p[2]) for p, q in zip(P, P[1:] + P[:1]) if (p[2] <= z) != (q[2] <= z)]
+                    out.setdefault(z, []).append((min(xs), max(xs)))
+        return [sorted(r) for r in out.values()]
+    open_ = []
+    for a, b in NORTH_DOORS:
+        R = rows(("OG", "OG_Verschlag"), lambda P: a <= P[0][0] <= b)
+        gaps = [q[0] - p[1] for r in R for p, q in zip(r, r[1:])]
+        assert all(len(r) == 9 for r in R) and all(abs(q[0] - p[1]) < 1e-6 for r in R[:23] + R[-23:] for p, q in zip(r, r[1:]))
+        open_.append(sum(gaps) / len(R) / (b - a))
+        assert max(gaps) < 0.089 and min(hi - lo for r in R for lo, hi in r) > 0.025
+    assert abs(sum(open_) / 4 - 0.50) < 0.01 and 0.48 < min(open_) and max(open_) < 0.52, open_
+    balcony = rows(("Balkone", "Balkon_OG_Sued"), lambda P: max(p[1] for p in P) - min(p[1] for p in P) < 1e-9)   # its south side
+    assert 0.040 < max(q[0] - p[1] for r in balcony for p, q in zip(r, r[1:])) < 0.043
+
+
 def test_glass_verschlag_as_the_other_variant():
     """The variant Glas of the north doors' parapets: one clear pane per door in the same reveal and of the same height as
     the boards, held by slim steel at both sides and along the top; the viewer shows the one or the other (SWAP group

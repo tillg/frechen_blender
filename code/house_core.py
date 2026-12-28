@@ -1801,23 +1801,28 @@ def baluster_cut(s):
 RAIL_H = 0.045            # thickness of a railing's handrail
 
 
-def railing(c, name, P, u0, u1, z0, z1, over=0.03, rng=random):
+def railing(c, name, P, u0, u1, z0, z1, over=0.03, rng=random, cut=1.0, slot=0.0, rim=0.06, joints=None):
     """The boards of a balcony's outer side (after balcony_structure.png) from u0 to u1, z0 to z1: a baluster-shaped
-    cut-out at every joint, a rail board at top and bottom, the handrail on z1, `over` longer at both ends."""
+    cut-out at every joint (`cut` times as wide plus `slot` per side, ending `rim` from the rail boards), a rail
+    board at top and bottom, the handrail on z1, `over` longer at both ends. `joints`: the u of the joints between the
+    boards (default: boards of about 12 cm)."""
     M, rb = "Laerche", 0.10                                  # rb: height of the rail boards
-    nb = max(1, round((u1 - u0) / 0.12))
+    nb = len(joints) + 1 if joints else max(1, round((u1 - u0) / 0.12))
     bw = (u1 - u0) / nb
-    ct, cb = z1 - rb - 0.06, z0 + rb + 0.06                  # cut-out top / bottom
+    us = [u0, *joints, u1] if joints else [u0 + j * bw for j in range(nb + 1)]
+    ct, cb = z1 - rb - rim, z0 + rb + rim                    # cut-out top / bottom
     ss = [i / 24 for i in range(25)]
     for j in range(nb):
-        ua, ub = u0 + j * bw, u0 + (j + 1) * bw
+        ua, ub = us[j], us[j + 1]
         right = [(ub, z0)]
         if j < nb - 1:
-            right += [(ub - baluster_cut(q), ct - (ct - cb) * q) for q in reversed(ss)]
+            cut_r = [(ub - slot - cut * baluster_cut(q), ct - (ct - cb) * q) for q in reversed(ss)]
+            right += [(ub, cb), *cut_r, (ub, ct)] if slot else cut_r                    # a slot ends square
         right += [(ub, z1)]
         left = [(ua, z1)]
         if j > 0:
-            left += [(ua + baluster_cut(q), ct - (ct - cb) * q) for q in ss]
+            cut_l = [(ua + slot + cut * baluster_cut(q), ct - (ct - cb) * q) for q in ss]
+            left += [(ua, ct), *cut_l, (ua, cb)] if slot else cut_l
         left += [(ua, z0)]
         prism(c, name, M, P, right + left, 0.0, 0.028, rng.random())
     lbox(c, name, M, P, u0, u1, 0.028, 0.05, z0, z0 + rb, rng.random())                 # bottom rail
@@ -1827,10 +1832,14 @@ def railing(c, name, P, u0, u1, z0, z1, over=0.03, rng=random):
 
 def verschlag():
     """The OG north doors without their balcony (Bauantrag refused): in each reveal a parapet like the balcony's outer
-    side, from the floor to the OG windows' sill. It stays behind the facade, so the shutters close in front of it."""
+    side, from the floor to the OG windows' sill, half of it open for more light (2026-12-28): eight wide
+    cut-outs, the slim boards between them still baluster-shaped, the two at the reveal `end` wide. It stays behind the facade, so the shutters close in front of it."""
     P, rng = lambda u, d, z: (u, D_OUT - 0.085 + d, z), random.Random(2025)
+    n, end = 8, 0.066                                        # cut-outs per door, width of the boards at the reveal
     for a, b in OG_NORTH_DOORS:
-        railing("OG", "OG_Verschlag", P, a + 0.005, b - 0.005, Z_OG + 0.02, OG_SILL - RAIL_H, over=0.0, rng=rng)
+        u0, u1 = a + 0.005, b - 0.005
+        railing("OG", "OG_Verschlag", P, u0, u1, Z_OG + 0.02, OG_SILL - RAIL_H, over=0.0, rng=rng, cut=0.4, slot=0.032,
+                rim=0.0, joints=[u0 + end + (u1 - u0 - 2 * end) * j / (n - 1) for j in range(n)])
 
 
 def verschlag_glas():

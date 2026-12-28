@@ -2184,7 +2184,8 @@ def test_gaestebad_door_is_a_swinging_leaf():
     """Issue #190: the Gästebad's hinged door (hinged south at TUER[0], lying flat in the room as built) is an object of
     its own, <c>_Gaestebadtuer, with a PIVOT and a SWING (a half turn through the room) that closes it into the lining;
     house and sub-model alike. Its rnd draws are the old leaf's: every other part keeps its rnd (values from main at 7c11b08;
-    the hash since the gravel, the path and the two lamps at the back and one light tone for all gravel, 2026-12-27, tests/test_bauantrag.py)."""
+    the hash since the gravel, the path and the two lamps at the back and one light tone for all gravel, 2026-12-27, tests/test_bauantrag.py; without the north
+    doors' parapets since their boards changed, 2026-12-28)."""
     import gaestebad as g, hashlib
     sub = house_core.build_gaestebad()
     house_core.build()                                                    # restore the registries
@@ -2204,8 +2205,8 @@ def test_gaestebad_door_is_a_swinging_leaf():
         assert all(2.57 - 1e-6 <= x <= 2.57 + 0.12 for x, y in cl) and all(g.TUER[0] <= y <= g.TUER[1] for x, y in cl), (c, cl[:4])
         mid = turned(0.5)                                                 # half way it swings through the room, not the wall
         assert min(x for x, y in mid) < 2.57 - 0.5 and max(x for x, y in mid) < 2.57 + 0.12
-    rs = sorted(round(r, 12) for (_, o), gm in BP.geo.items() if o != "OG_Verschlag_Glas" for r in gm["r"])   # came later, no draws
-    assert hashlib.sha1(repr(rs).encode()).hexdigest() == "cb4d7f3dae5b55e808283e5d9073ef7f70a43550"
+    rs = sorted(round(r, 12) for (_, o), gm in BP.geo.items() if not o.startswith("OG_Verschlag") for r in gm["r"])   # draws of their own
+    assert hashlib.sha1(repr(rs).encode()).hexdigest() == "f38d8fbc066dc42191c898c09f7de35ca1b003a8"
     r = lambda c, o, i=0: BP.geo[(c, o)]["r"][i]
     assert r("Dach", "Dach_Sparren") == pytest.approx(0.846392514163397, abs=1e-12)
     assert r("OG", "OG_Waende", -1) == pytest.approx(0.4181314192130591, abs=1e-12)
