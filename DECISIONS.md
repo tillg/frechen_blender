@@ -111,6 +111,9 @@ Choices made while nobody was there to ask are logged here
   - [13:28 — The choice is a menu in the title box, boards first; a click does not swap](#run-2026-12-28-1324-2)
   - [13:28 — Glass as high as the boards, steel at the sides and on the top edge; the plan sheets keep the boards](#run-2026-12-28-1324-3)
   - [13:35 — Three test expectations extended for the new object](#run-2026-12-28-1324-4)
+  - [14:20 — Merge with the five known browser tests red](#run-2026-12-28-1324-5)
+- [2026-12-28 13:41 — New Rundgang film with the boards](#run-2026-12-28-1341)
+  - [13:41 — Capture, encode and upload by hand, without `just`](#run-2026-12-28-1341-1)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -1184,3 +1187,31 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the unchanged hash proves that no other part's `rnd` moved.
 - **Alternatives:** a new hash — would prove nothing about the other parts.
 - **Consequences:** none.
+
+## 14:20 — Merge with the five known browser tests red {#run-2026-12-28-1324-5}
+
+- **Status:** open
+- **Overrides:** `CLAUDE.md` › Working rules — the full check is green before a change is done.
+- **Context:** PR #197, final check: Python 339 green, 1 skipped (`sips`), the one red fixed after it and run alone; Vitest 131 green; Playwright 220 of 225 (`dev`) and 19 of 20 (`preview`) green.
+- **Question:** are the red ones caused by the change?
+- **Decision:** no; merge.
+- **Why:** `tour.spec.js` 43, 100, 147, `looks.spec.js` 114 and `stages.spec.js` 116 are the ones already named on 2026-12-27; `looks` stops at the same wait of 0.1 s, not at a line changed here. `offline.spec.js` 111 ran into its timeout once and was green 4 of 4 alone.
+- **Alternatives:** as on 2026-12-27.
+- **Consequences:** as on 2026-12-27; `offline.spec.js` 111 is worth a look when it comes back.
+
+# 2026-12-28 13:41 — New Rundgang film with the boards {#run-2026-12-28-1341}
+
+- **Started by:** `/autonomous`
+- **Task, as given:**
+
+  > Und wenn du fertig bist, bitte mach eine neue Version des Films mit Brettern als Brüstung und lade den auf um YouTube or
+
+## 13:41 — Capture, encode and upload by hand, without `just` {#run-2026-12-28-1341-1}
+
+- **Status:** open
+- **Context:** `just film` on the Linux computer: `just` and `ffmpeg` are missing there. The uploader `~/.claude/skills/youtube/yt` was missing too at first; the owner had it set up at 13:45.
+- **Question:** how to make and publish the film without the recipes?
+- **Decision:** run the recipes' steps by hand: `web/film.mjs` in two ranges at once, then the recipe's encoding settings with an `ffmpeg` from the Python package `imageio-ffmpeg`, installed outside the repo; then the steps of `film-publish`: title from `film_release.py`, one unlisted upload, the README link, on `main`.
+- **Why:** the same steps and settings as `just film`; the capture takes explicit frame ranges, so two halves run at once.
+- **Alternatives:** install `just` and `ffmpeg` system-wide — the owner's call.
+- **Consequences:** the title names the newest plan version (2026-12-25), as for every film (#126), although the film shows the state after it; a new plan version and `yt update <id> -t …` would change that.
