@@ -1,6 +1,6 @@
 # Frechenlehen – Web-Ansicht und Pläne (Blender ruht)
 
-**[🏠 Das Haus im Browser: tillg.github.io/frechen_blender](https://tillg.github.io/frechen_blender)** · **[▶ Film: Rundgang durchs Haus](https://youtu.be/ZVdq00z1TkM)** (der neueste, auf YouTube, nicht gelistet)
+**[🏠 Das Haus im Browser: tillg.github.io/frechen_blender](https://tillg.github.io/frechen_blender)** · **[▶ Film: Rundgang durchs Haus](https://youtu.be/2T4H3HGOF20)** (der neueste, auf YouTube, nicht gelistet)
 
 ![Ansicht von Südosten](docs/images/ansicht_suedost.png)
 ![Ansicht von Nordwesten](docs/images/ansicht_nordwest.png)
