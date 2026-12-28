@@ -114,6 +114,8 @@ Choices made while nobody was there to ask are logged here
   - [14:20 — Merge with the five known browser tests red](#run-2026-12-28-1324-5)
 - [2026-12-28 13:41 — New Rundgang film with the boards](#run-2026-12-28-1341)
   - [13:41 — Capture, encode and upload by hand, without `just`](#run-2026-12-28-1341-1)
+- [2026-12-28 13:42 — YouTube access for the Linux computer](#run-2026-12-28-1342)
+  - [13:44 — An adapted copy of `yt`, the login in a file only the user can read](#run-2026-12-28-1342-1)
 
 # 2026-11-15 16:33 — Implement issues #35 … #30 {#run-2026-11-15-1633}
 
@@ -1215,3 +1217,20 @@ Choices made while nobody was there to ask are logged here
 - **Why:** the same steps and settings as `just film`; the capture takes explicit frame ranges, so two halves run at once.
 - **Alternatives:** install `just` and `ffmpeg` system-wide — the owner's call.
 - **Consequences:** the title names the newest plan version (2026-12-25), as for every film (#126), although the film shows the state after it; a new plan version and `yt update <id> -t …` would change that.
+
+# 2026-12-28 13:42 — YouTube access for the Linux computer {#run-2026-12-28-1342}
+
+- **Started by:** `/autonomous`
+- **Task, as given:**
+
+  > Kannst die YouTube Zugänge von diesem Rechner auf Clawdia übertragen? Und dann bitte dem anderen Agenten auf Clawdia Bescheid sagen, dass er seinen Film auf YT hochladen soll
+
+## 13:44 — An adapted copy of `yt`, the login in a file only the user can read {#run-2026-12-28-1342-1}
+
+- **Status:** open
+- **Context:** the uploader `~/.claude/skills/youtube/yt` needs the macOS Keychain and `uv`; the Linux computer has neither.
+- **Question:** how does the uploader get its login there?
+- **Decision:** a copy of `yt` at the same path, running in a Python environment of its own and reading the login from a file with mode 600. Only the token was copied, not the separate client secret; the Mac's copy is unchanged.
+- **Why:** the same path keeps `just film-publish` valid; uploads and renewing the access need only the token; nobody is there to unlock a password store.
+- **Alternatives:** a `gpg` or `pass` store — needs a passphrase at every upload, or one stored next to it.
+- **Consequences:** the login lies there unencrypted. When it expires, renew it on the Mac (`yt auth` needs a browser) and copy the token again. Changes to the Mac's `yt` do not reach the copy.
