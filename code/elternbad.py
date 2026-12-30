@@ -8,8 +8,8 @@ wall), the bidet 60 further west, 20 free to the glass of the walk-in double sho
 2026-12-25: one shower, no glass between its two places): 90 deep from the north wall, the room's limestone floor running
 through, clad in limestone like the Bad Großeltern's, the west wall to 2.0, the north wall only to 1.70: that wall is the
 partition to the Waschküche, whose top half metre is the Oberlicht (#30, #61; oberlicht(): Milchglas in a pine lining from
-1.70 to the ceiling, one mullion on the glass line, where the pane ends, one at the shower's middle). Both heads are fed by a
-riser on a wall: one on the west wall, one on the north wall (fixed below 1.70, its top stands free in front of the
+1.70 to the ceiling, one mullion on the glass line, where the pane ends, one at the shower's middle). Both heads are fed from
+the north wall (request 2026-12-30), each by a riser over its drain (fixed below 1.70, its top stands free in front of the
 Oberlicht; nothing else on that wall reaches above 1.70). Taubenblau tiles behind toilet
 and bidet and on the east wall down to the door. On the south (outer) wall west of the window the Waschbecken doppelt 100
 under a mirror 100 x 85 in a 10 cm wooden frame with two Wandlampen over it, one more lamp left of the window (seen from
@@ -37,8 +37,7 @@ TX = WO - 0.40                               # toilet axis on the north wall: 40
 BIX, BIW = TX - 0.60, 0.36                   # bidet axis (60 west of the toilet's) and width
 GE = BIX - BIW / 2 - 0.20                    # the shower's glass, its east end: 20 clear of the bidet
 GM = (WI + GE) / 2                           # the shower's middle: a place (head, drain) on each side
-HU = 0.30                                    # the west wall's head: 30 from the north wall
-SILL = 1.70                                  # north wall (Waschküche): only the riser above it, the Oberlicht's sill (#30; #61: half
+SILL = 1.70                                  # north wall (Waschküche): only the risers above it, the Oberlicht's sill (#30; #61: half
                                              # as high as the first 1.00, at the ceiling)
 OBERLICHT = (WI + 0.10, WO - 0.10)           # the Oberlicht in the north wall: SILL up to the ceiling, 10 cm piers
 PFOSTEN = (GM, GE)                           # its two mullions: the shower's middle, the glass line (the pane ends on it)
@@ -161,11 +160,12 @@ def elternbad_neu(c="Elternbad", x0=0.0, y0=0.0, z=0.0, walls=False):
         hc.wandlampe(c, BX + d + dx, YS + dy, 0, 1, z + hc.WANDLAMPE_SPIEGEL_H)
     hc.wandlampe(c, LX + dx, YS + dy, 0, 1, z + hc.WANDLAMPE_H)
     # north wall: the walk-in double shower (no tray: the limestone floor runs through; limestone on the west wall and, to
-    # SILL, on the north wall; two places with a drain each, no glass between them, one head on a riser on the west wall's
-    # slabs, one on the north wall's), toilet and bidet on the north wall's tiles
+    # SILL, on the north wall; two places with a drain each, no glass between them, both heads on risers on the north
+    # wall's slabs), toilet and bidet on the north wall's tiles
     hc.limestone(c, False, WI + dx, 1, YP + dy, YN + dy, z + 0.018, z + CLAD, rng)
     hc.limestone(c, True, YN + dy, -1, WI + ST + dx, GE - 0.005 + dx, z + 0.018, z + SILL, rng)
-    hc.shower(c, WI + dx, GM + dx, YP + dy, YN + dy, [], (WI + ST + dx, YN - HU + dy, 1, 0), z=z, tray=False)
+    hc.shower(c, WI + dx, GM + dx, YP + dy, YN + dy, [],
+              ((WI + GM) / 2 + dx, YN - ST + dy, 0, -1), z=z, tray=False)
     hc.shower(c, GM + dx, GE + dx, YP + dy, YN + dy, [(GE + dx, YP + dy, GE + dx, YN + dy)],
               ((GM + GE) / 2 + dx, YN - ST + dy, 0, -1), z=z, tray=False)
     hc.toilet(c, TX + dx, YN + dy, 0, -1, z=z)

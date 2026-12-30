@@ -9,7 +9,7 @@ Issue #135: the wall that closed this niche off from the rest of the room (12 cm
 one; its stone floor and the tiles run to where the wall stood (NICHE), oak north of that. On the west wall a Waschbecken
 doppelt 120 stands partly south of the west window, partly in front of it (the window's lower part: the basin's back
 strip in front of the glass), under a wood mirror 50 x 85 with two Wandlampen on the wall piece south of the window; the
-window WESTFENSTER (since #135 25 % narrower from its south end: 111.4 wide, sill 0.75, up to the ceiling like the OG's
+window WESTFENSTER (since #135 25 % narrower from its south end: 111.4 wide, sill 0.85, flush with the basin's top (2026-12-30), up to the ceiling like the OG's
 west windows) is built by build_eg(). The north window is gone: along the whole north wall, from the west wall to the
 shaft, one Schrankwand of pine (replacing Schrank and Kommode). The floor: limestone to NICHE, oak elsewhere (#86).
 
@@ -29,7 +29,7 @@ XS, GL = 0.90, 0.75                          # shower (#66: in the west, 0 .. XS
                                              # south wall; the head on the south wall in the shower's middle
 TX = (XS + W) / 2                            # the toilet's axis, centred between the glass and the east wall
 WCF = (9.12, 9.69, 1.57)                     # the WC window in the west wall (house y, sill; build_eg): left free
-WESTFENSTER = (10.285 + 0.25 * 1.485, 10.285 + 1.485, 0.75)   # the west window (house y, sill; head the EG ceiling;
+WESTFENSTER = (10.285 + 0.25 * 1.485, 10.285 + 1.485, 0.85)   # the west window (house y, sill; head the EG ceiling;
                                              # build_eg): #66 148.5 wide, #135 25 % off its south end, north edge kept
 BS, BW, BD = 10.10 - BAD_AT[1], 1.20, 0.47   # Waschbecken doppelt on the west wall: its south end (y; 14 cm north of the
                                              # shower's stone), width, depth; its north end stands under the window

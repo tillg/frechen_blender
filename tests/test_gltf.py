@@ -120,7 +120,7 @@ def test_garden_extras(glb):
     assert len(ex["garden"]["no_grass"]) == len(lay.no_grass) and len(ex["garden"]["windrose"]) == 5
     assert len(ex["garden"]["shrubs"]) == len(lay.shrubs)
     assert ex["garden"]["DENSITY"] == house_core.DENSITY and ex["garden"]["FAR_DENS"] == house_core.FAR_DENS
-    assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 70 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer, #65: 1, #66: 12 more, #87: 2 more, #131: 4 fewer, the Tafel's 4 for 2
+    assert len(ex["room_lights"]) == 1 and len(ex["wall_lights"]) == 71 and ex["Z_OG"] == house_core.Z_OG   # #61: 4 fewer, #65: 1, #66: 12 more, #87: 2 more, #131: 4 fewer, the Tafel's 4 for 2, 2026-12-30: 2 bedside lamps, 1 fewer in the Küche
     assert ex["ROOM_LIGHT_H"] == house_core.ROOM_LIGHT_H
     assert ex["outside_lights"] == [list(p) for p in BP.outside_lights] and len(ex["outside_lights"]) == 10
     assert "lamp_lights" not in ex                                        # no always-on lamps (#22)
@@ -275,18 +275,18 @@ def test_bad_export(tmp_path):
 
 
 def test_kueche_export(tmp_path):
-    """--kueche: the Küche sub-model with its dimension lines, no Rundgang, no fire (the Wamsler: house only, #131)."""
+    """--kueche: the Küche sub-model with its dimension lines, no Rundgang, one fire (the Wamsler, 2026-12-30)."""
     out = tmp_path / "kueche.glb"
     subprocess.run([sys.executable, str(ROOT / "code" / "export_gltf.py"), str(out), "--kueche"], check=True)
     data = out.read_bytes()
     jlen = struct.unpack_from("<I", data, 12)[0]
     g = json.loads(data[20:20 + jlen])
-    assert {n["name"] for n in g["nodes"]} == {"Kueche_Kueche", "Kueche_Wandlampen", "Kueche_Boden",
+    assert {n["name"] for n in g["nodes"]} == {"Kueche_Kueche", "Kueche_Herd", "Kueche_Wandlampen", "Kueche_Boden",
                                               "Kueche_Bodenbelag"}
     bp = house_core.build_kueche()
     house_core.build()
     ex = g["scenes"][0]["extras"]
-    assert len(ex["dims"]) == len(bp.dims) and "tour" not in ex and not ex.get("fires")
+    assert len(ex["dims"]) == len(bp.dims) and "tour" not in ex and len(ex["fires"]) == 1
     assert len(ex["wall_lights"]) == len(bp.wall_lights) == 8      # #131; the viewer cuts a lamp with its wall (#122)
 
 

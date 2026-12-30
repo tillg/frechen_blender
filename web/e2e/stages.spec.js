@@ -229,7 +229,7 @@ test('hires=on keeps every light', async ({ page }) => {
   await page.waitForFunction(() => window.__fl?.ready === true);
   expect(await page.evaluate(() => window.__fl.hires)).toBe(true);
   const L = await page.evaluate(() => window.__fl.lights);
-  expect(L.room.length).toBe(1 + 70);                                // the Speis's fill light + every Wandlampe light (#19, #3, #22, #34, #33, #32; #61: 4 fewer; #65: 1; #66: 12 more; #87: 2 more; #131: 4 fewer; 2026-12-03: the Tafel's 4 for 2)
+  expect(L.room.length).toBe(1 + 71);                                // the Speis's fill light + every Wandlampe light (#19, #3, #22, #34, #33, #32; #61: 4 fewer; #65: 1; #66: 12 more; #87: 2 more; #131: 4 fewer; 2026-12-03: the Tafel's 4 for 2; 2026-12-30: 2 at the bed more, 1 fewer in the Küche)
   expect(L.outside.length).toBe(10);
   await page.evaluate(() => window.__fl.lookFrom(11.7, 3.2, 1.6));
   await page.waitForTimeout(600);                                    // saveView() runs 300 ms after a change

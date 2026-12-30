@@ -18,10 +18,11 @@ edited: 2026-12-28
 - **Exterior details from photos:**
   - round-arched entrance door, back door with an oval window and black lever handles inside and
     outside (hinged north, opening into the back hall; part of the Gäste-WC sub-model, the Duschbad's)
-  - windows with larch frames and glazing bars; on the room side of every sash a satin-metal turn handle
-    after klinke-fenster.webp (pointed rose, lever hanging down), at the sash's mid height
+  - windows with larch frames and glazing bars; on the room side of every sash a black cast-iron handle
+    after `input/2026-12-30 input/klinke-brevik.jpg` (round collar, no rose, round neck, a right angle, a grip that swells to its rounded end,
+    hanging down), at the sash's mid height
   - blue shutters with white cross boards
-  - larch terrace doors; tall west windows (OG Yoga, Bad; EG Bad Großeltern): wall below up to a 0.75 m sill, glazed up to the ceiling
+  - larch terrace doors; tall west windows (OG Yoga, Bad; EG Bad Großeltern): wall below up to a 0.75 m sill (EG Bad 0.85, flush with the basin's top), glazed up to the ceiling
     (the Yoga room's two merged into one twice as wide, 1.98, on 2026-11-25)
   - larch cladding of the whole west side and the east gable, cut around the openings; spaced
     slats over the gable windows
@@ -36,15 +37,14 @@ edited: 2026-12-28
 - **Interior:**
   - panelled interior doors (opened; flat ones 7.5 cm off the wall), every door with handles: black
     levers on both faces of hinged leaves, a room-side handle on each
-    french / terrace door leaf: the satin-metal lever after klinke-balkontüre.webp (oval rose, ribbed neck,
-    long flat lever hanging down), at 1.05
+    french / terrace door leaf: the windows' cast-iron handle (2026-12-30; there at 80 %), at 1.05
   - glazed Windfang double door; the door to the back Windfang glazed the same way (one leaf,
     hinged north, opened 90° into the back hall, so it lies along the back hall's north wall)
   - Stube niche with a segmental arch
   - Wandlampen (brass gooseneck, opal bell) in every room of both storeys but the Speis (the annex's Elektroraum and Heizung too, #87: one each on the south / north wall), each centred
     in a free wall span; in the EG as agreed on `input/2026-11-14 input/lampen_eg_v1.svg` (also over the
     Ofen bed, the Duschbad's mirror and the Bad Großeltern's mirror), the Küche U's: two on the drywall west of the tall cabinets and four on the Heizraum wall (the inner two 13 cm beside
-    the cooktop, not over it), two beside the south window, one on the Stube wall north of the Bauernschrank; the Flur's two over the Garderobe's hat shelf at 2.20
+    the cooktop, not over it), one west of the south window, one on the Stube wall; the Flur's two over the Garderobe's hat shelf at 2.20
   - open stair with turned railing, also around the OG stairwell
   - floors: limestone in the EG corridor (running through the door to the back Windfang, no
     threshold), the Bäder (the Gästebad with its WC, shower and tub, the Bad Nadine & Till with its double shower) and
@@ -62,21 +62,22 @@ edited: 2026-12-28
     the Essen's SW corner (Heizraum wall × terrace wall), fronts 60 cm from the walls, granite top 62 deep. The
     Westzeile along the Heizraum wall to the Speis's drywall: drawers, in its middle the induction cooktop 90 with a
     Muldenlüfter (downdraft vent) between the burners over drawers, drawers, the blind corner behind the Nordzeile.
-    The Südzeile along the terrace wall (2.40 long): a blind corner, drawers, the steel sink and tap centred under
-    the south window (90 wide), east of it the dishwasher (bottom left of one standing at the sink). The Nordzeile
-    along the drywall (2.40 long): one 60 base cabinet, the tall cabinet 60 to the ceiling (1.5 cm under it) with
-    the oven at chest height (black glass door from 0.95, steel control strip to 1.55, handle bar) between a door
-    below and one above, and the fridge 60 (door to 1.80, a cabinet door over it to the ceiling). No wall cabinets,
+    Since 2026-12-30 (the user's sketch `input/2026-12-30 input/kueche_umgestellt.png`): the Südzeile along the terrace wall (to
+    x 4.19): a blind corner, drawers, then the Wamsler wood range (80 × 60 × 85 after `input/2026-11-05 input/wamsler.jpeg`:
+    steel body on a black plinth, the fire behind the glass door at its east end), partly under the south window (90 wide),
+    its flue up beside the window and at 2.15 through the outer wall into its chimney: a steel pipe 20 cm across up the
+    outside of the terrace wall (45° to the side between the storeys, past the open shutters), through the eaves, 1 m over the roof. The Nordzeile
+    along the drywall (2.40 long): the dishwasher (bottom left of one standing at the sink), the steel sink and tap,
+    drawers. On the Flur wall between the door to the Flur and the Abzug, the Wamsler's former place, 59.5 wide each: the
+    tall cabinet to the ceiling (1.5 cm under it) with the oven at chest height (black glass door from 0.95, steel control
+    strip to 1.55, handle bar) between a door below and one above, and the fridge (door to 1.80, a cabinet door over it to
+    the ceiling), house only. No wall cabinets,
     no hood; all cabinets in the style of `input/2026-11-10 input/kueche_mallnitz.png` (frame
     fronts with a recessed panel, a chrome cup pull on every drawer and door), painted RAL 5014 Taubenblau. The
-    old kitchen in the NE (Spülzeile, Halbinsel, Ostzeile) is gone; on the Flur wall, centred between the door to
-    the Flur and the Abzug, stands the Wamsler wood range (80 × 60 × 85 after `input/2026-11-05 input/wamsler.jpeg`:
-    steel body on a black plinth, the fire behind the glass door top right, its flue up and east into the Abzug at
-    about 2 m); the door to the Flur stays where it really is (clear 81 cm, hinged west, opened 90°
+    old kitchen in the NE (Spülzeile, Halbinsel, Ostzeile) is gone;
+    the door to the Flur stays where it really is (clear 81 cm, hinged west, opened 90°
     into the room) with the Besenschrank 51 × 55 × 2.20 m behind it (furniture) and the Abzug (the Kaminschacht,
     plastered flue box in the NE corner from 1.80 m, depth assumed)
-  - in the Essen on the Stube wall a Bauernschrank (furniture, like the OG Flur's) 1.575 wide, 60 deep, 2.25 high,
-    its body 7 cm north of the Stube passage
   - Speis, entered from the old Küche through a panel door (Speistür, opening 90 cm in the Küche wall over the
     aisle, hinged south, open flat into the old Küche): the south wall to the Essen is a closed thin plastered
     drywall (9 cm) from the Essen's west wall to the Küche wall; from the Flur wall an open shelf 60 cm deep (A),
@@ -85,7 +86,7 @@ edited: 2026-12-28
     flour, jars of tomato sauce and pickles, cans, now and then a grey plastic crate with a lid)
   - dining table after tisch-briol.png, one table 2.00 m long across (E-W), towards the Stube, 20 cm south of the Küche U's axis: board top, legs splayed on a flat
     foot frame with corner blocks; 8 chairs (3 per long side, one at each end). Its variant, the big table 3.00 × 0.73
-    north-south, centred between the Speis wall and the Bauernschrank, with 10 chairs (4 per long side, one at each
+    north-south, centred between the Speis wall and the Stube wall, with 10 chairs (4 per long side, one at each
     end): in the viewer while Möbel is on a click on the table swaps the two (a drag does not); the film, the plan
     sheets and the Rundgang see the 2.00 table
   - Büro desk in the Bibliothek between the two north french doors: a 190 × 100 × 4 cm solid
@@ -103,6 +104,10 @@ edited: 2026-12-28
     a spruce frame 3 cm wide, 2.5 cm deep, a slate pane with chalk mathematics (texture
     `web/public/textures/tafel.jpg`, mapped like the desk's screens), a chalk tray with three chalks; 4
     Wandlampen hang evenly over it at 2.10 (rosette centre; each centred on its quarter of the width; 21 and 22 beside it are gone)
+  - two armchairs like the Stube's in front of the Tafel (2026-12-30), backs to it, each turned 25° towards the other
+    (furniture: layer Möbel)
+  - two bedside lamps (Wandlampen, rosette at 0.95) on the low wall behind the bed in the Schlafzimmer Nadine & Till, one over each
+    nightstand (2026-12-30)
   - the dining chairs are board chairs after stuhl.png: thick plank
     seat on battens, four splayed stick legs without stretchers, one tall backrest board leaning
     back with a pointed heart cut out
@@ -171,9 +176,10 @@ edited: 2026-12-28
     niche. Folded down the bed lies with its head at the north wall (to 2.21 m from it, mattress top
     39 cm); folded up its underside, framed with six raised panels like the doors, closes the niche flush
     with the case, its feet folded onto it. It shows how: it folds up in 3 s, rests 4 s, folds down, on
-    the sub-model page and in the house with Möbel on (the film, the Rundgang and the plan sheets
-    see it down). The west window behind it is gone, merged into the room's other west window (2026-11-25),
-    which is twice as wide (1.98, from its old south jamb northwards to 5 cm before the case), so the case stands against plain wall
+    the sub-model page and in the house with Möbel on (the plan sheets see it down, the film and the Rundgang
+    folded up, 2026-12-30). The room has one west window (2026-11-25), 1.98 wide, since 2026-12-30 in the middle of the wall between
+    the room's south and north wall; it ends 37 cm before the case, which stands against plain wall
+  - two yoga mats (183 × 61, one with its foot end rolled up) side by side before that window in the Yoga room (2026-12-30, furniture)
   - Schlafzimmer Nadine & Till (OG, SE; #44): a small country desk after `input/2026-11-15 input/
     kleiner-schreibtisch.webp` (old pine, top 110 × 55 at 78 cm with 4 cm overhang, four turned legs
     with ball feet, apron with one drawer and a round knob on the sitter's side) with its back to the
@@ -228,7 +234,7 @@ edited: 2026-12-28
     bidet 60 further west (floor-standing, like the toilet), then one walk-in double shower to the west wall
     (2026-12-25; before, two showers with a glass between them), 162 × 90 (no tray: the limestone floor runs
     through), its one glass pane 20 clear of the bidet; two places with a drain each and two equal heads, each fed
-    by a riser on a wall: one on the west wall, one on the north wall, whose top stands free in front of the
+    by a riser on the north wall over its drain (2026-12-30; before, one from the west wall), whose top stands free in front of the
     Oberlicht; the strip's walls in limestone slabs to 2 m like
     the Bad Großeltern's, on the north wall (the Waschküche partition) only to 1.70; above it, up to the ceiling,
     the Oberlicht (half a metre high): Milchglas in three fields in a pine lining of the full wall depth, 10 cm
@@ -254,7 +260,7 @@ edited: 2026-12-28
     front east, 2 mm off both walls); on the east wall the deep ceramic sink of the Briol (`waschbecken-briol.jpeg`: 60 × 45, rim at 85, 30 high,
     hung on the wall, two wall taps with cross handles) on Taubenblau tiles under a mirror 80 × 85 in a 10 cm
     wooden frame with one Wandlampe; the south wall's top half metre is the Bad's Oberlicht, the four
-    Wandlampen over the table hang under it (rosettes at 1.10)
+    Wandlampen over the table hang under it (rosettes at 1.515, their top 10 cm under its edge)
 - **Annex** (SW corner, flush with the west wall): Elektroraum and Heizung, larch-clad timber walls, flat roof, plank
   door outside, panel door between the rooms.
 - **Surroundings:** granite paving on the east (entrance) side with gravel strip and soil beds; gravel along the
@@ -438,7 +444,7 @@ Blender backend. What the scripts make:
   house entries, read at page load): every PLAN_ROOMS room shows its width (E-W) and depth (N-S) as dimension lines
   3 cm over the floor, wall face to wall face through the room's label point at the plan sheets' room-cut height
   (a passage open to the ceiling runs to the next wall), the number in cm without unit; plus the extra lines of
-  `ROOM_DIMS_EXTRA` (the Essen: Speis wall to the Stube wall behind the Bauernschrank, 306.7). Each line is drawn
+  `ROOM_DIMS_EXTRA` (the Essen: Speis wall to the Stube wall, 306.7). Each line is drawn
   solid and depth-tested plus faint on top, so it stays readable under furniture; a label shows only where its
   point is visible (not through walls, glazing or the roof), at 10 … 90 % along its line (raised 2.2 m when no
   floor point is visible); lines follow the cutaway. None in a route, with `hires=on` or on plan sheets; a plan

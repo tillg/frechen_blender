@@ -441,7 +441,7 @@ renderer.setAnimationLoop((now) => {
   clock = t;
   if (touring) for (const d of [slides, swings, openables]) d.release();
   if (openables.update(t)) { dirty = true; turning = true; } else turning = false;
-  const rolling = slides.update(t, moving), swinging = swings.update(t, moving), lifting = lifts.update(t, moving);
+  const rolling = slides.update(t, moving), swinging = swings.update(t, moving), lifting = lifts.update(t, moving, touring);
   if (rolling || swinging) ink.follow();
   // tour, fire, rolling leaves, swinging doors, the desk: ≤ 30 fps, less GPU load; otherwise only after a change
   if (touring || (!dirty && (fireInView() || (rolling && inView(slideBoxes)) || (swinging && inView(swingBoxes.filter((b, i) => swings.nodes[i].obj.visible)))

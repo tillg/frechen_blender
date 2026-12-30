@@ -62,7 +62,7 @@ ROUTE = [
                                                                           # north of the niche door's leaf (#66)
     turn((0.5, 12.2, 1.1)), ("hold", PAUSE),                              # Schrankwand, west window (#66, #135)
     ("path", [(1.6, 11.2), (1.83, 10.55)], EYE, WALK),                    # towards the WC / shower zone
-    turn((1.78, 8.9, 0.6), L), ("hold", PAUSE),                           # WC and shower (#66, #135: no door any more)
+    turn((1.78, 8.9, 0.6)), ("hold", PAUSE),                              # WC and shower (#66, #135: no door any more)
     ("path", [(1.83, 10.55), (1.9, 11.3), (2.9, 11.4), (3.3, 11.55)], EYE, WALK),   # left of the balcony door (#76: clear of the north wall's lamp)
     turn((4.87, 8.75), L),                                                # round to the door
     ("path", [(3.3, 11.55), (3.45, 10.0), (4.87, 9.2), (4.87, 8.0), (3.0, 7.95), (0.95, 7.92)],
@@ -86,7 +86,8 @@ ROUTE = [
     turn((8.65, 1.15), L),                                                # the Bad door (south end of the wall, #3)
     ("path", [(13.2, 1.2), (11.4, 0.9), (10.4, 0.95), (9.3, 1.15), (6.85, 1.15)], OG, WALK),   # clear of the
                                                                           # Wandlampe on the south wall; into the Bad, to the double basin and the showers' fronts (#33, #134)
-    turn((8.6, 1.15), R), ("hold", PAUSE),                                # right round past showers, bidet and WC: back to the door (#134)
+    turn((7.80, 2.35, Z_OG + 0.40), R), ("hold", PAUSE),                  # right round past the showers, down to bidet and WC (2026-12-30)
+    turn((8.6, 1.15), R),                                                 # back to the door (#134)
     ("path", [(6.85, 1.15), (10.0, 1.15), (10.45, 2.6), (10.6, 3.6), (10.75, 4.6), (11.2, 5.3), (11.1, 6.2), (11.4, 7.3),
               (11.84, 7.9), (11.84, 9.7)], OG, WALK),                     # the NE room opposite (door 2026-11-25)
     *peek((9.6, 10.1, Z_OG + 0.5), (14.4, 9.4)),           # in to the end of the open leaf; the bed, the sofa

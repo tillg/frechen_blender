@@ -195,6 +195,22 @@ describe('liftingNodes (the Büro desk, code/desk.py: #10)', () => {
   });
 });
 
+describe('the Rundgang (and so the film) sees the Schrankbett folded up, the desk as built (2026-12-30)', () => {
+  it('update(t, false, true): bed and feet at 1, the lift and the wheel at 0; after it as built again', () => {
+    const mk = (name, data) => { const o = new Object3D(); o.name = name; Object.assign(o.userData, data); return o; };
+    const bed = mk('OG_Klappbett', { crank: [1, 0, 0, -Math.PI / 2] });
+    const feet = mk('OG_Klappfuesse', { crank: [1, 0, 0, -Math.PI / 2], fold: [0, -0.08, 1.78, 1, 0, 0, Math.PI / 2] });
+    const s = liftingNodes([mk('EG_Schreibtisch', { lift: 0.3 }), mk('EG_Handrad', { crank: [1, 0, 0, 8 * Math.PI] }), bed, feet]);
+    const pos = () => Object.values(s.state()).map((n) => n.pos);
+    expect(s.update(1, false, true)).toBe(true);
+    expect(pos()).toEqual([0, 0, 1, 1]);
+    expect(s.state().OG_Klappbett.angle).toBeCloseTo(-Math.PI / 2);
+    expect(s.update(9, false, true)).toBe(false);                      // still: not on the clock
+    expect(s.update(9.1, false)).toBe(true);
+    expect(pos()).toEqual([0, 0, 0, 0]);
+  });
+});
+
 describe('slidingNodes: each sliding door on its own clock with a random wait (#186)', () => {
   const mk = (names) => names.map((name, i) => { const o = new Object3D(); o.name = name; o.userData.slide = [-1, 0, 0];
     o.position.set(i, 0, 0); return o; });

@@ -4,8 +4,8 @@ above the bed only a Blende up to the ceiling (the room is 2.20 high, the bed fo
 like the other OG furniture (assumed). Request 2026-11-25: moved from the south wall (by the Yoga door)
 to the opposite wall, the north wall, and slid into the corner with the back outer wall (west): the
 side cabinets are gone, the bed is 1.40 wide (lying area 1.40 x 2.00), its case just wide enough for it.
-The west window behind it is gone, merged into the room's other west window (2026-11-25), so the case
-stands against plain wall.
+The room has one west window (2026-11-25), since 2026-12-30 in the middle of the wall (FENSTER): it ends 37 cm before
+the case, which stands against plain wall, and reaches behind the unfolded bed.
 
 Local coordinates: x east from the west wall, y from the north wall into the room (southwards), z up
 from the floor slab; the house (and the sub-model) get y mirrored: house y = y0 - y.
@@ -26,7 +26,9 @@ import random
 import house_core as hc
 
 SCHRANKBETT_AT = (0.31, 12.485)              # house: the Yoga room's inner NW corner (west wall x north wall)
-WAENDE = (SCHRANKBETT_AT[0], 2.60, 10.94, SCHRANKBETT_AT[1])   # house: the room's part the page's wall pieces face, x0 x1 y0 y1
+YS = 8.86                                    # house: the Yoga room's south wall face
+FENSTER = ((YS + SCHRANKBETT_AT[1]) / 2 - 0.99, (YS + SCHRANKBETT_AT[1]) / 2 + 0.99)   # the west window: 1.98, the wall's middle
+WAENDE = (SCHRANKBETT_AT[0], 2.60, 9.50, SCHRANKBETT_AT[1])   # house: the room's part the page's wall pieces face, x0 x1 y0 y1
 CEIL, FL = 2.20, 0.012                       # room height, floor finish
 TOP = CEIL - 0.003                           # top of the case
 D, YB, BT = 0.45, 0.005, 0.012               # case front (= the bed's underside folded up), back 5 mm off the wall, back panel
@@ -47,9 +49,9 @@ def cm(a, b):
 
 
 def waende(c, dx, dy):
-    """The sub-model's pieces of the west wall (plain: from the window's north jamb, 10.94, 5 cm before the
-    case) and the north wall; in the house build_og() builds them whole."""
-    hc.wall(c, 0.0 + dx, 0.31 + dx, WAENDE[2] + dy, 12.485 + dy, 0.0, CEIL, out=-1)
+    """The sub-model's pieces of the west wall (with the room's window, sill 0.75, up to the ceiling) and the north wall; in the house build_og() builds them whole."""
+    hc.wall(c, 0.0 + dx, 0.31 + dx, WAENDE[2] + dy, 12.485 + dy, 0.0, CEIL,
+            [(FENSTER[0] + dy, FENSTER[1] + dy, 0.75, CEIL, "W")], out=-1)
     hc.wall(c, 0.0 + dx, WAENDE[1] + dx, 12.485 + dy, hc.D_OUT + dy, 0.0, CEIL, out=+1)
 
 

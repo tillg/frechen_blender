@@ -111,12 +111,11 @@ def test_sub_models_have_none():
         house_core.build()                                                  # restore the registries
 
 
-def test_essen_speis_wall_to_the_wall_behind_the_bauernschrank(bp):
+def test_essen_speis_wall_to_the_stube_wall(bp):
     """#131 (the user, 2026-12-02): besides the rooms' lines, Maße shows in the Essen the width from the Speis's east
-    wall (x 5.49) to the Stube wall behind the Bauernschrank (x 8.557), on the floor across the Bauernschrank's span."""
+    wall (x 5.49) to the Stube wall (x 8.557; the Bauernschrank there gone 2026-12-30), on the floor."""
     extra = bp.room_dims[2 * len(bp.plan_rooms):]
     assert len(extra) == 1
     st, p0, p1, t = extra[0]
-    ym, _, w, _ = house_core.BAUERNSCHRANK_EG
-    assert st == "EG" and p0[1] == p1[1] and abs(p0[1] - ym) < w / 2 and 0 < p0[2] == p1[2] <= 0.05
+    assert st == "EG" and p0[1] == p1[1] and 2.938 < p0[1] < 5.249 and 0 < p0[2] == p1[2] <= 0.05
     assert p0[0] == pytest.approx(5.49) and p1[0] == pytest.approx(8.557) and t == "306.7"

@@ -91,6 +91,8 @@ test('in the house the desk cranks up too: with Möbel on, drawn while it moves;
   expect(Object.values(await at()).map((s) => s.pos)).toEqual([0, 0, 0, 0, 0, 0, 0]);
   await choose(page, 'Modell', 'Ganzes Haus');                                         // the routes are listed there
   await choose(page, 'Standpunkt', 'Um und durch das Haus');                            // the tour (the film)
-  await page.waitForTimeout(8000);                                                      // sees it as built
-  expect(Object.values(await at()).map((s) => s.pos)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+  await page.waitForTimeout(8000);                                                      // sees the desk as built,
+  const { OG_Klappbett, OG_Klappfuesse, ...desk } = await at();
+  expect(Object.values(desk).map((s) => s.pos)).toEqual([0, 0, 0, 0, 0]);
+  expect([OG_Klappbett.pos, OG_Klappfuesse.pos]).toEqual([1, 1]);                          // the Schrankbett folded up (2026-12-30)
 });

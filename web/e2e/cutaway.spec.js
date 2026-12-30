@@ -78,10 +78,11 @@ test('kueche: Schräg in Massenmodell/Detail cuts the Wandlampen with their wall
     expect(cut, `lamps on the kept walls stay in ${look}`).not.toBeNull();
     // a lamp's rosette sits on its wall: none on the camera-side north wall (y 3.225) is drawn ...
     expect(cut.max[1], `no lamp on the north wall in ${look}`).toBeLessThan(all.max[1] - 0.1);
-    // ... the lamps on the kept west and south walls are drawn whole
+    // ... the lamps on the kept west and south walls are drawn whole (the south one, west of the window, reaches x 0.918;
+    // since 2026-12-30 the easternmost lamp hangs on the north wall, over the sink)
     expect(cut.min[0], `the west wall keeps its lamps in ${look}`).toBeLessThan(all.min[0] + 0.01);
     expect(cut.min[1], `the south wall keeps its lamps in ${look}`).toBeLessThan(all.min[1] + 0.01);
-    expect(cut.max[0], `the south lamps are whole in ${look}`).toBeGreaterThan(all.max[0] - 0.01);
+    expect(cut.max[0], `the south lamps are whole in ${look}`).toBeCloseTo(0.918, 2);
   }
 });
 

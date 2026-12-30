@@ -133,22 +133,24 @@ export function swingingNodes(objects, rand = Math.random) {
 // node's origin) on one clock: all at the same fraction of the stroke. A node with extras.fold
 // ([hinge x, y, z relative to its origin, axis x, y, z, radians]) also folds about that hinge, in its
 // own turning frame (the Schrankbett's feet fold onto the bed's underside as it goes up, #7).
-// update(t, on) and state() as slidingNodes (state: per node name its position 0..1 and its rise dy or
-// turn angle).
+// update(t, on, touring) and state() as slidingNodes (state: per node name its position 0..1 and its rise dy or
+// turn angle). The Rundgang, and so the film, sees the Schrankbett folded up (its nodes *_Klapp…: 1), the rest as built.
 export function liftingNodes(objects) {
   const nodes = objects.filter((o) => o.userData.lift || o.userData.crank).map((obj) => ({ obj,
     home: obj.position.clone(), turn: obj.quaternion.clone(), lift: obj.userData.lift ?? 0, crank: obj.userData.crank,
     fold: obj.userData.fold }));
   const tick = createSlides(1, () => 0, LIFT_PERIOD, LIFT_ROLL);
   const q = new Quaternion(), qf = new Quaternion(), axis = new Vector3(), h = new Vector3(), v = new Vector3();
-  let pos = 0;
+  const closed = nodes.map((n) => (/_Klapp(bett|fuesse)$/.test(n.obj.name) ? 1 : 0));
+  let at = nodes.map(() => 0);
   return {
     nodes,
-    update(t, on = true) {
-      const now = tick(t)[0], next = on ? now : 0;
-      const moved = next !== pos;
-      pos = next;
-      for (const n of nodes) {
+    update(t, on = true, touring = false) {
+      const now = tick(t)[0], next = closed.map((c) => (on ? now : touring ? c : 0));
+      const moved = next.some((p, k) => p !== at[k]);
+      at = next;
+      for (const [k, n] of nodes.entries()) {
+        const pos = at[k];
         n.obj.position.copy(n.home).setY(n.home.y + n.lift * pos);
         if (n.crank) n.obj.quaternion.multiplyQuaternions(q.setFromAxisAngle(axis.fromArray(n.crank), n.crank[3] * pos), n.turn);
         if (n.fold) {                                     // turn about the hinge h: position += Q (h - F h), Q = Q F
@@ -160,7 +162,7 @@ export function liftingNodes(objects) {
       }
       return moved;
     },
-    state: () => Object.fromEntries(nodes.map((n) => [n.obj.name,
-      n.crank ? { pos, angle: n.crank[3] * pos } : { pos, dy: n.obj.position.y - n.home.y }])),
+    state: () => Object.fromEntries(nodes.map((n, k) => [n.obj.name,
+      n.crank ? { pos: at[k], angle: n.crank[3] * at[k] } : { pos: at[k], dy: n.obj.position.y - n.home.y }])),
   };
 }

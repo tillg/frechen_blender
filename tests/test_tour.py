@@ -57,12 +57,26 @@ def test_route_looks_into_the_grosseltern_bad_and_wc():
     assert min(k[4] for k in wc) < -0.3                                   # looks down at the toilet
 
 
+def test_route_does_not_spin_round_in_the_grosseltern_bad():
+    """Request 2026-12-30: between the look at the Schrankwand and the one at the WC the head turns once, the shorter
+    way, not a full circle on the spot."""
+    def looking_at(k, tx, ty, tol=12):
+        a = math.degrees(math.atan2(ty - k[1], tx - k[0]) - k[3])
+        return abs((a + 180) % 360 - 180) < tol
+    bad = [k for k in KEYS if 0.31 < k[0] < 2.358 and 10.1 < k[1] < 12.47 and k[2] < 2]
+    i = max(i for i, k in enumerate(bad) if looking_at(k, 0.5, 12.2, 1) and math.dist(k[:2], (1.6, 11.2)) < 0.05)
+    j = max(j for j, k in enumerate(bad) if looking_at(k, 1.78, 8.9, 1))
+    assert i < j
+    assert math.degrees(sum(abs(b[3] - a[3]) for a, b in zip(bad[i:j], bad[i + 1:j + 1]))) < 180
+
+
 def test_route_walks_into_the_elternbad_and_back_out():
     """Issue #3 (request 2026-11-13): the door of the Bad Nadine & Till moved to the south end of its east wall
     (y 0.65 .. 1.58, wall x 8.59 .. 8.72). Issue #33: two showers on a strip 90 deep along the back (west) wall,
     glass at x 6.49 with the 60 passage in the middle. The Rundgang walks in through the door to the glass, looking
     through it at the back wall, turns right (past toilet and basin in the north) until its back is to the
-    glass, waits, and walks straight out."""
+    glass, and walks straight out. 2026-12-30 (the user): on the way round it looks down, so the bidet beside the toilet is in the
+    picture, and waits there instead of at the door."""
     def looking_at(k, tx, ty, tol=12):
         a = math.degrees(math.atan2(ty - k[1], tx - k[0]) - k[3])
         return abs((a + 180) % 360 - 180) < tol
@@ -73,7 +87,14 @@ def test_route_walks_into_the_elternbad_and_back_out():
     i0, i1 = back[0][0], back[-1][0]
     assert looking_at(back[0][1], 5.0, back[0][1][1])                      # arrives facing the back wall
     east = [k for i, k in back if looking_at(k, 9.0, k[1], 3)]
-    assert len(east) >= tour.PAUSE * tour.FPS                             # back to the glass, waiting
+    assert east                                                           # back to the glass
+    import elternbad as e
+    bidet = (e.BIX, e.YN - 0.35, house_core.Z_OG + 0.30)
+    def off(k):                                                           # the bidet's angles off the view's axis
+        d = math.hypot(bidet[0] - k[0], bidet[1] - k[1])
+        return (abs(math.remainder(math.atan2(bidet[1] - k[1], bidet[0] - k[0]) - k[3], 2 * math.pi)),
+                abs(math.atan2(bidet[2] - k[2], d) - k[4]))
+    assert sum(max(off(k)) < math.radians(15) for i, k in back) >= tour.PAUSE * tour.FPS                # waiting there
     assert [k for i, k in back if looking_at(k, k[0], 3.0)]               # turned right: via the north
     assert not [k for i, k in back if looking_at(k, k[0], 0.0)]           # not via the window (south)
     door = lambda k: 8.5 < k[0] < 9.0 and 0.75 < k[1] < 1.5
@@ -350,7 +371,7 @@ def test_routes_and_spots_clear_the_wandlampen():
         else:
             l, h = lamps[j]
             lamps[j] = ([min(a, b) for a, b in zip(l, lo)], [max(a, b) for a, b in zip(h, hi)])
-    assert len(lamps) == 29 + 35 + 6                                      # OG (#33: 3 fewer, #32: 1, 2026-11-25: Flur mirror's 2); EG incl. the Ofen bed (#34: 11, 12 gone; #61: 31, 33, 34; #65: 13; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8, 14; #87: 2 in the annex; #131: 4 of the Küche/Essen; 2026-12-03: 4 over the Tafel for 21, 22)
+    assert len(lamps) == 31 + 34 + 6                                      # OG (#33: 3 fewer, #32: 1, 2026-11-25: Flur mirror's 2, 2026-12-30: 2 more at the bed); EG incl. the Ofen bed (#34: 11, 12 gone; #61: 31, 33, 34; #65: 13; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8, 14; #87: 2 in the annex; #131: 4 of the Küche/Essen; 2026-12-03: 4 over the Tafel for 21, 22)
     gap = lambda p: min(math.dist(p, [min(max(p[k], lo[k]), hi[k]) for k in range(3)]) for lo, hi in lamps)
     for name, route in tour.ROUTES:
         for f in tour.build_tour(route):
@@ -361,14 +382,14 @@ def test_routes_and_spots_clear_the_wandlampen():
 
 def test_routes_clear_the_speis_and_essen_furniture():
     """Every camera key of every route keeps 0.25 m from the Speis / Essen / Küche furnishings (#5, #34, #61, #65, #66,
-    #131): the Speis's shelves, the Küche U, the dining table and its chairs, the Essen's Bauernschrank, the Speistür's leaf (opened flat into the old
+    #131): the Speis's shelves, the Küche U, the Wamsler, oven and fridge, the dining table and its chairs, the Speistür's leaf (opened flat into the old
     Küche) and, in the Bad Großeltern, the Schrankwand, the double basin and its mirror (#66, #135)."""
     bp = house_core.build()
     boxes = []
     for o, keep in (("EG_Speis", lambda lo, hi: True), ("EG_Kueche", lambda lo, hi: True),
                     ("EG_Tisch", lambda lo, hi: lo[0] > 5.4 and hi[0] < 8.5 and hi[1] < 5.5),          # #131: N-S
                     ("EG_Stuehle", lambda lo, hi: lo[0] > 5.4 and hi[0] < 8.5 and hi[1] < 5.5),
-                    ("EG_Moebel", lambda lo, hi: lo[0] > 7.8 and hi[0] < 8.6 and lo[1] > 2.9 and hi[1] < 5.5),   # Bauernschrank
+                    ("EG_Herd", lambda lo, hi: True), ("EG_Hochschrank_Kueche", lambda lo, hi: True),   # 2026-12-30
                     ("EG_Moebel", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0),                    # Schrankwand
                     ("EG_Sanitaer", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0),                  # the Bad's basin,
                     ("EG_Spiegel", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0)):                  # its mirror

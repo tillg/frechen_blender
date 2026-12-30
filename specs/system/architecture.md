@@ -130,13 +130,14 @@ flowchart LR
   (2.772, 0.415), or `Kueche` at the origin, so the sub-model lies at x, y ≥ 0): fronts 60 from the walls (`XF`, `YF`, `YN`),
   granite 62; the Westzeile to the Speis's drywall (`YB`: drawers, the cooktop 90 `KOCHFELD` on its unit `WK` in the
   run's middle with its Muldenlüfter, a downdraft vent between the burners, in `_Kueche`; no hood; drawers, the blind
-  corner), the Südzeile to `SUED_END` (blind corner, drawers, the sink centred under the south window `FENSTER`, the
-  dishwasher east of it) and the Nordzeile along the drywall (one base unit, the tall cabinet `XS` with the oven at
-  `Z_OVEN`, the fridge `XK` to `Z_FRIDGE` with a cabinet over it; both to `ZH` 2.385, under `room_parts`' ceiling
-  test, so they divide no room); no wall cabinets. Positions are written in house coordinates and shifted; own
-  `random.Random(14)`. `wamsler(c, xm, yw, xk, zc, rng)` builds the wood range (object `<c>_Herd`, not furniture,
-  its fire in `FIRES`) facing south against a wall at y = yw, its flue east into the Kaminschacht at x = xk;
-  `build_eg()` calls it at `WAMSLER_X` on the Flur wall with `random.Random(131)` (house only). `house_core` keeps the
+  corner), the Südzeile to `SUED_END` (blind corner, drawers), then the Wamsler (`HERD`, x from, to) partly under the south
+  window `FENSTER`, and the Nordzeile along the drywall to `NORD_END` (the dishwasher, the sink at `SPUELE`, drawers); no wall cabinets. Positions are written in house coordinates and shifted; own
+  `random.Random(14)`. `wamsler(c, x1, yw, zc, rng)` builds the wood range (object `<c>_Herd`, not furniture,
+  its fire in `FIRES`) facing north, its back to a wall at y = yw, its flue at zc into that wall; `kueche_neu()` calls it with
+  `random.Random(131)`, so it is on the sub-model page too. `kamin()` (house only, own `random.Random(1231)`) builds its
+  chimney outside, one object per storey (`EG_Kamin`, `OG_Kamin`, `Dach_Kamin`; axis `KAMIN_X`, `KAMIN_Y`, breakthrough `KAMIN_Z`). `hochschraenke(c)` (house only, object `<c>_Hochschrank_Kueche`, own
+  `random.Random(1230)`) builds the tall cabinet with the oven at `Z_OVEN` and the fridge to `Z_FRIDGE` with a cabinet over it
+  on the Flur wall (`HOCH`, `YH`; both to `ZH` 2.385, under `room_parts`' ceiling test, so they divide no room). `house_core` keeps the
   old kitchen's Besenschrank (`besenschrank()`, `BESEN`, furniture in `EG_Moebel`) and the Abzug (`ABZUG`, `EG_Waende`). The room's walls, the kitchen door and the Speis stay
   in `house_core`: `speis()` (own `random.Random(9)`: the shelves `SPEIS_REGALE` A along the Flur wall and B on the
   drywall, both along x from the Heizraum wall to the Küche wall, the aisle 92 between them, stocked by `vorrat()`), `speis_essen()` (own `random.Random(25)`: the closed drywall
@@ -145,8 +146,7 @@ flowchart LR
   U's axis (`kueche.YF`, `kueche.YN`); `table(…, ax="y", name=…)` and `chair(…, name)` build its variant north-south
   (`ESSTISCH_GROSS`, objects `EG_Tisch_Gross`, `EG_Stuehle_Gross`, furniture) between `random.getstate()` and
   `restream(st, 0)`, so it draws nothing. `SWAP` (object → (group, alternative?)) → `Blueprint.swap` → glTF node
-  extras `swap`/`swap_alt`; the viewer shows one side (`web/src/swap.js`). The Essen's Bauernschrank
-  (`BAUERNSCHRANK_EG`) stands on the Stube wall, its one global draw burnt the same way.
+  extras `swap`/`swap_alt`; the viewer shows one side (`web/src/swap.js`).
 - **Duschbad (sub-model Gäste-WC).** `code/gaeste_wc.py` the same way: `gaeste_wc_neu(c, x0, y0, walls=False)` builds the
   Duschbad by the back hall (one room, the north wall at `YN`/`YF`) into collection `c` with the room's inner SW
   corner at (x0, y0) (`EG` at `WC_AT`, or `GaesteWC` at the origin), after
@@ -175,6 +175,10 @@ flowchart LR
   (#152): `room_floor()` pages add rects through them, and `schwelle(c, x0, x1, y0, y1, limestone, seed)` lays one solid
   `<c>_Schwelle` (limestone 1.8 cm, oak 1.4 cm, own `random.Random(seed)`) from the room's edge to the wall's outer face where the
   house has the next room's floor (Bad: the east opening to the bedroom, seed 78; Elternbad: the sliding door's opening).
+- **Later additions (2026-12-30), no global draw.** `yogamatten()` lays `OG_Yogamatten` (in `FURNITURE`, fixed `rnd`) before the Yoga
+  room's west window (`schrankbett.FENSTER`). `build_furniture()` puts two `armchair()`s (the Stube's builder, `name=`) in front of
+  the Tafel as the object `EG_Sessel_Buero` (in `FURNITURE`; the stream set back with `restream(st, 0)`), and beside the Schlafzimmer's bed two
+  `wandlampe()`s at `NACHTLAMPE_H` 0.95 on the low wall (x 11.63), so their `WALL_LIGHTS` come last and no other site's index moves.
 - **Tafel.** `house_core.tafel(c)` (#156, `EG`, own `random.Random(156)`, no global draw) builds the Bibliothek's blackboard on the
   south wall (`TAFEL_X` = (10.15, 12.65), `TAFEL_Z` = (0.65, 2.00) since 2026-12-03, `TAFEL_FRAME` 0.03): the spruce frame, chalk tray and three chalks in
   `EG_Tafelrahmen` (a built-in: layer Einbauten) and a 9 mm pane `EG_Tafel` (`Tafel` material, `image` `textures/tafel.jpg`, `size`) with a `PIVOT` at the
@@ -206,6 +210,7 @@ flowchart LR
   folded up its underside is flush with the case's front (`D` = 0.45) and the swing peaks at 2.08, under
   the Blende. Its feet `<c>_Klappfuesse` share pivot and crank and carry a `FOLD` (hinge at the underside,
   (1, 0, 0), +90): they fold onto the underside meanwhile.
+  The viewer's `liftingNodes().update(t, on, touring)` keeps both folded up during the Rundgang and the film.
   Furniture (`OG_Klappbett`, `OG_Klappfuesse` in `FURNITURE`). Own `random.Random(16)`; it replaces the
   Yoga room's `bed()`.
 - **Gästebad.** `code/gaestebad.py` the same way: `gaestebad_neu(c, x0, y0, z=0, walls=False)` builds the
@@ -242,8 +247,8 @@ flowchart LR
   toilet's foot and pedestal, an open oval bowl, a deck mixer, no cistern; own `random.Random(17)`), `wainscot` behind both
   (north and east wall, `sides="ne"`), then the walk-in double shower to the west wall (2026-12-25; `hc.shower(…, tray=False)` twice, one call per
   place, `SD` = 0.90 deep from the north wall, the floor runs through, drain and glass on its 0.018 top): one glass `GE` (20 clear
-  of the bidet), none at its middle `GM` (the west place's `glass=[]`), the west place's head on the west wall (`HU` =
-  0.30 from the north wall), the east one's on the north wall over its drain; that riser is the one thing on the north wall above
+  of the bidet), none at its middle `GM` (the west place's `glass=[]`), both heads on the north wall, each over its
+  drain (2026-12-30); their risers are the only things on the north wall above
   `SILL`, 12 mm clear of its face (the slabs end at `SILL`); `limestone()` on the west wall (`CLAD` 2.0) and the north wall to `SILL` = 1.70: the north wall is the Waschküche
   partition with the Oberlicht above. On the south wall west of the window the `hc.waschbecken(taps=2)` doppelt `BW` 100 (15 cm clear of the
   reveal) at `BX` under a `wood_mirror()` 100 × 85 (`MZ` 1.17) with two Wandlampen, one more left of the window (`LX`). Own
@@ -256,7 +261,7 @@ flowchart LR
   ceiling), Milchglas 8 mm in the wall's middle, beads 2 × 2 cm on both sides, one rnd (`random.Random(30)`), in
   `<c>_Innentueren`: for the plans a built-in, whose head board, cut at `ROOM_CUT` 2.15, parts Bad and Waschküche
   (frames in `_Fenster_Tueren` are skipped there). The four Waschküche table lamps in `WANDLAMPEN_OG` hang at
-  `waschkueche.LAMPE_H` = 1.10, under it.
+  `waschkueche.LAMPE_H` = 1.515, their top 10 cm under its edge.
 - **Waschküche.** `code/waschkueche.py` (house only, no sub-model): `waschkueche_neu(c, z)`, called last in
   `build_sanitary()`, builds the basin of the OG Waschküche (x 5.59 .. 8.59, y 2.79 .. 6.06); the room's floor is the core's
   limestone (`ROOM` = (5.59, 8.59, 2.79, 6.06) in `BATHS_OG`, issue #28: the whole Waschküche tiled like the OG baths, none under

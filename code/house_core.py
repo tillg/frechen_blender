@@ -109,6 +109,8 @@ MAT_DEF = {
     "Emaille":    dict(rgba=(0.86, 0.86, 0.84, 1), rough=0.2),
 "Stahl":      dict(rgba=(0.55, 0.56, 0.57, 1), metal=0.45, rough=0.25),   # Küche: sink (metal < 0.5: the viewer has no env map)
     "Weide":      dict(speck=((0.30, 0.19, 0.08), (0.62, 0.45, 0.22), 150)),     # wicker laundry baskets
+    "MatteBlau":  dict(rgba=(0.10, 0.27, 0.42, 1), rough=0.9),               # the Yoga room's mats (2026-12-30)
+    "MatteGruen": dict(rgba=(0.27, 0.42, 0.24, 1), rough=0.9),
     "Jeans":      dict(rgba=(0.12, 0.18, 0.30, 1), rough=0.9),               # folded clothes
     "Wolle":      dict(rgba=(0.45, 0.14, 0.10, 1), rough=0.95),
     "Loden":      dict(rgba=(0.10, 0.14, 0.08, 1), rough=0.95),              # Garderobe (#27): coats, green loden
@@ -344,7 +346,7 @@ def wall(coll, x0, x1, y0, y1, z0, z1, ops=(), out=0, mat="Putz", proud=0):
     X = frame(ax)
 
     def H(door, u, tf, s, z):                                    # handle on a sash's room side (shares its rnd)
-        (balkon_klinke if door else fenster_griff)(coll, fo, X, u, tf, s, z, st["r"])
+        brevik_griff(coll, fo, X, u, tf, s, z, 1.0 if door else 0.8, st["r"])
 
     def leaf(first, ua, ub, left, half):                         # a sash ua..ub is built: hinged on its outer stile
         if out:                                                  # (left: at ua), at the room-side face, opens into the room
@@ -545,45 +547,25 @@ def door_levers(part, LW, z=1.04):
         part(LW - 0.171, LW - 0.049, *d(0.058, 0.07), z - 0.006, z + 0.006, 0.5, "Eisen")   # arm
 
 
-def uz_prism(coll, obj, mat, X, pts, ta, tb, rnd=None):
-    """Extrude an outline (u, z) in a wall's plane from t = ta to tb (X = frame(ax): wall frame -> world)."""
-    n = len(pts)
-    v = [X(u, ta, z) for u, z in pts] + [X(u, tb, z) for u, z in pts]
-    f = [list(range(n))[::-1], list(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-    add(coll, obj, mat, v, f, rnd)
-
-
-def _arc(cu, cz, ru, rz, a0, a1, k=6):
-    """Points of an elliptic arc (u, z) round (cu, cz) from angle a0 to a1 (degrees), both ends included."""
-    return [(cu + ru * math.cos(math.radians(a0 + (a1 - a0) * i / k)),
-             cz + rz * math.sin(math.radians(a0 + (a1 - a0) * i / k))) for i in range(k + 1)]
-
-
-def balkon_klinke(coll, obj, X, u, tf, s, z, rnd=None):
-    """Lever of a french or terrace door after input/2026-11-16 input/klinke-balkontüre.webp, satin metal, hanging
-    down (closed), on the stile's room face tf at height z (s: +1 / -1 = direction into the room): an oval rose
-    3.2 x 9 with round ends, a ribbed neck, the flat lever 1.2 thick from a rounded knuckle over the neck down to
-    13.5 under it, widening from 1.8 to 2.4 to its rounded foot."""
-    T = lambda a: tf + s * a
-    rose = _arc(u, z + 0.029, 0.016, 0.016, 0, 180) + _arc(u, z - 0.029, 0.016, 0.016, 180, 360)
-    uz_prism(coll, obj, "Metall", X, rose, T(0), T(0.008), rnd)
-    rib = [(0.012, 0), (0.012, 0.12)] + [(r, t) for i in range(4) for r, t in ((0.0095, 0.17 + 0.1 * i), (0.0115, 0.22 + 0.1 * i))]
-    turned(coll, obj, "Metall", X(u, T(0.008), z), X(u, T(0.044), z), rib + [(0.0105, 0.6), (0.0105, 1)], rnd=rnd)
-    lever = _arc(u, z - 0.125, 0.012, 0.010, 180, 360) + _arc(u, z + 0.006, 0.009, 0.008, 0, 180)
-    uz_prism(coll, obj, "Metall", X, lever, T(0.040), T(0.052), rnd)
-
-
-def fenster_griff(coll, obj, X, u, tf, s, z, rnd=None):
-    """Turn handle of a window sash after input/2026-11-16 input/klinke-fenster.webp, satin metal, hanging down
-    (closed), on the stile's room face tf at height z (s as balkon_klinke): a pointed rose 3.2 x 7.5, a smooth
-    tapering neck, the flat blade 2 wide and 1.2 thick from its rounded top over the neck down to 10 under it."""
-    T = lambda a: tf + s * a
-    rose = [(u, z + 0.0375), (u + 0.007, z + 0.031), (u + 0.016, z + 0.009), (u + 0.016, z - 0.009), (u + 0.007, z - 0.031),
-            (u, z - 0.0375), (u - 0.007, z - 0.031), (u - 0.016, z - 0.009), (u - 0.016, z + 0.009), (u - 0.007, z + 0.031)]
-    uz_prism(coll, obj, "Metall", X, rose, T(0), T(0.007), rnd)
-    turned(coll, obj, "Metall", X(u, T(0.007), z), X(u, T(0.036), z), [(0.0135, 0), (0.0115, 0.4), (0.011, 1)], rnd=rnd)
-    blade = _arc(u, z - 0.094, 0.010, 0.006, 180, 360, 4) + _arc(u, z + 0.010, 0.010, 0.010, 0, 180)
-    uz_prism(coll, obj, "Metall", X, blade, T(0.034), T(0.046), rnd)
+def brevik_griff(coll, obj, X, u, tf, s, z, f=1.0, rnd=None):
+    """Handle of a window sash or a french / terrace door leaf after input/2026-12-30 input/klinke-brevik.jpg: black cast iron, no
+    rose, hanging down (closed), on the stile's room face tf at height z (s: +1 / -1 = direction into the room): a round
+    collar, a round neck out into the room, a right angle, a round grip that swells to its rounded end 11.5 under the neck's
+    axis, 6.2 off the face. f scales it (windows 0.8). One solid: rings along the bent axis."""
+    out, bend, k = 0.062, 0.010, 14
+    path = [(0.0, 0.0, 0.013, 0), (0.007, 0.0, 0.013, 0), (0.011, 0.0, 0.0095, 0), (0.030, 0.0, 0.0088, 0)]    # out, down, radius, angle
+    path += [(out - bend + bend * math.sin(math.radians(a)), bend - bend * math.cos(math.radians(a)), 0.0088, a) for a in range(0, 91, 15)]
+    path += [(out, d, r, 90) for d, r in ((0.030, 0.0084), (0.050, 0.0092), (0.070, 0.0106), (0.090, 0.0120), (0.101, 0.0118),
+                                          (0.108, 0.0102), (0.1125, 0.0070), (0.115, 0.0025))]
+    v = []
+    for a, d, r, deg in path:
+        ca, sa = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+        for i in range(k):
+            w, up = r * math.cos(2 * math.pi * i / k), r * math.sin(2 * math.pi * i / k)
+            v.append(X(u + f * w, tf + s * f * (a + up * sa), z + f * (up * ca - d)))
+    n = len(path)
+    faces = [(i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j) for i in range(n - 1) for j in range(k)]
+    add(coll, obj, "Eisen", v, faces + [list(range(k))[::-1], list(range((n - 1) * k, n * k))], rnd)
 
 
 def six_panel_leaf(part, LW, LH):
@@ -607,7 +589,7 @@ def six_panel_leaf(part, LW, LH):
 
 def glazed_leaf(part, LW, LH):
     """door_windfang.jpg, bottom -> top: rail, panel, rail, panel, lock rail, frosted glass
-    (2 x 2 panes, top row short), top rail."""
+    (2 x 2 panes, top row short), top rail (the levers: door_levers())."""
     rows = [0.07, 0.13, 0.04, 0.13, 0.09, 0.47, 0.07]
     s = LH / sum(rows)
     zs = [0]
@@ -627,10 +609,6 @@ def glazed_leaf(part, LW, LH):
     part(c - 0.015, c + 0.015, -0.015, 0.015, g0, g1)                        # glazing bars
     zb = g0 + (g1 - g0) * 0.76
     part(st, LW - st, -0.015, 0.015, zb - 0.015, zb + 0.015)
-    for dd in (-1, 1):                                                       # black lever handles
-        h = LW - st / 2                                                      # on the free-edge stile
-        part(h - 0.02, h + 0.02, dd * 0.02, dd * 0.03, zs[4], zs[4] + 0.16, 0.5, "Eisen")
-        part(h - 0.14, h, dd * 0.03, dd * 0.045, zs[4] + 0.10, zs[4] + 0.12, 0.5, "Eisen")
 
 
 def entrance_door():
@@ -761,7 +739,7 @@ def build_eg():
     wall(c, 0, 0.31, 5.145, 12.473, z0, z1, [
         (5.724, 6.324, 1.57, 2.17, "W"), (7.408, 8.377, 0, 2.3, "I"),
         (9.12, 9.69, 1.57, 2.17, "W"),               # WC Großeltern ("Fenster wird verschoben")
-        (*bad.WESTFENSTER, z1, "W")], out=-1)        # Bad Großeltern (#63): sill 0.75 to the ceiling
+        (*bad.WESTFENSTER, z1, "W")], out=-1)        # Bad Großeltern (#63): sill at the basin's top, to the ceiling
     restream(st, 3)                                 # the wall's draws till #63: later parts keep their rnd
     wall(c, 0.31, 2.358, 5.145, 5.475, z0, z1)              # WC south (towards the annex)
     wall(c, 2.358, 2.772, 0.415, 5.849, z0, z1)             # west wall Speis/Essen
@@ -821,14 +799,10 @@ def build_eg():
     chair("EG", tx, ty0 - 0.21, 0, 1, "Stuehle_Gross")
     chair("EG", tx, ty1 + 0.21, 0, -1, "Stuehle_Gross")
     restream(st, 0)
-    st = random.getstate()                                  # the Essen's Bauernschrank (#131): back on the Stube
-    ym, xw, w, h = BAUERNSCHRANK_EG                         # wall, facing west; its one global draw burnt
-    bauernschrank(c, ym, xw, 0.0, ax="y", W=w, H=h, face=-1)
-    restream(st, 0)
     kueche.kueche_neu("EG", *kueche.KUECHE_AT)               # the L in the Essen's SW corner (#65)
     besenschrank()                                          # the old Küche's (#65)
-    kueche.wamsler(c, WAMSLER_X, 5.849, ABZUG[0], 2.05, random.Random(131))   # #131 (v3e): the Wamsler on the Flur
-    # wall, centred between the Küchentür (east jamb 6.96) and the Abzug, its flue into the Abzug (from 1.80 m)
+    kueche.hochschraenke(c)                                 # 2026-12-30: oven and fridge on the Flur wall
+    kueche.kamin()                                          # the Wamsler's chimney outside, up over the roof
     box(c, "EG_Waende", "Putz", ABZUG[0], 8.555, ABZUG[1], 5.847, ABZUG[2], z1, random.Random(26).random())   # Abzug
     box(c, "EG_Waende", "Putz", 2.04, 2.358, 12.12, 12.471, z0, z1)   # shaft in the Bad Großeltern (plan 2026-10)
 
@@ -1284,16 +1258,10 @@ ABZUG = (8.227, 5.55, 1.80)                      # the Abzug (Kaminschacht) in t
                                                  # (depth 30 assumed), underside; plastered to the ceiling
 BESEN = (6.002, 5.297, 2.20)                     # the Besenschrank in the old Küche's NW corner: x to, y from (incl. door),
                                                  # height
-BAUERNSCHRANK_EG = (2.938 + 0.07 + 2.10 * 0.75 / 2, 8.555, 2.10 * 0.75, 2.25)   # #131 (kueche_v3.svg v3e): the Essen's
-                                                 # Bauernschrank on the Stube wall, 75 % of the large one's width (till
-                                                 # #66), its body 7 cm north of the passage (the cornice clear): centre y,
-                                                 # the wall's face (2 mm clear), width, height
-ESSTISCH_GROSS = ((5.49 + BAUERNSCHRANK_EG[1] - 0.60) / 2, (1.55, 4.55))   # #131: the big table's variant, centre x
-                                                 # (between the Speis wall and the Bauernschrank's front), y from, to
-ROOM_DIMS_EXTRA = [("Küche", "EG", 6.5, BAUERNSCHRANK_EG[0])]   # #131: room_dims' extra lines along x (PLAN_ROOMS
+ESSTISCH_GROSS = ((5.49 + 8.557) / 2, (1.55, 4.55))   # #131: the big table's variant, centre x (between the Speis wall
+                                                 # and the Stube wall; the Bauernschrank there gone 2026-12-30), y from, to
+ROOM_DIMS_EXTRA = [("Küche", "EG", 6.5, 3.7955)]   # #131: room_dims' extra lines along x (PLAN_ROOMS
                                                  # room, storey, x, y): in the Essen from the Speis wall to the Stube wall
-                                                 # behind the Bauernschrank
-WAMSLER_X = (6.96 + 8.227) / 2                   # #131: the Wamsler's centre x (Küchentür's east jamb .. Abzug)
 SWAP = {"EG_Tisch": ("Esstisch", False), "EG_Stuehle": ("Esstisch", False),            # #131: object -> (group,
            "EG_Tisch_Gross": ("Esstisch", True), "EG_Stuehle_Gross": ("Esstisch", True),   # alternative?): the viewer
            "OG_Verschlag": ("bruestung", False), "OG_Verschlag_Glas": ("bruestung", True)}   # shows one side of a group,
@@ -1485,8 +1453,8 @@ def build_og():
     wall(c, 0, W_OUT, 12.485, D_OUT, z0, z1,
          [fd(*d) for d in OG_NORTH_DOORS], out=+1)
     wall(c, 0, 0.31, 5.12, 12.485, z0, z1, [
-        (8.96, 8.96 + 2 * 0.99, z0 + 0.75, z1, "W"),     # Yoga: twice as wide, the window behind the wall bed merged
-        (6.77, 7.76, z0 + 0.75, z1, "W"), (5.72, 6.32, 4.18, 4.78, "W")], out=-1)   # into it (2026-11-25); wall below,
+        (*schrankbett.FENSTER, z0 + 0.75, z1, "W"),      # Yoga: twice as wide, the window behind the wall bed merged
+        (6.77, 7.76, z0 + 0.75, z1, "W"), (5.72, 6.32, 4.18, 4.78, "W")], out=-1)   # into it (2026-11-25), in the wall's middle (2026-12-30); wall below,
                                                                                     # up to the ceiling (request)
     wall(c, 0.31, 2.71, 5.12, 5.46, z0, z1)
     wall(c, 2.37, 2.71, 0, 5.12, z0, z1, [(2.03, 2.92, 3.70, 4.70, "W", 1)], out=-1,
@@ -1942,6 +1910,7 @@ def lamp(x, y, z, nx, ny, c="Umgebung", o="Aussenleuchten"):
 
 
 WANDLAMPE_H = 1.70          # Wandlampe (#19): its wall outlet (rosette centre) above the floor
+NACHTLAMPE_H = 0.95         # the same for the two bedside lamps on the Schlafzimmer's low wall (1.20 high)
 WANDLAMPE_SPIEGEL_H = 2.10  # the same for every lamp over a mirror: above the OG WC's (top 2.05), under the 2.20 ceiling
 WALL_LIGHTS = []            # (x, y, z) light of every Wandlampe: the viewer lights them at dusk; 50 cm out from
                             # the wall at the bulb's height, so its light doesn't burn a spot into the plaster (the shade glows itself)
@@ -2045,22 +2014,18 @@ WANDLAMPEN_EG = [
     (_mid(12.546, 14.351), 5.849, 0, -1, WANDLAMPE_H),       # 3 Stube: the open door leaf .. east wall
     (14.351, _mid(0.415, 1.254), -1, 0, WANDLAMPE_H),        # 4 Stube: SE corner, the east pier between the windows
     (9.056, 4.64 - (4.64 - 2.938) / 3, 1, 0, WANDLAMPE_H), # 5 Stube: over the bench, 1/3 from the Ofen to the wall's end
-    (7.46, 5.849, 0, -1, WANDLAMPE_H),                     # 7 Küche: over the sink
     (_mid(4.73, 6.618), 0.415, 0, 1, WANDLAMPE_H),           # 10 Essen: window .. terrace door
-    # the Küche U (#66, input/2026-12-01 input/kueche_u_v2.svg; 8 and 14 gone): evenly over the run, 4 on the drywall
-    # (the Westzeile's wall .. the Nordzeile's end) and 4 on the Heizraum wall (the terrace wall .. the drywall); on the
-    # terrace wall one each side of the window, symmetric (as far off it as the window's east edge from the Südzeile's
-    # end, halved); 3 evenly on the Stube wall between the passage and the Abzug (the Bauernschrank's place till #66)
-    # #131 (kueche_v3.svg v3e): the drywall's eastern two (in front of S and K) gone
-    *[(TROCKENWAND[0] + (kueche.SUED_END - TROCKENWAND[0]) * (k + 0.5) / 4, TROCKENWAND[2], 0, -1, WANDLAMPE_H)
-      for k in range(2)],
+    # the Küche U (#66, input/2026-12-01 input/kueche_u_v2.svg; 7, 8 and 14 gone): on the drywall the western 3 of 4
+    # evenly over the Nordzeile, the third over the sink (2026-12-30: with it from the Flur wall), 4 on the Heizraum wall
+    # (the terrace wall .. the drywall); on the terrace wall one west of the window (east of it the Wamsler's flue)
+    *[(TROCKENWAND[0] + (kueche.NORD_END - TROCKENWAND[0]) * (k + 0.5) / 4, TROCKENWAND[2], 0, -1, WANDLAMPE_H)
+      for k in range(3)],
     *[(kueche.KUECHE_AT[0], 0.415 + (TROCKENWAND[2] - 0.415) * (k + 0.5) / 4, 1, 0, WANDLAMPE_H) for k in (0, 3)],
     (kueche.KUECHE_AT[0], kueche.KOCHFELD[2] - 0.13, 1, 0, WANDLAMPE_H),   # the inner two 13 cm beside the cooktop,
     (kueche.KUECHE_AT[0], kueche.KOCHFELD[3] + 0.13, 1, 0, WANDLAMPE_H),   # not over it (the user, 2026-12-01)
-    (kueche.FENSTER[0] - (kueche.SUED_END - kueche.FENSTER[1]) / 2, 0.415, 0, 1, WANDLAMPE_H),
-    (_mid(kueche.FENSTER[1], kueche.SUED_END), 0.415, 0, 1, WANDLAMPE_H),
-    (8.557, 2.938 + (ABZUG[1] - 2.938) * 2.5 / 3, -1, 0, WANDLAMPE_H),   # Stube wall: of 3 the northern one, north
-    # of the Bauernschrank (#131; the other two behind it gone)
+    (kueche.FENSTER[0] - 0.221, 0.415, 0, 1, WANDLAMPE_H),
+    (8.557, 2.938 + (ABZUG[1] - 2.938) * 2.5 / 3, -1, 0, WANDLAMPE_H),   # Stube wall: of 3 the northern one
+    # (#131: the other two gone behind the Bauernschrank, itself gone 2026-12-30)
     (_mid(11.19, 12.25), 8.576, 0, -1, WANDLAMPE_H),         # 15 Flur: stair's foot .. Windfangtür
     (_mid(5.405, 7.263), 8.576, 0, -1, WANDLAMPE_H),         # 16 Flur: Oma & Opa door .. Bibliothek door
     (_mid(2.657, 4.336), 8.576, 0, -1, WANDLAMPE_H),         # 17 Flur: back Windfang .. Oma & Opa door
@@ -2309,10 +2274,12 @@ def build_annex():
 # to the model's wall faces. Built last, so the random shading of everything else stays as it was.
 FURNITURE = {"EG_Tisch", "EG_Stuehle", "EG_Tisch_Gross", "EG_Stuehle_Gross", "EG_Moebel", "EG_Vorrat", "OG_Moebel", "EG_Geraete", "EG_Bildschirm_L", "EG_Bildschirm_R",
              "EG_Schreibtisch", "EG_Handrad", "OG_Klappbett", "OG_Klappfuesse",
+             "OG_Yogamatten",              # the two mats in the Yoga room (2026-12-30)
              "EG_Spiegel", "OG_Spiegel",   # the mirrors are furnishings: not on the plan sheets (#19)
              "EG_Kleidung", "EG_Schuhregal",   # the Garderobe's coats, the shoe rack and its shoes (#27, #61)
              "EG_Garderobenbank",          # the bench under the Flur's Garderobe (#61)
              "OG_Schreibplatz",            # the small desk and its chair in the Schlafzimmer (#44)
+             "EG_Sessel_Buero",            # the two armchairs in front of the Bibliothek's Tafel (2026-12-30)
              "EG_Holzstuhl"}               # the wooden chair at the Büro desk (#127, the office chair of #48 before it)
 
 
@@ -2661,11 +2628,11 @@ def schreibplatz(c, z, rect=SCHREIBPLATZ, at=None, o=None, seed=44):
         B(G, bx - 0.007, bx + 0.007, sy0 + 0.04, sy1 - 0.04, zs0, zs0 + 0.065, rc)
 
 
-def armchair(c, cx, cy, face):
+def armchair(c, cx, cy, face, name="Moebel"):
     """Small cocktail armchair after sessel-klein.jpg, seat centred at (cx, cy), facing `face`
     degrees: bouclé seat box with piping and cushion, back curved in plan and flaring towards
-    the top, four splayed tapered wooden legs."""
-    o, a = c + "_Moebel", math.radians(face)
+    the top, four splayed tapered wooden legs; object <c>_<name>."""
+    o, a = c + "_" + name, math.radians(face)
     W = lambda u, v, z: (cx - u * math.sin(a) + v * math.cos(a), cy + u * math.cos(a) + v * math.sin(a), z)
 
     def seat(d, z0, z1, mat):
@@ -2732,6 +2699,20 @@ def sofa(c, cx, cy, face, n=3, z=0.0):
         add(c, o, "Leinen", [W(*p) for p in pts], faces)
 
 
+def yogamatten(c, z):
+    """Two yoga mats, 183 x 61 x 0.5 cm with rounded corners, on the Yoga room's floor (2026-12-30), side by side before the
+    west window, heads to it, symmetric about its middle; the northern one's foot end rolled up. Object <c>_Yogamatten,
+    fixed rnd, no draws."""
+    o, L, B, r, xa, z0, z1 = c + "_Yogamatten", 1.83, 0.61, 0.04, 2.00, z + 0.0145, z + 0.021
+    ym = sum(schrankbett.FENSTER) / 2
+    for y, mat, xb in ((ym - 0.45, "MatteBlau", xa + L), (ym + 0.45, "MatteGruen", xa + L - 0.35)):
+        ya, yb = y - B / 2, y + B / 2
+        xy_prism(c, o, mat, [(cx + r * math.cos(math.radians(a0 + 15 * k)), cy + r * math.sin(math.radians(a0 + 15 * k)))
+                             for cx, cy, a0 in ((xb - r, yb - r, 0), (xa + r, yb - r, 90), (xa + r, ya + r, 180), (xb - r, ya + r, 270))
+                             for k in range(7)], z0, z1, 0.5)
+    turned(c, o, "MatteGruen", (xb, ya, z1 + 0.030), (xb, yb, z1 + 0.030), [(0.032, 0), (0.032, 1)], 20, 0.5)   # the roll
+
+
 def sitzecke():
     """Stube: seating corner between the two big windows (south wall face y 0.415, east wall face
     x 14.351): side table on the corner's diagonal, an armchair either side of it, mirror images
@@ -2756,8 +2737,13 @@ def build_furniture():
     regal.regal_neu("EG", *regal.REGAL_AT)                 # Schrank im Büro around the east window
     regal.vitrine("EG")                                     # its narrow element: NW corner, behind the piano
     desk.stuhl("EG", *desk.DESK_AT)
+    st = random.getstate()                                 # two armchairs in front of the Tafel (2026-12-30), backs to it,
+    for s in (-1, 1):                                      # each turned 25 deg towards the other; no global draw
+        armchair("EG", sum(TAFEL_X) / 2 + s * 0.55, 9.45, 90 + s * 25, "Sessel_Buero")
+    restream(st, 0)
     # OG: Yoga (wall bed), Jugend (two bunk beds instead of the plan's double bed), Schlafen NE, SW, SE, HWR
     schrankbett.schrankbett_neu("OG", *schrankbett.SCHRANKBETT_AT, zo)      # Yoga: the wall bed, folded down (#7)
+    yogamatten("OG", zo)
     bunk_bed("OG", 6.22, 7.17, 9.76, 11.82, "E", zo)          # middle of the west wall, past the door leaf (#6)
     bunk_bed("OG", 8.13, 9.07, 8.90, 10.96, "W", zo)
     # Bichlach (2026-11-25): the door moved west, so the bed turned, head on the west wall: a double bed (two
@@ -2791,6 +2777,8 @@ def build_furniture():
     bed("OG", 11.63, 13.69, 1.57, 3.43, "W", zo, n=2)
     nightstand("OG", 11.65, 12.02, 3.45, 3.94, zo)
     nightstand("OG", 11.65, 12.02, 1.08, 1.55, zo)
+    for y in ((3.45 + 3.94) / 2, (1.08 + 1.55) / 2):         # a bedside lamp over each, on the low wall behind the bed
+        wandlampe("OG", 11.63, y, 1, 0, zo + NACHTLAMPE_H)   # (2026-12-30; draws nothing)
     st = random.getstate()                                  # Schlafzimmer Nadine & Till (#61): a Bauernschrank on
     bauernschrank("OG", (11.84 + 14.348) / 2, 6.058, zo, face=-1)   # the north wall, facing south, in place of the wardrobe
     restream(st, OLD_WARDROBE_DRAWS[1])
@@ -3236,8 +3224,8 @@ def build_kueche():
     LEAVES.clear(); DOORS.clear()
     random.seed(22)
     dims = kueche.kueche_neu()
-    room_floor("Kueche", [(0.0, kueche.SUED_END - kueche.KUECHE_AT[0], 0.0, TROCKENWAND[2] - kueche.KUECHE_AT[1])], False, 73)
-    wandlampen_der(WANDLAMPEN_EG, "Kueche", kueche.KUECHE_AT, (kueche.KUECHE_AT[0], kueche.SUED_END, 0.415, TROCKENWAND[2]))
+    room_floor("Kueche", [(0.0, kueche.NORD_END - kueche.KUECHE_AT[0], 0.0, TROCKENWAND[2] - kueche.KUECHE_AT[1])], False, 73)
+    wandlampen_der(WANDLAMPEN_EG, "Kueche", kueche.KUECHE_AT, (kueche.KUECHE_AT[0], kueche.NORD_END, 0.415, TROCKENWAND[2]))
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), {}, MAT_DEF, PAINT,
                      [], None, set(), dims, fires=list(FIRES), wall_lights=list(WALL_LIGHTS),
                      **sub_layers())
@@ -3333,8 +3321,8 @@ def build_schrankbett():
     random.seed(22)
     dims = schrankbett.schrankbett_neu(walls=True)
     ax, ay = schrankbett.SCHRANKBETT_AT
-    room_floor("Schrankbett", [(schrankbett.WAENDE[0] - ax, schrankbett.WAENDE[1] - ax, schrankbett.WAENDE[2] - ay - 0.96,
-                                schrankbett.WAENDE[3] - ay)], False, 75)   # #181: south under the unfolded bed (to -2.21) + margin
+    room_floor("Schrankbett", [(schrankbett.WAENDE[0] - ax, schrankbett.WAENDE[1] - ax, schrankbett.WAENDE[2] - ay,
+                                schrankbett.WAENDE[3] - ay)], False, 75)   # #181: also under the unfolded bed (to -2.21)
     wandlampen_der(WANDLAMPEN_OG, "Schrankbett", schrankbett.SCHRANKBETT_AT, schrankbett.WAENDE)
     return Blueprint({k: dict(g) for k, g in GEO.items()}, dict(PARTS), set(SMOOTH), dict(PIVOT), MAT_DEF, PAINT,
                      [], None, set(), dims, crank=dict(CRANK), fold=dict(FOLD), wall_lights=list(WALL_LIGHTS),

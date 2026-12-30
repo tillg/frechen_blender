@@ -19,8 +19,8 @@ BY = 4.70                                    # basin, tiles, mirror, lamp: their
                                              # washer tower left it for the NW corner)
 BW, BD = 0.60, 0.45                          # the Briol sink (deep, wall-hung)
 MW, MH, MF, MZ = 0.80, 0.85, 0.10, 1.17      # mirror: outer width x height, frame width, bottom
-LAMPE_H = 1.10                               # the four Wandlampen over the table (south wall): under #30's glazing
-                                             # (lamp top +0.085), the shade's rim 23 cm over the table
+LAMPE_H = 1.515                              # the four Wandlampen over the table (south wall): their top (+0.085) 10 cm
+                                             # under the Oberlicht's edge (elternbad.SILL 1.70; 2026-12-30, before 1.10)
 SHOWER_DRAWS = (48, 4)                       # the draws of the shower cabin (#29, gone #61): this module's, global;
                                              # checked against main by the global state after waschkueche_neu()
 
