@@ -34,6 +34,7 @@ BEREICHE = [
         foto("2026-11-04 input/IMG_6410.jpeg", "Skizze: Ofen und Wand mit Maßen"),
         foto("2026-11-04 input/Pasted 04-11-2026 at 07.49.12.png", "Entwurf der Stube: das Ofenbett über dem Ofen, mit Regal und Lampe",
              "stube_entwurf.jpg"),
+        foto("2027-01-01 input/borduere.jpg", "Gemalte Bordüre unter der Decke – in Küche und Stube, das Grün dort in Taubenblau"),
         foto("2026-11-03 input/bank-schlicht.png", "Schlichte Bank mit Kissen – die Ofenbank"),
         foto("2026-11-05 input/sofa.tiff", "Dreisitzer in Leinen – das Sofa"),
         foto("2026-11-05 input/sessel-klein.jpg", "Kleiner Sessel – die zwei Sessel der Sitzecke"),
@@ -41,6 +42,7 @@ BEREICHE = [
         foto("2026-09-24 input/shape_door_into_stuben.jpeg", "Tiefe Rundbogennische – der Durchgang vom Flur in die Stube"),
     ]},
     {"key": "kueche", "title": "Küche & Essen", "room": ("Küche", "EG"), "at": (6.6, 3.0, 1.6), "fotos": [
+        foto("2027-01-01 input/bauernschrank.png", "Bauernschrank in Altkiefer – Vorbild für die zwei Schränke neben der Küchentür"),
         foto("2026-12-30 input/kueche_umgestellt.png", "Skizze: Wamsler an die Außenwand, Backofen und Kühlschrank an seinen Platz, der Bauernschrank kommt weg"),
         foto("2026-11-30 input/kueche_optionen.png", "Abgestimmte Zeichnung: Küche ins Eck Heizraum/Terrasse, Speis mit Schiebetür (#65; die Schiebetür entfiel mit #66)"),
         foto("2026-11-30 input/kueche_skizze.png", "Handskizze: Küchenzeile ins Eck, Esstisch Richtung Stube (#65)"),

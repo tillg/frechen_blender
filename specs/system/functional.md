@@ -43,8 +43,8 @@ edited: 2026-12-28
   - Stube niche with a segmental arch
   - Wandlampen (brass gooseneck, opal bell) in every room of both storeys but the Speis (the annex's Elektroraum and Heizung too, #87: one each on the south / north wall), each centred
     in a free wall span; in the EG as agreed on `input/2026-11-14 input/lampen_eg_v1.svg` (also over the
-    Ofen bed, the Duschbad's mirror and the Bad Großeltern's mirror), the Küche U's: two on the drywall west of the tall cabinets and four on the Heizraum wall (the inner two 13 cm beside
-    the cooktop, not over it), one west of the south window, one on the Stube wall; the Flur's two over the Garderobe's hat shelf at 2.20
+    Ofen bed, the Duschbad's mirror and the Bad Großeltern's mirror), the Küche U's: two on the drywall west of the tall cabinets and two on the Heizraum wall (one each side of
+    the hood, in the middle of the free wall), one west of the south window, one on the Stube wall in the middle between the passage and the fridge; the Flur's two over the Garderobe's hat shelf at 2.20
   - open stair with turned railing, also around the OG stairwell
   - floors: limestone in the EG corridor (running through the door to the back Windfang, no
     threshold), the Bäder (the Gästebad with its WC, shower and tub, the Bad Nadine & Till with its double shower) and
@@ -60,8 +60,9 @@ edited: 2026-12-28
   - Küche after `input/2026-12-02 input/kueche_v3.svg` (the meeting with Alex; generator beside it; before:
     `kueche_u_v2.svg`, `kueche_optionen.svg`, the hand sketch `kueche_skizze.png`; also a sub-model page): a U in
     the Essen's SW corner (Heizraum wall × terrace wall), fronts 60 cm from the walls, granite top 62 deep. The
-    Westzeile along the Heizraum wall to the Speis's drywall: drawers, in its middle the induction cooktop 90 with a
-    Muldenlüfter (downdraft vent) between the burners over drawers, drawers, the blind corner behind the Nordzeile.
+    Westzeile along the Heizraum wall to the Speis's drywall: drawers, in its middle the induction cooktop 90 over
+    drawers, over it since 2027-01-02 a stainless steel wall hood 90 (lower edge 70 over the worktop, its flue box to the ceiling; before,
+    a downdraft vent in the cooktop), drawers, the blind corner behind the Nordzeile.
     Since 2026-12-30 (the user's sketch `input/2026-12-30 input/kueche_umgestellt.png`): the Südzeile along the terrace wall (to
     x 4.19): a blind corner, drawers, then the Wamsler wood range (80 × 60 × 85 after `input/2026-11-05 input/wamsler.jpeg`:
     steel body on a black plinth, the fire behind the glass door at its east end), partly under the south window (90 wide),
@@ -71,9 +72,12 @@ edited: 2026-12-28
     drawers. On the Flur wall between the door to the Flur and the Abzug, the Wamsler's former place, 59.5 wide each: the
     tall cabinet to the ceiling (1.5 cm under it) with the oven at chest height (black glass door from 0.95, steel control
     strip to 1.55, handle bar) between a door below and one above, and the fridge (door to 1.80, a cabinet door over it to
-    the ceiling), house only. No wall cabinets,
-    no hood; all cabinets in the style of `input/2026-11-10 input/kueche_mallnitz.png` (frame
-    fronts with a recessed panel, a chrome cup pull on every drawer and door), painted RAL 5014 Taubenblau. The
+    the ceiling), house only, in the corner against the Stube wall, its upper part round the Abzug. No wall cabinets;
+    all cabinets in the style of `input/2026-11-10 input/kueche_mallnitz.png` (frame
+    fronts with a recessed panel, a chrome cup pull on every drawer and door), painted RAL 5014 Taubenblau, but the
+    oven cabinet, the fridge and the Besenschrank beside the Küchentür as farmhouse wardrobes in waxed old pine (2027-01-01, after
+    `input/2027-01-01 input/bauernschrank.png`: panels of boards, small iron hinges, a key, bun feet, a cornice). Under the ceiling of
+    Küche / Essen and Stube a painted border (`input/2027-01-01 input/borduere.jpg`): blue trefoils and dots, red arcs and line. The
     old kitchen in the NE (Spülzeile, Halbinsel, Ostzeile) is gone;
     the door to the Flur stays where it really is (clear 81 cm, hinged west, opened 90°
     into the room) with the Besenschrank 51 × 55 × 2.20 m behind it (furniture) and the Abzug (the Kaminschacht,
@@ -153,7 +157,7 @@ edited: 2026-12-28
     door in the north wall (west part) opens outward into the back hall, hinged east, standing open at 90°.
     In the back hall east of the door a shoe rack 80 × 33, 2 m high with nine levels, about half full of
     shoes (furniture, layer Möbel, not on the plan sheets); the page shows the back hall's Wandlampe too
-    (#147). Standing open the Windfang door's leaf is 3 cm off the wall, so its handles clear it (#153). Back door, Duschbad door and Windfang door swing to show where they get in each other's
+    (#147). The Windfang doors, front and back, have clear glass (2027-01-01). Standing open the Windfang door's leaf is 3 cm off the wall, so its handles clear it (#153). Back door, Duschbad door and Windfang door swing to show where they get in each other's
     way: every 3 s one, picked at random, opens or closes in 3 s, on the sub-model page and in
     the house with Möbel on; the film and the Rundgang see them as built (Duschbad and Windfang
     door open, back door closed)

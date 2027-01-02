@@ -68,6 +68,9 @@ MAT_DEF = {
     "FichteX":    dict(wood=((0.42, 0.20, 0.07), (0.70, 0.42, 0.18), "x")),     # spruce soffit
     "FichteY":    dict(wood=((0.42, 0.20, 0.07), (0.70, 0.42, 0.18), "y")),
     "FichteZ":    dict(wood=((0.42, 0.20, 0.07), (0.70, 0.42, 0.18), "z")),
+    "AltkieferZ": dict(wood=((0.27, 0.125, 0.038), (0.55, 0.29, 0.10), "z")),   # waxed old pine, honey brown (the Küche's
+    "AltkieferX": dict(wood=((0.27, 0.125, 0.038), (0.55, 0.29, 0.10), "x")),   # Bauernschränke, 2027-01-01)
+    "Ochsenblut": dict(rgba=(0.20, 0.016, 0.014, 1), rough=0.9),             # the red of the stencilled border (borduere())
     "Kirschbaum": dict(wood=((0.30, 0.085, 0.04), (0.55, 0.20, 0.10), "x")),    # cherry: the Büro desk top (#10)
     "NussX":      dict(wood=((0.035, 0.016, 0.007), (0.13, 0.06, 0.025), "x")),   # dark walnut (bookcase)
     "NussZ":      dict(wood=((0.035, 0.016, 0.007), (0.13, 0.06, 0.025), "z")),
@@ -465,7 +468,7 @@ def panel_door(coll, ax, a, b, t0, t1, z0, head, swing, hinge, flat=True, style=
     the room-side wall face next to the hinge jamb, so the walkthrough camera passes freely;
     flat=False (a room corner is too close for that): opened 90 deg into the room.
     hinge "ab" = double door (one leaf on each jamb). style "glazed" = Windfang door after
-    door_windfang.jpg: frosted 2 x 2 panes above, two raised panels below, heavy head casing.
+    door_windfang.jpg, but with clear glass (the user, 2027-01-01): 2 x 2 panes above, two raised panels below, heavy head casing.
     leaf: an object of its own for the (single) leaf, its origin at the hinge (PIVOT) and
     SWING the turn that closes it into the lining (the viewer opens and closes it; #190: a flat leaf turns 180 deg,
     through the room, about the point midway between its open and its closed hinge). gap (#153): the open leaf
@@ -588,7 +591,7 @@ def six_panel_leaf(part, LW, LH):
 
 
 def glazed_leaf(part, LW, LH):
-    """door_windfang.jpg, bottom -> top: rail, panel, rail, panel, lock rail, frosted glass
+    """door_windfang.jpg, bottom -> top: rail, panel, rail, panel, lock rail, clear glass
     (2 x 2 panes, top row short), top rail (the levers: door_levers())."""
     rows = [0.07, 0.13, 0.04, 0.13, 0.09, 0.47, 0.07]
     s = LH / sum(rows)
@@ -604,7 +607,7 @@ def glazed_leaf(part, LW, LH):
         part(st, LW - st, -0.012, 0.012, zs[i], zs[i + 1], 0.05)
         part(st + 0.03, LW - st - 0.03, -0.016, 0.016, zs[i] + 0.03, zs[i + 1] - 0.03, 0.4)
     g0, g1 = zs[5], zs[6]
-    part(st, LW - st, -0.003, 0.003, g0, g1, m="Milchglas")
+    part(st, LW - st, -0.003, 0.003, g0, g1, m="Glas")
     c = LW / 2
     part(c - 0.015, c + 0.015, -0.015, 0.015, g0, g1)                        # glazing bars
     zb = g0 + (g1 - g0) * 0.76
@@ -1102,6 +1105,7 @@ def build_sanitary():
     wc_mirror("OG", 9.92, 4.95, -1, 0, z=zo)
     wandlampe("OG", 9.92, 4.95, -1, 0, zo + WANDLAMPE_SPIEGEL_H)                    # over the mirror (#19)
     build_wandlampen()
+    borduere()
     # OG Bad Nadine & Till (S, #3): shower, toilet with tiles, basin, mirror, lamps (code/elternbad.py); last,
     # so the Wandlampen of #19 keep their order in WALL_LIGHTS
     elternbad.elternbad_neu("OG", *elternbad.ELTERNBAD_AT, z=zo)
@@ -1229,6 +1233,69 @@ def mallnitz_front(coll, obj, P, a, b, f, s, za, zb, r, grips=()):
         prism(coll, obj, "Metall", lambda t, uu, zz: P(uu, t, zz), hood, u - 0.04, u + 0.04, r)   # (t, z) along u
 
 
+def bauernfront(coll, obj, P, a, b, f, s, za, zb, panels, hinge, zk, r):
+    """Door of a cabinet after input/2027-01-01 input/bauernschrank.png (the user), waxed old pine: stiles 9 cm wide, rails
+    between them, per entry of panels (z from, to) a panel of four upright boards behind a groove, two small iron hinges on
+    the hinge side ("a" | "b"), an escutcheon with the key at zk on the other. P, a, b, f, s as mallnitz_front(); hinges and
+    key stand proud of f. r: the frame's and the iron's rnd; the panels' boards vary round 0.3."""
+    w, d = 0.09, 1 if hinge == "a" else -1
+    for ua, ub in ((a, a + w), (b - w, b)):
+        lbox(coll, obj, "AltkieferZ", P, ua, ub, f, f + s * 0.02, za, zb, r)
+    zs = [za] + [z for p in panels for z in p] + [zb]
+    for zc, zd in zip(zs[::2], zs[1::2]):                                       # rails
+        lbox(coll, obj, "AltkieferX", P, a + w, b - w, f, f + s * 0.02, zc, zd, r)
+    for zc, zd in panels:
+        lbox(coll, obj, "AltkieferZ", P, a + w, b - w, f + s * 0.015, f + s * 0.02, zc, zd, 0.0)        # the groove's ground
+        lbox(coll, obj, "AltkieferZ", P, a + w, b - w, f + s * 0.008, f + s * 0.015, zc, zc + 0.022, 0.1)   # its border
+        lbox(coll, obj, "AltkieferZ", P, a + w, b - w, f + s * 0.008, f + s * 0.015, zd - 0.022, zd, 0.1)
+        for ua, ub in ((a + w, a + w + 0.022), (b - w - 0.022, b - w)):
+            lbox(coll, obj, "AltkieferZ", P, ua, ub, f + s * 0.008, f + s * 0.015, zc + 0.022, zd - 0.022, 0.1)
+        u0, u1 = a + w + 0.027, b - w - 0.027
+        for k, (p, q) in enumerate(((0, 0.20), (0.20, 0.52), (0.52, 0.74), (0.74, 1))):                  # the boards
+            lbox(coll, obj, "AltkieferZ", P, u0 + p * (u1 - u0), u0 + q * (u1 - u0), f + s * 0.006, f + s * 0.015,
+                 zc + 0.027, zd - 0.027, (0.35, 0.12, 0.45, 0.22)[k])
+    uh, uk = (a, b - w / 2) if d > 0 else (b, a + w / 2)
+    for z in (za + 0.16 * (zb - za), zb - 0.16 * (zb - za)):                    # hinges: a knuckle with two finials
+        turned(coll, obj, "Eisen", P(uh, f - s * 0.004, z - 0.055), P(uh, f - s * 0.004, z + 0.055),
+               [(0.002, 0), (0.005, 0.06), (0.003, 0.12), (0.0065, 0.14), (0.0065, 0.86), (0.003, 0.88), (0.005, 0.94), (0.002, 1)],
+               k=10, rnd=r)
+    prism(coll, obj, "Eisen", P, [(uk + u, zk + v) for u, v in ((0, -0.055), (0.010, -0.038), (0.006, -0.026), (0.014, 0),
+          (0.006, 0.026), (0.010, 0.038), (0, 0.055), (-0.010, 0.038), (-0.006, 0.026), (-0.014, 0), (-0.006, -0.026),
+          (-0.010, -0.038))], *sorted((f, f - s * 0.003)), r)                   # the escutcheon
+    turned(coll, obj, "Eisen", P(uk, f - s * 0.002, zk), P(uk, f - s * 0.032, zk), [(0.0035, 0), (0.0035, 1)], k=8, rnd=r)
+    prism(coll, obj, "Eisen", P, [(uk + 0.017 * math.cos(k * math.pi / 6), zk + 0.011 * math.sin(k * math.pi / 6))
+          for k in range(12)], *sorted((f - s * 0.030, f - s * 0.034)), r)      # the key's bow
+
+
+def leiste(coll, obj, x0, x1, yf, yb, prof, r, west=False, east=False):
+    """A moulding round a cabinet facing south (front yf, back yb), mitred at its corners and returned along its free sides:
+    prof = its outline [(a, z), ...], a = out of the cabinet's face; it ends 2 cm inside the cabinet."""
+    prof = [(-0.02, prof[0][1])] + prof + [(-0.02, prof[-1][1])]
+    at = ([lambda a: (x0 - a, yb)] if west else []) + [lambda a: (x0 - a * west, yf - a), lambda a: (x1 + a * east, yf - a)] \
+        + ([lambda a: (x1 + a, yb)] if east else [])
+    v, n, m = [(*p(a), z) for p in at for a, z in prof], len(prof), len(at)
+    add(coll, obj, "AltkieferX", v, [list(range(n))[::-1], list(range((m - 1) * n, m * n))]
+        + [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(m - 1) for j in range(n)], r)
+
+
+KRANZ = [(0.004, 0.0), (0.012, 0.06), (0.012, 0.14)] + [                        # bead, cove, rounded board: (a, share of height)
+    (0.050 - 0.034 * math.cos(math.radians(t)), 0.16 + 0.44 * math.sin(math.radians(t))) for t in (0, 20, 40, 60, 80)] + [
+    (0.054, 0.62), (0.060, 0.68), (0.062, 0.80), (0.060, 0.92), (0.054, 1.0)]
+
+
+def bauernrahmen(coll, obj, x0, x1, yf, yb, zk, z1, r, feet, west=False, east=False):
+    """What surrounds the doors of that Bauernschrank: its cornice KRANZ from zk to z1, the board at the bottom (0.115 ..
+    0.215) under a round bar, the moulding at its foot and the bun feet at feet [(x, y), ...]. 3 mm clear of the floor."""
+    leiste(coll, obj, x0, x1, yf, yb, [(a, zk + h * (z1 - zk)) for a, h in KRANZ], r, west, east)
+    leiste(coll, obj, x0, x1, yf, yb, [(0.010, 0.072), (0.016, 0.078), (0.016, 0.104), (0.004, 0.118)], r, west)
+    box(coll, obj, "AltkieferX", x0, x1, yf, yf + 0.02, 0.118, 0.215, r)
+    prism(coll, obj, "AltkieferX", lambda t, x, z: (x, yf - t, z), [(-0.002, 0.187), (0.008, 0.188), (0.014, 0.193), (0.014, 0.199),
+          (0.008, 0.204), (-0.002, 0.205)], x0 + 0.02, x1 - 0.02, r)
+    for x, y in feet:
+        turned(coll, obj, "AltkieferZ", (x, y, 0.014), (x, y, 0.076),
+               [(0.020, 0), (0.036, 0.2), (0.043, 0.5), (0.036, 0.78), (0.024, 0.9), (0.030, 1)], k=20, rnd=r)
+
+
 def speis():
     """Speis after the agreed drawing input/2026-11-09 input/speis_kueche_v6.svg and, since #66 (as before #65),
     input/2026-12-01 input/kueche_u_v2.svg: from the Flur wall south shelf A (60, open), the aisle (91.9) and shelf B
@@ -1286,13 +1353,19 @@ def speis_essen():
 
 def besenschrank(c="EG"):
     """The Besenschrank (#65: the old Küche's, kept as furniture in <c>_Moebel) in the NW corner of the old Küche,
-    behind the Küche door opened into the room: 51 x 55, 2.20 high, a Mallnitz door to the south on a plinth. Own
-    random stream."""
+    behind the Küche door opened into the room: 51 x 55, 2.20 high, one door to the south; since 2027-01-01 (the user)
+    after input/2027-01-01 input/bauernschrank.png, like the Hochschränke on the door's other side (bauernfront(),
+    bauernrahmen()). Own random stream."""
     o, rng, (bx, by, bh), xw, yn = c + "_Moebel", random.Random(14), BESEN, 5.492, 5.847
-    box(c, o, "Front", xw, bx, by + 0.02, yn, 0.10, bh, rng.random())
-    box(c, o, "Fuge", xw, bx, by + 0.06, yn, 0.005, 0.10, rng.random())
-    mallnitz_front(c, o, lambda u, t, z: (u, t, z), xw + 0.003, bx - 0.003, by, +1, 0.105, bh - 0.005, rng.random(),
-                   [(bx - 0.08, 1.00)])
+    zk, xa, xb, M = bh - 0.11, xw + 0.055, bx - 0.045, "AltkieferZ"             # the cornice from; the door between its posts
+    box(c, o, M, xw, bx, by + 0.02, yn, 0.076, bh - 0.004, rng.random())
+    r = rng.random()
+    for u0, u1 in ((xw, xa), (xb, bx)):
+        box(c, o, M, u0, u1, by, by + 0.02, 0.215, zk, r)
+    box(c, o, "AltkieferX", xa, xb, by, by + 0.02, zk - 0.055, zk, r)
+    bauernfront(c, o, lambda u, t, z: (u, t, z), xa + 0.003, xb - 0.003, by - 0.004, +1, 0.218, zk - 0.058,
+                ((0.32, 1.06), (1.14, zk - 0.15)), "a", 1.10, rng.random())
+    bauernrahmen(c, o, xw, bx, by, yn, zk, bh, r, [(xw + 0.05, by + 0.05), (bx - 0.05, by + 0.05)], east=True)
 
 
 def vorrat():
@@ -2016,16 +2089,15 @@ WANDLAMPEN_EG = [
     (9.056, 4.64 - (4.64 - 2.938) / 3, 1, 0, WANDLAMPE_H), # 5 Stube: over the bench, 1/3 from the Ofen to the wall's end
     (_mid(4.73, 6.618), 0.415, 0, 1, WANDLAMPE_H),           # 10 Essen: window .. terrace door
     # the Küche U (#66, input/2026-12-01 input/kueche_u_v2.svg; 7, 8 and 14 gone): on the drywall the western 3 of 4
-    # evenly over the Nordzeile, the third over the sink (2026-12-30: with it from the Flur wall), 4 on the Heizraum wall
-    # (the terrace wall .. the drywall); on the terrace wall one west of the window (east of it the Wamsler's flue)
+    # evenly over the Nordzeile, the third over the sink (2026-12-30: with it from the Flur wall), 2 on the Heizraum wall
+    # (the terrace wall .. the hood .. the drywall); on the terrace wall one west of the window (east of it the Wamsler's flue)
     *[(TROCKENWAND[0] + (kueche.NORD_END - TROCKENWAND[0]) * (k + 0.5) / 4, TROCKENWAND[2], 0, -1, WANDLAMPE_H)
       for k in range(3)],
-    *[(kueche.KUECHE_AT[0], 0.415 + (TROCKENWAND[2] - 0.415) * (k + 0.5) / 4, 1, 0, WANDLAMPE_H) for k in (0, 3)],
-    (kueche.KUECHE_AT[0], kueche.KOCHFELD[2] - 0.13, 1, 0, WANDLAMPE_H),   # the inner two 13 cm beside the cooktop,
-    (kueche.KUECHE_AT[0], kueche.KOCHFELD[3] + 0.13, 1, 0, WANDLAMPE_H),   # not over it (the user, 2026-12-01)
+    (kueche.KUECHE_AT[0], _mid(0.415, kueche.WK[0]), 1, 0, WANDLAMPE_H),   # one each side of the hood (the user,
+    (kueche.KUECHE_AT[0], _mid(kueche.WK[1], TROCKENWAND[2]), 1, 0, WANDLAMPE_H),   # 2027-01-02; before, two)
     (kueche.FENSTER[0] - 0.221, 0.415, 0, 1, WANDLAMPE_H),
-    (8.557, 2.938 + (ABZUG[1] - 2.938) * 2.5 / 3, -1, 0, WANDLAMPE_H),   # Stube wall: of 3 the northern one
-    # (#131: the other two gone behind the Bauernschrank, itself gone 2026-12-30)
+    (8.557, _mid(2.938, kueche.YH), -1, 0, WANDLAMPE_H),     # Stube wall: the passage .. the Hochschränke (2027-01-01, clear
+    # of the fridge's door; #131: the other two gone)
     (_mid(11.19, 12.25), 8.576, 0, -1, WANDLAMPE_H),         # 15 Flur: stair's foot .. Windfangtür
     (_mid(5.405, 7.263), 8.576, 0, -1, WANDLAMPE_H),         # 16 Flur: Oma & Opa door .. Bibliothek door
     (_mid(2.657, 4.336), 8.576, 0, -1, WANDLAMPE_H),         # 17 Flur: back Windfang .. Oma & Opa door
@@ -2047,6 +2119,40 @@ WANDLAMPEN_EG = [
     (ANNEX_XM, ANNEX[2] + 0.20, 0, 1, WANDLAMPE_H),        # Heizung (#87): middle of the south wall
     (ANNEX_XM, ANNEX[3] - 0.20, 0, -1, WANDLAMPE_H),       # Elektroraum (#87): middle of the north wall
 ]
+
+
+BORDUERE_Z, BORDUERE_P = 2.262, 0.075         # the red line's lower edge (over every lintel and the Wamsler's flue); the pattern's pitch
+BORDUERE = [                                 # its runs: axis, the wall's face, from, to, the side it is seen from (+1 | -1)
+    ("x", 0.415, 2.772, 8.557, 1), ("y", 2.772, 0.415, 3.64, 1), ("x", 3.64, 2.772, 5.49, -1),          # Küche / Essen: terrace,
+    ("y", 5.49, 3.64, 5.849, 1), ("x", 5.849, 5.49, 7.242, -1), ("y", 8.557, 0.415, 5.187, -1),         # Heizraum, Speis, Flur, Stube wall
+    ("x", 0.415, 9.056, 14.351, 1), ("y", 14.351, 0.415, 5.849, -1), ("x", 5.849, 9.056, 14.351, -1),   # Stube
+    ("y", 9.056, 0.415, 5.849, 1)]
+
+
+def borduere(c="EG"):
+    """The stencilled border under the ceiling of Küche / Essen and Stube after input/2027-01-01 input/borduere.jpg (the
+    user): a red line, over it a red arc under every dot, then trefoils and dots, here in the house's blue (Laden,
+    RAL 5014) for the photo's green. Paint: flat, 2 mm off the plaster, one Part per run and colour, no draws of rnd."""
+    o, circle = c + "_Borduere", lambda u, z, r, a, b, n: [(u + r * math.cos(math.radians(a + (b - a) * i / n)),
+                                                            z + r * math.sin(math.radians(a + (b - a) * i / n))) for i in range(n + 1)]
+    # in pitches, the line's lower edge at 0, a dot at 0, a trefoil at 0.5 (counter-clockwise)
+    trefoil = [(0.26, 0.72)] + [(0.74, 0.72)] + circle(0.655, 0.86, 0.13, -40, 100, 4) + circle(0.5, 1.03, 0.13, -20, 200, 6) \
+        + circle(0.345, 0.86, 0.13, 80, 220, 4)
+    dot = circle(0.0, 0.81, 0.08, 0, 315, 7)
+    arc = [(-0.15, 0.36), (-0.07, 0.395), (0.02, 0.40), (0.10, 0.375), (0.15, 0.33), (0.11, 0.42), (0.02, 0.455), (-0.08, 0.435)]
+    for ax, face, a, b, s in BORDUERE:
+        n = round((b - a) / BORDUERE_P)
+        p, t, P = (b - a) / n, face + s * 0.002, frame(ax)
+        line = [(0.0, 0.0), (n, 0.0), (n, 0.14), (0.0, 0.14)]
+        for mat, shapes in (("Ochsenblut", [line] + [[(k + u, z) for u, z in arc] for k in range(1, n)]),
+                            ("Laden", [[(k + u, z) for u, z in q] for k in range(n) for q in ([dot] if k else []) + [trefoil]])):
+            v, f = [], []
+            for q in shapes:
+                i = list(range(len(v), len(v) + len(q)))
+                f.append(i if (s > 0) == (ax == "y") else i[::-1])
+                v += [P(a + u * p, t, BORDUERE_Z + z * BORDUERE_P) for u, z in q]
+            add(c, o, mat, v, f, 0.5)
+    SMOOTH.add(o)                                                                # paint: no ink lines
 
 
 def build_wandlampen():
@@ -2867,7 +2973,7 @@ BEDS = ("Beet_Ost", "Beet_West")
 # floors and ceilings (not drawn), the ground (not on any sheet) and what a Grundriss draws besides its
 # storey's collection
 PLAN = dict(wall_suffix="_Waende", wall_objects=("EG_Anbau",), wall_mat="Putz", frame_suffix="_Fenster_Tueren",
-            skip_words=("Boden", "Decke", "Wandlampen"),   # Wandlampen: below the EG cut, not drawn (#22)
+            skip_words=("Boden", "Decke", "Wandlampen", "Borduere"),   # Wandlampen: below the EG cut, not drawn (#22)
             ground=("Gelaende", "Kiesel", "Kiesstreifen", "Kies_Sued", "Kies_Nord", "Kies_West", "Weg",
                     "Kiessaum_Sued", "Kiessaum_Nord", "Kiessaum_West", *BEDS),
             extra_collections=("Balkone",), extra_objects=("Verschalung_West",),
@@ -3151,7 +3257,7 @@ def layer_of(name, collection):
         return None
     if name.startswith("Ofen_Boden"):                          # the Ofen page's floor (#176) is Haus like every page's
         return "haus"
-    if name.endswith(("_Sanitaer", "_Kueche", "_Herd", "_Speis", "_Wandlampen")) or "Ofen" in name \
+    if name.endswith(("_Sanitaer", "_Kueche", "_Haube", "_Herd", "_Speis", "_Wandlampen")) or "Ofen" in name \
             or "Werkstattofen" in name or name == "EG_Garderobe" or name.startswith("EG_Tafel"):
         return "einbauten"
     return "haus"

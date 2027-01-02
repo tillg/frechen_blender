@@ -2,8 +2,8 @@
 input/2026-11-30 input/kueche_optionen.svg (issue #65, the hand sketch kueche_skizze.png beside it),
 input/2026-12-01 input/kueche_u_v2.svg (#66) and input/2026-12-02 input/kueche_v3.svg (#131, "Nachtreffen mit Alex"):
 a U in the Essen's SW corner, the Westzeile along the Heizraum wall to the Speis's drywall (from the south: the blind
-corner, drawers, the cooktop 90 with its Muldenlüfter over drawers in the Westzeile's middle, drawers, the blind corner
-behind the Nordzeile), rearranged on 2026-12-30 (the user's sketch input/2026-12-30 input/kueche_umgestellt.png): the
+corner, drawers, the cooktop 90 over drawers in the Westzeile's middle, since 2027-01-02 under a stainless steel hood,
+haube(), for the Muldenlüfter; drawers, the blind corner behind the Nordzeile), rearranged on 2026-12-30 (the user's sketch input/2026-12-30 input/kueche_umgestellt.png): the
 Südzeile along the terrace wall (blind corner, drawers, the Wamsler wood range at its end, partly under the south window)
 and the Nordzeile along the drywall (the dishwasher, the sink, drawers). The tall cabinet S with the oven at chest height
 and the fridge K with a cabinet over it, both to the ceiling, stand on the Flur wall in the Wamsler's former place
@@ -35,15 +35,17 @@ KAMIN_X, KAMIN_Y = 5.32, -0.16               # the chimney outside (axis): from 
 SUED_END = HERD[0] - 0.02                    # the Südzeile's cabinets to x, 2 cm clear of the Wamsler
 WK = ((YF + YN) / 2 - 0.45, (YF + YN) / 2 + 0.45)   # #131 (v3e): the Westzeile's cooktop unit 90 (y), in its middle
 SPUELE = XF + 0.90                           # the sink's axis: the Nordzeile's middle unit
-HOCH = (7.034, 7.629, 8.224)                 # S and K on the Flur wall (x: S from, S to = K from, K to): between the
-                                             # Küchentür's architrave (7.03) and the Abzug (8.227), 59.5 each
+HOCH = (7.364, 7.959, 8.554)                 # S and K on the Flur wall (x: S from, S to = K from, K to), 59.5 each: in
+                                             # the corner against the Stube wall (8.557; 2027-01-01, before 33 cm west)
+HP = 0.06                                    # the post west of S
 YH = 5.249                                   # their front face (60 from the Flur wall, face y 5.849)
 ZH = 2.385                                   # S and K to the ceiling (Z_EG_TOP 2.40), 15 mm off it: below
                                              # house_core.room_parts' ceiling test, so they divide no room
 Z_OVEN = (0.95, 1.55)                        # the oven in S at chest height: door from, control strip to
 Z_FRIDGE = 1.80                              # the fridge's door to; a cabinet over it
 FENSTER = (3.831, 4.730, 1.03)               # the south window over the Südzeile: x from, to, sill
-KOCHFELD = (2.83, 3.35, WK[0] + 0.015, WK[1] - 0.015)   # cooktop 90: x from, to, y from, to (Muldenlüfter in its middle)
+KOCHFELD = (2.83, 3.35, WK[0] + 0.015, WK[1] - 0.015)   # cooktop 90: x from, to, y from, to
+HAUBE = (0.50, 1.60)                         # the hood over it, as wide as WK: depth, lower edge (70 over the worktop)
 
 
 def cm(a, b):
@@ -169,24 +171,67 @@ def kamin():
     hc.SMOOTH.update(("EG_Kamin", "OG_Kamin", "Dach_Kamin"))
 
 
+def haube(c, dx, dy):
+    """The stainless steel hood over the cooktop (2027-01-02, the user, for the Muldenlüfter): a wall hood as wide as the
+    cooktop unit (WK, 90), HAUBE[0] deep, its lower edge at HAUBE[1]: a rim 6 high with four buttons, a sloped canopy and
+    the flue box 30 x 26 to the ceiling (ZH); in the rim's underside three grease filters and two lamp discs. Object
+    <c>_Haube, a built-in; own random.Random(102)."""
+    o, rng, xw, (d, z0) = c + "_Haube", random.Random(102), XW + 0.002, HAUBE       # 2 mm clear of the painted border
+    (y0, y1), ym = WK, (WK[0] + WK[1]) / 2
+    B = lambda m, xa, xb, ya, yb, za, zb, r: hc.box(c, o, m, xa + dx, xb + dx, ya + dy, yb + dy, za, zb, r)
+    r, zr, zk = rng.random(), z0 + 0.06, z0 + 0.30
+    for xa, xb, ya, yb in ((xw, xw + 0.02, y0, y1), (xw + d - 0.02, xw + d, y0, y1),                      # the rim
+                           (xw + 0.02, xw + d - 0.02, y0, y0 + 0.02), (xw + 0.02, xw + d - 0.02, y1 - 0.02, y1)):
+        B("Stahl", xa, xb, ya, yb, z0, zr, r)
+    B("Stahl", xw + 0.02, xw + d - 0.02, y0 + 0.02, y1 - 0.02, z0 + 0.015, zr, r)                         # its underside
+    ring = lambda x1, ya, yb, z: [(x + dx, y + dy, z) for x, y in ((xw, ya), (x1, ya), (x1, yb), (xw, yb))]
+    hc.add(c, o, "Stahl", ring(xw + d, y0, y1, zr) + ring(xw + 0.26, ym - 0.15, ym + 0.15, zk),           # the canopy
+           [(3, 2, 1, 0), (4, 5, 6, 7)] + [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)], r)
+    B("Stahl", xw, xw + 0.26, ym - 0.15, ym + 0.15, zk, ZH, rng.random())                                 # the flue box
+    w = (y1 - y0 - 0.10) / 3
+    for k in range(3):                                                                                   # the filters
+        ya, rf = y0 + 0.05 + k * w, rng.random()
+        B("Metall", xw + 0.06, xw + 0.38, ya + 0.005, ya + w - 0.005, z0 + 0.011, z0 + 0.015, rf)
+        for i in range(7):
+            x = xw + 0.085 + i * 0.045
+            B("Eisen", x - 0.008, x + 0.008, ya + 0.02, ya + w - 0.02, z0 + 0.010, z0 + 0.011, rf)
+    for y in (ym - 0.25, ym + 0.25):                                                                     # the lamps (off)
+        hc.turned(c, o, "Opalglas", (xw + 0.43 + dx, y + dy, z0 + 0.015), (xw + 0.43 + dx, y + dy, z0 + 0.011),
+                  [(0.03, 0), (0.03, 1)], 16, rng.random())
+    for k in range(4):                                                                                   # the buttons
+        y = ym + (k - 1.5) * 0.035
+        hc.turned(c, o, "Eisen", (xw + d + dx, y + dy, z0 + 0.03), (xw + d + 0.004 + dx, y + dy, z0 + 0.03),
+                  [(0.008, 0), (0.008, 1)], 12, rng.random())
+
+
 def hochschraenke(c="EG"):
     """The tall cabinet S (a door, the oven at chest height: black glass door, steel control strip and handle bar, a door
-    to the ceiling) and the fridge K (its door, a cabinet door over it to the ceiling) on the Flur wall, facing south (HOCH,
-    YH; 2026-12-30: from the Nordzeile's end into the Wamsler's former place), house only. Own random.Random(1230)."""
+    over it) and the fridge K (its door, a cabinet door over it) on the Flur wall, facing south (HOCH, YH; 2026-12-30: from
+    the Nordzeile's end into the Wamsler's former place; 2027-01-01, the user: to the right against the Stube wall, and one
+    big Bauernschrank after input/2027-01-01 input/bauernschrank.png: hc.bauernfront(), a post HP wide on its free west side,
+    hc.bauernrahmen()), house only. K's upper cabinet leaves the corner to the Abzug (hc.ABZUG, from 1.80 up): 29 deep in
+    front of it. Own random.Random(1230)."""
     o, rng, f, yb = c + "_Hochschrank_Kueche", random.Random(1230), YH, 5.847
-    P, (x0, x1, x2), za, (zo, zu) = hc.frame("x"), HOCH, ZP + 0.005, Z_OVEN
-    hc.box(c, o, "Front", x0, x2, f + 0.02, yb, ZP, ZH, rng.random())
-    hc.box(c, o, "Fuge", x0, x2, f + 0.07, yb, 0.005, ZP, rng.random())
-    a, b = x0 + 0.003, x1 - 0.003                                    # S
-    hc.mallnitz_front(c, o, P, a, b, f, 1, za, zo - 0.0015, rng.random(), [(a + 0.08, zo - 0.06)])
+    P, (x0, x1, x2), za, (zo, zu) = hc.frame("x"), HOCH, 0.218, Z_OVEN
+    M, r, (ax, ay, az), xp, zk = "AltkieferZ", rng.random(), hc.ABZUG, x0 - HP, ZH - 0.12
+    zt, g = zk - 0.045, f - 0.004                                    # the doors' top; their face, proud of the frame
+    hc.box(c, o, M, xp, ax - 0.005, f + 0.02, yb, 0.076, ZH - 0.004, r)   # the carcass, round the Abzug
+    hc.box(c, o, M, ax - 0.005, x2, f + 0.02, yb, 0.076, az - 0.005, r)
+    hc.box(c, o, M, ax - 0.005, x2, f + 0.02, ay - 0.005, az - 0.005, ZH - 0.004, r)
     r = rng.random()
-    hc.lbox(c, o, "Eisen", P, a, b, f, f + 0.02, zo + 0.0015, zu - 0.09, r)
-    hc.lbox(c, o, "Stahl", P, a, b, f, f + 0.02, zu - 0.09 + 0.003, zu, r)
-    hc.lbox(c, o, "Stahl", P, a + 0.05, b - 0.05, f + 0.001, f - 0.016, zu - 0.14, zu - 0.12, r)
-    hc.mallnitz_front(c, o, P, a, b, f, 1, zu + 0.0015, ZH - 0.005, rng.random(), [(a + 0.08, zu + 0.06)])
+    hc.box(c, o, M, xp, x0, f, f + 0.02, 0.215, zk, r)               # the post
+    hc.box(c, o, "AltkieferX", x0, x2, f, f + 0.02, zt + 0.003, zk, r)   # the board over the doors
+    a, b = x0 + 0.003, x1 - 0.003                                    # S
+    hc.bauernfront(c, o, P, a, b, g, 1, za, zo - 0.0015, ((za + 0.10, zo - 0.10),), "a", zo - 0.20, rng.random())
+    s = rng.random()
+    hc.lbox(c, o, "Eisen", P, a, b, f, f + 0.02, zo + 0.0015, zu - 0.09, s)
+    hc.lbox(c, o, "Stahl", P, a, b, f, f + 0.02, zu - 0.09 + 0.003, zu, s)
+    hc.lbox(c, o, "Stahl", P, a + 0.05, b - 0.05, f + 0.001, f - 0.016, zu - 0.14, zu - 0.12, s)
+    hc.bauernfront(c, o, P, a, b, g, 1, zu + 0.0015, zt, ((zu + 0.10, zt - 0.10),), "a", zu + 0.20, rng.random())
     a, b = x1 + 0.003, x2 - 0.003                                    # K
-    hc.mallnitz_front(c, o, P, a, b, f, 1, za, Z_FRIDGE - 0.0015, rng.random(), [(b - 0.08, Z_FRIDGE - 0.20)])
-    hc.mallnitz_front(c, o, P, a, b, f, 1, Z_FRIDGE + 0.0015, ZH - 0.005, rng.random(), [(b - 0.08, Z_FRIDGE + 0.06)])
+    hc.bauernfront(c, o, P, a, b, g, 1, za, Z_FRIDGE - 0.0015, ((za + 0.10, 0.97), (1.05, Z_FRIDGE - 0.10)), "a", 1.01, rng.random())
+    hc.bauernfront(c, o, P, a, b, g, 1, Z_FRIDGE + 0.0015, zt, ((Z_FRIDGE + 0.09, zt - 0.09),), "a", Z_FRIDGE + 0.14, rng.random())
+    hc.bauernrahmen(c, o, xp, x2, f, yb, zk, ZH, r, [(xp + 0.05, f + 0.05), (x2 - 0.05, f + 0.05), (xp + 0.05, yb - 0.05)], west=True)
 
 
 def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
@@ -244,18 +289,7 @@ def kueche_neu(c="Kueche", x0=0.0, y0=0.0):
         PR(o, "Metall", [(cx + rr * math.cos(math.pi * i / 8), cy + rr * math.sin(math.pi * i / 8))
                          for i in range(16)], zt + 0.005, zt + 0.006)
 
-    # Muldenlüfter (#61): a vent along x between the south and the north burners, drawing the air down; a steel frame
-    # round a dark slot under five cross bars, one rnd
-    rv, vy = rng.random(), (cy0 + cy1) / 2
-    va, vb, xa, xb, z0 = vy - 0.055, vy + 0.055, cx0 + 0.03, cx1 - 0.03, zt + 0.005
-    B(o, "Eisen", xa + 0.012, xb - 0.012, va + 0.012, vb - 0.012, z0, z0 + 0.001, rv)                     # dark slot
-    for xc, xd, yc, yd in ((xa, xa + 0.012, va, vb), (xb - 0.012, xb, va, vb),
-                           (xa + 0.012, xb - 0.012, va, va + 0.012), (xa + 0.012, xb - 0.012, vb - 0.012, vb)):
-        B(o, "Metall", xc, xd, yc, yd, z0, z0 + 0.003, rv)                                   # frame
-    for k in range(5):
-        x = xa + 0.012 + (xb - xa - 0.024) * (k + 1) / 6
-        B(o, "Metall", x - 0.004, x + 0.004, va + 0.012, vb - 0.012, z0 + 0.001, z0 + 0.002, rv)   # cross bars
-
+    haube(c, dx, dy)
     wamsler(c, HERD[1] + dx, KUECHE_AT[1] + dy, KAMIN_Z, random.Random(131))
 
     f = 0.06                                                        # dimension lines

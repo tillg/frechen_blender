@@ -129,7 +129,7 @@ flowchart LR
   collection `c` with the room's inner SW corner (Heizraum wall × terrace wall) at (x0, y0) (`EG` at `KUECHE_AT`
   (2.772, 0.415), or `Kueche` at the origin, so the sub-model lies at x, y ≥ 0): fronts 60 from the walls (`XF`, `YF`, `YN`),
   granite 62; the Westzeile to the Speis's drywall (`YB`: drawers, the cooktop 90 `KOCHFELD` on its unit `WK` in the
-  run's middle with its Muldenlüfter, a downdraft vent between the burners, in `_Kueche`; no hood; drawers, the blind
+  run's middle under the steel hood `haube()` (object `<c>_Haube`, `HAUBE` = depth, lower edge; einbauten; own `random.Random(102)`); drawers, the blind
   corner), the Südzeile to `SUED_END` (blind corner, drawers), then the Wamsler (`HERD`, x from, to) partly under the south
   window `FENSTER`, and the Nordzeile along the drywall to `NORD_END` (the dishwasher, the sink at `SPUELE`, drawers); no wall cabinets. Positions are written in house coordinates and shifted; own
   `random.Random(14)`. `wamsler(c, x1, yw, zc, rng)` builds the wood range (object `<c>_Herd`, not furniture,
@@ -137,7 +137,7 @@ flowchart LR
   `random.Random(131)`, so it is on the sub-model page too. `kamin()` (house only, own `random.Random(1231)`) builds its
   chimney outside, one object per storey (`EG_Kamin`, `OG_Kamin`, `Dach_Kamin`; axis `KAMIN_X`, `KAMIN_Y`, breakthrough `KAMIN_Z`). `hochschraenke(c)` (house only, object `<c>_Hochschrank_Kueche`, own
   `random.Random(1230)`) builds the tall cabinet with the oven at `Z_OVEN` and the fridge to `Z_FRIDGE` with a cabinet over it
-  on the Flur wall (`HOCH`, `YH`; both to `ZH` 2.385, under `room_parts`' ceiling test, so they divide no room). `house_core` keeps the
+  on the Flur wall against the Stube wall, round the Abzug, as one Bauernschrank like the Besenschrank (after `input/2027-01-01 input/bauernschrank.png`, materials `AltkieferZ` / `AltkieferX`; `house_core.bauernfront()`: a framed door, panels of boards, small hinges, the key; `bauernrahmen()`: cornice `KRANZ`, foot board, bun feet, its mouldings mitred by `leiste()`; a post `HP` on its west side; `HOCH`, `YH`; both to `ZH` 2.385, under `room_parts`' ceiling test, so they divide no room). `house_core` keeps the
   old kitchen's Besenschrank (`besenschrank()`, `BESEN`, furniture in `EG_Moebel`) and the Abzug (`ABZUG`, `EG_Waende`). The room's walls, the kitchen door and the Speis stay
   in `house_core`: `speis()` (own `random.Random(9)`: the shelves `SPEIS_REGALE` A along the Flur wall and B on the
   drywall, both along x from the Heizraum wall to the Küche wall, the aisle 92 between them, stocked by `vorrat()`), `speis_essen()` (own `random.Random(25)`: the closed drywall
@@ -319,17 +319,21 @@ flowchart LR
   windrose rectangles, density field, the grass clump and the shrub placements.
 - **Room lights.** `ROOM_LIGHTS` (x, y, floor z) plus `ROOM_LIGHT_H`, the light height above
   the floor: only the Speis.
+- **Bordüre.** `borduere()` (after `build_wandlampen()`) paints the border of `input/2027-01-01 input/borduere.jpg` under the ceiling of
+  Küche / Essen and Stube: the runs `BORDUERE` (axis, wall face, from, to, side), from `BORDUERE_Z` 2.262 up, pitch `BORDUERE_P` 7.5 cm stretched to
+  fit each run; `Laden` and `Ochsenblut`, flat open faces 2 mm off the plaster wound towards the room, one Part per run and colour, in
+  `SMOOTH` (no ink lines), layer haus, not on the plan sheets. House only.
 - **Wandlampen.** `wandlampe(coll, wx, wy, fx, fy, z, obj=None)` builds one lamp into
   `obj` (default `<coll>_Wandlampen`; one fixed `rnd`, no draws, in `SMOOTH`) and appends its light
   to `WALL_LIGHTS` (50 cm out from the wall, 5 cm under the rosette; cleared in every `build*()`).
   `build_wandlampen()` (from `build_sanitary()`) builds `WANDLAMPEN_OG` and `WANDLAMPEN_EG` (wall
   point, facing, height; the EG list after `input/2026-11-14 input/lampen_eg_v1.svg`, drawn from
   it by `lampen_eg_svg.py`, without its lamps 8, 11, 12, 13 and 14, whose places the Küche U's 13 lamps take: 4 on the drywall `TROCKENWAND`
-  and 4 on the Heizraum wall evenly over the run (the inner two 13 cm beside `KOCHFELD`), 2 beside the south window, 3 evenly on the
-  Stube wall between the Stube passage and the Abzug; 7 on the Flur wall of the old Küche stays; 4 over the Tafel (`TAFEL_LAMPEN`, #156, 2026-12-03; 21, 22 gone); 18, 19 over the Garderobe's hat shelf; the Duschbad's 32, 35) into `OG_Wandlampen` and `EG_Wandlampen`. Over mirrors: `bad.py` (its own two; 29 is gone), `gaestebad.py`, `elternbad.py`, the Waschküche's in `WANDLAMPEN_OG`;
+  and 2 on the Heizraum wall (one each side of the hood, in the middle of the free wall), 2 beside the south window, 1 on the
+  Stube wall in the middle between the Stube passage and the Hochschränke; 7 on the Flur wall of the old Küche stays; 4 over the Tafel (`TAFEL_LAMPEN`, #156, 2026-12-03; 21, 22 gone); 18, 19 over the Garderobe's hat shelf; the Duschbad's 32, 35) into `OG_Wandlampen` and `EG_Wandlampen`. Over mirrors: `bad.py` (its own two; 29 is gone), `gaestebad.py`, `elternbad.py`, the Waschküche's in `WANDLAMPEN_OG`;
   over the Ofen bed: `ofen.py` (its light moved with the Ofen by `ofen_im_haus()`). The sub-model pages show the lamps of
   their room from the same lists (#99): `wandlampen_der(list, coll, origin, rect)` builds those whose spot lies in `rect`,
-  shifted by the page's origin (Küche: the 10 of the U on its walls, without the 3 on the Stube wall; Bad: the cistern's;
+  shifted by the page's origin (Küche: the 6 of the U on its walls, without the one on the Stube wall; Bad: the cistern's;
   Gäste-WC: 32, 35 and the back hall's (#147); Schrankbett: the Yoga room's north wall lamp; the page's `wall_lights` carry their lights). "Wandlampen" in `PLAN["skip_words"]`
   keeps them off the Grundriss (the Ansichten show them through openings).
 - **Randomness.** `build()` clears every registry and seeds `random` with 22, so builds are
@@ -800,7 +804,7 @@ ADRs: [ADR-001-XEWL](../architecture/adr-001-xewl-shared-python-core.md) (shared
 | The Bad Großeltern's north wall is one **`schrankwand()`** (172.5 × 60 × 2.385, two bays, 5 mm clear of the shaft) with the north window closed; the opening to the bedroom gets two glass sliding leaves (#135 B) | Keep Schrank and Kommode; `hc.bauernschrank()` | The sketch of #135 wants one closed run of cupboard from the west wall to the shaft; its sliding door is an open question. |
 | **Layers with a look each replace the stages**, on the house and the nine sub-model pages; the layer list is data (`LAYERS`, `scene.extras.layers`); **no old links** (`p=`, `haus=`, `look=`, …); drains as points, not Parts ([ADR-006-QVMH](../architecture/adr-006-qvmh-layers-beside-stages.md), #148; [`run-2026-12-04-0808-4`](../../DECISIONS.md#run-2026-12-04-0808-4), [`-5`](../../DECISIONS.md#run-2026-12-04-0808-5)) | Layers beside the stages (the first version); a layer list in the viewer; keep reading old links; drains as small Parts | The owner asked for a look per layer, a data-driven list and no Darstellung menu, and for no consideration of old links (plan versions still load via a fallback list). Points draw no `rnd` and never reach the plan sheets or the tour clearance. |
 | Sub-model pages: **Skizze = the old Drahtmodell, Massenmodell = Masse (no ink), Detail = Gerendert**; page-wide grid, floor and plane walls follow Haus (a page without Haus: its first non-Wasser layer); the dimension lines a separate switch Maße (default An) | The house's Massenmodell with ink; the Ofen's backdrop always on; Maße as a layer | Keeps the old pictures (a baseline comparison against the deployed pages showed no difference); no page-specific data ([`run-2026-12-04-1224-2`](../../DECISIONS.md#run-2026-12-04-1224-2), open). |
-| The Küche's lamps sit evenly over each wall's run, the Heizraum wall's inner two 13 cm beside the cooktop (`WANDLAMPEN_EG`) | All four evenly spaced | Two evenly spaced lamps would hang with their edge over the cooktop. |
+| The Küche's lamps sit evenly over each wall's run, on the Heizraum wall one each side of the hood (`WANDLAMPEN_EG`, 2027-01-02) | Four, the inner two 13 cm beside the cooktop (till the hood came) | The inner two would hang 3.5 cm beside the hood. |
 | The Rundgang and the Standpunkte Küche / Speis enter the U north of the table and see the Speis from the old Küche through its east door; the Bad is entered from the bedroom through the bare opening (since #135 one room: no niche wall, no leaf; the route looks at the Schrankwand) | Keep the old route | The old one looked through the now closed drywall and walked through the open Bad door's leaf. |
 | One **navigation panel** (`toolbar.js`: Modell, Ebenen, Standpunkt, Reset) on every page | Per-page buttons; a link per sub-model | The same controls at the same place everywhere; one page list in one place. |
 | Routes are a **group inside the Standpunkt drop-down** | A 4th "Routen" drop-down | Three drop-downs everywhere. |

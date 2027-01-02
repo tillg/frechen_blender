@@ -371,7 +371,7 @@ def test_routes_and_spots_clear_the_wandlampen():
         else:
             l, h = lamps[j]
             lamps[j] = ([min(a, b) for a, b in zip(l, lo)], [max(a, b) for a, b in zip(h, hi)])
-    assert len(lamps) == 31 + 34 + 6                                      # OG (#33: 3 fewer, #32: 1, 2026-11-25: Flur mirror's 2, 2026-12-30: 2 more at the bed); EG incl. the Ofen bed (#34: 11, 12 gone; #61: 31, 33, 34; #65: 13; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8, 14; #87: 2 in the annex; #131: 4 of the Küche/Essen; 2026-12-03: 4 over the Tafel for 21, 22)
+    assert len(lamps) == 31 + 32 + 6                                      # OG (#33: 3 fewer, #32: 1, 2026-11-25: Flur mirror's 2, 2026-12-30: 2 more at the bed); EG incl. the Ofen bed (#34: 11, 12 gone; #61: 31, 33, 34; #65: 13; #66: the Bad's mirror 2 for 29, the Küche's 13 for 8, 14; #87: 2 in the annex; #131: 4 of the Küche/Essen; 2026-12-03: 4 over the Tafel for 21, 22; 2027-01-02: 2 beside the hood gone)
     gap = lambda p: min(math.dist(p, [min(max(p[k], lo[k]), hi[k]) for k in range(3)]) for lo, hi in lamps)
     for name, route in tour.ROUTES:
         for f in tour.build_tour(route):
@@ -389,7 +389,7 @@ def test_routes_clear_the_speis_and_essen_furniture():
     for o, keep in (("EG_Speis", lambda lo, hi: True), ("EG_Kueche", lambda lo, hi: True),
                     ("EG_Tisch", lambda lo, hi: lo[0] > 5.4 and hi[0] < 8.5 and hi[1] < 5.5),          # #131: N-S
                     ("EG_Stuehle", lambda lo, hi: lo[0] > 5.4 and hi[0] < 8.5 and hi[1] < 5.5),
-                    ("EG_Herd", lambda lo, hi: True), ("EG_Hochschrank_Kueche", lambda lo, hi: True),   # 2026-12-30
+                    ("EG_Herd", lambda lo, hi: True), ("EG_Haube", lambda lo, hi: True), ("EG_Hochschrank_Kueche", lambda lo, hi: True),   # 2026-12-30
                     ("EG_Moebel", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0),                    # Schrankwand
                     ("EG_Sanitaer", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0),                  # the Bad's basin,
                     ("EG_Spiegel", lambda lo, hi: hi[0] < 2.4 and lo[1] > 10.0)):                  # its mirror
